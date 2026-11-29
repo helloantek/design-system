@@ -174,6 +174,9 @@ export class DsTabsList {
     if (at < 0) return;
     event.preventDefault();
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (at + (event.key === keys[1] ? 1 : -1) + items.length) % items.length;
+    // The roving Tab stop moves at once: the render that follows the selection comes a tick later, and a Tab pressed
+    // right after the arrow must already leave the list from the new tab.
+    for (const tab of this.host.nativeElement.querySelectorAll<HTMLButtonElement>('[role="tab"]')) tab.tabIndex = tab === items[next] ? 0 : -1;
     items[next].focus();
     const v = items[next].dataset['value'];
     if (v !== undefined) this.tabs.select(v);
