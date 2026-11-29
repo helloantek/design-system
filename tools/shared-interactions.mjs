@@ -1283,6 +1283,62 @@ export const sharedTests = {
     await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
     await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
   },
+  'table: a named table with column headers; rows are 36 px (header 40) with lines between; a checkbox selects a row; sort buttons set aria-sort; expand buttons open a details row; the card draws its body box': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-table--default&viewMode=story`);
+    const table = page.getByRole('table', { name: /Web adoption/ });
+    await table.waitFor();
+    await settles(() => table.getByRole('columnheader').count(), 3, 'three column headers');
+    assert.deepEqual(
+      await table.locator('tr').evaluateAll((rows) => rows.map((r) => Math.round(r.getBoundingClientRect().height))),
+      [40, 36, 36, 36, 36],
+      'header 40 px, body and footer rows 36 px',
+    );
+    const body = table.locator('tbody tr');
+    assert.match(await body.first().locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow), /inset/, 'a line under a body row');
+    await settles(() => body.last().locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow), 'none', 'none under the last one');
+    const before = await body.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    await body.first().hover();
+    assert.notEqual(await body.first().evaluate((el) => getComputedStyle(el).backgroundColor), before, 'hover tints the row');
+    await page.mouse.move(0, 0);
+    await settles(() => table.locator('tfoot td').first().evaluate((el) => getComputedStyle(el).fontWeight), '500', 'footer text is Medium');
+    await settles(() => table.locator('td.ds-table__cell--right').first().evaluate((el) => getComputedStyle(el).textAlign), 'end', 'numbers align right');
+
+    await page.goto(`${base}/iframe.html?id=components-table--selection&viewMode=story`);
+    const members = page.getByRole('table', { name: 'Members' });
+    await members.waitFor();
+    const all = members.getByRole('checkbox', { name: 'Select all' });
+    await settles(() => all.evaluate((el) => el.indeterminate), true, 'one picked row makes Select all indeterminate');
+    const ada = members.getByRole('row', { name: /Ada Lovelace/ });
+    await settles(() => ada.getAttribute('data-state'), null);
+    await members.getByRole('checkbox', { name: 'Select Ada Lovelace' }).check();
+    await settles(() => ada.getAttribute('data-state'), 'selected', 'a checked row is selected');
+    await all.check();
+    await settles(() => members.locator('tbody tr[data-state="selected"]').count(), 6, 'Select all selects every row');
+    const radius = await members.locator('tbody tr').first().locator('td').first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    assert.equal(radius, '16px', 'the card rounds the body corners');
+    assert.match(await members.locator('tbody').evaluate((el) => getComputedStyle(el, '::before').boxShadow), /rgba?\(/, 'the card body has its border and shadow');
+
+    await page.goto(`${base}/iframe.html?id=components-table--sorting&viewMode=story`);
+    const files = page.getByRole('table', { name: 'Files' });
+    await files.waitFor();
+    const modified = files.getByRole('columnheader', { name: /Modified/ });
+    await settles(() => modified.getAttribute('aria-sort'), 'descending');
+    await settles(() => files.getByRole('columnheader', { name: 'Owner' }).getAttribute('aria-sort'), null, 'a column that cannot sort has no aria-sort');
+    await files.getByRole('button', { name: /Name/ }).click();
+    await settles(() => files.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort'), 'ascending', 'pressing a header sorts by it');
+    await settles(() => modified.getAttribute('aria-sort'), 'none');
+    await settles(() => files.locator('tbody tr td').first().textContent(), 'Brand guidelines.fig', 'rows follow the sort');
+
+    await page.goto(`${base}/iframe.html?id=components-table--expandable-rows&viewMode=story`);
+    const deploys = page.getByRole('table', { name: 'Deployments' });
+    await deploys.waitFor();
+    const toggle = deploys.getByRole('button', { name: 'Details of docs' });
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'true');
+    await settles(() => page.locator('#details-docs').isVisible(), true, 'the details row opens under its row');
+    await settles(() => page.locator('#details-api-gateway').count(), 0, 'and the other closes');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

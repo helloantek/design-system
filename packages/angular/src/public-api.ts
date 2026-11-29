@@ -127,3 +127,4 @@ export {
   type DropdownMenuUserProfileSize,
   type DsMenuRoot,
 } from './lib/dropdown-menu/dropdown-menu';
+export { DsTable, DsTableCell, DsTableHead, DsTableRow, type TableSort } from './lib/table/table';
