@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, contentChild, contentChildren, effect, forwardRef, inject, input, model, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, contentChild, contentChildren, effect, forwardRef, inject, input, model, signal } from '@angular/core';
 import { uniqueId } from '../internal/ids';
 
 // Styles live in @helloantek/ds-css (ds-tabs*); these components render ds-react's Tabs markup. WAI-ARIA tabs: a
@@ -158,6 +158,7 @@ export class DsTabsList {
 
   protected readonly tabs = inject(DsTabs);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly app = inject(ApplicationRef);
   private readonly triggers = contentChildren(DsTabsTrigger);
   /** One Tab stop: the selected tab, or the first enabled tab when none is selected. */
   readonly tabValue = computed(() => {
@@ -174,12 +175,13 @@ export class DsTabsList {
     if (at < 0) return;
     event.preventDefault();
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 : (at + (event.key === keys[1] ? 1 : -1) + items.length) % items.length;
-    // The roving Tab stop moves at once: the render that follows the selection comes a tick later, and a Tab pressed
-    // right after the arrow must already leave the list from the new tab.
-    for (const tab of this.host.nativeElement.querySelectorAll<HTMLButtonElement>('[role="tab"]')) tab.tabIndex = tab === items[next] ? 0 : -1;
     items[next].focus();
     const v = items[next].dataset['value'];
-    if (v !== undefined) this.tabs.select(v);
+    if (v === undefined) return;
+    this.tabs.select(v);
+    // Render the new selection now, as React does: a Tab pressed right after the arrow must find the new tab stop and
+    // the new panel (zoneless, the render would otherwise come a tick later, and hide the panel focus went to).
+    this.app.tick();
   }
 }
 
