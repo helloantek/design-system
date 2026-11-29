@@ -75,6 +75,19 @@ export async function reopenAfterEscape(page, url, times = 5) {
   return lost;
 }
 
+// Dropdown Menu (WAI-ARIA menu button): open a story whose menu starts open and close it with a click on its button.
+const menuHelpers = (page, base) => ({
+  menuButton: async (id, name) => {
+    await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
+    const trigger = page.getByRole('button', { name, exact: true });
+    await trigger.click();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'a click on the open menu button closes it');
+    return trigger;
+  },
+  focusedItem: () => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent ?? document.activeElement?.tagName),
+  rootMenu: page.locator('#storybook-root [role="menu"]').first(),
+});
+
 export const sharedTests = {
   'badge: the close icon is a named button that removes the badge': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-badge--playground&viewMode=story&args=closeIcon:!true;label:Design`);
@@ -1175,6 +1188,222 @@ export const sharedTests = {
     await page.getByText('Region', { exact: true }).click();
     await settles(() => page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby') && document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent), 'Region', 'a click on the label focuses the Select it names');
     await settles(async () => (await page.getByRole('textbox', { name: 'Project name' }).getAttribute('aria-describedby')) !== null, true, 'the description describes the Input');
+  },
+  'dropdown-menu: keyboard opens, moves, picks and returns focus': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    const trigger = await menuButton('components-dropdown-menu--default', 'Open');
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'true');
+    await settles(() => focusedItem(), 'Profile', 'Enter focuses the first item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => focusedItem(), 'Billing');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await settles(() => focusedItem(), 'Support', 'ArrowUp wraps and skips the disabled API item');
+    await page.keyboard.press('Home');
+    await settles(() => focusedItem(), 'Profile');
+    await page.keyboard.press('c');
+    await settles(() => focusedItem(), 'Changelog', 'type-ahead');
+    await page.keyboard.press('Escape');
+    await settles(() => rootMenu.isVisible(), false);
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Open', 'Escape returns focus to the trigger');
+    await page.keyboard.press('ArrowUp');
+    await settles(() => focusedItem(), 'Support', 'ArrowUp opens on the last item');
+    await page.keyboard.press('Enter');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'picking an item closes the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Open');
+    await trigger.click();
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('role')), 'menu', 'a click focuses the menu, not an item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => focusedItem(), 'Profile');
+    await page.keyboard.press('Tab');
+    await settles(() => rootMenu.isVisible(), false, 'Tab closes the menu');
+  },
+  'dropdown-menu: submenus open with → or hover and close with ←, Escape or another item': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    const trigger = await menuButton('components-dropdown-menu--submenus', 'Menu');
+    const widgets = page.getByRole('menuitem', { name: 'Widgets', exact: true });
+    const development = page.getByRole('menuitem', { name: 'Development', exact: true });
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('w');
+    await settles(() => focusedItem(), 'Widgets');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => widgets.getAttribute('aria-expanded'), 'true');
+    await settles(() => focusedItem(), 'Development', '→ opens the submenu on its first item');
+    await page.keyboard.press('Enter');
+    await settles(() => focusedItem(), 'New widget', 'Enter on a sub trigger opens it too');
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => focusedItem(), 'Development', '← closes the submenu');
+    await settles(() => development.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await settles(() => focusedItem(), 'Widgets', 'Escape closes only the submenu');
+    await settles(() => widgets.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await settles(() => rootMenu.isVisible(), false);
+
+    await trigger.click();
+    await widgets.hover();
+    await settles(() => development.isVisible(), true, 'hover opens the submenu');
+    // The submenu starts 4 px right of the menu (Figma); the pointer crosses that gap on its way in.
+    const [menuBox, subBox] = await Promise.all([rootMenu.boundingBox(), page.locator('#storybook-root [role="menu"]').nth(1).boundingBox()]);
+    assert.equal(Math.round(subBox.x - (menuBox.x + menuBox.width)), 4, 'a 4 px gap between the menus');
+    assert.equal(Math.round(subBox.y - (await widgets.boundingBox()).y), -4, 'the first sub item is level with the trigger');
+    const target = await development.boundingBox();
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
+    await settles(() => focusedItem(), 'Development', 'crossing the gap keeps the submenu open');
+    await page.getByRole('menuitem', { name: 'Manage widgets' }).hover();
+    await settles(() => focusedItem(), 'Manage widgets');
+    await page.mouse.move(5, 5);
+    await settles(() => development.isVisible(), true, 'leaving the submenu keeps it open');
+    await page.getByRole('menuitem', { name: 'Cursor chat' }).hover();
+    await settles(() => development.isVisible(), false, 'another item of the parent menu closes it');
+    await page.mouse.click(5, 5);
+    await settles(() => rootMenu.isVisible(), false, 'a click outside closes the menu');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false');
+  },
+  'dropdown-menu: checkbox and radio items toggle and keep the menu open': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    await menuButton('components-dropdown-menu--checkboxes', 'Notifications');
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+    const email = page.getByRole('menuitemcheckbox', { name: 'Email' });
+    await settles(() => email.getAttribute('aria-checked'), 'false');
+    await email.click();
+    await settles(() => email.getAttribute('aria-checked'), 'true');
+    await settles(() => rootMenu.isVisible(), true, 'checking keeps the menu open');
+    const sms = page.getByRole('menuitemcheckbox', { name: 'SMS' });
+    await sms.hover();
+    await page.keyboard.press(' ');
+    await settles(() => sms.getAttribute('aria-checked'), 'false', 'Space toggles a controlled item');
+
+    await menuButton('components-dropdown-menu--radio', 'Panel');
+    await page.getByRole('button', { name: 'Panel', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Left' }).click();
+    await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
+    await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
+  },
+  'table: a named table with column headers; rows are 36 px (header 40) with lines between; a checkbox selects a row; sort buttons set aria-sort; expand buttons open a details row; the card draws its body box': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-table--default&viewMode=story`);
+    const table = page.getByRole('table', { name: /Web adoption/ });
+    await table.waitFor();
+    await settles(() => table.getByRole('columnheader').count(), 3, 'three column headers');
+    assert.deepEqual(
+      await table.locator('tr').evaluateAll((rows) => rows.map((r) => Math.round(r.getBoundingClientRect().height))),
+      [40, 36, 36, 36, 36],
+      'header 40 px, body and footer rows 36 px',
+    );
+    const body = table.locator('tbody tr');
+    assert.match(await body.first().locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow), /inset/, 'a line under a body row');
+    await settles(() => body.last().locator('td').first().evaluate((el) => getComputedStyle(el).boxShadow), 'none', 'none under the last one');
+    const before = await body.first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    await body.first().hover();
+    assert.notEqual(await body.first().evaluate((el) => getComputedStyle(el).backgroundColor), before, 'hover tints the row');
+    await page.mouse.move(0, 0);
+    await settles(() => table.locator('tfoot td').first().evaluate((el) => getComputedStyle(el).fontWeight), '500', 'footer text is Medium');
+    await settles(() => table.locator('td.ds-table__cell--right').first().evaluate((el) => getComputedStyle(el).textAlign), 'end', 'numbers align right');
+
+    await page.goto(`${base}/iframe.html?id=components-table--selection&viewMode=story`);
+    const members = page.getByRole('table', { name: 'Members' });
+    await members.waitFor();
+    const all = members.getByRole('checkbox', { name: 'Select all' });
+    await settles(() => all.evaluate((el) => el.indeterminate), true, 'one picked row makes Select all indeterminate');
+    const ada = members.getByRole('row', { name: /Ada Lovelace/ });
+    await settles(() => ada.getAttribute('data-state'), null);
+    await members.getByRole('checkbox', { name: 'Select Ada Lovelace' }).check();
+    await settles(() => ada.getAttribute('data-state'), 'selected', 'a checked row is selected');
+    await all.check();
+    await settles(() => members.locator('tbody tr[data-state="selected"]').count(), 6, 'Select all selects every row');
+    const radius = await members.locator('tbody tr').first().locator('td').first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    assert.equal(radius, '16px', 'the card rounds the body corners');
+    assert.match(await members.locator('tbody').evaluate((el) => getComputedStyle(el, '::before').boxShadow), /rgba?\(/, 'the card body has its border and shadow');
+
+    await page.goto(`${base}/iframe.html?id=components-table--sorting&viewMode=story`);
+    const files = page.getByRole('table', { name: 'Files' });
+    await files.waitFor();
+    const modified = files.getByRole('columnheader', { name: /Modified/ });
+    await settles(() => modified.getAttribute('aria-sort'), 'descending');
+    await settles(() => files.getByRole('columnheader', { name: 'Owner' }).getAttribute('aria-sort'), null, 'a column that cannot sort has no aria-sort');
+    await files.getByRole('button', { name: /Name/ }).click();
+    await settles(() => files.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort'), 'ascending', 'pressing a header sorts by it');
+    await settles(() => modified.getAttribute('aria-sort'), 'none');
+    await settles(() => files.locator('tbody tr td').first().textContent(), 'Brand guidelines.fig', 'rows follow the sort');
+
+    await page.goto(`${base}/iframe.html?id=components-table--expandable-rows&viewMode=story`);
+    const deploys = page.getByRole('table', { name: 'Deployments' });
+    await deploys.waitFor();
+    const toggle = deploys.getByRole('button', { name: 'Details of docs' });
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'true');
+    await settles(() => page.locator('#details-docs').isVisible(), true, 'the details row opens under its row');
+    await settles(() => page.locator('#details-api-gateway').count(), 0, 'and the other closes');
+  },
+  'sidebar: a named sidebar of links (the current page marked); the trigger collapses it to a 48 px rail and back, keeping the names; sub menus and collapsible groups open and close; actions open their menu; narrow screens start collapsed and the open sidebar lies over the content': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-sidebar--default&viewMode=story`);
+    const sidebar = page.getByRole('complementary', { name: 'Workspace', exact: true });
+    await sidebar.waitFor();
+    const layout = page.locator('.ds-sidebar-layout').first();
+    await settles(() => sidebar.getByRole('link', { name: /Home/ }).getAttribute('aria-current'), 'page', 'the current page is marked');
+    assert.equal(Math.round((await sidebar.boundingBox()).width), 260, 'the sidebar is 260 px');
+    assert.equal(Math.round((await sidebar.getByRole('link', { name: /Search/ }).boundingBox()).height), 32, 'items are 32 px');
+    const trigger = layout.getByRole('button', { name: 'Toggle sidebar' });
+    await settles(() => trigger.getAttribute('aria-expanded'), 'true');
+    await settles(() => trigger.getAttribute('aria-controls'), await sidebar.getAttribute('id'), 'the trigger controls the sidebar');
+    await trigger.click();
+    await settles(() => layout.getAttribute('data-state'), 'collapsed');
+    await page.waitForTimeout(300);
+    assert.equal(Math.round((await sidebar.boundingBox()).width), 48, 'collapsed to the 48 px rail');
+    const home = sidebar.getByRole('link', { name: 'Home' });
+    await settles(() => home.getAttribute('title'), 'Home', 'a rail item keeps its name and shows it as a tooltip');
+    assert.deepEqual(await home.evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }), [32, 32], 'rail items are 32 px squares');
+    await settles(() => sidebar.getByText('Workspace', { exact: true }).isVisible(), false, 'group labels hide in the rail');
+    await trigger.click();
+    await settles(() => layout.getAttribute('data-state'), 'expanded', 'the trigger expands it again');
+
+    await page.goto(`${base}/iframe.html?id=components-sidebar--items&viewMode=story`);
+    await page.locator('.ds-sidebar__label').first().waitFor();
+    assert.match(await page.locator('.ds-sidebar__label').first().evaluate((el) => getComputedStyle(el).fontFamily), /^Inter/, 'a group on its own (outside a Sidebar) still uses the sans font');
+
+    await page.goto(`${base}/iframe.html?id=components-sidebar--sub-menus&viewMode=story`);
+    const library = page.getByRole('complementary', { name: 'Library' });
+    await library.waitFor();
+    const components = library.getByRole('button', { name: 'Components' });
+    await settles(() => components.getAttribute('aria-expanded'), 'true');
+    await settles(() => library.getByRole('link', { name: 'Input' }).getAttribute('aria-current'), 'page');
+    await components.click();
+    await settles(() => components.getAttribute('aria-expanded'), 'false', 'a parent item closes its sub menu');
+    await library.getByRole('button', { name: 'Overlays' }).or(library.getByRole('link', { name: 'Overlays' })).waitFor({ state: 'hidden' });
+    const archive = library.getByRole('button', { name: 'Archive' });
+    await settles(() => archive.getAttribute('aria-expanded'), 'false', 'a collapsible group starts closed');
+    await settles(() => library.getByRole('link', { name: '2025' }).isVisible(), false);
+    await archive.click();
+    await library.getByRole('link', { name: '2025' }).waitFor();
+    await settles(() => archive.getAttribute('aria-expanded'), 'true', 'its label opens it');
+
+    await page.goto(`${base}/iframe.html?id=components-sidebar--menu-actions&viewMode=story`);
+    const projects = page.getByRole('complementary', { name: 'Projects' });
+    await projects.waitFor();
+    await projects.getByRole('button', { name: 'Actions for Mobile app' }).click();
+    await page.getByRole('menu', { name: 'Actions for Mobile app' }).waitFor();
+    await page.keyboard.press('Escape');
+
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 480, height: viewport.height });
+    await page.goto(`${base}/iframe.html?id=components-sidebar--menu-actions&viewMode=story`);
+    const narrow = page.locator('.ds-sidebar-layout');
+    await narrow.waitFor();
+    await page.waitForFunction(() => document.querySelector('.ds-sidebar-layout')?.getAttribute('data-state') === 'collapsed');
+    await narrow.getByRole('button', { name: 'Toggle sidebar' }).click();
+    await settles(() => narrow.getAttribute('data-state'), 'expanded');
+    await settles(() => page.locator('.ds-sidebar').evaluate((el) => getComputedStyle(el).position), 'absolute', 'on a narrow screen the open sidebar lies over the content');
+    const box = await narrow.boundingBox();
+    await page.mouse.click(box.x + box.width - 10, box.y + box.height - 10);
+    await settles(() => narrow.getAttribute('data-state'), 'collapsed', 'a click on the dimmed content closes it');
+    await narrow.getByRole('button', { name: 'Toggle sidebar' }).click();
+    await page.keyboard.press('Escape');
+    await settles(() => narrow.getAttribute('data-state'), 'collapsed', 'and so does Escape');
+    await page.setViewportSize(viewport);
   },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);

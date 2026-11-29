@@ -1,0 +1,5 @@
+---
+'@helloantek/ds-angular': minor
+---
+
+Dropdown Menu, Table and Sidebar for Angular, with the React components' markup and behaviour. `<div dsDropdownMenu [(open)]>` with a `dsDropdownMenuTrigger` and items (`dsDropdownMenuItem` item or destructive, `dsDropdownMenuCheckboxItem`, `dsDropdownMenuRadioGroup` / `dsDropdownMenuRadioItem`, `dsDropdownMenuSub`, `dsDropdownMenuUserProfile`, `dsDropdownMenuIconItem` in a `dsDropdownMenuRow`), `dsDropdownMenuLabel`, `dsDropdownMenuGroup` and `dsDropdownMenuSeparator`, or `<div dsDropdownMenuContent>` on its own: the WAI-ARIA menu button keys, type-ahead, hover highlight and submenus. `<ds-table>` (variant, caption) with `tr[dsTableRow]` (selected), `th[dsTableHead]` (align, fit, `sort` with `(sortClick)`) and `td[dsTableCell]` (align, fit, wrap). `<div dsSidebarLayout [(collapsed)]>` with `<aside dsSidebar>` (default or floating), header, content and footer, `<div dsSidebarGroup>` (label, collapsible, an action), `<li dsSidebarMenuItem>` (link or button, active, sizes, badge, icons, an action, sub items), `<button dsSidebarTrigger>` and `dsSidebarInset`; narrow screens start with the rail.
