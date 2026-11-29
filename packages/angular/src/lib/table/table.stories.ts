@@ -28,7 +28,8 @@ const meta = {
 
 export default meta;
 
-// React's stories' style objects, as the browser writes them.
+// React's stories' style objects, as the browser writes them. (A shorthand that a Chromium version writes differently,
+// like the rule's border, is bound as an object instead, so the browser writes it for both.)
 const width = 'width: 560px; max-width: 100%;';
 const text = 'font-family: var(--ds-font-sans); font-size: 14px; line-height: 20px; letter-spacing: -0.005em; margin: 0px;';
 const small = 'font-family: var(--ds-font-sans); font-size: 12px; line-height: 16px; letter-spacing: -0.005em; margin: 0px; color: var(--ds-muted-foreground);';
@@ -195,7 +196,7 @@ export const ExpandableRows: StoryObj = {
                         <p style="${text} font-weight: 500;">{{ d.title ?? d.project + ' deployed' }}</p>
                         <p style="${small}">{{ d.body ?? 'No release notes for this deployment.' }}</p>
                       </div>
-                      <hr style="margin: 0px; border-top: 1px solid var(--ds-border); border-right: 0px; border-bottom: 0px; border-left: 0px; border-image: none;" />
+                      <hr style="margin: 0px;" [style.border]="'0'" [style.border-top]="'1px solid var(--ds-border)'" />
                       <dl style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0px;">
                         @for (kv of d.details; track kv[0]) {
                           <div style="display: grid; gap: 4px;"><dt style="${text} font-weight: 500;">{{ kv[0] }}</dt><dd style="${small}">{{ kv[1] }}</dd></div>
