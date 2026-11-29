@@ -3,6 +3,8 @@ export { DsIcon, DsImage, DsLeadingIcon, DsTrailingIcon } from './lib/slots/slot
 export { DsButton, type ButtonSize, type ButtonVariant } from './lib/button/button';
 export { DsBadge, type BadgeColor, type BadgeShape, type BadgeSize, type BadgeVariant } from './lib/badge/badge';
 export { DsCheckbox, DsCheckboxGroup } from './lib/checkbox/checkbox';
+export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFieldSeparator, DsFieldSet, type FieldOrientation } from './lib/field/field';
+export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
 export { DsInput, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
 export { DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger } from './lib/dialog/dialog';
@@ -97,3 +99,5 @@ export {
 } from './lib/ai-chat-composer/ai-chat-composer';
 export { DsWritingAssistant, DsWritingAssistantComposer, type WritingAssistantLabels, type WritingAssistantStatus } from './lib/writing-assistant/writing-assistant';
 export { DsEmailDraft, DsEmailDraftAgentIcon, DsEmailDraftStatus, type EmailDraftLabels, type EmailDraftOutcome, type EmailDraftTone } from './lib/email-draft/email-draft';
+export { DsRadio, DsRadioGroup } from './lib/radio/radio';
+export { DsTextarea, type TextareaVariant } from './lib/textarea/textarea';

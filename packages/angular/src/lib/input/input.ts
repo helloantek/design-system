@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterRenderEffect, booleanAttribute, computed, contentChild, forwardRef, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
+import { DS_FIELD } from '../field/field-context';
 import { DsLeadingIcon, DsTrailingIcon } from '../slots/slots';
 import { uniqueId } from '../internal/ids';
 
@@ -99,7 +100,7 @@ export class DsSuffix {}
             [value]="value()"
             [disabled]="isDisabled()"
             [readOnly]="readonly()"
-            [required]="required()"
+            [required]="isRequired()"
             [attr.placeholder]="placeholder() ?? null"
             [attr.name]="name() || null"
             [attr.autocomplete]="autocomplete() ?? null"
@@ -207,6 +208,8 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
   readonly ariaKeyshortcuts = input<string | undefined>(undefined, { alias: 'aria-keyshortcuts' });
 
   private readonly autoId = uniqueId('ds-input');
+  // Inside a Field (div[dsField]): its ids, its description and its state, as React's useField().
+  private readonly field = inject(DS_FIELD, { optional: true });
   /** Signal Forms: marks the field touched when focus leaves the control. */
   readonly touch = output<void>();
   private readonly formDisabled = signal(false);
@@ -226,7 +229,7 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
   protected readonly trailingIcon = contentChild(DsTrailingIcon);
   protected readonly prefixSlot = contentChild(DsPrefix);
   protected readonly suffixSlot = contentChild(DsSuffix);
-  protected readonly inputId = computed(() => this.id() ?? this.autoId);
+  protected readonly inputId = computed(() => this.id() ?? this.field?.id() ?? this.autoId);
   protected readonly captionId = computed(() => `${this.inputId()}-caption`);
   protected readonly blockStartId = computed(() => `${this.inputId()}-block-start`);
   protected readonly blockEndId = computed(() => `${this.inputId()}-block-end`);
@@ -238,10 +241,11 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
   protected readonly hasError = computed(() => !!this.error());
   protected readonly help = computed(() => (this.hasError() ? this.error() : this.caption()));
   // A form's `invalid` shows once the field is touched (Signal Forms binds `touched`); an `error` message always shows.
-  protected readonly isInvalid = computed(() => this.hasError() || (this.invalid() && this.touched()));
+  protected readonly isInvalid = computed(() => this.hasError() || (this.invalid() && this.touched()) || (this.field?.invalid() ?? false));
   /** Disabled by the `disabled` input or by the form; an InputAction inside follows it. */
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
-  protected readonly describedBy = computed(() => [this.blockEnd() !== undefined ? this.blockEndId() : null, this.help() !== undefined ? this.captionId() : null].filter(Boolean).join(' ') || null);
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || (this.field?.disabled() ?? false));
+  protected readonly isRequired = computed(() => this.required() || (this.field?.required() ?? false));
+  protected readonly describedBy = computed(() => [this.blockEnd() !== undefined ? this.blockEndId() : null, this.help() !== undefined ? this.captionId() : null, this.field?.describedBy()].filter(Boolean).join(' ') || null);
   protected readonly boxClasses = computed(() =>
     ['ds-input', `ds-input--${this.variant()}`, this.hasBlock() && 'ds-input--block', this.isInvalid() && 'ds-input--invalid', this.isDisabled() && 'ds-input--disabled'].filter(Boolean).join(' '),
   );
