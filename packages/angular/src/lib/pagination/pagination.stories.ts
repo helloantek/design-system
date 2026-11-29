@@ -118,7 +118,7 @@ export const WithAList: StoryObj = {
         <ul aria-label="Orders" style="list-style: none; margin: 0px; padding: 0px; display: grid; gap: 8px;">
           @for (o of shown(); track o.id) {
             <li style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--ds-radius-xl); box-shadow: inset 0 0 0 1px var(--ds-border);">
-              <div style="flex: 1; display: grid; gap: 4px;">
+              <div style="flex: 1 1 0%; display: grid; gap: 4px;">
                 <span style="${text} color: var(--ds-foreground); font-weight: 500;">Order {{ o.id }}</span>
                 <span style="${text} color: var(--ds-muted-foreground);">{{ o.date }}</span>
               </div>
