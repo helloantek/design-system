@@ -75,6 +75,19 @@ export async function reopenAfterEscape(page, url, times = 5) {
   return lost;
 }
 
+// Dropdown Menu (WAI-ARIA menu button): open a story whose menu starts open and close it with a click on its button.
+const menuHelpers = (page, base) => ({
+  menuButton: async (id, name) => {
+    await page.goto(`${base}/iframe.html?id=${id}&viewMode=story`);
+    const trigger = page.getByRole('button', { name, exact: true });
+    await trigger.click();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'a click on the open menu button closes it');
+    return trigger;
+  },
+  focusedItem: () => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent ?? document.activeElement?.tagName),
+  rootMenu: page.locator('#storybook-root [role="menu"]').first(),
+});
+
 export const sharedTests = {
   'badge: the close icon is a named button that removes the badge': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-badge--playground&viewMode=story&args=closeIcon:!true;label:Design`);
@@ -1175,6 +1188,100 @@ export const sharedTests = {
     await page.getByText('Region', { exact: true }).click();
     await settles(() => page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby') && document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent), 'Region', 'a click on the label focuses the Select it names');
     await settles(async () => (await page.getByRole('textbox', { name: 'Project name' }).getAttribute('aria-describedby')) !== null, true, 'the description describes the Input');
+  },
+  'dropdown-menu: keyboard opens, moves, picks and returns focus': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    const trigger = await menuButton('components-dropdown-menu--default', 'Open');
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'true');
+    await settles(() => focusedItem(), 'Profile', 'Enter focuses the first item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => focusedItem(), 'Billing');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await settles(() => focusedItem(), 'Support', 'ArrowUp wraps and skips the disabled API item');
+    await page.keyboard.press('Home');
+    await settles(() => focusedItem(), 'Profile');
+    await page.keyboard.press('c');
+    await settles(() => focusedItem(), 'Changelog', 'type-ahead');
+    await page.keyboard.press('Escape');
+    await settles(() => rootMenu.isVisible(), false);
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Open', 'Escape returns focus to the trigger');
+    await page.keyboard.press('ArrowUp');
+    await settles(() => focusedItem(), 'Support', 'ArrowUp opens on the last item');
+    await page.keyboard.press('Enter');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'picking an item closes the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Open');
+    await trigger.click();
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('role')), 'menu', 'a click focuses the menu, not an item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => focusedItem(), 'Profile');
+    await page.keyboard.press('Tab');
+    await settles(() => rootMenu.isVisible(), false, 'Tab closes the menu');
+  },
+  'dropdown-menu: submenus open with → or hover and close with ←, Escape or another item': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    const trigger = await menuButton('components-dropdown-menu--submenus', 'Menu');
+    const widgets = page.getByRole('menuitem', { name: 'Widgets', exact: true });
+    const development = page.getByRole('menuitem', { name: 'Development', exact: true });
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('w');
+    await settles(() => focusedItem(), 'Widgets');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => widgets.getAttribute('aria-expanded'), 'true');
+    await settles(() => focusedItem(), 'Development', '→ opens the submenu on its first item');
+    await page.keyboard.press('Enter');
+    await settles(() => focusedItem(), 'New widget', 'Enter on a sub trigger opens it too');
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => focusedItem(), 'Development', '← closes the submenu');
+    await settles(() => development.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await settles(() => focusedItem(), 'Widgets', 'Escape closes only the submenu');
+    await settles(() => widgets.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Escape');
+    await settles(() => rootMenu.isVisible(), false);
+
+    await trigger.click();
+    await widgets.hover();
+    await settles(() => development.isVisible(), true, 'hover opens the submenu');
+    // The submenu starts 4 px right of the menu (Figma); the pointer crosses that gap on its way in.
+    const [menuBox, subBox] = await Promise.all([rootMenu.boundingBox(), page.locator('#storybook-root [role="menu"]').nth(1).boundingBox()]);
+    assert.equal(Math.round(subBox.x - (menuBox.x + menuBox.width)), 4, 'a 4 px gap between the menus');
+    assert.equal(Math.round(subBox.y - (await widgets.boundingBox()).y), -4, 'the first sub item is level with the trigger');
+    const target = await development.boundingBox();
+    await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
+    await settles(() => focusedItem(), 'Development', 'crossing the gap keeps the submenu open');
+    await page.getByRole('menuitem', { name: 'Manage widgets' }).hover();
+    await settles(() => focusedItem(), 'Manage widgets');
+    await page.mouse.move(5, 5);
+    await settles(() => development.isVisible(), true, 'leaving the submenu keeps it open');
+    await page.getByRole('menuitem', { name: 'Cursor chat' }).hover();
+    await settles(() => development.isVisible(), false, 'another item of the parent menu closes it');
+    await page.mouse.click(5, 5);
+    await settles(() => rootMenu.isVisible(), false, 'a click outside closes the menu');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false');
+  },
+  'dropdown-menu: checkbox and radio items toggle and keep the menu open': async (page, base) => {
+    const { menuButton, focusedItem, rootMenu } = menuHelpers(page, base);
+    await menuButton('components-dropdown-menu--checkboxes', 'Notifications');
+    await page.getByRole('button', { name: 'Notifications', exact: true }).click();
+    const email = page.getByRole('menuitemcheckbox', { name: 'Email' });
+    await settles(() => email.getAttribute('aria-checked'), 'false');
+    await email.click();
+    await settles(() => email.getAttribute('aria-checked'), 'true');
+    await settles(() => rootMenu.isVisible(), true, 'checking keeps the menu open');
+    const sms = page.getByRole('menuitemcheckbox', { name: 'SMS' });
+    await sms.hover();
+    await page.keyboard.press(' ');
+    await settles(() => sms.getAttribute('aria-checked'), 'false', 'Space toggles a controlled item');
+
+    await menuButton('components-dropdown-menu--radio', 'Panel');
+    await page.getByRole('button', { name: 'Panel', exact: true }).click();
+    await page.getByRole('menuitemradio', { name: 'Left' }).click();
+    await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
+    await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
   },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
