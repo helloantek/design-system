@@ -6,16 +6,17 @@ import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
 import { DsCheckbox } from '../checkbox/checkbox';
 import { DsDropdownMenu, DsDropdownMenuItem, DsDropdownMenuSeparator, DsDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu';
+import { DsEmpty, DsEmptyAction } from '../empty/empty';
 import { remix } from '../fixtures';
 import { DsInput } from '../input/input';
-import { DsIcon } from '../slots/slots';
+import { DsIcon, DsLeadingIcon } from '../slots/slots';
 import { DsTable, DsTableCell, DsTableHead, DsTableRow, type TableSort } from './table';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=221-2';
 
 const meta = {
   title: 'Components/Table',
-  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator] })],
+  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator, DsEmpty, DsEmptyAction, DsLeadingIcon] })],
   parameters: {
     layout: 'centered',
     docs: {
@@ -348,6 +349,39 @@ export const Sorting: StoryObj = {
 };
 
 /** Light and Dark, driven only by tokens. */
+/** Figma demo "Empty state": a search with no matches; an Empty spans the body. */
+export const EmptyState: StoryObj = {
+  render: () => ({
+    props: { query: signal('checkout-v3') },
+    template: `<div style="${width} display: grid; gap: 16px;">
+      <div style="width: 280px; max-width: 100%;">
+        <ds-input aria-label="Search deployments" [(value)]="query">${remix('search', 'dsLeadingIcon')}</ds-input>
+      </div>
+      <ds-table variant="card" aria-label="Deployments">
+        <thead>
+          <tr dsTableRow><th dsTableHead>Deployment</th><th dsTableHead>Status</th><th dsTableHead>Branch</th><th dsTableHead align="right">Updated</th></tr>
+        </thead>
+        <tbody>
+          <tr dsTableRow>
+            <td dsTableCell colspan="4" wrap>
+              <div
+                dsEmpty
+                titleAs="p"
+                [title]="query() ? 'No results for “' + query() + '”' : 'No deployments yet'"
+                [description]="query() ? 'Try another branch name or clear the search.' : 'Deployments show here after the first push.'"
+              >
+                @if (query()) {
+                  <button dsButton dsEmptyAction variant="outline" size="sm" (click)="query.set('')">Clear search</button>
+                }
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </ds-table>
+    </div>`,
+  }),
+};
+
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => ({

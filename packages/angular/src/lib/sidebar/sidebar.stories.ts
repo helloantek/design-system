@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { signal } from '@angular/core';
 import { DsAvatar } from '../avatar/avatar';
+import { DsBreadcrumb, DsBreadcrumbItem } from '../breadcrumb/breadcrumb';
 import { DsButton } from '../button/button';
 import { DsDialog, DsDialogTrigger } from '../dialog/dialog';
 import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuItem, DsDropdownMenuSeparator, DsDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu';
@@ -42,6 +43,8 @@ const meta = {
         DsSidebarTrigger,
         DsSidebarInset,
         DsAvatar,
+        DsBreadcrumb,
+        DsBreadcrumbItem,
         DsButton,
         DsIcon,
         DsDialog,
@@ -58,7 +61,7 @@ const meta = {
     layout: 'padded',
     docs: {
       description: {
-        component: `Implements the Sort UI 2.0 **Sidebar** (Type=Default / Floating), **Sidebar Group**, **Sidebar Group Label**, **Sidebar Menu Item**, **Sidebar Menu Button** (Size=Default / sm / lg; State=hover / active / focus; Collapsed) and **Sidebar Menu Sub Item** ([open in Figma](${FIGMA_URL})) for Angular. \`<div dsSidebarLayout>\` holds an \`<aside dsSidebar>\` and a \`dsSidebarInset\` (\`[(collapsed)]\`); \`<button dsSidebarTrigger>\` collapses the sidebar to a 48 px icon rail (labels stay for assistive technology and show as tooltips). \`<div dsSidebarGroup>\` takes a \`label\` (\`collapsible\` makes it a button that opens and closes the group) and an action marked \`dsSidebarAction\`; \`<li dsSidebarMenuItem>\` takes \`label\`, \`href\`, \`active\` (\`aria-current="page"\`), \`size\`, \`badge\`, icons marked \`dsSidebarIcon\` / \`dsSidebarEndIcon\`, an action, and sub items as children (a button with \`aria-expanded\` that opens them). Narrow screens start with the rail; the open sidebar lies over the dimmed content there. (The Breadcrumb in these stories is its markup, until the Angular Breadcrumb.)`,
+        component: `Implements the Sort UI 2.0 **Sidebar** (Type=Default / Floating), **Sidebar Group**, **Sidebar Group Label**, **Sidebar Menu Item**, **Sidebar Menu Button** (Size=Default / sm / lg; State=hover / active / focus; Collapsed) and **Sidebar Menu Sub Item** ([open in Figma](${FIGMA_URL})) for Angular. \`<div dsSidebarLayout>\` holds an \`<aside dsSidebar>\` and a \`dsSidebarInset\` (\`[(collapsed)]\`); \`<button dsSidebarTrigger>\` collapses the sidebar to a 48 px icon rail (labels stay for assistive technology and show as tooltips). \`<div dsSidebarGroup>\` takes a \`label\` (\`collapsible\` makes it a button that opens and closes the group) and an action marked \`dsSidebarAction\`; \`<li dsSidebarMenuItem>\` takes \`label\`, \`href\`, \`active\` (\`aria-current="page"\`), \`size\`, \`badge\`, icons marked \`dsSidebarIcon\` / \`dsSidebarEndIcon\`, an action, and sub items as children (a button with \`aria-expanded\` that opens them). Narrow screens start with the rail; the open sidebar lies over the dimmed content there.`,
       },
     },
   },
@@ -76,10 +79,8 @@ const icon = (name: Parameters<typeof remix>[0], slot = 'dsSidebarIcon') => remi
 const logo = (slot = 'dsSidebarIcon') =>
   `<span ${slot} style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--ds-sidebar-primary); color: var(--ds-sidebar-primary-foreground);">${remix('stack').replace('width="24" height="24"', 'width="16" height="16"')}</span>`;
 
-// The Breadcrumb's markup (ds-react's Breadcrumb renders the same).
-const CHEVRON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.154" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12 4-4-4-4" /></svg>';
 const breadcrumb = (link: string, current: string, label = "'Breadcrumb'") =>
-  `<nav [attr.aria-label]="${label}" class="ds-breadcrumb"><ol class="ds-breadcrumb__list"><li class="ds-breadcrumb__item"><a href="#" class="ds-breadcrumb__link">${link}</a></li><li role="presentation" aria-hidden="true" class="ds-breadcrumb__separator">${CHEVRON}</li><li class="ds-breadcrumb__item"><span class="ds-breadcrumb__page" aria-current="page">${current}</span></li></ol></nav>`;
+  `<nav dsBreadcrumb [aria-label]="${label}"><li dsBreadcrumbItem href="#">${link}</li><li dsBreadcrumbItem current>${current}</li></nav>`;
 const inset = (link: string, current: string, label = "'Breadcrumb'") =>
   `<div dsSidebarInset><div style="${header}"><button dsSidebarTrigger></button>${breadcrumb(link, current, label)}</div>${tiles}</div>`;
 
@@ -268,7 +269,7 @@ export const InADialog: StoryObj = {
         </aside>
         <div dsSidebarInset>
           <div style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 0px;">
-            <nav aria-label="Breadcrumb" class="ds-breadcrumb"><ol class="ds-breadcrumb__list"><li class="ds-breadcrumb__item"><a href="#" class="ds-breadcrumb__link">Settings</a></li><li role="presentation" aria-hidden="true" class="ds-breadcrumb__separator">${CHEVRON}</li><li class="ds-breadcrumb__item"><span class="ds-breadcrumb__page" aria-current="page">{{ section() }}</span></li></ol></nav>
+            <nav dsBreadcrumb><li dsBreadcrumbItem href="#">Settings</li><li dsBreadcrumbItem current>{{ section() }}</li></nav>
           </div>
           <div style="display: grid; gap: 8px; padding: 0px 12px 12px;">
             <div style="height: 140px; border-radius: 12px; background: var(--ds-fill-1);"></div>

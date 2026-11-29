@@ -1405,6 +1405,82 @@ export const sharedTests = {
     await settles(() => narrow.getAttribute('data-state'), 'collapsed', 'and so does Escape');
     await page.setViewportSize(viewport);
   },
+  'empty: a heading with its description; the icon tile is decorative; actions side by side; a search field spans the width': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-empty--trips&viewMode=story`);
+    await page.getByRole('heading', { name: 'No trips yet', level: 3 }).waitFor();
+    assert.equal(await page.locator('.ds-empty__media--icon').getAttribute('aria-hidden'), 'true');
+    assert.deepEqual(await page.locator('.ds-empty__media--icon').evaluate((el) => { const cs = getComputedStyle(el); return [el.offsetWidth, cs.borderTopLeftRadius, cs.backgroundColor]; }), [32, '8px', 'rgba(115, 115, 115, 0.08)'], 'Media: a 32 px fill-2 tile, 8 px radius');
+    const [a, b] = await page.locator('.ds-empty__actions .ds-button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+    assert.equal(Math.round(b.left - a.right), 8, 'buttons 8 px apart on one row');
+    assert.equal(a.top, b.top);
+    await page.goto(`${base}/iframe.html?id=components-empty--in-a-card&viewMode=story`);
+    await page.getByRole('heading', { name: 'No deployments yet', level: 2 }).waitFor();
+    await page.goto(`${base}/iframe.html?id=components-empty--no-results&viewMode=story`);
+    const search = page.getByRole('textbox', { name: 'Search restaurants' });
+    await search.waitFor();
+    assert.equal(await page.locator('.ds-empty__content .ds-field').evaluate((el) => el.getBoundingClientRect().width), await page.locator('.ds-empty__content').evaluate((el) => el.getBoundingClientRect().width), 'the search field spans the content');
+    await page.getByRole('button', { name: 'Clear filters' }).click();
+    await settles(() => search.inputValue(), '', 'Clear filters empties the search');
+    await page.getByRole('heading', { name: 'No restaurants found' }).waitFor();
+    await settles(() => page.locator('.ds-empty__description').textContent(), 'Nothing matches “” near you. Try another search or clear your filters.', 'the description follows the search');
+  },
+  'breadcrumb: a named nav with an ordered list; separators are hidden from assistive technology; the current page has aria-current; the ellipsis and a dropdown item open menus': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-breadcrumb--default&viewMode=story`);
+    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await nav.waitFor();
+    assert.deepEqual(await nav.getByRole('listitem').allTextContents(), ['Home', 'Projects', 'Onboarding flow'], 'separators are not list items for assistive technology');
+    assert.equal(await nav.locator('ol > li').count(), 5, 'items and separators share the ordered list');
+    assert.equal(await nav.locator('[aria-current="page"]').textContent(), 'Onboarding flow');
+    assert.equal(await nav.getByRole('link').count(), 2, 'the current page is not a link');
+    const link = nav.getByRole('link', { name: 'Home' });
+    const muted = await link.evaluate((el) => getComputedStyle(el).color);
+    await link.hover();
+    await page.waitForTimeout(200);
+    assert.notEqual(await link.evaluate((el) => getComputedStyle(el).color), muted, 'hover turns a link foreground');
+    const gap = await nav.locator('ol').evaluate((el) => getComputedStyle(el).columnGap);
+    assert.equal(gap, '8px');
+
+    await page.goto(`${base}/iframe.html?id=components-breadcrumb--collapsed&viewMode=story`);
+    const more = page.getByRole('button', { name: 'Show more pages' });
+    await more.waitFor();
+    await more.click();
+    await page.getByRole('menuitem', { name: 'Themes' }).waitFor();
+    await page.keyboard.press('Escape');
+    assert.equal(await page.getByRole('menu').isVisible(), false, 'Escape closes the menu');
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Show more pages', 'and returns focus to the ellipsis');
+
+    await page.goto(`${base}/iframe.html?id=components-breadcrumb--dropdown&viewMode=story`);
+    const projects = page.getByRole('button', { name: 'Projects' });
+    await projects.waitFor();
+    assert.equal(await projects.getAttribute('aria-haspopup'), 'menu');
+    await projects.focus();
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Projects', 'ArrowDown opens the menu on its first item');
+    assert.equal(await page.getByRole('menu', { name: 'Switch section' }).isVisible(), true);
+
+    await page.goto(`${base}/iframe.html?id=components-breadcrumb--separators&viewMode=story`);
+    await page.locator('.ds-breadcrumb').first().waitFor();
+    assert.deepEqual(
+      await page.locator('.ds-breadcrumb__separator').evaluateAll((els) => [els[0], els[2], els[4]].map((el) => [el.getAttribute('aria-hidden'), el.textContent, Math.round(el.getBoundingClientRect().width * 100) / 100])),
+      [['true', '', 17.33], ['true', '/', 16], ['true', '', 17.33]],
+      'chevron and dot are 17.33 px icons, slash a "/" in 16 px',
+    );
+
+    // Items that come and go get their separators: one between each two items, none at the ends.
+    await page.goto(`${base}/iframe.html?id=components-breadcrumb--playground&viewMode=story`);
+    const trail = () => page.locator('.ds-breadcrumb__list > li').evaluateAll((els) => els.map((el) => (el.classList.contains('ds-breadcrumb__separator') ? '>' : el.querySelector('.ds-breadcrumb__ellipsis') ? '…' : el.querySelector('.ds-breadcrumb__link, .ds-breadcrumb__page').textContent.trim())).join(' '));
+    await settles(trail, 'Home > Projects > Onboarding flow', 'the trail');
+    const setArgs = (updatedArgs) =>
+      page.evaluate((updatedArgs) => {
+        const storyId = new URLSearchParams(location.search).get('id');
+        window.__STORYBOOK_ADDONS_CHANNEL__.emit('updateStoryArgs', { storyId, updatedArgs });
+      }, updatedArgs);
+    await setArgs({ collapsed: true });
+    await settles(trail, 'Home > … > Projects > Onboarding flow', 'the ellipsis comes with a separator');
+    await setArgs({ collapsed: false, dropdown: true, separator: 'slash' });
+    await settles(trail, 'Home > Projects > Onboarding flow', 'and goes with it');
+    assert.deepEqual(await page.locator('.ds-breadcrumb__separator').evaluateAll((els) => els.map((el) => [el.className, el.textContent])), [['ds-breadcrumb__separator ds-breadcrumb__separator--slash', '/'], ['ds-breadcrumb__separator ds-breadcrumb__separator--slash', '/']], 'a new separator type redraws them');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

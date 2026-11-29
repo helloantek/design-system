@@ -142,3 +142,14 @@ export {
   DsSidebarMenuItem,
   DsSidebarTrigger,
 } from './lib/sidebar/sidebar';
+export { DsEmpty, DsEmptyAction, DsEmptyIcon, DsEmptyMedia, DsEmptySlot } from './lib/empty/empty';
+export {
+  DsBreadcrumb,
+  DsBreadcrumbEllipsis,
+  DsBreadcrumbIcon,
+  DsBreadcrumbItem,
+  DsBreadcrumbLink,
+  DsBreadcrumbMenu,
+  DsBreadcrumbSeparator,
+  type BreadcrumbSeparatorType,
+} from './lib/breadcrumb/breadcrumb';

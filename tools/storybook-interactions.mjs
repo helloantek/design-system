@@ -156,23 +156,6 @@ const tests = {
     await js.waitFor();
     assert.deepEqual(await js.evaluate((el) => [el.getAttribute('aria-valuetext'), el.offsetWidth, getComputedStyle(el.querySelector('.ds-progress-circle__indicator')).strokeDasharray]), ['25%', 96, '25px, 100px'], 'the circle: its label as the value, 96 px, a quarter of the ring');
   },
-  'empty: a heading with its description; the icon tile is decorative; actions side by side; a search field spans the width': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-empty--trips&viewMode=story');
-    await page.getByRole('heading', { name: 'No trips yet', level: 3 }).waitFor();
-    assert.equal(await page.locator('.ds-empty__media--icon').getAttribute('aria-hidden'), 'true');
-    assert.deepEqual(await page.locator('.ds-empty__media--icon').evaluate((el) => { const cs = getComputedStyle(el); return [el.offsetWidth, cs.borderTopLeftRadius, cs.backgroundColor]; }), [32, '8px', 'rgba(115, 115, 115, 0.08)'], 'Media: a 32 px fill-2 tile, 8 px radius');
-    const [a, b] = await page.locator('.ds-empty__actions .ds-button').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
-    assert.equal(Math.round(b.left - a.right), 8, 'buttons 8 px apart on one row');
-    assert.equal(a.top, b.top);
-    await page.goto('http://localhost:6008/iframe.html?id=components-empty--in-a-card&viewMode=story');
-    await page.getByRole('heading', { name: 'No deployments yet', level: 2 }).waitFor();
-    await page.goto('http://localhost:6008/iframe.html?id=components-empty--no-results&viewMode=story');
-    const search = page.getByRole('textbox', { name: 'Search restaurants' });
-    await search.waitFor();
-    assert.equal(await page.locator('.ds-empty__content > .ds-field').evaluate((el) => el.getBoundingClientRect().width), await page.locator('.ds-empty__content').evaluate((el) => el.getBoundingClientRect().width), 'the search field spans the content');
-    await page.getByRole('button', { name: 'Clear filters' }).click();
-    assert.equal(await search.inputValue(), '');
-  },
   'field: Field Set legend and Separator; responsive orientation': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-field--orientation&viewMode=story');
     await page.getByRole('group', { name: 'Vertical' }).waitFor();
@@ -1312,48 +1295,6 @@ Object.assign(tests, {
     );
     assert.deepEqual(colours, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)']);
     assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)', 'the page outside the components keeps the browser default');
-  },
-  'breadcrumb: a named nav with an ordered list; separators are hidden from assistive technology; the current page has aria-current; the ellipsis and a dropdown item open menus': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-breadcrumb--default&viewMode=story');
-    const nav = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await nav.waitFor();
-    assert.deepEqual(await nav.getByRole('listitem').allTextContents(), ['Home', 'Projects', 'Onboarding flow'], 'separators are not list items for assistive technology');
-    assert.equal(await nav.locator('ol > li').count(), 5, 'items and separators share the ordered list');
-    assert.equal(await nav.locator('[aria-current="page"]').textContent(), 'Onboarding flow');
-    assert.equal(await nav.getByRole('link').count(), 2, 'the current page is not a link');
-    const link = nav.getByRole('link', { name: 'Home' });
-    const muted = await link.evaluate((el) => getComputedStyle(el).color);
-    await link.hover();
-    await page.waitForTimeout(200);
-    assert.notEqual(await link.evaluate((el) => getComputedStyle(el).color), muted, 'hover turns a link foreground');
-    const gap = await nav.locator('ol').evaluate((el) => getComputedStyle(el).columnGap);
-    assert.equal(gap, '8px');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-breadcrumb--collapsed&viewMode=story');
-    const more = page.getByRole('button', { name: 'Show more pages' });
-    await more.waitFor();
-    await more.click();
-    await page.getByRole('menuitem', { name: 'Themes' }).waitFor();
-    await page.keyboard.press('Escape');
-    assert.equal(await page.getByRole('menu').isVisible(), false, 'Escape closes the menu');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Show more pages', 'and returns focus to the ellipsis');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-breadcrumb--dropdown&viewMode=story');
-    const projects = page.getByRole('button', { name: 'Projects' });
-    await projects.waitFor();
-    assert.equal(await projects.getAttribute('aria-haspopup'), 'menu');
-    await projects.focus();
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Projects', 'ArrowDown opens the menu on its first item');
-    assert.equal(await page.getByRole('menu', { name: 'Switch section' }).isVisible(), true);
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-breadcrumb--separators&viewMode=story');
-    await page.locator('.ds-breadcrumb').first().waitFor();
-    assert.deepEqual(
-      await page.locator('.ds-breadcrumb__separator').evaluateAll((els) => [els[0], els[2], els[4]].map((el) => [el.getAttribute('aria-hidden'), el.textContent, Math.round(el.getBoundingClientRect().width * 100) / 100])),
-      [['true', '', 17.33], ['true', '/', 16], ['true', '', 17.33]],
-      'chevron and dot are 17.33 px icons, slash a "/" in 16 px',
-    );
   },
   'pagination: a named nav; the current page has aria-current; pages follow Figma (1 2 3 … 12); Previous / Next move and are disabled at the ends; links with getHref; icons only adds First / Last': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-pagination--default&viewMode=story');
