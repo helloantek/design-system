@@ -3,7 +3,9 @@ import { moduleMetadata } from '@storybook/angular';
 import { signal } from '@angular/core';
 import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
+import { DsCard, DsCardContent, DsCardFooter, DsCardHeader } from '../card/card';
 import { DsCheckbox } from '../checkbox/checkbox';
+import { DsSelect, type SelectItem } from '../select/select';
 import { DsInput } from '../input/input';
 import { DsRadio, DsRadioGroup } from '../radio/radio';
 import { DsSwitch } from '../switch/switch';
@@ -17,7 +19,7 @@ const meta = {
   title: 'Components/Field',
   decorators: [
     moduleMetadata({
-      imports: [DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFieldSeparator, DsFieldSet, DsInput, DsTextarea, DsBadge, DsButton, DsCheckbox, DsSwitch, DsRadio, DsRadioGroup],
+      imports: [DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFieldSeparator, DsFieldSet, DsInput, DsTextarea, DsBadge, DsButton, DsCheckbox, DsSwitch, DsRadio, DsRadioGroup, DsSelect, DsCard, DsCardHeader, DsCardContent, DsCardFooter],
     }),
   ],
   parameters: {
@@ -78,6 +80,30 @@ export const Labels: StoryObj = {
         <ds-textarea placeholder="What do you do?" />
       </div>
     </div>`,
+  }),
+};
+
+const regions: SelectItem[] = ['Frankfurt', 'London', 'Virginia', 'Tokyo'].map((label) => ({ value: label.toLowerCase(), label }));
+const frameworks: SelectItem[] = ['Next.js', 'Remix', 'Astro', 'SvelteKit'].map((label) => ({ value: label.toLowerCase().replace(/\W/g, ''), label }));
+
+/** Figma demo "Field": a form in a Card; two fields side by side; a Switch's own horizontal Field. */
+export const NewProject: StoryObj = {
+  render: () => ({
+    props: { regions, frameworks },
+    template: `<section dsCard aria-label="New project" style="width: 356px;">
+      <div dsCardHeader title="New project" description="Deploy a repository from your Git provider."></div>
+      <div dsCardContent>
+        <div dsFieldGroup>
+          <div dsField label="Project name" description="Lowercase letters, numbers and dashes."><ds-input value="launch-site" /></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div dsField label="Region"><ds-select [options]="regions" value="frankfurt" /></div>
+            <div dsField label="Framework"><ds-select [options]="frameworks" value="nextjs" /></div>
+          </div>
+          <ds-switch label="Preview deployments" caption="Every pull request gets its own link to review." [checked]="true" />
+        </div>
+      </div>
+      <div dsCardFooter><button dsButton variant="outline" size="sm">Cancel</button><button dsButton size="sm">Create project</button></div>
+    </section>`,
   }),
 };
 
