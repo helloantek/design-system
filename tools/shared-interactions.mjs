@@ -1049,6 +1049,133 @@ export const sharedTests = {
     await summary.fill('One\nTwo\nThree\nFour\nFive');
     await settles(async () => (await summary.boundingBox()).height > before, true, 'grows with its text');
   },
+  'card: the title is a heading; the muted footer is a fill-1 band 20 px under the content; media is rounded with the card': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-card--with-action&viewMode=story`);
+    await page.waitForSelector('.ds-card');
+    await settles(() => page.getByRole('heading', { level: 3, name: 'Upcoming bills' }).count(), 1, 'the title is an h3 by default');
+    const footer = page.locator('.ds-card__footer--muted');
+    const style = await footer.evaluate((el) => ({ margin: getComputedStyle(el).marginTop, radius: getComputedStyle(el).borderBottomLeftRadius }));
+    assert.deepEqual(style, { margin: '20px', radius: '16px' });
+    await page.goto(`${base}/iframe.html?id=components-card--with-image&viewMode=story`);
+    await page.waitForSelector('.ds-card__media');
+    const media = await page.locator('.ds-card__media').evaluate((el) => ({ radius: getComputedStyle(el).borderTopLeftRadius, ratio: (el.getBoundingClientRect().width / el.getBoundingClientRect().height).toFixed(2) }));
+    assert.deepEqual(media, { radius: '16px', ratio: (16 / 9).toFixed(2) }, 'a 16:9 picture rounded with the card');
+  },
+  'tabs: a tablist with one Tab stop; arrows, Home and End move and select, skipping disabled tabs; panels are labelled by their tab; vertical lists use Up and Down': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-tabs--order&viewMode=story`);
+    const list = page.getByRole('tablist', { name: 'Order' });
+    await list.waitFor();
+    const tabs = list.getByRole('tab');
+    await settles(() => tabs.evaluateAll((els) => els.map((el) => [el.textContent, el.getAttribute('aria-selected'), el.tabIndex])), [['Overview', 'true', 0], ['Tracking', 'false', -1], ['Invoice', 'false', -1], ['Address', 'false', -1]], 'one Tab stop, on the selected tab');
+    const panel = page.getByRole('tabpanel', { name: 'Overview' });
+    await settles(() => panel.isVisible(), true, 'the panel is named by its tab');
+    await settles(() => list.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(115, 115, 115, 0.08)', 'Default draws a fill-2 track');
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Overview', 'Tab lands on the selected tab');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Tracking', 'ArrowRight moves on');
+    await settles(() => page.getByRole('tab', { name: 'Tracking' }).getAttribute('aria-selected'), 'true', 'and selects (automatic activation)');
+    await settles(() => page.getByRole('tabpanel', { name: 'Tracking' }).isVisible(), true, 'showing its panel');
+    await settles(() => page.getByRole('tabpanel', { includeHidden: true, name: 'Overview' }).isHidden(), true, 'and hiding the other');
+    await page.keyboard.press('End');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Address', 'End goes to the last');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Overview', 'and wraps');
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('role')), 'tabpanel', 'Tab moves to the panel');
+    await page.getByRole('tab', { name: 'Invoice' }).click();
+    await settles(() => page.getByRole('tabpanel', { name: 'Invoice' }).isVisible(), true, 'a click selects');
+
+    await page.goto(`${base}/iframe.html?id=components-tabs--disabled&viewMode=story`);
+    const report = page.getByRole('tablist', { name: 'Report' });
+    await report.waitFor();
+    await report.getByRole('tab', { name: 'Activity' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Settings', 'arrows skip the disabled tab');
+    await settles(() => report.getByRole('tab', { name: 'Analytics' }).isDisabled(), true);
+
+    await page.goto(`${base}/iframe.html?id=components-tabs--vertical&viewMode=story`);
+    const settings = page.getByRole('tablist', { name: 'Settings' });
+    await settings.waitFor();
+    await settles(() => settings.getAttribute('aria-orientation'), 'vertical');
+    await settings.getByRole('tab', { name: 'Notifications' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Billing', 'ArrowDown moves in a vertical list');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Billing', 'ArrowRight does nothing there');
+    const bar = await page.getByRole('tab', { name: 'Billing' }).evaluate((el) => { const s = getComputedStyle(el, '::after'); return [s.width, s.height]; });
+    assert.deepEqual(bar, ['2px', '20px'], 'Line Vertical draws a 2 × 20 bar');
+
+    await page.goto(`${base}/iframe.html?id=components-tabs--full-width&viewMode=story`);
+    const account = page.getByRole('tablist', { name: 'Account' });
+    await account.waitFor();
+    const widths = await account.getByRole('tab').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
+    assert.equal(widths[0], widths[1], 'full width: the tabs share the width');
+    await account.getByRole('tab', { name: 'Create account' }).click();
+    await settles(() => page.getByRole('textbox', { name: 'Work email' }).isVisible(), true, 'the controlled tabs switch the form');
+  },
+  'accordion: headings hold buttons with aria-expanded; panels are labelled regions; single closes the others, multiple keeps them; Up/Down/Home/End move between triggers; disabled items are skipped': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-accordion--card&viewMode=story`);
+    const first = page.getByRole('button', { name: 'When will my order arrive?' });
+    await first.waitFor();
+    await settles(() => first.evaluate((el) => el.parentElement.tagName), 'H3', 'the trigger sits in a heading');
+    await settles(() => first.evaluate((el) => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)', 'no grey tap flash on phones');
+    await settles(() => first.getAttribute('aria-expanded'), 'true');
+    const region = page.getByRole('region', { name: 'When will my order arrive?' });
+    await settles(() => region.isVisible(), true, 'the open panel is a region named by its trigger');
+    const second = page.getByRole('button', { name: 'Can I change my delivery address?' });
+    await second.click();
+    await settles(() => second.getAttribute('aria-expanded'), 'true');
+    await settles(() => first.getAttribute('aria-expanded'), 'false', 'single: opening one closes the other');
+    await region.waitFor({ state: 'hidden' });
+    const collapsed = await page.locator('.ds-accordion__panel').first().evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).visibility]);
+    assert.deepEqual(collapsed, [0, 'hidden'], 'and collapses its panel to 0 px, then hides it');
+    await second.click();
+    await settles(() => second.getAttribute('aria-expanded'), 'false', 'collapsible: the open item closes');
+    await first.focus();
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Can I change my delivery address?', 'Down moves to the next trigger');
+    await page.keyboard.press('End');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'How do returns work?', 'End moves to the last');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'When will my order arrive?', 'Down wraps to the first');
+    await page.keyboard.press('Enter');
+    await settles(() => first.getAttribute('aria-expanded'), 'true', 'Enter opens it');
+    const heights = [];
+    for (let i = 0; i < 4; i++) {
+      heights.push(await page.locator('.ds-accordion__panel').first().evaluate((el) => el.getBoundingClientRect().height));
+      await page.waitForTimeout(40);
+    }
+    await page.waitForTimeout(250);
+    const full = await page.locator('.ds-accordion__panel').first().evaluate((el) => el.getBoundingClientRect().height);
+    assert.ok(heights[0] < full && heights.some((h) => h > 0 && h < full), `the panel grows to ${full} px instead of jumping (${heights.join(', ')})`);
+    const dividers = await page.locator('.ds-accordion__item').evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow !== 'none'));
+    assert.deepEqual(dividers, [true, true, false], 'a divider under every item but the last');
+
+    await page.goto(`${base}/iframe.html?id=components-accordion--states&viewMode=story`);
+    const closed = page.getByRole('button', { name: 'Closed' });
+    await closed.waitFor();
+    await settles(() => page.getByRole('button', { name: 'Disabled' }).isDisabled(), true);
+    await closed.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Closed', 'Down skips the disabled item and wraps');
+    await closed.click();
+    await settles(() => page.getByRole('button', { name: 'Open', exact: true }).getAttribute('aria-expanded'), 'true', 'multiple: other items stay open');
+
+    await page.goto(`${base}/iframe.html?id=components-accordion--controlled&viewMode=story`);
+    await page.getByRole('button', { name: 'Next: Invite your team' }).click();
+    await settles(() => page.getByRole('button', { name: 'Invite your team', exact: true }).getAttribute('aria-expanded'), 'true', 'value / onValueChange open the next step');
+    await settles(() => page.getByRole('button', { name: 'Your trial ends in 3 days' }).getAttribute('aria-expanded'), 'false');
+  },
+  'field: a click on the label focuses the Select it names; the Field describes the Input in a Card': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-field--new-project&viewMode=story`);
+    const region = page.getByRole('combobox', { name: 'Region' });
+    await region.waitFor();
+    await page.getByText('Region', { exact: true }).click();
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby') && document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent), 'Region', 'a click on the label focuses the Select it names');
+    await settles(async () => (await page.getByRole('textbox', { name: 'Project name' }).getAttribute('aria-describedby')) !== null, true, 'the description describes the Input');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

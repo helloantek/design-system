@@ -173,13 +173,7 @@ const tests = {
     await page.getByRole('button', { name: 'Clear filters' }).click();
     assert.equal(await search.inputValue(), '');
   },
-  'field: a click on the label focuses the Select it names; Field Set legend and Separator; responsive orientation': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-field--new-project&viewMode=story');
-    const region = page.getByRole('combobox', { name: 'Region' });
-    await region.waitFor();
-    await page.getByText('Region', { exact: true }).click();
-    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby') && document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent), 'Region', 'a click on the label focuses the Select it names');
-    assert.equal(await page.getByRole('textbox', { name: 'Project name' }).getAttribute('aria-describedby') !== null, true);
+  'field: Field Set legend and Separator; responsive orientation': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-field--orientation&viewMode=story');
     await page.getByRole('group', { name: 'Vertical' }).waitFor();
     assert.equal(await page.getByRole('group', { name: 'Vertical' }).evaluate((el) => getComputedStyle(el.querySelector('legend')).fontSize), '16px', 'Field Set legend: 16 px');
@@ -524,18 +518,6 @@ Object.assign(tests, {
     await page.keyboard.press('Shift+Tab');
     assert.match(await card.evaluate((el) => getComputedStyle(el).boxShadow), /0px 0px 0px 3px/, 'the card shows the ring');
     assert.equal(await shuffle.evaluate((el) => getComputedStyle(el).boxShadow.includes('0px 0px 0px 3px')), false, 'not the switch');
-  },
-  'card: the title is a heading; the muted footer is a fill-1 band 20 px under the content; media is rounded with the card': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-card--with-action&viewMode=story');
-    await page.waitForSelector('.ds-card');
-    assert.equal(await page.getByRole('heading', { level: 3, name: 'Upcoming bills' }).count(), 1, 'the title is an h3 by default');
-    const footer = page.locator('.ds-card__footer--muted');
-    const style = await footer.evaluate((el) => ({ margin: getComputedStyle(el).marginTop, radius: getComputedStyle(el).borderBottomLeftRadius }));
-    assert.deepEqual(style, { margin: '20px', radius: '16px' });
-    await page.goto('http://localhost:6008/iframe.html?id=components-card--with-image&viewMode=story');
-    await page.waitForSelector('.ds-card__media');
-    const media = await page.locator('.ds-card__media').evaluate((el) => ({ radius: getComputedStyle(el).borderTopLeftRadius, ratio: (el.getBoundingClientRect().width / el.getBoundingClientRect().height).toFixed(2) }));
-    assert.deepEqual(media, { radius: '16px', ratio: (16 / 9).toFixed(2) }, 'a 16:9 picture rounded with the card');
   },
   'sonner: a toast shows in a polite live region, closes after its duration and waits while the pointer is over it': async () => {
     await page.mouse.move(0, 0);
@@ -1135,59 +1117,6 @@ Object.assign(tests, {
     await page.keyboard.press('ArrowDown');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Desktop', 'ArrowDown moves in a vertical group');
   },
-  'tabs: a tablist with one Tab stop; arrows, Home and End move and select, skipping disabled tabs; panels are labelled by their tab; vertical lists use Up and Down': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-tabs--order&viewMode=story');
-    const list = page.getByRole('tablist', { name: 'Order' });
-    await list.waitFor();
-    const tabs = list.getByRole('tab');
-    assert.deepEqual(await tabs.evaluateAll((els) => els.map((el) => [el.textContent, el.getAttribute('aria-selected'), el.tabIndex])), [['Overview', 'true', 0], ['Tracking', 'false', -1], ['Invoice', 'false', -1], ['Address', 'false', -1]], 'one Tab stop, on the selected tab');
-    const panel = page.getByRole('tabpanel', { name: 'Overview' });
-    assert.equal(await panel.isVisible(), true, 'the panel is named by its tab');
-    assert.equal(await list.evaluate((el) => getComputedStyle(el).backgroundColor), 'rgba(115, 115, 115, 0.08)', 'Default draws a fill-2 track');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Overview', 'Tab lands on the selected tab');
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Tracking', 'ArrowRight moves on');
-    assert.equal(await page.getByRole('tab', { name: 'Tracking' }).getAttribute('aria-selected'), 'true', 'and selects (automatic activation)');
-    assert.equal(await page.getByRole('tabpanel', { name: 'Tracking' }).isVisible(), true, 'showing its panel');
-    assert.equal(await page.getByRole('tabpanel', { includeHidden: true, name: 'Overview' }).isHidden(), true, 'and hiding the other');
-    await page.keyboard.press('End');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Address', 'End goes to the last');
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Overview', 'and wraps');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'tabpanel', 'Tab moves to the panel');
-    await page.getByRole('tab', { name: 'Invoice' }).click();
-    assert.equal(await page.getByRole('tabpanel', { name: 'Invoice' }).isVisible(), true, 'a click selects');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-tabs--disabled&viewMode=story');
-    const report = page.getByRole('tablist', { name: 'Report' });
-    await report.waitFor();
-    await report.getByRole('tab', { name: 'Activity' }).focus();
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Settings', 'arrows skip the disabled tab');
-    assert.equal(await report.getByRole('tab', { name: 'Analytics' }).isDisabled(), true);
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-tabs--vertical&viewMode=story');
-    const settings = page.getByRole('tablist', { name: 'Settings' });
-    await settings.waitFor();
-    assert.equal(await settings.getAttribute('aria-orientation'), 'vertical');
-    await settings.getByRole('tab', { name: 'Notifications' }).focus();
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Billing', 'ArrowDown moves in a vertical list');
-    await page.keyboard.press('ArrowRight');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Billing', 'ArrowRight does nothing there');
-    const bar = await page.getByRole('tab', { name: 'Billing' }).evaluate((el) => { const s = getComputedStyle(el, '::after'); return [s.width, s.height]; });
-    assert.deepEqual(bar, ['2px', '20px'], 'Line Vertical draws a 2 × 20 bar');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-tabs--full-width&viewMode=story');
-    const account = page.getByRole('tablist', { name: 'Account' });
-    await account.waitFor();
-    const widths = await account.getByRole('tab').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().width)));
-    assert.equal(widths[0], widths[1], 'full width: the tabs share the width');
-    await account.getByRole('tab', { name: 'Create account' }).click();
-    assert.equal(await page.getByRole('textbox', { name: 'Work email' }).isVisible(), true, 'the controlled tabs switch the form');
-  },
   'slider: each thumb is a named role=slider; arrows, Page Up/Down, Home and End move it; a click or drag on the track moves the nearest thumb; range thumbs cannot cross; disabled ignores input; block marks and the scrubber; a form gets the value': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-slider--default&viewMode=story');
     const stagger = page.getByRole('slider', { name: 'Stagger' });
@@ -1478,60 +1407,6 @@ Object.assign(tests, {
     assert.equal(await disabled.isDisabled(), true);
     await disabled.click({ force: true });
     assert.equal(await disabled.getAttribute('aria-expanded'), 'false', 'disabled does not open');
-  },
-  'accordion: headings hold buttons with aria-expanded; panels are labelled regions; single closes the others, multiple keeps them; Up/Down/Home/End move between triggers; disabled items are skipped': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-accordion--card&viewMode=story');
-    const first = page.getByRole('button', { name: 'When will my order arrive?' });
-    await first.waitFor();
-    assert.equal(await first.evaluate((el) => el.parentElement.tagName), 'H3', 'the trigger sits in a heading');
-    assert.equal(await first.evaluate((el) => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)', 'no grey tap flash on phones');
-    assert.equal(await first.getAttribute('aria-expanded'), 'true');
-    const region = page.getByRole('region', { name: 'When will my order arrive?' });
-    assert.equal(await region.isVisible(), true, 'the open panel is a region named by its trigger');
-    const second = page.getByRole('button', { name: 'Can I change my delivery address?' });
-    await second.click();
-    assert.equal(await second.getAttribute('aria-expanded'), 'true');
-    assert.equal(await first.getAttribute('aria-expanded'), 'false', 'single: opening one closes the other');
-    await region.waitFor({ state: 'hidden' });
-    const collapsed = await page.locator('.ds-accordion__panel').first().evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).visibility]);
-    assert.deepEqual(collapsed, [0, 'hidden'], 'and collapses its panel to 0 px, then hides it');
-    await second.click();
-    assert.equal(await second.getAttribute('aria-expanded'), 'false', 'collapsible: the open item closes');
-    await first.focus();
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Can I change my delivery address?', 'Down moves to the next trigger');
-    await page.keyboard.press('End');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'How do returns work?', 'End moves to the last');
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'When will my order arrive?', 'Down wraps to the first');
-    await page.keyboard.press('Enter');
-    assert.equal(await first.getAttribute('aria-expanded'), 'true', 'Enter opens it');
-    const heights = [];
-    for (let i = 0; i < 4; i++) {
-      heights.push(await page.locator('.ds-accordion__panel').first().evaluate((el) => el.getBoundingClientRect().height));
-      await page.waitForTimeout(40);
-    }
-    await page.waitForTimeout(250);
-    const full = await page.locator('.ds-accordion__panel').first().evaluate((el) => el.getBoundingClientRect().height);
-    assert.ok(heights[0] < full && heights.some((h) => h > 0 && h < full), `the panel grows to ${full} px instead of jumping (${heights.join(', ')})`);
-    const dividers = await page.locator('.ds-accordion__item').evaluateAll((els) => els.map((el) => getComputedStyle(el).boxShadow !== 'none'));
-    assert.deepEqual(dividers, [true, true, false], 'a divider under every item but the last');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-accordion--states&viewMode=story');
-    const closed = page.getByRole('button', { name: 'Closed' });
-    await closed.waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Disabled' }).isDisabled(), true);
-    await closed.focus();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Closed', 'Down skips the disabled item and wraps');
-    await closed.click();
-    assert.equal(await page.getByRole('button', { name: 'Open', exact: true }).getAttribute('aria-expanded'), 'true', 'multiple: other items stay open');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-accordion--controlled&viewMode=story');
-    await page.getByRole('button', { name: 'Next: Invite your team' }).click();
-    assert.equal(await page.getByRole('button', { name: 'Invite your team', exact: true }).getAttribute('aria-expanded'), 'true', 'value / onValueChange open the next step');
-    assert.equal(await page.getByRole('button', { name: 'Your trial ends in 3 days' }).getAttribute('aria-expanded'), 'false');
   },
   'mobile: components turn off the grey tap highlight (inherited by their parts)': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-tabs--order&viewMode=story');

@@ -101,3 +101,6 @@ export { DsWritingAssistant, DsWritingAssistantComposer, type WritingAssistantLa
 export { DsEmailDraft, DsEmailDraftAgentIcon, DsEmailDraftStatus, type EmailDraftLabels, type EmailDraftOutcome, type EmailDraftTone } from './lib/email-draft/email-draft';
 export { DsRadio, DsRadioGroup } from './lib/radio/radio';
 export { DsTextarea, type TextareaVariant } from './lib/textarea/textarea';
+export { DsAccordion, DsAccordionContent, DsAccordionItem, DsAccordionTrigger, type AccordionVariant } from './lib/accordion/accordion';
+export { DsCard, DsCardAction, DsCardContent, DsCardFooter, DsCardHeader, DsCardIcon, DsCardMedia, DsCardTitle, type CardSize } from './lib/card/card';
+export { DsTabs, DsTabsContent, DsTabsIcon, DsTabsList, DsTabsTrigger, type TabsOrientation, type TabsSize, type TabsVariant } from './lib/tabs/tabs';
