@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { DsAvatar } from '../avatar/avatar';
 import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
@@ -9,6 +9,7 @@ import { DsDropdownMenu, DsDropdownMenuItem, DsDropdownMenuSeparator, DsDropdown
 import { DsEmpty, DsEmptyAction } from '../empty/empty';
 import { remix } from '../fixtures';
 import { DsInput } from '../input/input';
+import { DsSelect } from '../select/select';
 import { DsIcon, DsLeadingIcon } from '../slots/slots';
 import { DsTable, DsTableCell, DsTableHead, DsTableRow, type TableSort } from './table';
 
@@ -16,7 +17,7 @@ const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=2
 
 const meta = {
   title: 'Components/Table',
-  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator, DsEmpty, DsEmptyAction, DsLeadingIcon] })],
+  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator, DsEmpty, DsEmptyAction, DsLeadingIcon, DsSelect] })],
   parameters: {
     layout: 'centered',
     docs: {
@@ -44,8 +45,8 @@ const usage = [
   { name: 'Table', instances: 97, coverage: '61%' },
 ];
 
-const more = (label: string) => `<div dsDropdownMenu align="end">
-  <button dsButton variant="ghost" size="xs" [attr.aria-label]="${label}" dsDropdownMenuTrigger>${remix('more', 'dsIcon')}</button>
+const more = (label: string, outline = false) => `<div dsDropdownMenu align="end">
+  <button dsButton variant="${outline ? 'outline' : 'ghost'}" size="${outline ? 'default' : 'xs'}" [attr.aria-label]="${label}" dsDropdownMenuTrigger>${remix('more', 'dsIcon')}</button>
   <div dsDropdownMenuItem>Edit</div><div dsDropdownMenuItem>Duplicate</div><div dsDropdownMenuSeparator></div><div dsDropdownMenuItem type="destructive">Delete</div>
 </div>`;
 

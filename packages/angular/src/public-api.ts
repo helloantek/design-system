@@ -153,3 +153,4 @@ export {
   DsBreadcrumbSeparator,
   type BreadcrumbSeparatorType,
 } from './lib/breadcrumb/breadcrumb';
+export { DsPagination, type PaginationLabels } from './lib/pagination/pagination';
