@@ -1446,7 +1446,7 @@ export const sharedTests = {
     await more.click();
     await page.getByRole('menuitem', { name: 'Themes' }).waitFor();
     await page.keyboard.press('Escape');
-    assert.equal(await page.getByRole('menu').isVisible(), false, 'Escape closes the menu');
+    await settles(() => page.getByRole('menu').isVisible(), false, 'Escape closes the menu');
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Show more pages', 'and returns focus to the ellipsis');
 
     await page.goto(`${base}/iframe.html?id=components-breadcrumb--dropdown&viewMode=story`);

@@ -103,8 +103,9 @@
     width: 100%;
   }
 
-  /* A field (e.g. a search in "No results") takes the full width. */
-  .ds-empty__content > .ds-field {
+  /* A field (e.g. a search in "No results") takes the full width, also inside an adapter's element without a box
+     (Angular's <ds-input>, display: contents). */
+  .ds-empty__content .ds-field {
     align-self: stretch;
   }
 
