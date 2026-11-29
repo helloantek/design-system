@@ -36,9 +36,10 @@ const angularStories = storiesOf(angularDir);
 //   checked attributes, which React and Angular set differently;
 // - generated ids (React's useId, the adapter's own) become #1, #2… in order of appearance, in `id` and in every
 //   attribute that refers to one, so a label, a description or aria-controls still has to point at the same element.
+//   A radio group's `name` is one too (React's comes from useId): the radios have to share it, whatever it is.
 const canonical = () => {
   const skip = (name) => name === 'ng-version' || /^ds[a-z]*$/i.test(name) || name.startsWith('_ng');
-  const refs = new Set(['id', 'for', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'list', 'form', 'headers']);
+  const refs = new Set(['id', 'name', 'for', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'list', 'form', 'headers']);
   const ids = new Map();
   const id = (value) => value.split(/\s+/).filter(Boolean).map((v) => (ids.has(v) ? ids.get(v) : (ids.set(v, `#${ids.size + 1}`), ids.get(v)))).join(' ');
   const tidy = (html) => html.replace(/\s+/g, ' ').replace(/ ?(<[^>]+>) ?/g, '$1').trim();
@@ -146,6 +147,38 @@ const angularTests = {
     await page.keyboard.type('e');
     await page.keyboard.press('Enter');
     await settles(() => value('ngmodel'), { email: 'alan@turing.dev', role: 'engineer', newsletter: false });
+  },
+  'angular forms: [formField], formControlName and ngModel bind Textarea and Radio Group both ways, in a Field; required shows once touched; disabled follows': async () => {
+    await page.goto(`${ANGULAR}/iframe.html?id=components-field--forms-angular&viewMode=story`);
+    const value = (form) => page.locator(`[data-form="${form}"] output`).textContent().then((t) => JSON.parse(t));
+    const signalBio = page.getByRole('textbox', { name: 'Bio (signal)' });
+    await signalBio.waitFor();
+    await settles(() => signalBio.inputValue(), 'Writes the first program.', 'the model fills the textarea (inside a Field)');
+    assert.equal(await page.getByRole('radio', { name: 'Pro (signal)' }).isChecked(), true, 'the model checks the radio');
+    await signalBio.fill('');
+    assert.equal(await signalBio.getAttribute('aria-invalid'), null, 'while typing, the required error waits');
+    await page.keyboard.press('Tab');
+    await settles(() => signalBio.getAttribute('aria-invalid'), 'true', 'leaving it empty (touched) flags it');
+    await signalBio.fill('Writes notes on the engine.');
+    await page.getByText('Team (signal)').click();
+    await settles(() => value('signal'), { bio: 'Writes notes on the engine.', plan: 'Team' }, 'typing and picking update the model');
+    const reactiveBio = page.getByRole('textbox', { name: 'Bio (reactive)' });
+    await settles(() => reactiveBio.inputValue(), 'Invents the compiler.');
+    assert.equal(await page.locator('[data-form="reactive"] input[type=radio]:checked').count(), 0, 'a null value checks no radio');
+    await reactiveBio.fill('Invents COBOL.');
+    await page.getByRole('radio', { name: 'Free (reactive)' }).focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => value('reactive'), { bio: 'Invents COBOL.', plan: 'Pro' }, 'the arrow keys move the choice');
+    await page.getByRole('button', { name: 'Disable the reactive form' }).click();
+    await settles(() => reactiveBio.isDisabled(), true, 'disabling the form disables the textarea');
+    await settles(() => page.getByRole('radio', { name: 'Team (reactive)' }).isDisabled(), true, 'and the radios (the fieldset)');
+    const plainBio = page.getByRole('textbox', { name: 'Bio (ngModel)' });
+    await settles(() => plainBio.inputValue(), 'Breaks the Enigma.', 'ngModel fills the textarea');
+    await settles(() => page.getByRole('radio', { name: 'Team (ngModel)' }).isChecked(), true, 'and checks the radio');
+    await plainBio.fill('Breaks codes.');
+    await page.getByText('Free (ngModel)').click();
+    await settles(() => value('ngmodel'), { bio: 'Breaks codes.', plan: 'Free' });
   },
 };
 for (const [name, run] of Object.entries(angularTests)) {

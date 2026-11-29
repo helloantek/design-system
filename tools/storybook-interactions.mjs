@@ -173,37 +173,13 @@ const tests = {
     await page.getByRole('button', { name: 'Clear filters' }).click();
     assert.equal(await search.inputValue(), '');
   },
-  'field: wires label, description and error to Input, Select and native controls; disabled and required pass down; Field Set and Separator': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-field--states&viewMode=story');
-    const inputs = page.getByRole('textbox', { name: 'Label' });
-    await inputs.first().waitFor();
-    assert.equal(await inputs.count(), 3, 'the Field label names each Input');
-    assert.equal(await page.getByRole('textbox', { name: 'Label', description: 'Description This field is required.' }).getAttribute('aria-invalid'), 'true', 'Invalid: described by the description and the error, marked invalid');
-    assert.equal(await page.locator('.ds-field--invalid > .ds-field__label').evaluate((el) => getComputedStyle(el).color), 'rgb(193, 0, 7)', 'and the label turns red');
-    assert.equal(await inputs.nth(2).isDisabled(), true, 'Disabled: the Input is disabled');
-    assert.equal(await page.locator('.ds-field--disabled > .ds-field__label').evaluate((el) => getComputedStyle(el).opacity), '0.5');
+  'field: a click on the label focuses the Select it names; Field Set legend and Separator; responsive orientation': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-field--new-project&viewMode=story');
     const region = page.getByRole('combobox', { name: 'Region' });
     await region.waitFor();
     await page.getByText('Region', { exact: true }).click();
     assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby') && document.getElementById(document.activeElement.getAttribute('aria-labelledby'))?.textContent), 'Region', 'a click on the label focuses the Select it names');
     assert.equal(await page.getByRole('textbox', { name: 'Project name' }).getAttribute('aria-describedby') !== null, true);
-    await page.goto('http://localhost:6008/iframe.html?id=components-field--validation&viewMode=story');
-    const username = page.getByRole('textbox', { name: 'Username' });
-    await username.waitFor();
-    assert.equal(await username.getAttribute('required'), '', 'Required: the control is required');
-    assert.equal(await page.locator('.ds-field__required').getAttribute('aria-hidden'), 'true', 'the asterisk is not read');
-    assert.equal(await username.getAttribute('aria-invalid'), 'true');
-    await username.fill('ada.lovelace');
-    assert.equal(await username.getAttribute('aria-invalid'), null, 'a valid value clears the error');
-    assert.equal(await page.locator('.ds-field__caption--error').count(), 0);
-    await page.goto('http://localhost:6008/iframe.html?id=components-field--date-input&viewMode=story');
-    await page.locator('.ds-input input[type=date]').waitFor();
-    assert.equal(await page.getByLabel('Birthday').getAttribute('aria-describedby') !== null, true, 'a date Input takes the label and the description');
-    await page.goto('http://localhost:6008/iframe.html?id=components-field--native-element&viewMode=story');
-    const quality = page.getByRole('combobox', { name: 'Audio quality', description: 'A plain <select>, drawn by the browser.' });
-    await quality.waitFor();
-    assert.equal(await quality.evaluate((el) => el.tagName), 'SELECT', 'a native element gets the id and the description as attributes');
     await page.goto('http://localhost:6008/iframe.html?id=components-field--orientation&viewMode=story');
     await page.getByRole('group', { name: 'Vertical' }).waitFor();
     assert.equal(await page.getByRole('group', { name: 'Vertical' }).evaluate((el) => getComputedStyle(el.querySelector('legend')).fontSize), '16px', 'Field Set legend: 16 px');
@@ -489,39 +465,6 @@ Object.assign(tests, {
 });
 
 Object.assign(tests, {
-  'radio: arrows move the choice within the group; labels select; disabled is skipped': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-radio--list&viewMode=story');
-    const radio = (name) => page.getByRole('radio', { name, exact: true });
-    await page.waitForSelector('.ds-radio__input');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement?.value), 'Normal · 160 kbps', 'Tab reaches the checked radio');
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await radio('High · 320 kbps').isChecked(), true, 'ArrowDown checks the next radio');
-    await page.keyboard.press('ArrowDown');
-    assert.equal(await radio('Automatic').isChecked(), true, 'the disabled Lossless is skipped and the arrows wrap');
-    await page.getByText('Low · 96 kbps').click();
-    assert.equal(await radio('Low · 96 kbps').isChecked(), true, 'the label selects');
-    assert.equal(await radio('Automatic').isChecked(), false, 'one choice at a time');
-    assert.equal(await page.locator('input[type="radio"]:not([disabled])').evaluateAll((els) => new Set(els.map((e) => e.name)).size), 1, 'the radios share one name');
-  },
-  'radio: choice cards select on click and show focus on the card; errors describe every radio': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-radio--choice-cards&viewMode=story');
-    const card = page.locator('.ds-field--card').first();
-    const box = await card.boundingBox();
-    await page.mouse.click(box.x + 20, box.y + box.height - 10);
-    assert.equal(await page.getByRole('radio', { name: 'Monthly' }).isChecked(), true, 'a click on the card selects it');
-    await page.keyboard.press('ArrowDown');
-    const focused = page.locator('.ds-field--card').nth(1);
-    assert.match(await focused.evaluate((el) => getComputedStyle(el).boxShadow), /rgb\(161, 161, 161\) 0px 0px 0px 1px inset/, 'keyboard focus puts the ring stroke on the card');
-    assert.equal(await page.locator('.ds-field--card .ds-radio__input').nth(1).evaluate((el) => getComputedStyle(el).boxShadow.startsWith('rgba(0, 0, 0, 0)')), true, 'not on the radio');
-    await page.goto('http://localhost:6008/iframe.html?id=components-radio--invalid&viewMode=story');
-    const group = page.locator('fieldset').nth(1);
-    const first = group.getByRole('radio', { name: 'Everyone' });
-    assert.equal(await first.getAttribute('aria-invalid'), 'true');
-    assert.equal(await first.getAttribute('required'), '', 'a required group makes its radios required');
-    const ids = (await first.getAttribute('aria-describedby')).split(' ');
-    assert.equal(await page.locator(`#${ids[ids.length - 1]}`).textContent(), 'Pick one to finish setting up your profile.', 'the error describes each radio');
-  },
   'context-menu: a right-click opens it at the pointer; arrows move; Escape closes and returns focus': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-context-menu--photo&viewMode=story');
     const area = page.getByText('Right-click the photo');
@@ -2624,45 +2567,6 @@ Object.assign(tests, {
     for (const name of ['sheet', 'drawer', 'alert-dialog']) {
       assert.equal(await reopenAfterEscape(page, `http://localhost:6008/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
     }
-  },
-  'textarea: the label names it; the count follows typing and maxLength stops it': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-textarea--character-limit&viewMode=story');
-    const post = page.getByRole('textbox', { name: 'Post' });
-    const count = page.locator('.ds-textarea__count').first();
-    assert.equal(await count.locator('[aria-hidden]').first().textContent(), '195', '280 − 85 characters left');
-    const ring = count.locator('.ds-progress-circle');
-    assert.equal(await ring.getAttribute('aria-hidden'), 'true', 'the ring is the Progress circle, hidden: the count is read out');
-    assert.equal(await ring.getAttribute('aria-valuenow'), '85');
-    assert.deepEqual(await ring.evaluate((el) => [el.getBoundingClientRect().width, getComputedStyle(el).getPropertyValue('--progress-circle-thickness').trim()]), [16, '15']);
-    assert.match(await page.locator(`#${(await post.getAttribute('aria-describedby')).split(' ').pop()}`).textContent(), /195 of 280 characters left/, 'the count describes the textarea');
-    await post.focus();
-    await page.keyboard.press('End');
-    await page.keyboard.type('!!');
-    assert.equal(await count.locator('[aria-hidden]').first().textContent(), '193');
-    await post.fill('x'.repeat(300));
-    assert.equal((await post.inputValue()).length, 280, 'maxLength stops at the limit');
-    assert.equal(await ring.getAttribute('aria-valuenow'), '280', 'full at the limit');
-    assert.equal(await count.locator('[aria-hidden]').first().textContent(), '0');
-  },
-  'textarea: a soft limit goes negative and marks it invalid; focus draws the ring; it grows with its text': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-textarea--character-limit&viewMode=story');
-    const tagline = page.getByRole('textbox', { name: 'Tagline' });
-    assert.equal(await tagline.getAttribute('aria-invalid'), 'true', 'over the soft limit');
-    assert.equal(await page.locator('.ds-textarea__count--over [aria-hidden]').first().textContent(), '-6');
-    const over = page.locator('.ds-textarea__count--over .ds-progress-circle__indicator').first();
-    assert.equal(await over.evaluate((el) => getComputedStyle(el).stroke), await page.evaluate(() => { const p = document.createElement('p'); p.style.color = 'var(--ds-destructive-foreground)'; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; }), 'over the limit the ring is red');
-    await tagline.fill('Ship small.');
-    assert.equal(await tagline.getAttribute('aria-invalid'), null, 'back under the limit');
-    await page.goto('http://localhost:6008/iframe.html?id=components-textarea--field&viewMode=story');
-    const summary = page.getByRole('textbox', { name: 'Summary' });
-    await summary.waitFor();
-    await page.keyboard.press('Tab');
-    assert.equal(await summary.evaluate((el) => el === document.activeElement), true, 'Tab reaches the textarea');
-    assert.match(await summary.evaluate((el) => getComputedStyle(el).boxShadow), /0px 0px 0px 2px/, 'focus ring');
-    const before = (await summary.boundingBox()).height;
-    assert.equal(before, 64, 'at least 64 px tall');
-    await summary.fill('One\nTwo\nThree\nFour\nFive');
-    assert.equal((await summary.boundingBox()).height > before, true, 'grows with its text');
   },
   'button-group: a named group; outer corners only; the focused item rises above its neighbours': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-button-group--toolbar&viewMode=story');

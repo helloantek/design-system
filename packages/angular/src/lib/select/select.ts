@@ -4,6 +4,7 @@ import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { firstEnabled, lastEnabled, moveEnabled, pageEnabled, revealInList, Typeahead } from '@helloantek/ds-core';
 import { DsBadge } from '../badge/badge';
+import { DS_FIELD } from '../field/field-context';
 import { DsLeadingIcon, DsTrailingIcon } from '../slots/slots';
 import { uniqueId } from '../internal/ids';
 import { popupPlacement } from '../internal/placement';
@@ -131,13 +132,13 @@ type Row =
           aria-haspopup="listbox"
           [attr.aria-expanded]="open()"
           [attr.aria-controls]="menuId()"
-          [attr.aria-labelledby]="label() !== undefined ? labelId() : ariaLabel() === undefined ? (ariaLabelledby() ?? null) : null"
+          [attr.aria-labelledby]="label() !== undefined ? labelId() : ariaLabel() === undefined ? (field?.labelId() ?? ariaLabelledby() ?? null) : null"
           [attr.aria-label]="label() === undefined ? (ariaLabel() ?? null) : null"
           [attr.aria-describedby]="describedBy()"
           [attr.aria-activedescendant]="open() && highlighted() >= 0 ? optionId(highlighted()) : null"
           [attr.aria-invalid]="isInvalid() || null"
           [attr.aria-disabled]="isDisabled() || null"
-          [attr.aria-required]="required() || null"
+          [attr.aria-required]="isRequired() || null"
           (click)="clicked($event)"
           (keydown)="keydown($event)"
           (blur)="blurred()"
@@ -386,7 +387,9 @@ export class DsSelect implements FormValueControl<string | string[] | null>, Con
   protected readonly status = signal('');
   private readonly fit = signal(Infinity);
 
-  protected readonly selectId = computed(() => this.id() ?? this.autoId);
+  // Inside a Field (div[dsField]): its ids, its description and its state, as React's useField().
+  protected readonly field = inject(DS_FIELD, { optional: true });
+  protected readonly selectId = computed(() => this.id() ?? this.field?.id() ?? this.autoId);
   protected readonly labelId = computed(() => `${this.selectId()}-label`);
   protected readonly menuId = computed(() => `${this.selectId()}-menu`);
   protected readonly captionId = computed(() => `${this.selectId()}-caption`);
@@ -400,10 +403,11 @@ export class DsSelect implements FormValueControl<string | string[] | null>, Con
   private readonly selectedIndex = computed(() => this.flat().findIndex((o) => this.values().includes(o.value)));
   protected readonly selectedLabels = computed(() => this.selected().map((o) => o.label).join(', '));
   protected readonly hasError = computed(() => !!this.error());
-  protected readonly isInvalid = computed(() => this.hasError() || (this.invalid() && this.touched()));
-  readonly isDisabled = computed(() => this.disabled() || this.formDisabled());
+  protected readonly isInvalid = computed(() => this.hasError() || (this.invalid() && this.touched()) || (this.field?.invalid() ?? false));
+  readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || (this.field?.disabled() ?? false));
+  protected readonly isRequired = computed(() => this.required() || (this.field?.required() ?? false));
   protected readonly help = computed(() => (this.hasError() ? this.error() : this.caption()));
-  protected readonly describedBy = computed(() => [this.help() !== undefined ? this.captionId() : null, this.ariaDescribedby()].filter(Boolean).join(' ') || null);
+  protected readonly describedBy = computed(() => [this.help() !== undefined ? this.captionId() : null, this.field?.describedBy(), this.ariaDescribedby()].filter(Boolean).join(' ') || null);
   protected readonly counting = computed(() => this.tags() && this.tagsOverflow() === 'count');
   protected readonly shown = computed(() => (this.counting() ? this.selected().slice(0, this.fit()) : this.selected()));
   protected readonly hiddenOptions = computed(() => (this.counting() ? this.selected().slice(this.fit()) : []));
