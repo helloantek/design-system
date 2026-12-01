@@ -67,7 +67,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
     }
 
     <ng-template #slider>
-      <div [attr.id]="header() ? null : (id() ?? null)" [class]="sliderClasses()" [style]="boxStyle()">
+      <div [attr.id]="header() ? null : (id() ?? null)" [class]="sliderClasses()" [attr.style]="boxStyle()">
         <div
           #track
           class="ds-slider__track"
@@ -182,6 +182,7 @@ export class DsSlider implements ControlValueAccessor {
   protected readonly sliderClasses = computed(() =>
     cx('ds-slider', this.vertical() && 'ds-slider--vertical', this.variant() !== 'default' && `ds-slider--${this.variant()}`, this.isDisabled() && 'ds-slider--disabled'),
   );
+  // Written whole, as React writes it: own styles first, then the range's ends (Angular's [style] would sort them).
   protected readonly boxStyle = computed(() => {
     const values = this.values();
     const vars = `--slider-start: ${this.range() ? this.fraction(values[0]) : 0}; --slider-end: ${this.fraction(values[values.length - 1])};`;

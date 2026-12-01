@@ -1833,6 +1833,141 @@ export const sharedTests = {
     await page.getByRole('button', { name: /Mira Bloom/ }).waitFor();
     await settles(() => page.getByRole('combobox', { name: 'People' }).isVisible(), false, 'picking a person closes the popover');
   },
+  'slider: each thumb is a named role=slider; arrows, Page Up/Down, Home and End move it; a click or drag on the track moves the nearest thumb; range thumbs cannot cross; disabled ignores input; block marks and the scrubber; a form gets the value': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-slider--default&viewMode=story`);
+    const stagger = page.getByRole('slider', { name: 'Stagger' });
+    await stagger.waitFor();
+    await settles(() => stagger.evaluate((el) => [el.getAttribute('aria-valuenow'), el.getAttribute('aria-valuemin'), el.getAttribute('aria-valuemax'), el.getAttribute('aria-valuetext'), el.getAttribute('aria-orientation')]), ['80', '0', '160', '80 ms', 'horizontal']);
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('role')), 'slider', 'Tab reaches the thumb');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => stagger.getAttribute('aria-valuenow'), '85', 'ArrowRight adds a step (5)');
+    await page.keyboard.press('PageDown');
+    await settles(() => stagger.getAttribute('aria-valuenow'), '35', 'Page Down takes ten steps');
+    await page.keyboard.press('End');
+    await settles(() => stagger.getAttribute('aria-valuenow'), '160', 'End goes to max');
+    await page.getByText('160 ms', { exact: true }).waitFor();
+    await page.keyboard.press('Home');
+    await settles(() => stagger.getAttribute('aria-valuenow'), '0', 'Home goes to min');
+    await settles(() => stagger.evaluate((el) => getComputedStyle(el).boxShadow.includes('4px')), true, 'a focused thumb draws the 4 px ring');
+    const track = page.locator('.ds-slider__track').first();
+    const box = await track.boundingBox();
+    await page.mouse.click(box.x + 8 + (box.width - 16) * 0.75, box.y + box.height / 2);
+    await settles(() => stagger.getAttribute('aria-valuenow'), '120', 'a click on the track moves the thumb there');
+    await page.mouse.move(box.x + 8 + (box.width - 16) * 0.75, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 8 + (box.width - 16) * 0.25, box.y + box.height / 2, { steps: 5 });
+    await settles(() => stagger.getAttribute('data-dragging'), '', 'the dragged thumb is marked');
+    await page.mouse.up();
+    await settles(() => stagger.getAttribute('aria-valuenow'), '40', 'a drag moves it');
+
+    await page.goto(`${base}/iframe.html?id=components-slider--range&viewMode=story`);
+    const low = page.getByRole('slider', { name: 'Shortest delay' });
+    const high = page.getByRole('slider', { name: 'Longest delay' });
+    await low.waitFor();
+    await settles(() => low.getAttribute('aria-valuetext'), '40 ms');
+    await settles(() => low.getAttribute('aria-valuemax'), '120', 'the low thumb stops at the high one');
+    await high.focus();
+    await page.keyboard.press('Home');
+    await settles(() => high.getAttribute('aria-valuenow'), '40', 'the high thumb cannot pass the low one');
+    await page.keyboard.press('End');
+    const rbox = await page.locator('.ds-slider__track').first().boundingBox();
+    await page.mouse.click(rbox.x + rbox.width - 10, rbox.y + rbox.height / 2);
+    await settles(() => high.getAttribute('aria-valuenow'), '160', 'a click moves the nearer thumb');
+    await page.mouse.click(rbox.x + 10, rbox.y + rbox.height / 2);
+    await settles(() => low.getAttribute('aria-valuenow'), '0');
+
+    await page.goto(`${base}/iframe.html?id=components-slider--vertical&viewMode=story`);
+    const bass = page.getByRole('slider', { name: 'Bass' });
+    await bass.waitFor();
+    await settles(() => bass.getAttribute('aria-orientation'), 'vertical');
+    await bass.focus();
+    await page.keyboard.press('ArrowUp');
+    await settles(() => bass.getAttribute('aria-valuenow'), '46', 'ArrowUp raises a vertical slider');
+
+    await page.goto(`${base}/iframe.html?id=components-slider--disabled&viewMode=story`);
+    const locked = page.getByRole('slider', { name: 'Locked volume' });
+    await locked.waitFor();
+    await settles(() => locked.getAttribute('aria-disabled'), 'true');
+    await settles(() => locked.getAttribute('tabindex'), null, 'a disabled thumb is not a Tab stop');
+    const dbox = await page.locator('.ds-slider__track').first().boundingBox();
+    await page.mouse.click(dbox.x + 10, dbox.y + dbox.height / 2);
+    await settles(() => locked.getAttribute('aria-valuenow'), '50', 'clicks do nothing');
+
+    await page.goto(`${base}/iframe.html?id=components-slider--scrubber&viewMode=story`);
+    const brightness = page.getByRole('slider', { name: 'Brightness' });
+    await brightness.waitFor();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('ArrowRight');
+    await page.getByText('51%', { exact: true }).waitFor();
+    // The ring fades in over 200 ms.
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.ds-slider--scrubber .ds-slider__track')).boxShadow.includes(' 3px'), null, { timeout: 2000 });
+
+    await page.goto(`${base}/iframe.html?id=components-slider--effort-slider&viewMode=story`);
+    const effort = page.getByRole('slider', { name: 'Effort' });
+    await effort.waitFor();
+    await settles(() => page.locator('.ds-slider__mark').count(), 6, 'block marks: a dot per step');
+    await settles(() => page.locator('.ds-slider__mark--emphasis').count(), 1, 'the recommended step is a bar');
+    await settles(() => effort.evaluate((el) => [el.offsetWidth, el.offsetHeight]), [20, 24], 'block thumbs are 20 × 24');
+    await effort.focus();
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => effort.getAttribute('aria-valuetext'), 'Medium (recommended)');
+
+    await page.goto(`${base}/iframe.html?id=components-slider--in-a-form&viewMode=story`);
+    await page.getByRole('slider', { name: 'Minimum budget' }).waitFor();
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await page.getByText('budget=200&budget=800', { exact: true }).waitFor();
+  },
+  'calendar: a named grid with one Tab stop; arrows, Home/End and Page Up/Down move focus across months; Enter picks; a range takes two clicks; disabled days cannot be picked; dropdowns change the month': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-calendar--single&viewMode=story`);
+    const grid = page.getByRole('grid', { name: 'March 2026' });
+    await grid.waitFor();
+    await settles(() => grid.locator('button[tabindex="0"]').count(), 1, 'one Tab stop');
+    await settles(() => grid.locator('button[tabindex="0"]').textContent(), '27', 'on the selected day');
+    const selected = page.getByRole('button', { name: 'Friday, March 27, 2026' });
+    await settles(() => selected.getAttribute('aria-pressed'), 'true');
+    await settles(() => page.getByRole('button', { name: 'Tuesday, March 17, 2026' }).getAttribute('aria-current'), 'date', 'today is marked');
+    await page.getByRole('button', { name: 'Next month' }).focus();
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Friday, March 27, 2026', 'Tab enters the grid on the selected day');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Saturday, April 4, 2026', 'arrows cross into the next month');
+    await page.getByRole('grid', { name: 'April 2026' }).waitFor();
+    await page.keyboard.press('Home');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Sunday, March 29, 2026', 'Home goes to the start of the week');
+    await page.keyboard.press('PageDown');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Wednesday, April 29, 2026', 'Page Down moves a month');
+    await page.keyboard.press('Shift+PageUp');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Tuesday, April 29, 2025', 'Shift+Page Up moves a year');
+    await page.keyboard.press('Enter');
+    await page.getByText('Selected: Apr 29, 2025').waitFor();
+    await settles(() => page.getByRole('button', { name: 'Tuesday, April 29, 2025' }).getAttribute('aria-pressed'), 'true', 'Enter picks the day');
+
+    await page.goto(`${base}/iframe.html?id=components-calendar--range&viewMode=story`);
+    await page.getByRole('grid', { name: 'March 2026' }).waitFor();
+    await settles(() => page.getByRole('grid').count(), 2, 'two months');
+    await page.getByRole('button', { name: 'Monday, March 2, 2026' }).click();
+    await page.getByText('Mar 2, 2026 – …').waitFor();
+    await page.getByRole('button', { name: 'Friday, March 6, 2026' }).click();
+    await page.getByText('Mar 2, 2026 – Mar 6, 2026').waitFor();
+    const band = await page.getByRole('grid', { name: 'March 2026' }).locator('.ds-calendar__cell--range-middle:not(:has([data-outside]))').count();
+    assert.equal(band, 3, 'the days between are the range');
+    await page.getByRole('button', { name: 'Previous month' }).click();
+    await page.getByRole('grid', { name: 'February 2026' }).waitFor();
+
+    await page.goto(`${base}/iframe.html?id=components-calendar--disabled-days&viewMode=story`);
+    await page.getByRole('grid', { name: 'March 2026' }).waitFor();
+    await settles(() => page.getByRole('button', { name: 'Monday, March 16, 2026' }).isDisabled(), true, 'days before min are disabled');
+    await settles(() => page.getByRole('button', { name: 'Saturday, March 21, 2026' }).isDisabled(), true, 'and weekends');
+    await settles(() => page.getByRole('button', { name: 'Previous month' }).isDisabled(), true, 'no going back before min');
+
+    await page.goto(`${base}/iframe.html?id=components-calendar--month-and-year-selector&viewMode=story`);
+    await page.getByRole('combobox', { name: 'Month' }).waitFor();
+    await page.getByRole('combobox', { name: 'Month' }).selectOption('6');
+    await page.getByRole('combobox', { name: 'Year' }).selectOption('2028');
+    await page.getByRole('grid', { name: 'July 2028' }).waitFor();
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });
