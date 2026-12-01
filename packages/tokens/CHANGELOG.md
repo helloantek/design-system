@@ -1,5 +1,7 @@
 # @helloantek/ds-tokens
 
+## 2.59.0
+
 ## 2.58.1
 
 ### Patch Changes

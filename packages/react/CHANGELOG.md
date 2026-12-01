@@ -1,5 +1,12 @@
 # @helloantek/ds-react
 
+## 2.59.0
+
+### Patch Changes
+
+- Updated dependencies [05e0e03]
+  - @helloantek/ds-core@2.59.0
+
 ## 2.58.1
 
 ### Patch Changes

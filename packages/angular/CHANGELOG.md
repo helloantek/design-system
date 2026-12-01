@@ -1,5 +1,20 @@
 # @helloantek/ds-angular
 
+## 2.59.0
+
+### Minor Changes
+
+- bd9fbd8: Angular Empty (`<div dsEmpty>` with `dsEmptyIcon`, `dsEmptyMedia`, `dsEmptyAction` and `dsEmptySlot`) and Breadcrumb (`<nav dsBreadcrumb>`, `<li dsBreadcrumbItem>` for link, current and dropdown items, `<li dsBreadcrumbEllipsis>`, `<li dsBreadcrumbSeparator>`), with the same markup as ds-react. Table gains the Empty state story and Sidebar's stories use the Breadcrumb.
+- 13b02d5: Field, Textarea and Radio for Angular, with the React components' markup and behaviour. `<div dsField>` (label, description, error, Required, Helper, a `dsFieldAddon`, orientation, control, disabled) wires its control: `<ds-input>`, `<ds-select>` and `<ds-textarea>` take its id, description and state through the `DS_FIELD` token (React's `useField()`), and a native `<input>`, `<select>` or `<textarea>` marked `dsFieldControl` gets them as attributes; with it come `<ds-field-label>`, `<div dsFieldGroup>`, `<fieldset dsFieldSet>` and `<div dsFieldSeparator>`. `<ds-textarea>` grows with its text and has the character count with its Progress circle (`showCount` with `maxlength` or a soft `limit`). `<ds-radio>` draws the horizontal Field or a Choice Card (`card`); `<fieldset dsRadioGroup>` shares a name, its value and Invalid with its radios (`columns` for a grid). Textarea and the radio group take Signal Forms, Reactive Forms and `ngModel`.
+- 05e0e03: Angular Pagination (`<nav dsPagination [(page)]>` with `getHref`, `siblingCount`, `boundaryCount`, `iconsOnly`, `showFirstLast`, `align` and `labels`), with the same markup as ds-react. `paginationRange` moves to ds-core (ds-react still exports it). `<ds-select>` takes `triggerStyle`, the field box's inline style (React's `style`). Table gains the "Toolbar and pagination" story in Angular.
+- e05945f: Dropdown Menu, Table and Sidebar for Angular, with the React components' markup and behaviour. `<div dsDropdownMenu [(open)]>` with a `dsDropdownMenuTrigger` and items (`dsDropdownMenuItem` item or destructive, `dsDropdownMenuCheckboxItem`, `dsDropdownMenuRadioGroup` / `dsDropdownMenuRadioItem`, `dsDropdownMenuSub`, `dsDropdownMenuUserProfile`, `dsDropdownMenuIconItem` in a `dsDropdownMenuRow`), `dsDropdownMenuLabel`, `dsDropdownMenuGroup` and `dsDropdownMenuSeparator`, or `<div dsDropdownMenuContent>` on its own: the WAI-ARIA menu button keys, type-ahead, hover highlight and submenus. `<ds-table>` (variant, caption) with `tr[dsTableRow]` (selected), `th[dsTableHead]` (align, fit, `sort` with `(sortClick)`) and `td[dsTableCell]` (align, fit, wrap). `<div dsSidebarLayout [(collapsed)]>` with `<aside dsSidebar>` (default or floating), header, content and footer, `<div dsSidebarGroup>` (label, collapsible, an action), `<li dsSidebarMenuItem>` (link or button, active, sizes, badge, icons, an action, sub items), `<button dsSidebarTrigger>` and `dsSidebarInset`; narrow screens start with the rail.
+- bde6afd: Tabs, Accordion and Card for Angular, with the React components' markup and behaviour. `<div dsTabs [(value)]>` (variant, size, orientation) with `<div dsTabsList>` (one Tab stop; arrows, Home and End move and select, skipping disabled tabs; `fullWidth`), `<button dsTabsTrigger>` (an icon marked `dsTabsIcon`, `count`, `eyebrow`, `description`) and `<div dsTabsContent>` panels. `<div dsAccordion [(value)]>` (`type` single or multiple, `collapsible`, variant card, flush or separated, `headingLevel`) with `<div dsAccordionItem>` (`disabled`, `divider`), `<ds-accordion-trigger>` and `<ds-accordion-content>`; Up, Down, Home and End move between the triggers. `dsCard` (size) with `<div dsCardMedia>` (ratio), `<div dsCardHeader>` (title, titleAs, description; `dsCardIcon`, `dsCardAction`, `dsCardTitle`), `<div dsCardContent>` and `<div dsCardFooter>` (justify, muted).
+
+### Patch Changes
+
+- Updated dependencies [05e0e03]
+  - @helloantek/ds-core@2.59.0
+
 ## 2.58.1
 
 ### Patch Changes
