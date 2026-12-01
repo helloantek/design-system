@@ -225,9 +225,9 @@ export const Demos: StoryObj = {
 };
 
 // The drawer's markup drawn in the page, not fixed to an edge, for comparing the Directions.
-const still = (direction: DrawerDirection, style: string) => {
+const still = (direction: DrawerDirection, bindings: string) => {
   const handle = direction === 'side' ? '' : '<div class="ds-drawer__handle" aria-hidden="true"><span class="ds-drawer__bar"></span></div>';
-  return `<div class="ds-drawer ds-drawer--${direction}" role="dialog" aria-label="Direction ${direction}" style="display: flex; position: static; animation: none; ${style}">
+  return `<div class="ds-drawer ds-drawer--${direction}" role="dialog" aria-label="Direction ${direction}" style="display: flex; position: static;" [style.animation]="'none'" ${bindings}>
   ${direction === 'down' ? handle : ''}
   <div class="ds-drawer__header">
     <div class="ds-drawer__heading">
@@ -251,10 +251,10 @@ export const Directions: StoryObj = {
   render: () => ({
     template: `<div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
       <div style="display: grid; gap: 24px;">
-        ${still('down', 'width: min(664px, 100%);')}
-        ${still('up', 'width: min(664px, 100%);')}
+        ${still('down', `[style.width]="'min(664px, 100%)'"`)}
+        ${still('up', `[style.width]="'min(664px, 100%)'"`)}
       </div>
-      ${still('side', 'height: 480px;')}
+      ${still('side', `[style.height]="'480px'"`)}
     </div>`,
   }),
 };
@@ -264,8 +264,8 @@ export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => ({
     template: `<div style="display: grid; grid-template-columns: repeat(2, 1fr);">
-      <div data-ds-brand="theme-1" data-ds-scheme="light" style="background: var(--ds-background); padding: 24px;">${still('down', 'width: 100%; max-width: 100%;')}</div>
-      <div data-ds-brand="theme-1" data-ds-scheme="dark" style="background: var(--ds-background); padding: 24px;">${still('down', 'width: 100%; max-width: 100%;')}</div>
+      <div data-ds-brand="theme-1" data-ds-scheme="light" style="background: var(--ds-background); padding: 24px;">${still('down', `[style.width]="'100%'" [style.max-width]="'100%'"`)}</div>
+      <div data-ds-brand="theme-1" data-ds-scheme="dark" style="background: var(--ds-background); padding: 24px;">${still('down', `[style.width]="'100%'" [style.max-width]="'100%'"`)}</div>
     </div>`,
   }),
 };

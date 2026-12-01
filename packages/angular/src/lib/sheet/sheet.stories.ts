@@ -278,7 +278,7 @@ export const Demos: StoryObj = {
 };
 
 // The sheet's markup drawn in the page, not fixed to an edge, for comparing the Sides.
-const still = (side: SheetSide, style: string) => `<div class="ds-sheet ds-sheet--${side}" role="dialog" aria-label="Side ${side}" style="display: flex; position: static; animation: none; ${style}">
+const still = (side: SheetSide, bindings: string) => `<div class="ds-sheet ds-sheet--${side}" role="dialog" aria-label="Side ${side}" style="display: flex; position: static;" [style.animation]="'none'" ${bindings}>
   <div class="ds-sheet__header">
     <div class="ds-sheet__heading">
       <h2 class="ds-sheet__title">Side ${side}</h2>
@@ -300,10 +300,10 @@ export const Sides: StoryObj = {
   render: () => ({
     template: `<div style="display: grid; gap: 24px;">
       <div style="display: flex; gap: 24px; flex-wrap: wrap;">
-        ${still('right', 'height: 480px;')}
-        ${still('left', 'height: 480px;')}
+        ${still('right', `[style.height]="'480px'"`)}
+        ${still('left', `[style.height]="'480px'"`)}
       </div>
-      ${still('top', 'width: auto;')}
+      ${still('top', `[style.width]="'auto'"`)}
     </div>`,
   }),
 };
@@ -313,8 +313,8 @@ export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => ({
     template: `<div style="display: grid; grid-template-columns: repeat(2, 1fr);">
-      <div data-ds-brand="theme-1" data-ds-scheme="light" style="background: var(--ds-background); padding: 24px;">${still('right', 'height: 420px; max-width: 100%;')}</div>
-      <div data-ds-brand="theme-1" data-ds-scheme="dark" style="background: var(--ds-background); padding: 24px;">${still('right', 'height: 420px; max-width: 100%;')}</div>
+      <div data-ds-brand="theme-1" data-ds-scheme="light" style="background: var(--ds-background); padding: 24px;">${still('right', `[style.height]="'420px'" [style.max-width]="'100%'"`)}</div>
+      <div data-ds-brand="theme-1" data-ds-scheme="dark" style="background: var(--ds-background); padding: 24px;">${still('right', `[style.height]="'420px'" [style.max-width]="'100%'"`)}</div>
     </div>`,
   }),
 };

@@ -1,4 +1,4 @@
-import { Directive, ElementRef, InjectionToken, afterNextRender, computed, contentChild, effect, inject, input, model, signal, viewChild } from '@angular/core';
+import { Directive, ElementRef, InjectionToken, afterNextRender, computed, contentChild, effect, inject, input, model, viewChild } from '@angular/core';
 import { uniqueId } from '../internal/ids';
 
 // Shared by Dialog, Sheet and Drawer, as ds-react's ModalPanel. A native <dialog> opened with showModal()
@@ -93,7 +93,7 @@ export const MODAL_PANEL_TEMPLATE = `
         }
       </div>
     }
-    <div #body [class]="bodyPadding() === 'flush' ? block + '__body ' + block + '__body--flush' : block + '__body'" [hidden]="!hasBody()"><ng-content /></div>
+    <div #body [class]="bodyPadding() === 'flush' ? block + '__body ' + block + '__body--flush' : block + '__body'"><ng-content /></div>
     @if (footer()) {
       <div [class]="footerVariant() === 'muted' ? block + '__footer ' + block + '__footer--muted' : block + '__footer'"><ng-content select="${FOOTERS}" /></div>
     }
@@ -137,7 +137,6 @@ export abstract class ModalPanel implements DsModal {
   protected readonly titleId = uniqueId('ds-modal-title');
   protected readonly descriptionId = uniqueId('ds-modal-description');
   protected readonly footer = contentChild(DsDialogFooter);
-  protected readonly hasBody = signal(true);
   protected readonly panelClasses = computed(() => [this.block, ...this.modifiers()].join(' '));
   protected readonly widthStyle = computed(() => {
     const width = this.width();
@@ -152,8 +151,9 @@ export abstract class ModalPanel implements DsModal {
   constructor() {
     // Figma "content" is optional (a confirmation is a title, a description and the actions): like React, no empty body.
     afterNextRender(() => {
-      const nodes = Array.from(this.body().nativeElement.childNodes);
-      this.hasBody.set(nodes.some((node) => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent?.trim())));
+      const body = this.body().nativeElement;
+      const nodes = Array.from(body.childNodes);
+      if (!nodes.some((node) => node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))) body.remove();
     });
     effect(() => {
       const el = this.dialog().nativeElement;
