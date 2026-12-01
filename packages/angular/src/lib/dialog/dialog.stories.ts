@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
 import { DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger } from './dialog';
+import { signal } from '@angular/core';
 import { DsButton } from '../button/button';
+import { DsDrawer } from '../drawer/drawer';
+import { DsSheet } from '../sheet/sheet';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=182-2';
 
@@ -40,5 +43,27 @@ export const Playground: StoryObj<PlaygroundArgs> = {
         </ng-container>
       }
     </ds-dialog>`,
+  }),
+};
+
+/**
+ * Angular only: Dialog, Sheet and Drawer opened through `[(open)]` from a button outside them (no `dsDialogTrigger`).
+ * The React Storybook has a stand-in with this id; both are tagged "angular-only", so the parity check renders this one
+ * without comparing it and tests the binding instead (a reopen right after Escape stays open).
+ */
+export const ControlledAngular: StoryObj = {
+  name: 'Controlled (Angular)',
+  tags: ['angular-only', '!autodocs'],
+  render: () => ({
+    moduleMetadata: { imports: [DsSheet, DsDrawer] },
+    props: { dialog: signal(false), sheet: signal(false), drawer: signal(false) },
+    template: `<div style="display: flex; gap: 8px;">
+      <button dsButton variant="outline" data-opens="dialog" (click)="dialog.set(true)">Open dialog</button>
+      <button dsButton variant="outline" data-opens="sheet" (click)="sheet.set(true)">Open sheet</button>
+      <button dsButton variant="outline" data-opens="drawer" (click)="drawer.set(true)">Open drawer</button>
+    </div>
+    <ds-dialog [(open)]="dialog" title="Controlled dialog"><p style="margin: 0px;">Opened through [(open)].</p></ds-dialog>
+    <ds-sheet [(open)]="sheet" title="Controlled sheet"><p style="margin: 0px;">Opened through [(open)].</p></ds-sheet>
+    <ds-drawer [(open)]="drawer" title="Controlled drawer"><p style="margin: 0px;">Opened through [(open)].</p></ds-drawer>`,
   }),
 };

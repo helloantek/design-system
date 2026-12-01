@@ -1,4 +1,4 @@
-import { Directive, ElementRef, InjectionToken, afterNextRender, computed, contentChild, effect, inject, input, model, viewChild } from '@angular/core';
+import { ApplicationRef, Directive, ElementRef, InjectionToken, afterNextRender, computed, contentChild, effect, inject, input, model, viewChild } from '@angular/core';
 import { uniqueId } from '../internal/ids';
 
 // Shared by Dialog, Sheet and Drawer, as ds-react's ModalPanel. A native <dialog> opened with showModal()
@@ -145,6 +145,7 @@ export abstract class ModalPanel implements DsModal {
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private returnFocus: HTMLElement | null = null;
+  private readonly app = inject(ApplicationRef);
   private cancelling = false;
   private drag: { y: number; t: number } | null = null;
 
@@ -185,6 +186,9 @@ export abstract class ModalPanel implements DsModal {
     if (event.defaultPrevented) return;
     this.cancelling = true;
     this.setOpen(false);
+    // Render now, so a two-way [(open)] binding sees the close before a reopen right after it: otherwise the parent
+    // sets true again, the binding finds it unchanged, and the panel never hears of it.
+    this.app.tick();
   }
 
   // Escape, a form with method="dialog" or close(): keep the state in step and give focus back. A late close event

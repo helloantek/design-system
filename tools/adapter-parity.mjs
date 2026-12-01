@@ -106,6 +106,26 @@ for (const story of angularStories) {
 
 // Angular only: Signal Forms, Reactive Forms and ngModel move values both ways through Input, Checkbox and Select.
 const angularTests = {
+  'angular: Dialog, Sheet and Drawer opened through [(open)] from outside stay open when reopened right after Escape': async () => {
+    for (const kind of ['dialog', 'sheet', 'drawer']) {
+      let lost = 0;
+      for (let i = 0; i < 5; i++) {
+        await page.goto(`${ANGULAR}/iframe.html?id=components-dialog--controlled-angular&viewMode=story`);
+        const open = page.locator(`[data-opens="${kind}"]`);
+        await open.click();
+        await page.waitForFunction((k) => document.querySelector(`ds-${k} dialog`)?.open, kind);
+        // Escape (requestClose) and a reopen from outside before the close event arrives.
+        await page.evaluate(async (k) => {
+          document.querySelector(`ds-${k} dialog`).requestClose();
+          await new Promise((resolve) => queueMicrotask(resolve));
+          document.querySelector(`[data-opens="${k}"]`).click();
+        }, kind);
+        await page.evaluate(() => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 100)));
+        if (!(await page.evaluate((k) => document.querySelector(`ds-${k} dialog`).open, kind))) lost++;
+      }
+      assert.equal(lost, 0, `${kind}: every reopen stays open`);
+    }
+  },
   'angular forms: [formField], formControlName and ngModel bind Input, Checkbox and Select both ways; an invalid value shows once the field is touched; disabled follows': async () => {
     await page.goto(`${ANGULAR}/iframe.html?id=components-input--forms-angular&viewMode=story`);
     const value = (form) => page.locator(`[data-form="${form}"] output`).textContent().then((t) => JSON.parse(t));
