@@ -1968,6 +1968,28 @@ export const sharedTests = {
     await page.getByRole('combobox', { name: 'Year' }).selectOption('2028');
     await page.getByRole('grid', { name: 'July 2028' }).waitFor();
   },
+  'command dialog: opened again right after Escape, it stays open with the search field focused': async (page, base) => {
+    let lost = 0;
+    for (let i = 0; i < 5; i++) {
+      await page.goto(`${base}/iframe.html?id=components-command--dialog&viewMode=story`);
+      const open = page.getByRole('button', { name: /Search workspace/ });
+      await open.click();
+      await page.waitForFunction(() => document.querySelector('dialog')?.open);
+      // Escape (requestClose) and a reopen before the close event arrives.
+      await page.evaluate(async () => {
+        document.querySelector('dialog').requestClose();
+        await new Promise((resolve) => queueMicrotask(resolve));
+        document.querySelector('#storybook-root button').click();
+      });
+      await page.evaluate(() => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 100)));
+      const ok = await page.evaluate(() => {
+        const dialog = document.querySelector('dialog');
+        return dialog.open && document.activeElement?.getAttribute('role') === 'combobox';
+      });
+      if (!ok) lost++;
+    }
+    assert.equal(lost, 0, 'every reopen stays open');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

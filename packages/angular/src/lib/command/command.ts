@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, afterEveryRender, afterRenderEffect, booleanAttribute, computed, contentChild, forwardRef, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, afterEveryRender, afterRenderEffect, booleanAttribute, computed, contentChild, forwardRef, inject, input, model, output, signal, untracked, viewChild } from '@angular/core';
 import { revealInList } from '@helloantek/ds-core';
 import { uniqueId } from '../internal/ids';
 
@@ -336,7 +336,7 @@ export class DsCommandItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents', '[attr.label]': 'null', '[attr.width]': 'null' },
   template: `
-    <dialog #dialog class="ds-command-dialog" [attr.aria-label]="label()" [style.--command-width]="width() ?? null" (cancel)="setOpen(false)" (close)="closed()" (click)="backdrop($event)">
+    <dialog #dialog class="ds-command-dialog" [attr.aria-label]="label()" [style.--command-width]="width() ?? null" (cancel)="cancelled($event)" (close)="closed()" (click)="backdrop($event)">
       @if (open()) {
         <ng-content />
       }
@@ -352,6 +352,8 @@ export class DsCommandDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly command = contentChild(DsCommand);
   private returnFocus: HTMLElement | null = null;
+  private cancelling = false;
+  private readonly app = inject(ApplicationRef);
 
   constructor() {
     // After rendering, so the palette is in the dialog when showModal() focuses its search field.
@@ -371,9 +373,21 @@ export class DsCommandDialog {
   protected setOpen(open: boolean) {
     if (open !== this.open()) this.open.set(open);
   }
-  // A late close event for a dialog that has opened again since is not a close.
+  // Escape: report the close at once, not a task later with the close event.
+  protected cancelled(event: Event) {
+    if (event.defaultPrevented) return;
+    this.cancelling = true;
+    this.setOpen(false);
+    // Render now, so a two-way [(open)] binding sees the close before a reopen right after it: otherwise the parent
+    // sets true again, the binding finds it unchanged, and the dialog never hears of it.
+    this.app.tick();
+  }
+  // A late close event for a dialog that has opened again since is not a close: it may already be open again, or still
+  // about to be (the dialog is shown after the next render), as Dialog does.
   protected closed() {
-    if (this.dialog().nativeElement.open) return;
+    const afterEscape = this.cancelling;
+    this.cancelling = false;
+    if (this.dialog().nativeElement.open || (afterEscape && this.open())) return;
     this.setOpen(false);
     this.returnFocus?.focus();
     this.returnFocus = null;
