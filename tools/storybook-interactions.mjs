@@ -1742,13 +1742,13 @@ Object.assign(tests, {
     const tree = page.locator('#storybook-explorer-tree');
     await framework.waitFor();
     assert.equal(await framework.getByRole('button', { name: 'React' }).getAttribute('aria-pressed'), 'true');
-    assert.equal(await tree.getByRole('button', { name: 'Slider', exact: true }).isVisible(), true, 'the React tree has every component');
+    assert.equal(await tree.getByRole('button', { name: 'Carousel', exact: true }).isVisible(), true, 'the React tree has every component');
     assert.equal(await page.locator('#storybook-explorer-tree [data-title="Angular"]').isVisible(), false, 'no separate Angular section');
     await framework.getByRole('button', { name: 'Angular' }).click();
     await page.waitForURL(/angular_components-button--playground/);
     const angular = page.frameLocator('#storybook-ref-angular');
     await angular.locator('[ng-version] .ds-button').waitFor();
-    assert.equal(await tree.getByRole('button', { name: 'Slider', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
+    assert.equal(await tree.getByRole('button', { name: 'Carousel', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
     await tree.getByRole('button', { name: 'Badge', exact: true }).filter({ visible: true }).click();
     // Badge opens on its Docs page; leaving it before it has rendered can leave the Angular story blank (a Storybook
     // render race, not the switch), so let it render first.
