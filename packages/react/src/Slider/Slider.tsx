@@ -1,3 +1,4 @@
+import { sliderFraction, sliderKeyTarget, sliderNearestThumb, sliderSnap } from '@helloantek/ds-core';
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 
 // Styles live in @helloantek/ds-css (classes ds-slider*). WAI-ARIA slider: each thumb is a role="slider" with its own
@@ -96,12 +97,7 @@ export function Slider<V extends Value = Value>({
   // A scrubber shows its label and value inside the bar, not above it.
   const header = label !== undefined && !scrubber;
 
-  const snap = (v: number) => {
-    const snapped = Math.round((v - min) / step) * step + min;
-    // Avoid 0.30000000000000004 from float steps.
-    const decimals = (String(step).split('.')[1] ?? '').length;
-    return clamp(Number(snapped.toFixed(decimals)), min, max);
-  };
+  const snap = (v: number) => sliderSnap(v, min, max, step);
   const toValue = (list: number[]) => (range ? [list[0], list[1]] : list[0]) as V;
 
   const setAt = (index: number, raw: number) => {
@@ -115,7 +111,7 @@ export function Slider<V extends Value = Value>({
     return next;
   };
 
-  const fraction = (v: number) => (max === min ? 0 : (v - min) / (max - min));
+  const fraction = (v: number) => sliderFraction(v, min, max);
 
   // Where the pointer is on the track, as a value. A thumb's centre sits half a thumb in from each end.
   const valueFromPointer = (event: PointerEvent) => {
@@ -136,12 +132,7 @@ export function Slider<V extends Value = Value>({
     if (disabled || event.button !== 0) return;
     const v = valueFromPointer(event);
     // The nearest thumb moves; between two equal thumbs, the one on the side of the click.
-    let index = 0;
-    if (range) {
-      const d0 = Math.abs(v - values[0]);
-      const d1 = Math.abs(v - values[1]);
-      index = d1 < d0 || (d1 === d0 && v > values[1]) ? 1 : 0;
-    }
+    const index = range ? sliderNearestThumb(v, [values[0], values[1]]) : 0;
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     setDragging(index);
@@ -162,20 +153,8 @@ export function Slider<V extends Value = Value>({
 
   const onKeyDown = (index: number) => (event: KeyboardEvent<HTMLSpanElement>) => {
     if (disabled) return;
-    const big = step * 10;
     const rtl = !vertical && getComputedStyle(event.currentTarget).direction === 'rtl';
-    const deltas: Record<string, number> = {
-      ArrowRight: rtl ? -step : step,
-      ArrowUp: step,
-      ArrowLeft: rtl ? step : -step,
-      ArrowDown: -step,
-      PageUp: big,
-      PageDown: -big,
-    };
-    let target: number | undefined;
-    if (event.key in deltas) target = values[index] + deltas[event.key];
-    else if (event.key === 'Home') target = min;
-    else if (event.key === 'End') target = max;
+    const target = sliderKeyTarget(event.key, values[index], { min, max, step, rtl });
     if (target === undefined) return;
     event.preventDefault();
     const next = setAt(index, target);
