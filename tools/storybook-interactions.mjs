@@ -730,127 +730,6 @@ Object.assign(tests, {
     assert.equal(header, '24px', '24 px on the right without the button');
     await page.keyboard.press('Escape');
   },
-  'sheet: a modal panel on its side (right and left full-height, bottom full-width); focus inside; Escape, Close, the backdrop and SheetClose close it and focus returns; the footer stacks full-width buttons': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-sheet--demos&viewMode=story');
-    const vw = await page.evaluate(() => innerWidth);
-    const vh = await page.evaluate(() => innerHeight);
-    const settle = (loc) => loc.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-    const trigger = page.getByRole('button', { name: 'Edit profile' });
-    await trigger.waitFor();
-    assert.equal(await trigger.getAttribute('aria-haspopup'), 'dialog');
-    await trigger.click();
-    const sheet = page.getByRole('dialog', { name: 'Edit profile' });
-    await sheet.waitFor();
-    await settle(sheet);
-    assert.equal(await sheet.evaluate((el) => el.matches(':modal')), true, 'a modal dialog');
-    const box = await sheet.boundingBox();
-    assert.deepEqual([Math.round(box.x + box.width), Math.round(box.y), Math.round(box.width), Math.round(box.height)], [vw, 0, 384, vh], 'right: 384 px wide, full height, on the right edge');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('dialog') !== null), true, 'focus moves inside');
-    const buttons = await sheet.locator('.ds-sheet__footer button').evaluateAll((els) => els.map((el) => [el.textContent, el.offsetWidth]));
-    assert.deepEqual(buttons, [['Save changes', 336], ['Cancel', 336]], 'the footer stacks full-width buttons, the main action first');
-    await page.keyboard.press('Escape');
-    assert.equal(await sheet.isVisible(), false, 'Escape closes it');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Edit profile', 'focus returns to the trigger');
-    await trigger.click();
-    await settle(sheet);
-    await sheet.getByRole('button', { name: 'Close' }).click();
-    assert.equal(await sheet.isVisible(), false, 'Close closes it');
-    await trigger.click();
-    await settle(sheet);
-    await page.mouse.click(20, vh / 2);
-    assert.equal(await sheet.isVisible(), false, 'a click on the backdrop closes it');
-    await trigger.click();
-    await settle(sheet);
-    await sheet.getByRole('button', { name: 'Save changes' }).click();
-    assert.equal(await sheet.isVisible(), false, 'SheetClose closes it');
-    assert.equal(await page.getByRole('status').textContent(), 'Profile saved');
-
-    await page.getByRole('button', { name: 'Delivery time' }).click();
-    const bottom = page.getByRole('dialog', { name: 'Delivery time' });
-    await settle(bottom);
-    const b = await bottom.boundingBox();
-    assert.deepEqual([Math.round(b.x), Math.round(b.y + b.height), Math.round(b.width)], [0, vh, vw], 'bottom: full width on the bottom edge');
-    assert.ok(b.height < vh / 2, 'as tall as its content');
-    await bottom.getByRole('button', { name: '7–8 PM' }).click();
-    await bottom.getByRole('button', { name: 'Confirm 7–8 PM' }).click();
-    assert.equal(await page.getByRole('status').textContent(), 'Delivery at 7–8 PM');
-
-    await page.getByRole('button', { name: 'Comments' }).click();
-    const left = page.getByRole('dialog', { name: 'Comments' });
-    await settle(left);
-    const l = await left.boundingBox();
-    assert.deepEqual([Math.round(l.x), Math.round(l.height)], [0, vh], 'left: full height on the left edge');
-    await page.keyboard.press('Escape');
-
-    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
-    const keys = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-    await settle(keys);
-    const body = keys.locator('.ds-sheet__body');
-    assert.equal(await body.evaluate((el) => el.scrollHeight > el.clientHeight || el.clientHeight > 0), true);
-    await keys.getByRole('textbox', { name: 'Search shortcuts' }).fill('archive');
-    assert.equal(await keys.getByText('Archive', { exact: true }).isVisible(), true, 'the search filters the list');
-    assert.equal(await keys.getByText('Compose', { exact: true }).count(), 0);
-    await page.keyboard.press('Escape');
-  },
-  'drawer: a floating modal panel (down at the bottom, side on the end edge, up at the top); a long swipe on the handle closes it, a short one springs back; Escape, the backdrop and DrawerClose close it and focus returns': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-drawer--demos&viewMode=story');
-    const vw = await page.evaluate(() => innerWidth);
-    const vh = await page.evaluate(() => innerHeight);
-    const settle = (loc) => loc.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
-    const trigger = page.getByRole('button', { name: 'Step goal' });
-    await trigger.waitFor();
-    await trigger.click();
-    const drawer = page.getByRole('dialog', { name: 'Daily step goal' });
-    await settle(drawer);
-    assert.equal(await drawer.evaluate((el) => el.matches(':modal')), true, 'a modal dialog');
-    const box = await drawer.boundingBox();
-    assert.deepEqual([Math.round(box.width), Math.round(vh - (box.y + box.height)), Math.round(box.x + box.width / 2)], [384, 8, Math.round(vw / 2)], 'down: 8 px above the bottom, centred');
-    assert.equal(await drawer.locator('.ds-drawer__title').evaluate((el) => getComputedStyle(el).textAlign), 'center', 'the heading is centred');
-    assert.equal(await page.evaluate(() => document.activeElement.closest('dialog') !== null), true, 'focus moves inside');
-    const handle = drawer.locator('.ds-drawer__handle');
-    assert.equal(await handle.getAttribute('aria-hidden'), 'true');
-    const h = await handle.boundingBox();
-    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(h.x + h.width / 2, h.y + 30, { steps: 5 });
-    await page.mouse.up();
-    await page.waitForTimeout(400);
-    assert.equal(await drawer.isVisible(), true, 'a short swipe springs back');
-    assert.equal(await drawer.evaluate((el) => el.style.translate), '', 'and the panel returns to its place');
-    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(h.x + h.width / 2, h.y + box.height / 2, { steps: 10 });
-    await page.mouse.up();
-    assert.equal(await drawer.isVisible(), false, 'a long swipe down closes it');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Step goal', 'focus returns to the trigger');
-    await trigger.click();
-    await settle(drawer);
-    await drawer.getByRole('button', { name: 'More steps' }).click();
-    await drawer.getByRole('button', { name: 'Save goal' }).click();
-    assert.equal(await drawer.isVisible(), false, 'DrawerClose closes it');
-    assert.equal(await page.getByRole('status').textContent(), 'Goal set to 8,500 steps');
-
-    await page.getByRole('button', { name: 'Notifications' }).click();
-    const side = page.getByRole('dialog', { name: 'Updates' });
-    await settle(side);
-    const s = await side.boundingBox();
-    assert.deepEqual([Math.round(s.width), Math.round(vw - (s.x + s.width)), Math.round(s.y), Math.round(s.height)], [384, 8, 8, vh - 16], 'side: 384 px wide, 8 px from the end edge, full height');
-    assert.equal(await side.locator('.ds-drawer__handle').count(), 0, 'no handle on the side');
-    await side.getByRole('button', { name: 'Mentions' }).click();
-    assert.equal(await side.getByRole('list', { name: 'Recent' }).getByRole('listitem').count(), 2);
-    await page.mouse.click(20, vh / 2);
-    assert.equal(await side.isVisible(), false, 'a click on the backdrop closes it');
-
-    await page.getByRole('button', { name: 'From the top' }).click();
-    const top = page.getByRole('dialog', { name: "You're offline" });
-    await settle(top);
-    const t = await top.boundingBox();
-    assert.equal(Math.round(t.y), 8, 'up: 8 px below the top');
-    const th = await top.locator('.ds-drawer__handle').boundingBox();
-    assert.ok(th.y > t.y + t.height - 20, 'the handle sits at the bottom');
-    await page.keyboard.press('Escape');
-    assert.equal(await top.isVisible(), false, 'Escape closes it');
-  },
   'hover card: opens after resting on the link, not on a quick pass; stays while moving onto the card; closes after leaving; keyboard focus opens it, Tab into it keeps it, Escape closes it': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-hover-card--profile&viewMode=story');
     const trigger = page.getByRole('link', { name: '@maya.travels' });
@@ -2075,8 +1954,8 @@ Object.assign(tests, {
     await page.getByRole('button', { name: 'Answer' }).click();
     assert.equal(await page.getByRole('heading', { name: 'Which plan should the new team start on?' }).isVisible(), true, 'Answer opens the card again');
   },
-  'sheet, drawer, alert dialog: opened again right after Escape, each stays open with focus inside': async () => {
-    for (const name of ['sheet', 'drawer', 'alert-dialog']) {
+  'alert dialog: opened again right after Escape, it stays open with focus inside': async () => {
+    for (const name of ['alert-dialog']) {
       assert.equal(await reopenAfterEscape(page, `http://localhost:6008/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
     }
   },

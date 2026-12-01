@@ -7,7 +7,9 @@ export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFi
 export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
 export { DsInput, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
-export { DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger } from './lib/dialog/dialog';
+export { DS_MODAL, DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal } from './lib/dialog/dialog';
+// Sheet and Drawer share Dialog's trigger, close and footer directives; these names read better in their templates.
+export { DsDialogClose as DsDrawerClose, DsDialogClose as DsSheetClose, DsDialogFooter as DsDrawerFooter, DsDialogFooter as DsSheetFooter, DsDialogTrigger as DsDrawerTrigger, DsDialogTrigger as DsSheetTrigger } from './lib/dialog/dialog';
 export { DsSelect, type SelectCaption, type SelectGroup, type SelectIndicator, type SelectItem, type SelectOption, type SelectSeparator, type SelectSize, type SelectVariant } from './lib/select/select';
 export { DsKbd, DsKbdGroup, type KbdSize, type KbdVariant } from './lib/kbd/kbd';
 export { DsSpinner, type SpinnerSize, type SpinnerVariant } from './lib/spinner/spinner';
@@ -156,3 +158,7 @@ export {
 export { DsPagination, type PaginationLabels } from './lib/pagination/pagination';
 export { DsAlert, DsAlertAction, DsAlertDescription, DsAlertIcon, type AlertVariant } from './lib/alert/alert';
 export { DsProgress, DsProgressCircle, type ProgressVariant } from './lib/progress/progress';
+export { DsSheet, type SheetSide } from './lib/sheet/sheet';
+export { DsDrawer, type DrawerDirection } from './lib/drawer/drawer';
+export { DsSeparator, type SeparatorOrientation } from './lib/separator/separator';
+export { DsButtonGroup, DsButtonGroupText, type ButtonGroupOrientation } from './lib/button-group/button-group';
