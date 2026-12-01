@@ -1481,6 +1481,53 @@ export const sharedTests = {
     await settles(trail, 'Home > Projects > Onboarding flow', 'and goes with it');
     assert.deepEqual(await page.locator('.ds-breadcrumb__separator').evaluateAll((els) => els.map((el) => [el.className, el.textContent])), [['ds-breadcrumb__separator ds-breadcrumb__separator--slash', '/'], ['ds-breadcrumb__separator ds-breadcrumb__separator--slash', '/']], 'a new separator type redraws them');
   },
+  'pagination: a named nav; the current page has aria-current; pages follow Figma (1 2 3 … 12); Previous / Next move and are disabled at the ends; links with getHref; icons only adds First / Last': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-pagination--default&viewMode=story`);
+    const nav = page.getByRole('navigation', { name: 'Pagination' });
+    await nav.waitFor();
+    const labels = () => nav.locator('li').evaluateAll((els) => els.map((el) => (el.querySelector('.ds-pagination__ellipsis') ? '…' : el.textContent.trim())));
+    assert.deepEqual(await labels(), ['Previous', '1', '2', '3', '…', '12', 'Next'], 'Figma sample: page 2 of 12');
+    assert.equal(await nav.locator('[aria-current="page"]').getAttribute('aria-label'), 'Page 2');
+    assert.equal(await nav.locator('.ds-pagination__ellipsis').getAttribute('aria-hidden'), 'true');
+    await nav.getByRole('button', { name: 'Next' }).click();
+    await settles(async () => (await labels()).join(' '), 'Previous 1 2 3 4 … 12 Next', 'Next moves to page 3');
+    await nav.getByRole('button', { name: 'Page 12' }).click();
+    await settles(() => nav.getByRole('button', { name: 'Next' }).isDisabled(), true, 'Next is disabled on the last page');
+    assert.deepEqual(await labels(), ['Previous', '1', '…', '11', '12', 'Next']);
+    await nav.getByRole('button', { name: 'Page 1', exact: true }).click();
+    await settles(() => nav.getByRole('button', { name: 'Previous' }).isDisabled(), true, 'Previous is disabled on the first page');
+    const sizes = await nav.locator('.ds-pagination__page').evaluateAll((els) => els.map((el) => [Math.round(el.getBoundingClientRect().width), Math.round(el.getBoundingClientRect().height)]));
+    assert.ok(sizes.every(([w, h]) => w === 32 && h === 32), `page links are 32 px squares (${JSON.stringify(sizes)})`);
+    assert.equal(await nav.locator('ul').evaluate((el) => getComputedStyle(el).columnGap), '4px');
+
+    await page.goto(`${base}/iframe.html?id=components-pagination--links&viewMode=story`);
+    const links = page.getByRole('navigation', { name: 'Search results pages' });
+    await links.waitFor();
+    assert.equal(await links.getByRole('link', { name: 'Page 6' }).getAttribute('href'), '?page=6');
+    assert.equal(await links.getByRole('link', { name: 'Previous' }).getAttribute('href'), '?page=4');
+    assert.equal(await links.getByRole('link', { name: 'Page 5' }).getAttribute('aria-current'), 'page');
+
+    await page.goto(`${base}/iframe.html?id=components-pagination--icons-only&viewMode=story`);
+    const icons = page.getByRole('navigation', { name: 'Pagination' });
+    await icons.waitFor();
+    assert.deepEqual(await icons.locator('li .ds-button--icon-only').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['First', 'Previous', 'Next', 'Last']);
+    await icons.getByRole('button', { name: 'Last' }).click();
+    await settles(() => icons.locator('[aria-current="page"]').textContent(), '5', 'Last goes to the last page');
+    assert.equal(await icons.getByRole('button', { name: 'Last' }).isDisabled(), true);
+
+    // "Rows per page": a 72 px Select sm; a new page size starts again on page 1.
+    await page.goto(`${base}/iframe.html?id=components-pagination--rows-per-page&viewMode=story`);
+    const rows = page.getByRole('combobox', { name: 'Rows per page' });
+    await rows.waitFor();
+    assert.equal(await rows.evaluate((el) => Math.round(el.getBoundingClientRect().width)), 72);
+    const range = page.locator('p[aria-live]');
+    assert.equal(await range.textContent(), '21–30 of 128');
+    await rows.click();
+    await page.getByRole('option', { name: '20' }).click();
+    await settles(() => range.textContent(), '1–20 of 128', 'a new page size starts on page 1');
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await settles(() => range.textContent(), '21–40 of 128', 'Next page');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

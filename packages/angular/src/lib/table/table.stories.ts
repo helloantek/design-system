@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { DsAvatar } from '../avatar/avatar';
 import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
@@ -9,6 +9,7 @@ import { DsDropdownMenu, DsDropdownMenuItem, DsDropdownMenuSeparator, DsDropdown
 import { DsEmpty, DsEmptyAction } from '../empty/empty';
 import { remix } from '../fixtures';
 import { DsInput } from '../input/input';
+import { DsSelect } from '../select/select';
 import { DsIcon, DsLeadingIcon } from '../slots/slots';
 import { DsTable, DsTableCell, DsTableHead, DsTableRow, type TableSort } from './table';
 
@@ -16,7 +17,7 @@ const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=2
 
 const meta = {
   title: 'Components/Table',
-  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator, DsEmpty, DsEmptyAction, DsLeadingIcon] })],
+  decorators: [moduleMetadata({ imports: [DsTable, DsTableRow, DsTableHead, DsTableCell, DsAvatar, DsBadge, DsButton, DsIcon, DsCheckbox, DsInput, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSeparator, DsEmpty, DsEmptyAction, DsLeadingIcon, DsSelect] })],
   parameters: {
     layout: 'centered',
     docs: {
@@ -44,8 +45,8 @@ const usage = [
   { name: 'Table', instances: 97, coverage: '61%' },
 ];
 
-const more = (label: string) => `<div dsDropdownMenu align="end">
-  <button dsButton variant="ghost" size="xs" [attr.aria-label]="${label}" dsDropdownMenuTrigger>${remix('more', 'dsIcon')}</button>
+const more = (label: string, outline = false) => `<div dsDropdownMenu align="end">
+  <button dsButton variant="${outline ? 'outline' : 'ghost'}" size="${outline ? 'default' : 'xs'}" [attr.aria-label]="${label}" dsDropdownMenuTrigger>${remix('more', 'dsIcon')}</button>
   <div dsDropdownMenuItem>Edit</div><div dsDropdownMenuItem>Duplicate</div><div dsDropdownMenuSeparator></div><div dsDropdownMenuItem type="destructive">Delete</div>
 </div>`;
 
@@ -382,6 +383,83 @@ export const EmptyState: StoryObj = {
   }),
 };
 
+const orders = [
+  { id: '#3012', customer: 'Mira Okafor', status: 'Paid', total: '$129.00' },
+  { id: '#3011', customer: 'Jonas Lindqvist', status: 'Refunded', total: '$48.00' },
+  { id: '#3010', customer: 'Priya Raman', status: 'Paid', total: '$312.50' },
+  { id: '#3009', customer: 'Tomás Herrera', status: 'Pending', total: '$76.00' },
+  { id: '#3008', customer: 'Aiko Tanaka', status: 'Paid', total: '$54.90' },
+];
+
+/** Figma demo "Toolbar and pagination": search, a status filter and a menu above; the selection count and paging under. */
+export const ToolbarAndPagination: StoryObj = {
+  render: () => {
+    const picked = signal<string[]>(['#3012', '#3010']);
+    const status = signal('all');
+    const page = signal(1);
+    const shown = computed(() => orders.filter((o) => status() === 'all' || o.status.toLowerCase() === status()));
+    const all = computed(() => shown().length > 0 && shown().every((o) => picked().includes(o.id)));
+    const some = computed(() => shown().some((o) => picked().includes(o.id)));
+    return {
+      props: {
+        picked,
+        status,
+        page,
+        shown,
+        all,
+        some,
+        statuses: [
+          { value: 'all', label: 'Status' },
+          { value: 'paid', label: 'Paid' },
+          { value: 'pending', label: 'Pending' },
+          { value: 'refunded', label: 'Refunded' },
+        ],
+        setAll: (on: boolean) => picked.set(on ? shown().map((o) => o.id) : []),
+        toggle: (id: string, on: boolean) => picked.update((list) => (on ? [...list, id] : list.filter((x) => x !== id))),
+      },
+      template: `<div style="${width} display: grid; gap: 16px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="flex: 0 1 240px;">
+            <ds-input aria-label="Search orders" placeholder="Search orders…">${remix('search', 'dsLeadingIcon')}</ds-input>
+          </div>
+          <span style="flex: 1 1 0%;"></span>
+          <ds-select aria-label="Status" triggerStyle="width: 120px;" [options]="statuses" [(value)]="status" />
+          ${more("'More order actions'", true)}
+        </div>
+        <ds-table variant="card" aria-label="Orders">
+          <thead>
+            <tr dsTableRow>
+              <th dsTableHead fit><ds-checkbox aria-label="Select all orders" [checked]="all()" [indeterminate]="some() && !all()" (checkedChange)="setAll($event)" /></th>
+              <th dsTableHead>Order</th>
+              <th dsTableHead>Customer</th>
+              <th dsTableHead>Status</th>
+              <th dsTableHead align="right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of shown(); track o.id) {
+              <tr dsTableRow [selected]="picked().includes(o.id)">
+                <td dsTableCell fit><ds-checkbox [aria-label]="'Select order ' + o.id" [checked]="picked().includes(o.id)" (checkedChange)="toggle(o.id, $event)" /></td>
+                <td dsTableCell style="font-weight: 500;">{{ o.id }}</td>
+                <td dsTableCell>{{ o.customer }}</td>
+                <td dsTableCell>{{ o.status }}</td>
+                <td dsTableCell align="right">{{ o.total }}</td>
+              </tr>
+            }
+          </tbody>
+        </ds-table>
+        <nav aria-label="Orders pages" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <p style="${text} ${muted} flex: 1 1 0%;" aria-live="polite">{{ picked().length }} of 48 orders selected.</p>
+          <p style="${text} ${muted}">Page {{ page() }} of 10</p>
+          <button dsButton variant="outline" size="sm" [disabled]="page() <= 1" (click)="page.set(page() - 1)">Previous</button>
+          <button dsButton variant="outline" size="sm" [disabled]="page() >= 10" (click)="page.set(page() + 1)">Next</button>
+        </nav>
+      </div>`,
+    };
+  },
+};
+
+/** Light and Dark, driven only by tokens. */
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => ({

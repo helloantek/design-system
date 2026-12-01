@@ -115,6 +115,7 @@ type Row =
     '[attr.name]': 'null',
     '[attr.id]': 'null',
     '[attr.open]': 'null',
+    '[attr.triggerStyle]': 'null',
   },
   template: `
     <div [class]="'ds-field ds-field--' + size() + ' ds-select'">
@@ -129,6 +130,7 @@ type Row =
           role="combobox"
           [attr.tabindex]="isDisabled() ? null : 0"
           [class]="triggerClasses()"
+          [attr.style]="triggerStyle() ?? null"
           aria-haspopup="listbox"
           [attr.aria-expanded]="open()"
           [attr.aria-controls]="menuId()"
@@ -343,6 +345,8 @@ export class DsSelect implements FormValueControl<string | string[] | null>, Con
   readonly error = input<string>();
   readonly variant = input<SelectVariant>('default');
   readonly size = input<SelectSize>('default');
+  /** Inline styles for the field box (the combobox), e.g. `width: 72px` (React's `style`; the element itself takes no space). */
+  readonly triggerStyle = input<string>();
   /** Check mark (Figma Select Item), Checkbox or Radio. */
   readonly indicator = input<SelectIndicator>('check');
   /** Several values: options toggle and the menu stays open; the trigger lists the labels. */
