@@ -1699,6 +1699,140 @@ export const sharedTests = {
       assert.equal(await reopenAfterEscape(page, `${base}/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
     }
   },
+  'combobox: typing filters and announces the count; arrows and Enter pick; Escape closes then clears; no results; an emptied field clears': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-combobox--single-selection&viewMode=story`);
+    const input = page.getByRole('combobox', { name: 'Framework' });
+    await input.waitFor();
+    await settles(() => input.inputValue(), 'Next.js', 'the selection shows in the field');
+    await input.click();
+    await settles(() => input.getAttribute('aria-expanded'), 'true', 'a click opens the list');
+    await settles(() => page.getByRole('option').count(), 6, 'every option shows before typing');
+    await input.fill('nu');
+    await settles(() => page.getByRole('option').allTextContents(), ['Nuxt.js'], 'typing filters');
+    await page.locator('.ds-combobox__status', { hasText: '1 result' }).waitFor({ timeout: 2000 }).catch(() => {}); // set in an effect after the render
+    await settles(() => page.locator('.ds-combobox__status').textContent(), '1 result', 'the count is read out');
+    await page.keyboard.press('ArrowDown');
+    const nuxt = await page.getByRole('option', { name: 'Nuxt.js' }).getAttribute('id');
+    await settles(() => input.getAttribute('aria-activedescendant'), nuxt, 'ArrowDown highlights the match');
+    await page.keyboard.press('Enter');
+    await settles(() => input.inputValue(), 'Nuxt.js');
+    await settles(() => input.getAttribute('aria-expanded'), 'false', 'Enter picks and closes');
+    await input.fill('zz');
+    await settles(() => page.locator('.ds-combobox__empty').textContent(), 'No results.');
+    await page.keyboard.press('Escape');
+    await settles(() => input.getAttribute('aria-expanded'), 'false', 'Escape closes the list');
+    await page.keyboard.press('Escape');
+    await settles(() => input.inputValue(), '', 'Escape on a closed list clears the text');
+    await page.keyboard.type('re');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await settles(() => input.inputValue(), 'React');
+    await input.fill('');
+    await page.keyboard.press('Tab');
+    await settles(() => input.inputValue(), '', 'an emptied field clears the value on blur');
+    await page.goto(`${base}/iframe.html?id=components-combobox--groups&viewMode=story`);
+    const zone = page.getByRole('combobox', { name: 'Timezone' });
+    await zone.waitFor();
+    await zone.fill('pa');
+    await settles(() => page.getByRole('group').evaluateAll((els) => els.map((el) => el.textContent)), ['Americas(GMT-3) São Paulo', 'Europe(GMT+1) Paris'], 'empty groups go');
+    await settles(() => page.locator('.ds-select__separator').count(), 1, 'one separator between what is left');
+  },
+  'combobox: multiple keeps the list open and adds chips; × and Backspace remove them and say so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-combobox--multiple-selection&viewMode=story`);
+    const input = page.getByRole('combobox', { name: 'Frameworks' });
+    await input.waitFor();
+    const chips = page.locator('.ds-combobox__chip-label');
+    await settles(() => chips.allTextContents(), ['SvelteKit', 'Next.js']);
+    await input.click();
+    await settles(() => page.getByRole('listbox').getAttribute('aria-multiselectable'), 'true');
+    await page.getByRole('option', { name: 'Remix' }).click();
+    await settles(() => chips.allTextContents(), ['SvelteKit', 'Next.js', 'Remix'], 'a click adds a chip');
+    await settles(() => input.getAttribute('aria-expanded'), 'true', 'the list stays open');
+    await page.locator('.ds-combobox__status', { hasText: 'Remix added' }).waitFor({ timeout: 2000 }).catch(() => {}); // set in an effect after the render
+    await settles(() => page.locator('.ds-combobox__status').textContent(), 'Remix added');
+    await page.getByRole('button', { name: 'Remove SvelteKit' }).click();
+    await settles(() => chips.allTextContents(), ['Next.js', 'Remix'], '× removes a chip');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('role')), 'combobox', 'focus stays in the field');
+    await page.keyboard.press('Backspace');
+    await settles(() => chips.allTextContents(), ['Next.js'], 'Backspace removes the last chip');
+    await page.locator('.ds-combobox__status', { hasText: 'Remix removed' }).waitFor({ timeout: 2000 }).catch(() => {}); // set in an effect after the render
+    await settles(() => page.locator('.ds-combobox__status').textContent(), 'Remix removed');
+  },
+  'command: the search field is a combobox over a listbox; arrows move the selection (skipping disabled items, wrapping); typing filters by text and keywords, hiding empty groups and separators; Enter and clicks run items; the dialog opens on a key and closes on Escape': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-command--default&viewMode=story`);
+    const input = page.getByRole('combobox', { name: 'Commands' });
+    await input.waitFor();
+    const list = page.getByRole('listbox', { name: 'Commands' });
+    assert.equal(await input.getAttribute('aria-controls'), await list.getAttribute('id'), 'the field controls the list');
+    const selected = async () => page.evaluate(() => document.getElementById(document.querySelector('[role="combobox"]').getAttribute('aria-activedescendant'))?.textContent ?? null);
+    await settles(() => selected(), 'Calendar', 'the first item starts selected');
+    await settles(() => list.getByRole('option', { name: 'Calendar' }).getAttribute('aria-selected'), 'true');
+    await input.focus();
+    await page.keyboard.press('ArrowDown');
+    await settles(() => selected(), 'Search Emoji');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => selected(), 'ProfileP', 'Arrow Down skips the disabled Calculator');
+    await page.keyboard.press('End');
+    await settles(() => selected(), 'Settings/', 'End goes to the last item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => selected(), 'Calendar', 'and Arrow Down wraps to the first');
+    await settles(() => list.getByRole('option', { name: 'Calculator' }).getAttribute('aria-disabled'), 'true');
+    assert.equal(Math.round((await list.getByRole('option', { name: 'Calendar' }).boundingBox()).height), 32, 'items are 32 px');
+
+    await input.fill('bil');
+    await settles(() => list.getByRole('option').evaluateAll((els) => els.filter((e) => !e.hidden).map((e) => e.textContent)), ['BillingB'], 'typing filters the items');
+    await settles(() => list.getByRole('group', { name: 'Suggestions' }).isVisible(), false, 'a group with no match is hidden');
+    await settles(() => page.locator('.ds-command__separator').isVisible(), false, 'separators hide while filtering');
+    await settles(() => selected(), 'BillingB', 'the first match is selected');
+    await input.fill('prefer');
+    await settles(() => selected(), 'Settings/', 'keywords match too');
+    await input.fill('zzz');
+    await settles(() => page.getByText('No results found.').isVisible(), true, 'the empty state shows when nothing matches');
+    await input.fill('');
+    await settles(() => page.getByText('No results found.').isVisible(), false);
+    await list.getByRole('option', { name: 'Billing' }).hover();
+    await settles(() => selected(), 'BillingB', 'the pointer selects what it is over');
+
+    await page.goto(`${base}/iframe.html?id=components-command--nested-pages&viewMode=story`);
+    const nested = page.getByRole('combobox', { name: 'Commands' });
+    await nested.waitFor();
+    await nested.fill('theme');
+    await page.keyboard.press('Enter');
+    const themes = page.getByRole('combobox', { name: 'Themes' });
+    await themes.waitFor();
+    await settles(() => themes.getAttribute('placeholder'), 'Pick a theme…', 'Enter runs the selected item (a page of themes)');
+    await settles(() => themes.inputValue(), '', 'with a fresh search');
+    await page.getByRole('option', { name: 'Dark' }).click();
+    await settles(() => page.getByRole('option', { name: 'Dark' }).getAttribute('aria-checked'), 'true', 'a click runs an item');
+    await themes.focus();
+    await page.keyboard.press('Backspace');
+    await page.getByRole('combobox', { name: 'Commands' }).waitFor();
+
+    await page.goto(`${base}/iframe.html?id=components-command--dialog&viewMode=story`);
+    const open = page.getByRole('button', { name: /Search workspace/ });
+    await open.waitFor();
+    await open.click();
+    const dialog = page.getByRole('dialog', { name: 'Search workspace' });
+    await dialog.waitFor();
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('role')), 'combobox', 'the search field takes focus');
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await settles(() => open.evaluate((el) => el === document.activeElement), true, 'Escape closes it and focus returns');
+    await page.keyboard.press('/');
+    await dialog.waitFor();
+    await page.keyboard.type('team');
+    await page.keyboard.press('Enter');
+    await dialog.waitFor({ state: 'hidden' });
+
+    await page.goto(`${base}/iframe.html?id=components-command--in-a-popover&viewMode=story`);
+    const trigger = page.getByRole('button', { name: /Adam Miller/ });
+    await trigger.waitFor();
+    await trigger.click();
+    await page.getByRole('combobox', { name: 'People' }).fill('mira');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: /Mira Bloom/ }).waitFor();
+    await settles(() => page.getByRole('combobox', { name: 'People' }).isVisible(), false, 'picking a person closes the popover');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

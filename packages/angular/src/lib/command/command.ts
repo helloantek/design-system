@@ -53,6 +53,9 @@ const optionsOf = (root: HTMLElement | null) => (root ? Array.from(root.querySel
     '[attr.label]': 'null',
     '[attr.search]': 'null',
     '[attr.width]': 'null',
+    '[attr.plain]': 'null',
+    '[attr.shouldFilter]': 'null',
+    '[attr.loop]': 'null',
   },
 })
 export class DsCommand implements DsCommandContext {
@@ -252,6 +255,7 @@ export class DsCommandIcon {}
     '[attr.shortcut]': 'null',
     '[attr.checked]': 'null',
     '[attr.disabled]': 'null',
+    '[attr.keywords]': 'null',
   },
   template: `
     @if (icon()) {
