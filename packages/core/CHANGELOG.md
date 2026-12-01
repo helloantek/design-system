@@ -1,5 +1,11 @@
 # @helloantek/ds-core
 
+## 2.59.0
+
+### Minor Changes
+
+- 05e0e03: Angular Pagination (`<nav dsPagination [(page)]>` with `getHref`, `siblingCount`, `boundaryCount`, `iconsOnly`, `showFirstLast`, `align` and `labels`), with the same markup as ds-react. `paginationRange` moves to ds-core (ds-react still exports it). `<ds-select>` takes `triggerStyle`, the field box's inline style (React's `style`). Table gains the "Toolbar and pagination" story in Angular.
+
 ## 2.58.1
 
 ## 2.58.0

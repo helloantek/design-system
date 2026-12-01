@@ -1,5 +1,11 @@
 # @helloantek/ds-css
 
+## 2.59.0
+
+### Patch Changes
+
+- bd9fbd8: Empty: a field in the content takes the full width also when an adapter wraps it in an element without a box (Angular's `<ds-input>`).
+
 ## 2.58.1
 
 ### Patch Changes
