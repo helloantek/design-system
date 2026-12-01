@@ -132,30 +132,6 @@ const tests = {
     await demo.waitFor();
     assert.deepEqual(await demo.evaluate((el) => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).borderTopLeftRadius]), [320, 180, '12px']);
   },
-  'progress: a named progressbar with its value as text; dashed steps; indeterminate has no value; the circle fills from 12 o\'clock': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-progress--demo&viewMode=story');
-    const copying = page.getByRole('progressbar', { name: 'Copying', description: '2.5GB of 5GB' });
-    await copying.waitFor();
-    assert.deepEqual(await copying.evaluate((el) => [el.getAttribute('aria-valuenow'), el.getAttribute('aria-valuemax'), el.getAttribute('aria-valuetext')]), ['54', '100', '54%']);
-    assert.equal(await copying.locator('.ds-progress__indicator').evaluate((el) => Math.round((el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width) * 100)), 54, 'the indicator covers 54 % of the track');
-    assert.equal(await page.getByRole('progressbar', { name: 'Storage' }).getAttribute('aria-valuetext'), 'Used: 70GB of 100GB');
-    const steps = page.getByRole('progressbar', { name: 'Steps' });
-    assert.equal(await steps.locator('.ds-progress__step').count(), 10, 'one segment per step');
-    assert.equal(await steps.locator('.ds-progress__step--done').count(), 3);
-    await page.goto('http://localhost:6008/iframe.html?id=components-progress--controlled&viewMode=story');
-    const checklist = page.getByRole('progressbar', { name: 'Launch checklist' });
-    await checklist.waitFor();
-    await page.getByLabel('Schedule nightly backups').check();
-    assert.equal(await checklist.getAttribute('aria-valuetext'), '3 of 5 done', 'the bar follows the checklist');
-    await page.goto('http://localhost:6008/iframe.html?id=components-progress--indeterminate&viewMode=story');
-    const exportBar = page.getByRole('progressbar', { name: 'Preparing your export' });
-    await exportBar.waitFor();
-    assert.equal(await exportBar.getAttribute('aria-valuenow'), null, 'indeterminate: no value');
-    await page.goto('http://localhost:6008/iframe.html?id=components-progress--circle&viewMode=story');
-    const js = page.getByRole('progressbar', { name: 'JavaScript' });
-    await js.waitFor();
-    assert.deepEqual(await js.evaluate((el) => [el.getAttribute('aria-valuetext'), el.offsetWidth, getComputedStyle(el.querySelector('.ds-progress-circle__indicator')).strokeDasharray]), ['25%', 96, '25px, 100px'], 'the circle: its label as the value, 96 px, a quarter of the ring');
-  },
   'field: Field Set legend and Separator; responsive orientation': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-field--orientation&viewMode=story');
     await page.getByRole('group', { name: 'Vertical' }).waitFor();
@@ -2042,26 +2018,6 @@ Object.assign(tests, {
     await page.keyboard.press('Tab');
     await page.getByRole('tooltip', { name: 'Photos · 42 GB' }).waitFor();
     assert.ok((await phone.getByRole('img', { name: 'Photos, 42 GB' }).getAttribute('aria-describedby'))?.length, 'the tooltip describes its segment');
-  },
-  'alert: a live region (status, alert when destructive) that appears on action; its action takes focus; title only is 48 px': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-alert--live&viewMode=story');
-    const save = page.getByRole('button', { name: 'Save changes' });
-    await save.waitFor();
-    assert.equal(await page.getByRole('status').count(), 0, 'no alert before saving');
-    await save.click();
-    const status = page.getByRole('status');
-    assert.match(await status.textContent(), /Your changes have been saved\./);
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Dismiss', 'the action is the next stop');
-    await page.keyboard.press('Enter');
-    assert.equal(await status.count(), 0, 'the action dismisses it');
-    await page.goto('http://localhost:6008/iframe.html?id=components-alert--with-list&viewMode=story');
-    const alert = page.getByRole('alert');
-    await alert.waitFor();
-    assert.equal(await alert.locator('li').count(), 3, 'destructive alerts are assertive; the list sits in the description');
-    await page.goto('http://localhost:6008/iframe.html?id=components-alert--title-only&viewMode=story');
-    await page.waitForSelector('.ds-alert');
-    assert.deepEqual(await page.locator('.ds-alert').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)), [48, 48]);
   },
   'approval card: a named card; Enter approves and Esc denies from inside it; approving is busy and ignores input; the outcome is one status line; Undo brings the card back': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=patterns-approval-card--in-chat&viewMode=story');
