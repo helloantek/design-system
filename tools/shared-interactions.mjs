@@ -1528,6 +1528,51 @@ export const sharedTests = {
     await page.getByRole('button', { name: 'Next page' }).click();
     await settles(() => range.textContent(), '21–40 of 128', 'Next page');
   },
+  'progress: a named progressbar with its value as text; dashed steps; indeterminate has no value; the circle fills from 12 o\'clock': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-progress--demo&viewMode=story`);
+    const copying = page.getByRole('progressbar', { name: 'Copying', description: '2.5GB of 5GB' });
+    await copying.waitFor();
+    assert.deepEqual(await copying.evaluate((el) => [el.getAttribute('aria-valuenow'), el.getAttribute('aria-valuemax'), el.getAttribute('aria-valuetext')]), ['54', '100', '54%']);
+    assert.equal(await copying.locator('.ds-progress__indicator').evaluate((el) => Math.round((el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width) * 100)), 54, 'the indicator covers 54 % of the track');
+    assert.equal(await page.getByRole('progressbar', { name: 'Storage' }).getAttribute('aria-valuetext'), 'Used: 70GB of 100GB');
+    const steps = page.getByRole('progressbar', { name: 'Steps' });
+    assert.equal(await steps.locator('.ds-progress__step').count(), 10, 'one segment per step');
+    assert.equal(await steps.locator('.ds-progress__step--done').count(), 3);
+    await page.goto(`${base}/iframe.html?id=components-progress--controlled&viewMode=story`);
+    const checklist = page.getByRole('progressbar', { name: 'Launch checklist' });
+    await checklist.waitFor();
+    await page.getByLabel('Schedule nightly backups').check();
+    await settles(() => checklist.getAttribute('aria-valuetext'), '3 of 5 done', 'the bar follows the checklist');
+    await page.goto(`${base}/iframe.html?id=components-progress--indeterminate&viewMode=story`);
+    const exportBar = page.getByRole('progressbar', { name: 'Preparing your export' });
+    await exportBar.waitFor();
+    assert.equal(await exportBar.getAttribute('aria-valuenow'), null, 'indeterminate: no value');
+    await page.goto(`${base}/iframe.html?id=components-progress--circle&viewMode=story`);
+    const js = page.getByRole('progressbar', { name: 'JavaScript' });
+    await js.waitFor();
+    assert.deepEqual(await js.evaluate((el) => [el.getAttribute('aria-valuetext'), el.offsetWidth, getComputedStyle(el.querySelector('.ds-progress-circle__indicator')).strokeDasharray]), ['25%', 96, '25px, 100px'], 'the circle: its label as the value, 96 px, a quarter of the ring');
+  },
+  'alert: a live region (status, alert when destructive) that appears on action; its action takes focus; title only is 48 px': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-alert--live&viewMode=story`);
+    const save = page.getByRole('button', { name: 'Save changes' });
+    await save.waitFor();
+    assert.equal(await page.getByRole('status').count(), 0, 'no alert before saving');
+    await save.click();
+    const status = page.getByRole('status');
+    await status.waitFor();
+    assert.match(await status.textContent(), /Your changes have been saved\./);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Dismiss', 'the action is the next stop');
+    await page.keyboard.press('Enter');
+    await settles(() => status.count(), 0, 'the action dismisses it');
+    await page.goto(`${base}/iframe.html?id=components-alert--with-list&viewMode=story`);
+    const alert = page.getByRole('alert');
+    await alert.waitFor();
+    assert.equal(await alert.locator('li').count(), 3, 'destructive alerts are assertive; the list sits in the description');
+    await page.goto(`${base}/iframe.html?id=components-alert--title-only&viewMode=story`);
+    await page.waitForSelector('.ds-alert');
+    assert.deepEqual(await page.locator('.ds-alert').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height)), [48, 48]);
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

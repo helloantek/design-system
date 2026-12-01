@@ -154,3 +154,5 @@ export {
   type BreadcrumbSeparatorType,
 } from './lib/breadcrumb/breadcrumb';
 export { DsPagination, type PaginationLabels } from './lib/pagination/pagination';
+export { DsAlert, DsAlertAction, DsAlertDescription, DsAlertIcon, type AlertVariant } from './lib/alert/alert';
+export { DsProgress, DsProgressCircle, type ProgressVariant } from './lib/progress/progress';
