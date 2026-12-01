@@ -144,11 +144,10 @@ export const CardControls: StoryObj = {
         .map(
           (c) => `<div style="display: flex; gap: 12px; align-items: flex-start;">
         <span style="display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: var(--ds-fill-2); color: var(--ds-muted-foreground);">${c.icon}</span>
-        <ds-switch fieldClass="story-flex" label="${c.label}" caption="${c.caption}" [checked]="${c.on}" />
+        <div style="flex: 1 1 0%;"><ds-switch label="${c.label}" caption="${c.caption}" [checked]="${c.on}" /></div>
       </div>`,
         )
         .join('')}
-      <style>.story-flex { flex: 1; }</style>
     </div>`,
   }),
 };

@@ -170,16 +170,11 @@ export const CardControls: StoryObj = {
         {controls.map((c, i) => (
           <div key={c.label} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
             <span style={{ display: 'grid', placeItems: 'center', flexShrink: 0, width: 32, height: 32, borderRadius: 8, background: 'var(--ds-fill-2)', color: 'var(--ds-muted-foreground)' }}>{c.icon}</span>
-            <Switch
-              className="story-flex"
-              label={c.label}
-              caption={c.caption}
-              checked={on[i]}
-              onCheckedChange={(next) => setOn((all) => all.map((v, j) => (j === i ? next : v)))}
-            />
+            <div style={{ flex: 1 }}>
+              <Switch label={c.label} caption={c.caption} checked={on[i]} onCheckedChange={(next) => setOn((all) => all.map((v, j) => (j === i ? next : v)))} />
+            </div>
           </div>
         ))}
-        <style>{'.story-flex { flex: 1; }'}</style>
       </div>
     );
   },
