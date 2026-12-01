@@ -1757,7 +1757,7 @@ Object.assign(tests, {
     await tree.locator('a[href*="components-badge--colors"]').filter({ visible: true }).click();
     await page.waitForURL(/angular_components-badge--colors/);
     await angular.locator('[ng-version] .ds-badge').first().waitFor();
-    await page.goto('http://localhost:6008/?path=/story/components-switch--playground');
+    await page.goto('http://localhost:6008/?path=/story/components-carousel--playground');
     await framework.waitFor();
     assert.equal(await framework.getByRole('button', { name: 'Angular' }).isDisabled(), true, 'a component Angular does not have yet');
     await page.goto('http://localhost:6008/?path=/docs/components-checkbox--docs');
