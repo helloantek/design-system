@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { addMonths, calendarDay, calendarKeyTarget, calendarWeekdays, calendarWeeks, dayBefore, isoDay, monthsBetween, sameDay, sameMonth, startOfMonth } from '@helloantek/ds-core';
 import { Button } from '../Button';
 
 // Styles live in @helloantek/ds-css (classes ds-calendar*). A WAI-ARIA date grid: one Tab stop on the grid (the
@@ -75,20 +76,10 @@ export type CalendarProps = SingleCalendarProps | RangeCalendarProps;
 
 const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(' ');
 
-// Date helpers on local calendar days.
-const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-const addMonths = (d: Date, n: number) => {
-  const target = new Date(d.getFullYear(), d.getMonth() + n, 1);
-  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-  return new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last));
-};
-const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const sameMonth = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
-const before = (a: Date, b: Date) => day(a).getTime() < day(b).getTime();
-const monthsBetween = (a: Date, b: Date) => (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// Date maths on local calendar days, shared with the Angular Calendar.
+const day = calendarDay;
+const before = dayBefore;
+const iso = isoDay;
 
 const chevron = (path: string, size = 14) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -185,30 +176,16 @@ export function Calendar(props: CalendarProps) {
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, d: Date) => {
-    const dow = (d.getDay() - weekStartsOn + 7) % 7;
-    const moves: Record<string, () => Date> = {
-      ArrowLeft: () => addDays(d, -1),
-      ArrowRight: () => addDays(d, 1),
-      ArrowUp: () => addDays(d, -7),
-      ArrowDown: () => addDays(d, 7),
-      Home: () => addDays(d, -dow),
-      End: () => addDays(d, 6 - dow),
-      PageUp: () => addMonths(d, event.shiftKey ? -12 : -1),
-      PageDown: () => addMonths(d, event.shiftKey ? 12 : 1),
-    };
-    const move = moves[event.key];
-    if (!move) return;
+    const target = calendarKeyTarget(event.key, d, event.shiftKey, weekStartsOn);
+    if (!target) return;
     event.preventDefault();
-    moveFocus(move());
+    moveFocus(target);
   };
 
   const monthName = (m: Date, style: 'long' | 'short' = 'long') => new Intl.DateTimeFormat(locale, { month: style }).format(m);
   const caption = (m: Date) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(m);
   const fullDate = (d: Date) => new Intl.DateTimeFormat(locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(d);
-  const weekdays = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(2026, 1, 1 + ((weekStartsOn + i) % 7)); // 1 Feb 2026 is a Sunday
-    return { short: new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(d).slice(0, 2), long: new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(d) };
-  });
+  const weekdays = calendarWeekdays(locale, weekStartsOn);
 
   const firstYear = (startMonth ?? addMonths(today, -120)).getFullYear();
   const lastYear = (endMonth ?? addMonths(today, 120)).getFullYear();
@@ -245,10 +222,7 @@ export function Calendar(props: CalendarProps) {
   };
 
   const renderMonth = (m: Date, index: number) => {
-    const first = startOfMonth(m);
-    const lead = (first.getDay() - weekStartsOn + 7) % 7;
-    const start = addDays(first, -lead);
-    const weeks = Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, i) => addDays(start, w * 7 + i)));
+    const weeks = calendarWeeks(m, weekStartsOn);
     // The navigation sits on the first month when stacked, on the last one when side by side (as in Figma).
     const showNav = orientation === 'vertical' ? index === 0 : index === numberOfMonths - 1;
     const captionId = `${id ?? autoId}-${iso(m)}-caption`;
