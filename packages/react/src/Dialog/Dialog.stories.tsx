@@ -361,3 +361,17 @@ export const Themes: StoryObj = {
     </div>
   ),
 };
+
+/**
+ * Angular only: Dialog, Sheet and Drawer opened through Angular's `[(open)]` binding. Switch **Framework** in the toolbar
+ * to **Angular** to see it; this stand-in keeps the story in the one component tree.
+ */
+export const ControlledAngular: StoryObj = {
+  name: 'Controlled (Angular)',
+  tags: ['angular-only', '!autodocs'],
+  render: () => (
+    <p style={{ margin: 0, maxWidth: 420, fontFamily: 'var(--ds-font-sans)', fontSize: 14, color: 'var(--ds-muted-foreground)' }}>
+      This story shows Angular&apos;s <code>[(open)]</code> binding on Dialog, Sheet and Drawer. Switch <strong>Framework</strong> in the toolbar to <strong>Angular</strong> to see it.
+    </p>
+  ),
+};
