@@ -53,10 +53,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 /** Figma demo "Calendar": one date. */
 export const Single: StoryObj = {
   render: () => ({
-    props: { date: signal<Date | null>(new Date(2026, 2, 27)), march, today, fmt },
+    props: { date: signal<Date | DateRange | null>(new Date(2026, 2, 27)), march, today, fmt: (d: Date | DateRange | null) => fmt((d as Date | null) ?? undefined) },
     template: `<div style="display: grid; gap: 12px; justify-items: center;">
-      <div dsCalendar [(selected)]="$any(date)" [month]="march" [today]="today"></div>
-      <p style="${text}" aria-live="polite">Selected: {{ fmt(date() ?? undefined) }}</p>
+      <div dsCalendar [(selected)]="date" [month]="march" [today]="today"></div>
+      <p style="${text}" aria-live="polite">Selected: {{ fmt(date()) }}</p>
     </div>`,
   }),
 };
