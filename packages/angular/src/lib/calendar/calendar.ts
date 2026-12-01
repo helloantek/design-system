@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterEveryRender, booleanAttribute, computed, contentChild, inject, input, model, numberAttribute, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, Directive, ElementRef, afterEveryRender, booleanAttribute, computed, contentChild, inject, input, model, numberAttribute, signal } from '@angular/core';
 import { addMonths, calendarDay, calendarKeyTarget, calendarWeekdays, calendarWeeks, dayBefore, isoDay, monthsBetween, sameDay, sameMonth, startOfMonth } from '@helloantek/ds-core';
 import { DsButton } from '../button/button';
 import { uniqueId } from '../internal/ids';
@@ -204,6 +204,7 @@ export class DsCalendar {
   protected readonly aside = contentChild(DsCalendarAside);
   private readonly autoId = uniqueId('ds-calendar');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly app = inject(ApplicationRef);
   private readonly focused = signal<Date | null>(null);
   private focusOnRender = false;
 
@@ -348,6 +349,8 @@ export class DsCalendar {
     else if (monthsBetween(month, target) >= this.numberOfMonths()) this.setMonth(addMonths(target, -(this.numberOfMonths() - 1)));
     this.focusOnRender = true;
     this.focused.set(target);
+    // Render (and move focus) now, so the next key starts from the new day, as in React.
+    this.app.tick();
   }
 
   protected focusedDay(d: Day) {
