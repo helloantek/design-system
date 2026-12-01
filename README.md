@@ -8,7 +8,7 @@ One UI kit, many brands, any platform. Components are designed in Figma, impleme
 | [`@helloantek/ds-css`](packages/css) | Component styles as plain CSS classes, built only on tokens | every web project |
 | [`@helloantek/ds-core`](packages/core) | Framework-free behaviour the adapters share: popup placement, list navigation, type-ahead ([ADR 0002](docs/adr/0002-angular.md)) | `ds-react` and `ds-angular`; installed with them |
 | [`@helloantek/ds-react`](packages/react) | React components (markup + classes) | React / Next.js |
-| [`@helloantek/ds-angular`](packages/angular) | Angular 22 components (markup + classes, the same as `ds-react`): pilot: Button, Badge, Input, Checkbox, Select, Tooltip, Dialog; then Kbd, Spinner, Toggle, Toggle Group, Avatar, Stepper; and every stage 1 pattern ([ADR 0002](docs/adr/0002-angular.md)) | Angular |
+| [`@helloantek/ds-angular`](packages/angular) | Angular 22 components (markup + classes, the same as `ds-react`): 39 components and 20 patterns, with the rest of `ds-react` to follow ([ADR 0002](docs/adr/0002-angular.md)) | Angular |
 | [`apps/storybook`](apps/storybook) | Documentation with brand and colour-scheme switchers; composes the Angular Storybook ([`apps/storybook-angular`](apps/storybook-angular)): the toolbar's **React / Angular** switch shows each story from either build | design, development |
 
 Why it is split this way: [ADR 0001](docs/adr/0001-layered-packages.md). How an Angular adapter fits in: [ADR 0002](docs/adr/0002-angular.md). It is based on the [Button pilot](docs/pilot/2026-10-button/REPORT.md).
@@ -58,7 +58,13 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 
 ### Angular
 
-Angular 22 (pilot: Button, Badge, Input, Checkbox, Select, Tooltip, Dialog; then Kbd, Spinner, Toggle, Toggle Group, Avatar and Stepper, and all eight stage 1 patterns (Approval Card, Tool Call, Permission Request, Decision Card, Approval Gates, Decision Inbox, Review Center, Autonomy Dial); the rest follows [ADR 0002](docs/adr/0002-angular.md)):
+Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
+
+- **Components (39):** Accordion, AI Chat Composer, Alert, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Checkbox, Combobox, Command, Dialog, Drawer, Dropdown Menu, Empty, Field, Input, Kbd, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip.
+- **Patterns (20):** AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Not in Angular yet:** AI Trace, Alert Dialog, Aspect Ratio, Attachment, Carousel, Chart, Collapsible, Context Menu, Date Picker, Diff, File Icon, Hover Card, Input OTP, Item, Marker, Menubar, Message, Message Scroller, Navigation Menu, Sonner, Usage Bar; they follow [ADR 0002](docs/adr/0002-angular.md). In Storybook, the toolbar's **Framework** switch shows each story from either build.
+
+Usage:
 
 ```sh
 npm i @helloantek/ds-tokens @helloantek/ds-css @helloantek/ds-angular @fontsource/inter
