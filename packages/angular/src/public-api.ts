@@ -162,3 +162,17 @@ export { DsSheet, type SheetSide } from './lib/sheet/sheet';
 export { DsDrawer, type DrawerDirection } from './lib/drawer/drawer';
 export { DsSeparator, type SeparatorOrientation } from './lib/separator/separator';
 export { DsButtonGroup, DsButtonGroupText, type ButtonGroupOrientation } from './lib/button-group/button-group';
+export { DsCombobox, DsComboboxMedia, comboboxContains, type ComboboxSize, type ComboboxVariant } from './lib/combobox/combobox';
+export {
+  DS_COMMAND,
+  DsCommand,
+  DsCommandDialog,
+  DsCommandEmpty,
+  DsCommandGroup,
+  DsCommandIcon,
+  DsCommandInput,
+  DsCommandItem,
+  DsCommandList,
+  DsCommandSeparator,
+  type DsCommandContext,
+} from './lib/command/command';
