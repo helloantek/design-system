@@ -44,9 +44,8 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   render: (args) => ({
     props: args,
     template: `<div dsAlert [variant]="variant" style="width: 448px;" [title]="title" [description]="description || undefined">
-      @if (icon) {
-        @if (variant === 'destructive') { ${icons.circleAlert} } @else { ${icons.circleCheck} }
-      }
+      @if (icon && variant === 'destructive') { ${icons.circleAlert} }
+      @if (icon && variant !== 'destructive') { ${icons.circleCheck} }
       @if (action) {
         <button dsButton dsAlertAction [variant]="variant === 'destructive' ? 'ghost' : 'outline'" size="sm">{{ variant === 'destructive' ? 'Retry' : 'View' }}</button>
       }

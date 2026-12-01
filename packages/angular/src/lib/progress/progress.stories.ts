@@ -36,7 +36,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   // Dashed counts steps: the value becomes that share of the steps (54 % of 10 → 5 of 10), as one segment per step.
   render: (args) => ({
     props: { ...args, round: Math.round },
-    template: `<div style="width: min(448px, 100vw - 32px);">
+    template: `<div style="width: min(448px, -32px + 100vw);">
       @if (variant === 'dashed') {
         <div dsProgress variant="dashed" [value]="round((value / 100) * steps)" [max]="steps" [label]="label || undefined" [aria-label]="label ? undefined : 'Progress'" [description]="description || undefined"></div>
       } @else {
