@@ -180,3 +180,5 @@ export { DsSlider, type SliderMark, type SliderOrientation, type SliderValue, ty
 export { DsCalendar, DsCalendarAside, DsCalendarFooter, type CalendarCaptionLayout, type CalendarMode, type CalendarVariant, type DateRange } from './lib/calendar/calendar';
 export { DsFileIcon, fileIconFor, type FileIconVariant } from './lib/file-icon/file-icon';
 export { DsAttachment, DsAttachmentAction, DsAttachmentGroup, DsAttachmentIcon, type AttachmentState, type AttachmentType } from './lib/attachment/attachment';
+export { DsAlertDialog, DsAlertDialogAction, DsAlertDialogCancel, DsAlertDialogMedia, DsAlertDialogTrigger, type AlertDialogSize } from './lib/alert-dialog/alert-dialog';
+export { DsCollapsible, DsCollapsibleContent, DsCollapsibleToggle, DsCollapsibleTrigger } from './lib/collapsible/collapsible';

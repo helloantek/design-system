@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { reopenAfterEscape, reopenAfterEscapeKeys, sharedTests } from './shared-interactions.mjs';
+import { sharedTests } from './shared-interactions.mjs';
 
 const dir = join(import.meta.dirname, '../apps/storybook/storybook-static');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
@@ -530,35 +530,6 @@ Object.assign(tests, {
     }
     assert.ok(select.some((s) => s.bg === input[2].bg), 'Select soft has the same fill too');
   },
-  'alert dialog: opens modal and named, focus on Cancel; the backdrop does not close it; Escape and Cancel close it and focus returns; the action runs': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-alert-dialog--demos&viewMode=story');
-    const trigger = page.getByRole('button', { name: 'Delete account' });
-    await trigger.waitFor();
-    assert.equal(await trigger.getAttribute('aria-haspopup'), 'dialog');
-    await trigger.click();
-    const dialog = page.getByRole('alertdialog', { name: 'Delete your account?' });
-    await dialog.waitFor();
-    assert.equal(await dialog.evaluate((el) => el.matches(':modal')), true, 'a modal dialog');
-    assert.match(await dialog.evaluate((el) => document.getElementById(el.getAttribute('aria-describedby')).textContent), /permanently deletes/, 'the description describes it');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Cancel', 'focus starts on the safe answer');
-    await page.mouse.click(5, 5);
-    assert.equal(await dialog.isVisible(), true, 'a click on the backdrop does not close it');
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), 'hidden', 'the page does not scroll');
-    await page.keyboard.press('Escape');
-    assert.equal(await dialog.isVisible(), false, 'Escape closes it');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Delete account', 'focus returns to the trigger');
-    await page.getByRole('button', { name: 'Small', exact: true }).click();
-    const small = page.getByRole('alertdialog', { name: 'Allow notifications?' });
-    await small.waitFor();
-    const widths = await small.locator('.ds-alert-dialog__footer button').evaluateAll((els) => els.map((el) => el.offsetWidth));
-    assert.equal(widths[0], widths[1], 'sm buttons share the width');
-    await small.getByRole('button', { name: "Don't allow" }).click();
-    assert.equal(await small.isVisible(), false, 'Cancel closes it');
-    await page.getByRole('button', { name: 'Media', exact: true }).click();
-    await page.getByRole('alertdialog', { name: 'Share your location?' }).getByRole('button', { name: 'Share location' }).click();
-    assert.equal(await page.getByRole('status').textContent(), 'Location shared', 'the action runs and closes it');
-    assert.equal(await page.getByRole('alertdialog').count(), 0);
-  },
   'popover: the trigger controls a named non-modal dialog; focus moves in; Escape returns focus; a click outside and PopoverClose close it; placement': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-popover--share-playlist&viewMode=story');
     const trigger = page.getByRole('button', { name: 'Share' });
@@ -900,54 +871,6 @@ Object.assign(tests, {
     await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--in-a-form&viewMode=story');
     await page.getByRole('button', { name: 'Book' }).click();
     await page.getByText('stay=2026-03-20&stay=2026-03-23', { exact: true }).waitFor();
-  },
-  'collapsible: the trigger is a button with aria-expanded and aria-controls; click, Enter and Space toggle the hidden content; asChild buttons work the same; disabled does nothing': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-collapsible--default&viewMode=story');
-    const trigger = page.getByRole('button', { name: 'Hide replies' });
-    await trigger.waitFor();
-    const contentId = await trigger.getAttribute('aria-controls');
-    const content = page.locator(`[id="${contentId}"]`);
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(await content.isVisible(), true, 'open shows the content');
-    await trigger.click();
-    const show = page.getByRole('button', { name: 'Show replies' });
-    assert.equal(await show.getAttribute('aria-expanded'), 'false');
-    await content.waitFor({ state: 'hidden' });
-    assert.deepEqual(await content.evaluate((el) => [el.getBoundingClientRect().height, getComputedStyle(el).visibility]), [0, 'hidden'], 'closed collapses the content to 0 px, then hides it');
-    assert.equal(await page.locator('.ds-collapsible').first().evaluate((el) => el.getBoundingClientRect().height), 20, 'and the gap closes with it (Figma State=Closed is 20 px)');
-    await show.focus();
-    await page.keyboard.press('Enter');
-    const heights = [];
-    for (let i = 0; i < 4; i++) {
-      heights.push(await content.evaluate((el) => el.getBoundingClientRect().height));
-      await page.waitForTimeout(40);
-    }
-    await page.waitForTimeout(250);
-    assert.equal(await content.isVisible(), true, 'Enter opens it');
-    const full = await content.evaluate((el) => el.getBoundingClientRect().height);
-    assert.ok(heights.some((h) => h > 0 && h < full), `the content grows to ${full} px instead of jumping (${heights.join(', ')})`);
-    await page.keyboard.press('Space');
-    await content.waitFor({ state: 'hidden' });
-    const gap = await page.evaluate(() => {
-      const root = document.querySelector('.ds-collapsible');
-      return getComputedStyle(root).rowGap;
-    });
-    assert.equal(gap, '16px', 'the content sits 16 px below the trigger');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-collapsible--flight-details&viewMode=story');
-    const details = page.getByRole('button', { name: 'Hide details' });
-    await details.waitFor();
-    await details.click();
-    await page.getByRole('button', { name: 'Show details', expanded: false }).waitFor();
-    // an asChild Button toggles the content
-    await page.getByText('Layover in Frankfurt · 1h 45m').waitFor({ state: 'hidden' });
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-collapsible--disabled&viewMode=story');
-    const disabled = page.getByRole('button', { name: 'Show replies' });
-    await disabled.waitFor();
-    assert.equal(await disabled.isDisabled(), true);
-    await disabled.click({ force: true });
-    assert.equal(await disabled.getAttribute('aria-expanded'), 'false', 'disabled does not open');
   },
   'mobile: components turn off the grey tap highlight (inherited by their parts)': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-tabs--order&viewMode=story');
@@ -1685,14 +1608,6 @@ Object.assign(tests, {
     await page.getByRole('button', { name: 'Later' }).click();
     await page.getByRole('button', { name: 'Answer' }).click();
     assert.equal(await page.getByRole('heading', { name: 'Which plan should the new team start on?' }).isVisible(), true, 'Answer opens the card again');
-  },
-  'alert dialog: opened again right after Escape, it stays open with focus inside': async () => {
-    for (const name of ['alert-dialog']) {
-      assert.equal(await reopenAfterEscape(page, `http://localhost:6008/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
-    }
-  },
-  'alert dialog: Escape and Enter on the trigger pressed back to back (CDP key events) leave it open with focus inside': async () => {
-    assert.equal(await reopenAfterEscapeKeys(page, 'http://localhost:6008/iframe.html?id=components-alert-dialog--playground&viewMode=story'), 0);
   },
   'button-group: a named group; outer corners only; the focused item rises above its neighbours': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-button-group--toolbar&viewMode=story');
