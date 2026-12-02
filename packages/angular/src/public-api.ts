@@ -15,7 +15,7 @@ export { DsKbd, DsKbdGroup, type KbdSize, type KbdVariant } from './lib/kbd/kbd'
 export { DsSpinner, type SpinnerSize, type SpinnerVariant } from './lib/spinner/spinner';
 export { DsToggle, type ToggleSize, type ToggleVariant } from './lib/toggle/toggle';
 export { DsToggleGroup, type ToggleGroupOrientation, type ToggleGroupSpacing } from './lib/toggle-group/toggle-group';
-export { DsAvatar, DsAvatarGroup, type AvatarShape, type AvatarSize } from './lib/avatar/avatar';
+export { DsAvatar, DsAvatarBadge, DsAvatarBottomBadge, DsAvatarGroup, DsAvatarTopBadge, DsStatusBadge, type AvatarShape, type AvatarSize, type StatusBadgeVariant } from './lib/avatar/avatar';
 export {
   DsApprovalCard,
   DsApprovalCardContent,

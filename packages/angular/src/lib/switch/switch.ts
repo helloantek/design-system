@@ -41,10 +41,12 @@ export type SwitchSize = 'default' | 'sm';
     '[attr.required]': 'null',
     '[attr.name]': 'null',
     '[attr.id]': 'null',
+    '[attr.helper]': 'null',
+    '[attr.fieldClass]': 'null',
   },
   template: `
     <ng-template #track>
-      <span class="ds-switch" [class.ds-switch--sm]="size() === 'sm'">
+      <span [class]="trackClasses()">
         <input
           [id]="inputId()"
           type="checkbox"
@@ -65,10 +67,12 @@ export type SwitchSize = 'default' | 'sm';
       </span>
     </ng-template>
     @if (label() !== undefined) {
-      <div class="ds-field ds-field--horizontal" [class.ds-field--control-end]="control() === 'end'" [class.ds-field--card]="card()">
+      <div [class]="fieldClasses()">
         <span class="ds-field__control"><ng-container [ngTemplateOutlet]="track" /></span>
         <div class="ds-field__content">
-          <label class="ds-field__label" [for]="inputId()">{{ label() }}</label>
+          <label class="ds-field__label" [for]="inputId()"
+            >{{ helper() !== undefined ? label() + ' ' : label() }}@if (helper() !== undefined) {<span class="ds-field__helper">{{ helper() }}</span>}</label
+          >
           @if (help() !== undefined) {
             <p [id]="captionId()" class="ds-field__caption" [class.ds-field__caption--error]="hasError()">{{ help() }}</p>
           }
@@ -86,6 +90,10 @@ export class DsSwitch implements FormCheckboxControl, ControlValueAccessor {
   readonly label = input<string>();
   /** Figma Field "Description". */
   readonly caption = input<string>();
+  /** Figma Field Label "Helper": muted text after the label, e.g. "48 tracks". */
+  readonly helper = input<string>();
+  /** Classes for the field (or the bare switch without a label), as React's `className`. */
+  readonly fieldClass = input<string>();
   /** Figma Field State=Invalid ("Error"): the message replaces the description and marks the switch invalid. */
   readonly error = input<string>();
   /** Figma Field "Control": the switch before (`start`) or after (`end`, default) the label. */
@@ -113,6 +121,10 @@ export class DsSwitch implements FormCheckboxControl, ControlValueAccessor {
   private onChange: (value: boolean) => void = () => {};
   private onTouched: () => void = () => {};
 
+  protected readonly trackClasses = computed(() => ['ds-switch', this.size() === 'sm' && 'ds-switch--sm', this.label() === undefined && this.fieldClass()].filter(Boolean).join(' '));
+  protected readonly fieldClasses = computed(() =>
+    ['ds-field', 'ds-field--horizontal', this.control() === 'end' && 'ds-field--control-end', this.card() && 'ds-field--card', this.fieldClass()].filter(Boolean).join(' '),
+  );
   protected readonly inputId = computed(() => this.id() ?? this.autoId);
   protected readonly captionId = computed(() => `${this.inputId()}-caption`);
   protected readonly hasError = computed(() => !!this.error());
