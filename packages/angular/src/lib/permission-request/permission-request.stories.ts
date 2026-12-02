@@ -32,6 +32,26 @@ const invoices = (attrs: string) => `<article dsPermissionRequest destructive ag
     ${drive}<div dsPermissionFiles [total]="14" [files]="[{ name: 'invoice-2025-0412 (1).pdf', size: '84 KB' }, { name: 'invoice-2025-0413 (1).pdf', size: '91 KB' }, { name: 'invoice-2025-0414 (1).pdf', size: '77 KB' }]"></div>
   </article>`;
 
+type PlaygroundArgs = { destructive: boolean; state: 'pending' | 'allowed' | 'denied' | 'expired' };
+
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { destructive: false, state: 'pending' },
+  argTypes: {
+    destructive: { name: 'Destructive' },
+    state: { name: 'State', control: 'inline-radio', options: ['pending', 'allowed', 'denied', 'expired'] },
+  },
+  render: (args) => ({
+    props: args,
+    template: `<div style="${WIDTH}">
+      @if (destructive) {
+        ${invoices(`[state]="state" changeable`)}
+      } @else {
+        ${billing(`[state]="state" outcome="Support agent · 52 min left" revocable`)}
+      }
+    </div>`,
+  }),
+};
+
 /** Figma "The request": who, what, why, its limits and for how long. Allow folds it to one line with Revoke. */
 export const Request: StoryObj = {
   render: () => ({

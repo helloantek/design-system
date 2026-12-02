@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { signal } from '@angular/core';
+import { DsBubble } from '../bubble/bubble';
 import { DsToolCall, DsToolCallGroup, DsToolCallIcon } from './tool-call';
 import { riDatabase2Line, riGlobalLine, riMailLine, riNotionFill } from '../internal/remix';
 
@@ -7,7 +9,7 @@ const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=6
 
 const meta = {
   title: 'Patterns/Tool Call Card',
-  decorators: [moduleMetadata({ imports: [DsToolCall, DsToolCallGroup, DsToolCallIcon] })],
+  decorators: [moduleMetadata({ imports: [DsToolCall, DsToolCallGroup, DsToolCallIcon, DsBubble] })],
   parameters: {
     docs: {
       description: {
@@ -29,6 +31,57 @@ const calls = `
   <div dsToolCall name="query_deals" summary="12 open deals · €184k" duration="0.6 s" args='{ "stage": "open" }' result="12 deals, total €184,200">${icon(riDatabase2Line)}</div>
   <div dsToolCall name="read_page" summary="CRM shortlist" duration="0.4 s" args='{ "page": "CRM shortlist" }' result="5 tools, 3 notes">${icon(riNotionFill)}</div>
   <div dsToolCall name="send_email" summary="SMTP timeout" status="error" duration="0.5 s" [open]="false" [error]="ERROR" retryable>${icon(riMailLine)}</div>`;
+
+type PlaygroundArgs = { status: 'running' | 'done' | 'error'; open: boolean };
+
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { status: 'done', open: true },
+  argTypes: {
+    status: { name: 'Status', control: 'inline-radio', options: ['running', 'done', 'error'] },
+    open: { name: 'Open' },
+  },
+  render: ({ status, open }) => ({
+    props: {
+      status,
+      open,
+      name: status === 'error' ? 'send_email' : 'search_web',
+      summary: status === 'running' ? 'Searching the web for “CRM pricing…”' : status === 'error' ? 'SMTP timeout' : '5 pricing pages',
+      duration: status === 'running' ? '1.4 s' : status === 'error' ? '1.3 s' : '0.9 s',
+      args: status === 'error' ? undefined : ARGS,
+      result: status === 'done' ? 'HubSpot, Pipedrive, Close, Attio, Folk\n5 pages, 2026 prices' : undefined,
+      error: status === 'error' ? ERROR : undefined,
+    },
+    template: `<div ${WIDTH}><div dsToolCall [open]="open" [name]="name" [summary]="summary" [status]="status" [duration]="duration" [args]="args" [result]="result" [error]="error" retryable>
+      @if (status === 'error') {
+        ${icon(riMailLine)}
+      } @else {
+        ${icon(riGlobalLine)}
+      }
+    </div></div>`,
+  }),
+};
+
+/** Figma "In chat": the call the agent is making right now, under a running group line with a live timer. */
+export const InChat: StoryObj = {
+  render: () => {
+    const tenths = signal(9);
+    // Stops once the story has been shown and is gone.
+    let shown = false;
+    const t = setInterval(() => {
+      const here = !!document.querySelector('.ds-tool-call-group--running');
+      if (shown && !here) clearInterval(t);
+      shown ||= here;
+      tenths.update((n) => (n >= 99 ? 9 : n + 1));
+    }, 100);
+    return {
+      props: { ARGS, time: () => `${(tenths() / 10).toFixed(1)} s` },
+      template: `<div style="width: min(460px, -32px + 100vw); display: grid; gap: 10px;">
+        <div dsBubble variant="muted" style="justify-self: end; max-width: 324px;">Compare CRM pricing for our 10-person team and check open deals.</div>
+        <div dsToolCallGroup status="running" [duration]="time()">${icon(riGlobalLine)}<div dsToolCall name="search_web" summary="Searching the web for “CRM pricing…”" status="running" [duration]="time()" [args]="ARGS">${icon(riGlobalLine)}</div></div>
+      </div>`,
+    };
+  },
+};
 
 /** Figma "Running, open": the arguments, the result still to come. */
 export const RunningOpen: StoryObj = {
