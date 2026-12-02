@@ -36,7 +36,8 @@ const angularStories = storiesOf(angularDir);
 //   checked attributes, which React and Angular set differently;
 // - generated ids (React's useId, the adapter's own) become #1, #2… in order of appearance, in `id` and in every
 //   attribute that refers to one, so a label, a description or aria-controls still has to point at the same element.
-//   A radio group's `name` is one too (React's comes from useId): the radios have to share it, whatever it is.
+//   A radio group's `name` is one too (React's comes from useId): the radios have to share it, whatever it is; so is
+//   an SVG paint server's `url(#…)` (a File Icon's gradient and mask).
 const canonical = () => {
   const skip = (name) => name === 'ng-version' || /^ds[a-z]*$/i.test(name) || name.startsWith('_ng');
   const refs = new Set(['id', 'name', 'for', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'list', 'form', 'headers']);
@@ -52,7 +53,7 @@ const canonical = () => {
     const attrs = [...node.attributes]
       .filter((a) => !skip(a.name) && !(isControl(node) && (a.name === 'value' || a.name === 'checked')))
       .sort((a, b) => (a.name < b.name ? -1 : 1))
-      .map((a) => (a.name === 'class' ? `class="${a.value.split(/\s+/).filter(Boolean).sort().join(' ')}"` : refs.has(a.name) ? `${a.name}="${id(a.value)}"` : `${a.name}="${a.value}"`));
+      .map((a) => (a.name === 'class' ? `class="${a.value.split(/\s+/).filter(Boolean).sort().join(' ')}"` : refs.has(a.name) ? `${a.name}="${id(a.value)}"` : `${a.name}="${a.value.replace(/url\(#([^)]+)\)/g, (_, v) => `url(#${id(v)})`)}"`));
     if (isControl(node)) {
       attrs.push(`:value="${node.value}"`);
       if (node.type === 'checkbox' || node.type === 'radio') attrs.push(`:checked="${node.checked}"`, `:indeterminate="${node.indeterminate}"`);

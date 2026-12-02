@@ -1,10 +1,11 @@
 import { useId, type CSSProperties, type Ref, type SVGAttributes } from 'react';
+import { fileIconFor, type FileIconVariant } from '@helloantek/ds-core';
 import { FILE_ICONS } from './icons';
 
-// Styles live in @helloantek/ds-css (classes ds-file-icon*); this component draws Figma's File Icons as inline SVG.
+export { fileIconFor };
+export type { FileIconVariant };
 
-/** Figma "Variant". */
-export type FileIconVariant = 'archive' | 'file' | 'document' | 'spreadsheet' | 'presentation' | 'pdf' | 'video' | 'music' | 'image';
+// Styles live in @helloantek/ds-css (classes ds-file-icon*); this component draws Figma's File Icons as inline SVG.
 
 const DRAW: Record<FileIconVariant, string> = {
   archive: 'Archive',
@@ -47,21 +48,4 @@ export function FileIcon({ variant = 'file', size, title, className, style, ...r
       {FILE_ICONS[DRAW[variant]](`file-icon-${id}`)}
     </svg>
   );
-}
-
-const EXTENSIONS: [FileIconVariant, string[]][] = [
-  ['pdf', ['pdf']],
-  ['archive', ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz']],
-  ['spreadsheet', ['xls', 'xlsx', 'csv', 'tsv', 'ods', 'numbers']],
-  ['presentation', ['ppt', 'pptx', 'key', 'odp']],
-  ['document', ['doc', 'docx', 'txt', 'md', 'rtf', 'odt', 'pages']],
-  ['video', ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v']],
-  ['music', ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a']],
-  ['image', ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'heic', 'avif', 'bmp', 'tiff']],
-];
-
-/** The File Icon variant for a file name or extension (`file` when unknown), e.g. `fileIconFor('acme-audit.pdf')`. */
-export function fileIconFor(name: string): FileIconVariant {
-  const ext = name.toLowerCase().split('.').pop() ?? '';
-  return EXTENSIONS.find(([, exts]) => exts.includes(ext))?.[0] ?? 'file';
 }
