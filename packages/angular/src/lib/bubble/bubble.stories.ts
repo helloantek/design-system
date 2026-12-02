@@ -21,6 +21,43 @@ export default meta;
 // The React stories' inline styles, written as the CSSOM serialises them.
 const column = (gap: number) => `style="width: min(448px, -32px + 100vw); display: flex; flex-direction: column; gap: ${gap}px;"`;
 
+type PlaygroundArgs = { variant: 'default' | 'muted' | 'ghost' | 'destructive'; align: 'start' | 'end'; text: string; reactions: string };
+
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { variant: 'default', align: 'start', text: 'This bubble is aligned to the start. This is the default alignment.', reactions: '' },
+  argTypes: {
+    variant: { name: 'Variant', control: 'inline-radio', options: ['default', 'muted', 'ghost', 'destructive'] },
+    align: { name: 'Align', control: 'inline-radio', options: ['start', 'end'] },
+    text: { name: 'Text' },
+    reactions: { name: 'Reactions', description: 'Empty hides them' },
+  },
+  render: (args) => ({
+    props: args,
+    template: `<div ${column(0)}><div dsBubbleGroup [align]="align"><div dsBubble [variant]="variant" [reactions]="reactions || undefined">{{ text }}</div></div></div>`,
+  }),
+};
+
+/** Figma demo "Bubble": a conversation in groups, theirs muted at the start and yours on the card at the end, with reactions and a read receipt. */
+export const Demo: StoryObj = {
+  render: () => ({
+    template: `<div ${column(32)} role="log" aria-label="Release chat">
+      <div dsBubbleGroup>
+        <div dsBubble variant="muted">Morning! Is the 2.4 build ready?</div>
+        <div dsBubble variant="muted"><span dsBubbleReactions aria-label="Heart eyes">😍</span>QA signed off on the new checkout, so we can ship today if it is.</div>
+      </div>
+      <div dsBubbleGroup align="end">
+        <div dsBubble>Almost, it is uploading now</div>
+        <div dsBubble>The Android build should reach the store in about ten minutes.</div>
+        <div dsBubble>iOS already passed review overnight, so both versions can go live together. I will post the release notes in the launch channel as soon as they are out.</div>
+      </div>
+      <div dsBubbleGroup>
+        <div dsBubble variant="muted"><span dsBubbleReactions aria-label="Lightning">⚡</span>Perfect, ship it!</div>
+      </div>
+      <div dsBubbleGroup align="end" footer="Sent 9:51 AM · Read by Mira"><div dsBubble>Rolling out now</div></div>
+    </div>`,
+  }),
+};
+
 /** Figma demo "Variants": Default, Muted, Destructive and Ghost. */
 export const Variants: StoryObj = {
   render: () => ({
@@ -39,6 +76,19 @@ export const Alignment: StoryObj = {
     template: `<div ${column(24)}>
       <div dsBubbleGroup><div dsBubble variant="muted">Did the new pricing page go live with this morning's deploy?</div></div>
       <div dsBubbleGroup align="end"><div dsBubble>Yes, it shipped together with the annual plans and the new FAQ.</div></div>
+    </div>`,
+  }),
+};
+
+/** Figma demo "Reactions": on the bottom or top corner, several with a count, or a short reply. */
+export const Reactions: StoryObj = {
+  render: () => ({
+    template: `<div ${column(32)}>
+      <div dsBubbleGroup><div dsBubble variant="muted" reactions="🎉">We just passed 10,000 active users, two weeks earlier than planned!</div></div>
+      <div dsBubbleGroup align="end"><div dsBubble reactions="🚀">Amazing work! Let's celebrate at Friday's all-hands with the whole team.</div></div>
+      <div dsBubbleGroup><div dsBubble variant="muted" reactionsPlacement="top-start"><span dsBubbleReactions>😍🙏</span><span dsBubbleReactions>+2</span>The new onboarding flow cut drop-off during sign-up by almost half.</div></div>
+      <div dsBubbleGroup align="end"><div dsBubble reactionsPlacement="top-start" reactions="👍">Let's share these numbers in next week's investor update.</div></div>
+      <div dsBubbleGroup><div dsBubble variant="destructive" reactions="Yes run it">Are you sure I can run this command?</div></div>
     </div>`,
   }),
 };

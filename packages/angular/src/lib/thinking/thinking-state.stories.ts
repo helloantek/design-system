@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import { signal } from '@angular/core';
 import { DsThinkingNote, DsThinkingSource, DsThinkingSources, DsThinkingState, DsThinkingStep, DsThinkingStepIcon } from './thinking-state';
 import { riDriveFillHidden, riFileSearchLineHidden, riGlobalLineHidden, riNotionFillHidden, riPencilLineHidden, riSlackFillHidden, riSparkling2FillHidden } from '../internal/remix';
 
@@ -59,6 +60,49 @@ export const Opened: StoryObj = {
   render: () => ({
     template: `<div ${WIDTH}><div dsThinkingState status="done" [open]="true" title="Thought for 14 s" summary="6 sources · 4 steps">${thought}${searched}${read}${wrote}</div></div>`,
   }),
+};
+
+/** It works through the question as you watch: each step runs with a live clock, then folds when the answer starts. */
+export const Live: StoryObj = {
+  render: () => {
+    const step = signal(0);
+    const seconds = signal(0);
+    // One step every 2.5 s, the clock ticking each second; it stops by itself after the third.
+    const tick = setInterval(() => seconds.update((s) => s + 1), 1000);
+    const next = setInterval(() => {
+      step.update((s) => s + 1);
+      seconds.set(0);
+      if (step() >= 3) {
+        clearInterval(tick);
+        clearInterval(next);
+      }
+    }, 2500);
+    return {
+      props: { step, clock: () => `0:${String(seconds()).padStart(2, '0')}` },
+      template: `<div ${WIDTH}><div dsThinkingState [status]="step() >= 3 ? 'done' : 'working'" title="Thought for 8 s" summary="6 sources · 3 steps">
+        @if (step() === 0) {
+          <li dsThinkingStep status="running" label="Thinking about the question" [time]="clock()"></li>
+        } @else {
+          ${thought}
+        }
+        @if (step() === 1) {
+          <li dsThinkingStep status="running" label="Searching" [time]="clock()"><ul dsThinkingSources>
+            <li><a dsThinkingSource href="#notion">${riNotionFillHidden}Notion – Refund policy</a></li>
+            <li><a dsThinkingSource href="#slack">${riSlackFillHidden}Slack – #support</a></li>
+          </ul></li>
+        }
+        @if (step() > 1) {
+          ${searched}
+        }
+        @if (step() === 2) {
+          <li dsThinkingStep status="running" label="Reading the refund policy" [time]="clock()"></li>
+        }
+        @if (step() > 2) {
+          ${read}
+        }
+      </div></div>`,
+    };
+  },
 };
 
 /** Light and Dark, driven only by tokens. */

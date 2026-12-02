@@ -27,6 +27,30 @@ const STEPS = [
   { label: 'Done', caption: 'Start working' },
 ];
 
+type PlaygroundArgs = { orientation: 'horizontal' | 'vertical'; variant: 'indicator' | 'bar'; steps: number; current: number; error: boolean; captions: boolean };
+
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { orientation: 'horizontal', variant: 'indicator', steps: 4, current: 1, error: false, captions: true },
+  argTypes: {
+    orientation: { name: 'Orientation', control: 'inline-radio', options: ['horizontal', 'vertical'] },
+    variant: { name: 'Style', control: 'inline-radio', options: ['indicator', 'bar'], description: 'Bar exists only horizontally' },
+    steps: { name: 'Steps', control: { type: 'range', min: 3, max: 5 } },
+    current: { name: 'Current step (0-based)', control: { type: 'range', min: 0, max: 5 } },
+    error: { name: 'Current step failed', control: 'boolean' },
+    captions: { name: 'Show caption', control: 'boolean' },
+  },
+  render: ({ orientation, variant, steps, current, error, captions }) => ({
+    props: {
+      width: orientation === 'vertical' ? '280px' : `min(${steps * 150}px, -32px + 100vw)`,
+      orientation: variant === 'bar' ? 'horizontal' : orientation,
+      variant,
+      current,
+      items: STEPS.slice(0, steps).map((s, i) => ({ label: s.label, caption: captions ? s.caption : undefined, error: error && i === current })),
+    },
+    template: `<div [style.width]="width"><ol dsStepper aria-label="Setup" [orientation]="orientation" [variant]="variant" [current]="current" [steps]="items"></ol></div>`,
+  }),
+};
+
 /** Figma Stepper Item: every State in each Orientation and Style (one step on its own, with its line). */
 export const States: StoryObj = {
   render: () => ({

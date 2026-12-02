@@ -5,13 +5,16 @@ import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
 import { DsIcon, DsTrailingIcon } from '../slots/slots';
 import { DsAIChatComposer, DsAIChatComposerToken, DsComposerBadges, DsComposerHeader, DsComposerLeading, DsComposerModel, type AIChatComposerState } from './ai-chat-composer';
+import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuCheckboxItem, DsDropdownMenuItem, DsDropdownMenuRadioGroup, DsDropdownMenuRadioItem, DsDropdownMenuSeparator, DsDropdownMenuSub, DsDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu';
+import { remix } from '../fixtures';
 import { riAddLineIcon, riArrowDownSLineTrail, riGlobalLineIcon, riSearchEyeLineIcon } from '../internal/remix';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
 const meta = {
   title: 'Components/AI Chat Composer',
-  decorators: [moduleMetadata({ imports: [DsAIChatComposer, DsAIChatComposerToken, DsComposerBadges, DsComposerHeader, DsComposerLeading, DsComposerModel, DsBadge, DsButton, DsIcon, DsTrailingIcon] })],
+  decorators: [moduleMetadata({ imports: [DsAIChatComposer, DsAIChatComposerToken, DsComposerBadges, DsComposerHeader, DsComposerLeading, DsComposerModel, DsBadge, DsButton, DsIcon, DsTrailingIcon,
+    DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSub, DsDropdownMenuSeparator, DsDropdownMenuCheckboxItem, DsDropdownMenuRadioGroup, DsDropdownMenuRadioItem, DsDropdownIcon] })],
   parameters: {
     docs: {
       description: {
@@ -38,6 +41,36 @@ const LONG = [
   'Also suggest a one-line summary for the store listing.',
   'Keep it under 120 words.',
 ].join('\n');
+
+const badges = `<span dsBadge dsComposerBadges size="lg" color="blue" removable>${riGlobalLineIcon}Web search</span><span dsBadge dsComposerBadges size="lg" color="blue" removable>${riSearchEyeLineIcon}Research</span>`;
+
+type PlaygroundArgs = { layout: 'auto' | 'row' | 'column'; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; disabled: boolean };
+
+// React's Playground also has Header (an attachment above the text); it waits for an Angular Attachment.
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: { layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, disabled: false },
+  argTypes: {
+    layout: { name: 'Layout', control: 'inline-radio', options: ['auto', 'row', 'column'] },
+    state: { name: 'State', control: 'inline-radio', options: ['default', 'recording', 'transcribing'] },
+    placeholder: { name: 'Placeholder' },
+    dictate: { name: 'Dictate' },
+    maximize: { name: 'Maximize', description: 'Always show the expand button (Column)' },
+    badges: { name: 'Badges', description: 'Bar Type=Badges' },
+    disabled: { name: 'Disabled' },
+  },
+  render: (args) => ({
+    props: { ...args, value: signal('') },
+    template: `<div dsAIChatComposer style="${WIDTH}" [layout]="layout" [state]="state" [placeholder]="placeholder" [dictate]="dictate" [maximize]="maximize || 'auto'" [disabled]="disabled"
+      [(value)]="value" (submit)="value.set('')">${plus}${model}
+      @if (badges) {
+        <span dsBadge dsComposerBadges size="lg" color="blue" removable>${riGlobalLineIcon}Web search</span>
+      }
+      @if (badges) {
+        <span dsBadge dsComposerBadges size="lg" color="blue" removable>${riSearchEyeLineIcon}Research</span>
+      }
+    </div>`,
+  }),
+};
 
 export const Demo: StoryObj = {
   render: () => {
@@ -102,6 +135,66 @@ export const Dictation: StoryObj = {
       template: `<div dsAIChatComposer style="${WIDTH}" [state]="state()" [value]="value()" (valueChange)="value.set($event)" (submit)="value.set('')" [levels]="levels()" (dictate)="dictate()" (cancelRecording)="cancel()" (stopRecording)="stop()">${plus}${model}</div>`,
     };
   },
+};
+
+/** Figma's dropdowns: the + menu (files, project, skills, connectors, web search, research) and the model picker with effort. */
+export const Menus: StoryObj = {
+  parameters: { layout: 'padded' },
+  render: () => ({
+    props: { search: true, research: false, name: 'Opus 5.5', effort: 'High', models: ['Opus 5.5', 'Fable 5.1', 'Sonnet 5.5', 'Haiku 4.5'], efforts: ['Low', 'Medium', 'High'] },
+    template: `<div style="padding-bottom: 280px; ${WIDTH}">
+      <div dsAIChatComposer>
+        <div dsDropdownMenu dsComposerLeading>
+          <button dsButton dsDropdownMenuTrigger variant="ghost" size="sm" aria-label="Add files or tools">${riAddLineIcon}</button>
+          <div dsDropdownMenuItem>${remix('imageAdd', 'dsDropdownIcon')}Add files or photos</div>
+          <div dsDropdownMenuSub label="Add to project">${remix('folderAdd', 'dsDropdownIcon')}<div dsDropdownMenuItem>Mobile app 4.2</div><div dsDropdownMenuItem>Vendor review</div></div>
+          <div dsDropdownMenuSub label="Skills">${remix('sparkling', 'dsDropdownIcon')}<div dsDropdownMenuItem>release-notes</div><div dsDropdownMenuItem>meeting-summary</div></div>
+          <div dsDropdownMenuSub label="Connectors">${remix('plug', 'dsDropdownIcon')}<div dsDropdownMenuItem>Calendar</div><div dsDropdownMenuItem>Drive</div></div>
+          <div dsDropdownMenuSeparator></div>
+          <div dsDropdownMenuCheckboxItem [(checked)]="search">Web search</div>
+          <div dsDropdownMenuCheckboxItem [(checked)]="research">Research</div>
+        </div>
+        @if (search) {
+          <span dsBadge dsComposerBadges size="lg" color="blue" removable (remove)="search = false">${riGlobalLineIcon}Web search</span>
+        }
+        @if (research) {
+          <span dsBadge dsComposerBadges size="lg" color="blue" removable (remove)="research = false">${riSearchEyeLineIcon}Research</span>
+        }
+        <div dsDropdownMenu dsComposerModel align="end" aria-label="Model">
+          <button dsButton dsDropdownMenuTrigger variant="ghost" size="sm">{{ name }} {{ effort }}${riArrowDownSLineTrail}</button>
+          <div dsDropdownMenuRadioGroup label="Model" [value]="name" (valueChange)="name = $event || name">
+            @for (m of models; track m) {
+              <div dsDropdownMenuRadioItem [value]="m">{{ m }}</div>
+            }
+          </div>
+          <div dsDropdownMenuSeparator></div>
+          <div dsDropdownMenuRadioGroup label="Effort" [value]="effort" (valueChange)="effort = $event || effort">
+            @for (e of efforts; track e) {
+              <div dsDropdownMenuRadioItem [value]="e">{{ e }}</div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>`,
+  }),
+};
+
+/** Light and Dark, driven only by tokens. */
+export const Themes: StoryObj = {
+  parameters: { layout: 'fullscreen' },
+  render: () => ({
+    props: { schemes: ['light', 'dark'] },
+    template: `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      @for (scheme of schemes; track scheme) {
+        <div data-ds-brand="theme-1" [attr.data-ds-scheme]="scheme" style="display: grid; gap: 16px; padding: 24px; background: var(--ds-background);">
+          <div dsAIChatComposer [inputLabel]="'Message, ' + scheme">${plus}${model}</div>
+          <div dsAIChatComposer [inputLabel]="'Message with a command, ' + scheme" layout="column" value="Use /release-notes for version 4.2.">${plus}${model}${badges}</div>
+          <div dsAIChatComposer [inputLabel]="'Message while recording, ' + scheme" state="recording">${plus}${model}</div>
+          <div dsAIChatComposer [inputLabel]="'Message while transcribing, ' + scheme" state="transcribing">${plus}${model}</div>
+        </div>
+      }
+    </div>`,
+  }),
 };
 
 /** Figma "AI Chat Composer Token": a /command in a sent message. */
