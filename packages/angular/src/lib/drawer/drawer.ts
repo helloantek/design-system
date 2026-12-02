@@ -33,6 +33,7 @@ export type DrawerDirection = 'down' | 'up' | 'side';
     '[attr.description]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.width]': 'null',
+    '[attr.panelStyle]': 'null',
     '[attr.direction]': 'null',
     '[attr.swipeHandle]': 'null',
     '[attr.closeButton]': 'null',

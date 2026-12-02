@@ -34,6 +34,7 @@ export type SheetSide = 'right' | 'left' | 'top' | 'bottom';
     '[attr.description]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.width]': 'null',
+    '[attr.panelStyle]': 'null',
     '[attr.side]': 'null',
   },
   template: MODAL_PANEL_TEMPLATE,

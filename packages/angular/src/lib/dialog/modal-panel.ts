@@ -56,7 +56,7 @@ export const MODAL_PANEL_TEMPLATE = `
     [attr.aria-labelledby]="title() !== undefined ? titleId : null"
     [attr.aria-describedby]="description() !== undefined ? descriptionId : null"
     [attr.aria-label]="ariaLabel() ?? null"
-    [style]="widthStyle()"
+    [attr.style]="panelStyleText()"
     (click)="backdrop($event)"
     (cancel)="cancelled($event)"
     (close)="closed()"
@@ -138,9 +138,14 @@ export abstract class ModalPanel implements DsModal {
   protected readonly descriptionId = uniqueId('ds-modal-description');
   protected readonly footer = contentChild(DsDialogFooter);
   protected readonly panelClasses = computed(() => [this.block, ...this.modifiers()].join(' '));
-  protected readonly widthStyle = computed(() => {
+  /** Inline styles for the panel (the `<dialog>`), e.g. `max-height: 420px` (React's `style`). */
+  readonly panelStyle = input<string>();
+  // Written whole, as React writes it: your styles, then the width.
+  protected readonly panelStyleText = computed(() => {
+    const own = this.panelStyle()?.trim();
     const width = this.width();
-    return width === undefined ? null : { [`--${this.block.replace(/^ds-/, '')}-width`]: width };
+    const parts = [own ? own.replace(/;?$/, ';') : '', width === undefined ? '' : `--${this.block.replace(/^ds-/, '')}-width: ${width};`].filter(Boolean);
+    return parts.length ? parts.join(' ') : null;
   });
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');

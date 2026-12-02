@@ -35,6 +35,7 @@ export { DS_MODAL, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal 
     '[attr.description]': 'null',
     '[attr.aria-label]': 'null',
     '[attr.width]': 'null',
+    '[attr.panelStyle]': 'null',
   },
   template: MODAL_PANEL_TEMPLATE,
 })
