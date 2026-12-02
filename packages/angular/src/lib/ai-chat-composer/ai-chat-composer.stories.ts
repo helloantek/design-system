@@ -6,7 +6,8 @@ import { DsButton } from '../button/button';
 import { DsIcon, DsTrailingIcon } from '../slots/slots';
 import { DsAIChatComposer, DsAIChatComposerToken, DsComposerBadges, DsComposerHeader, DsComposerLeading, DsComposerModel, type AIChatComposerState } from './ai-chat-composer';
 import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuCheckboxItem, DsDropdownMenuItem, DsDropdownMenuRadioGroup, DsDropdownMenuRadioItem, DsDropdownMenuSeparator, DsDropdownMenuSub, DsDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu';
-import { remix } from '../fixtures';
+import { attachmentImage, remix } from '../fixtures';
+import { DsAttachment, DsAttachmentAction } from '../attachment/attachment';
 import { riAddLineIcon, riArrowDownSLineTrail, riGlobalLineIcon, riSearchEyeLineIcon } from '../internal/remix';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
@@ -14,7 +15,7 @@ const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1
 const meta = {
   title: 'Components/AI Chat Composer',
   decorators: [moduleMetadata({ imports: [DsAIChatComposer, DsAIChatComposerToken, DsComposerBadges, DsComposerHeader, DsComposerLeading, DsComposerModel, DsBadge, DsButton, DsIcon, DsTrailingIcon,
-    DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSub, DsDropdownMenuSeparator, DsDropdownMenuCheckboxItem, DsDropdownMenuRadioGroup, DsDropdownMenuRadioItem, DsDropdownIcon] })],
+    DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem, DsDropdownMenuSub, DsDropdownMenuSeparator, DsDropdownMenuCheckboxItem, DsDropdownMenuRadioGroup, DsDropdownMenuRadioItem, DsDropdownIcon, DsAttachment, DsAttachmentAction] })],
   parameters: {
     docs: {
       description: {
@@ -44,11 +45,10 @@ const LONG = [
 
 const badges = `<span dsBadge dsComposerBadges size="lg" color="blue" removable>${riGlobalLineIcon}Web search</span><span dsBadge dsComposerBadges size="lg" color="blue" removable>${riSearchEyeLineIcon}Research</span>`;
 
-type PlaygroundArgs = { layout: 'auto' | 'row' | 'column'; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; disabled: boolean };
+type PlaygroundArgs = { layout: 'auto' | 'row' | 'column'; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; header: boolean; disabled: boolean };
 
-// React's Playground also has Header (an attachment above the text); it waits for an Angular Attachment.
 export const Playground: StoryObj<PlaygroundArgs> = {
-  args: { layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, disabled: false },
+  args: { layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, header: false, disabled: false },
   argTypes: {
     layout: { name: 'Layout', control: 'inline-radio', options: ['auto', 'row', 'column'] },
     state: { name: 'State', control: 'inline-radio', options: ['default', 'recording', 'transcribing'] },
@@ -56,12 +56,16 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     dictate: { name: 'Dictate' },
     maximize: { name: 'Maximize', description: 'Always show the expand button (Column)' },
     badges: { name: 'Badges', description: 'Bar Type=Badges' },
+    header: { name: 'Header', description: 'Attachments above the text' },
     disabled: { name: 'Disabled' },
   },
   render: (args) => ({
     props: { ...args, value: signal('') },
     template: `<div dsAIChatComposer style="${WIDTH}" [layout]="layout" [state]="state" [placeholder]="placeholder" [dictate]="dictate" [maximize]="maximize || 'auto'" [disabled]="disabled"
       [(value)]="value" (submit)="value.set('')">${plus}${model}
+      @if (header) {
+        <div dsAttachment dsComposerHeader type="card" style="--attachment-width: 120px; --attachment-height: 120px;" title="acme-audit.docx" typeLabel="DOCX" description="2.1 MB"></div>
+      }
       @if (badges) {
         <span dsBadge dsComposerBadges size="lg" color="blue" removable>${riGlobalLineIcon}Web search</span>
       }
@@ -90,6 +94,27 @@ export const Demo: StoryObj = {
             <span dsBadge dsComposerBadges size="lg" color="blue" removable (remove)="drop('research')">${riSearchEyeLineIcon}Research</span>
           }
         </div>
+      </div>`,
+    };
+  },
+};
+
+/** Figma demo "With attachments": a picture and a document in the header, removable before sending. */
+export const WithAttachments: StoryObj = {
+  render: () => {
+    const items = signal(['picture', 'doc']);
+    const remove = (name: string, id: string) =>
+      `<button dsButton dsAttachmentAction variant="ghost" size="xs" aria-label="Remove ${name}" (click)="drop('${id}')">${remix('close', 'dsIcon')}</button>`;
+    return {
+      props: { items, attachmentImage, drop: (id: string) => items.update((i) => i.filter((x) => x !== id)) },
+      template: `<div dsAIChatComposer style="${WIDTH}" value="Compare the peak in the photo with the one in the audit.">
+        <button dsButton dsComposerLeading variant="ghost" size="sm" aria-label="Add files or photos" (click)="items.set(['picture', 'doc'])">${riAddLineIcon}</button>${model}
+        @if (items().includes('picture')) {
+          <div dsAttachment dsComposerHeader type="image" style="--attachment-width: 120px; --attachment-height: 120px;" title="red-forest-peak.webp" description="1.4 MB" [src]="attachmentImage">${remove('red-forest-peak.webp', 'picture')}</div>
+        }
+        @if (items().includes('doc')) {
+          <div dsAttachment dsComposerHeader type="card" style="--attachment-width: 120px; --attachment-height: 120px;" title="acme-audit.docx" typeLabel="DOCX" description="2.1 MB">${remove('acme-audit.docx', 'doc')}</div>
+        }
       </div>`,
     };
   },

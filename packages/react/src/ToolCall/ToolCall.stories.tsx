@@ -56,9 +56,14 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 export const InChat: StoryObj = {
   render: function Render() {
     const [tenths, setTenths] = useState(9);
+    // The timer starts after a second, so a snapshot right after the first render is always the same.
     useEffect(() => {
-      const t = setInterval(() => setTenths((n) => (n >= 99 ? 9 : n + 1)), 100);
-      return () => clearInterval(t);
+      let t: ReturnType<typeof setInterval> | undefined;
+      const start = setTimeout(() => (t = setInterval(() => setTenths((n) => (n >= 99 ? 9 : n + 1)), 100)), 1000);
+      return () => {
+        clearTimeout(start);
+        clearInterval(t);
+      };
     }, []);
     const time = `${(tenths / 10).toFixed(1)} s`;
     return (

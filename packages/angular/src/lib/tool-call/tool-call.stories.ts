@@ -65,14 +65,11 @@ export const Playground: StoryObj<PlaygroundArgs> = {
 export const InChat: StoryObj = {
   render: () => {
     const tenths = signal(9);
-    // Stops once the story has been shown and is gone.
-    let shown = false;
-    const t = setInterval(() => {
-      const here = !!document.querySelector('.ds-tool-call-group--running');
-      if (shown && !here) clearInterval(t);
-      shown ||= here;
-      tenths.update((n) => (n >= 99 ? 9 : n + 1));
-    }, 100);
+    // Starts after a second (as the React story, so a snapshot right after the first render is always the same) and
+    // stops once the story is gone.
+    setTimeout(() => {
+      const t = setInterval(() => (document.querySelector('.ds-tool-call-group--running') ? tenths.update((n) => (n >= 99 ? 9 : n + 1)) : clearInterval(t)), 100);
+    }, 1000);
     return {
       props: { ARGS, time: () => `${(tenths() / 10).toFixed(1)} s` },
       template: `<div style="width: min(460px, -32px + 100vw); display: grid; gap: 10px;">

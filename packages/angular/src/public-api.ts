@@ -178,3 +178,5 @@ export {
 } from './lib/command/command';
 export { DsSlider, type SliderMark, type SliderOrientation, type SliderValue, type SliderVariant } from './lib/slider/slider';
 export { DsCalendar, DsCalendarAside, DsCalendarFooter, type CalendarCaptionLayout, type CalendarMode, type CalendarVariant, type DateRange } from './lib/calendar/calendar';
+export { DsFileIcon, fileIconFor, type FileIconVariant } from './lib/file-icon/file-icon';
+export { DsAttachment, DsAttachmentAction, DsAttachmentGroup, DsAttachmentIcon, type AttachmentState, type AttachmentType } from './lib/attachment/attachment';
