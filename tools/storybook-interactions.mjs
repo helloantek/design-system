@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
-import { reopenAfterEscape, sharedTests } from './shared-interactions.mjs';
+import { reopenAfterEscape, reopenAfterEscapeKeys, sharedTests } from './shared-interactions.mjs';
 
 const dir = join(import.meta.dirname, '../apps/storybook/storybook-static');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
@@ -1690,6 +1690,9 @@ Object.assign(tests, {
     for (const name of ['alert-dialog']) {
       assert.equal(await reopenAfterEscape(page, `http://localhost:6008/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
     }
+  },
+  'alert dialog: Escape and Enter on the trigger pressed back to back (CDP key events) leave it open with focus inside': async () => {
+    assert.equal(await reopenAfterEscapeKeys(page, 'http://localhost:6008/iframe.html?id=components-alert-dialog--playground&viewMode=story'), 0);
   },
   'button-group: a named group; outer corners only; the focused item rises above its neighbours': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-button-group--toolbar&viewMode=story');
