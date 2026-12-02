@@ -107,6 +107,26 @@ export const NewProject: StoryObj = {
   }),
 };
 
+/** Figma Orientation: Vertical (the default), Horizontal (Checkbox and Switch draw it) and Responsive. */
+export const Orientation: StoryObj = {
+  render: () => ({
+    template: `<div style="display: grid; gap: 24px; width: 440px;">
+      <fieldset dsFieldSet legend="Vertical">
+        <div dsField label="Playlist name" description="Shown to anyone you share the link with."><ds-input value="Late night focus" /></div>
+      </fieldset>
+      <div dsFieldSeparator></div>
+      <fieldset dsFieldSet legend="Horizontal">
+        <ds-switch label="Autoplay similar tracks" caption="Keeps the music going when the playlist ends." [checked]="true" />
+        <ds-checkbox label="Hide explicit tracks" />
+      </fieldset>
+      <div dsFieldSeparator></div>
+      <fieldset dsFieldSet legend="Responsive">
+        <div dsField label="Crossfade" description="Seconds of overlap between two tracks." orientation="responsive"><ds-input value="6 seconds" inputStyle="width: 128px;" /></div>
+      </fieldset>
+    </div>`,
+  }),
+};
+
 /** Figma demo "Disabled": a disabled Field fades its label; the controls are disabled with it. */
 export const Disabled: StoryObj = {
   render: () => ({

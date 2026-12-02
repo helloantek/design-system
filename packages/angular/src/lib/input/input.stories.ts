@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular';
 import { componentWrapperDecorator, moduleMetadata } from '@storybook/angular';
-import { DsInput, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './input';
+import { signal } from '@angular/core';
+import { DsDropdownMenu, DsDropdownMenuItem, DsDropdownMenuTrigger } from '../dropdown-menu/dropdown-menu';
+import { DsInput, DsInputAction, DsInputDropdown, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './input';
 import { DsButton } from '../button/button';
 import { DsLeadingIcon, DsTrailingIcon } from '../slots/slots';
 import { remix } from '../fixtures';
@@ -26,7 +28,7 @@ const kinds: Record<string, { attrs: string; inner: string }> = {
 
 const meta = {
   title: 'Components/Input',
-  decorators: [moduleMetadata({ imports: [DsInput, DsInputAction, DsPrefix, DsSuffix, DsLeadingIcon, DsTrailingIcon, DsButton] }), width(320)],
+  decorators: [moduleMetadata({ imports: [DsInput, DsInputAction, DsInputDropdown, DsPrefix, DsSuffix, DsLeadingIcon, DsTrailingIcon, DsButton, DsDropdownMenu, DsDropdownMenuTrigger, DsDropdownMenuItem] }), width(320)],
   parameters: {
     docs: {
       description: {
@@ -124,6 +126,62 @@ export const Themes: StoryObj = {
       }
     </div>`,
   }),
+};
+
+/** Figma demo "Input Group Dropdown": a menu in the T slot, opened from an icon button or a labelled dropdown button. */
+export const InputGroupDropdown: StoryObj = {
+  render: () => ({
+    props: { scope: signal('Search in...'), currency: signal('USD'), where: signal('Messages') },
+    template: `<div style="display: grid; gap: 12px;">
+      <ds-input aria-label="File name" placeholder="Enter file name">
+        <div dsDropdownMenu dsInputAction align="end" aria-label="File actions">
+          <button dsInputAction variant="ghost" aria-label="More file actions" dsDropdownMenuTrigger>${remix('more')}</button>
+          <div dsDropdownMenuItem>Rename</div>
+          <div dsDropdownMenuItem>Duplicate</div>
+        </div>
+      </ds-input>
+      <ds-input aria-label="Search query" placeholder="Enter search query">
+        <div dsDropdownMenu dsInputAction align="end">
+          <button dsInputDropdown [attr.aria-label]="'Search scope: ' + scope()" dsDropdownMenuTrigger>{{ scope() }}</button>
+          @for (label of ['Documentation', 'Blog posts', 'Changelog']; track label) { <div dsDropdownMenuItem (click)="scope.set(label)">{{ label }}</div> }
+        </div>
+      </ds-input>
+      <ds-input aria-label="Amount" prefix="$" placeholder="0.00">
+        <div dsDropdownMenu dsInputAction align="end">
+          <button dsInputDropdown [attr.aria-label]="'Currency: ' + currency()" dsDropdownMenuTrigger>{{ currency() }}</button>
+          @for (label of ['USD', 'EUR', 'PLN']; track label) { <div dsDropdownMenuItem (click)="currency.set(label)">{{ label }}</div> }
+        </div>
+      </ds-input>
+      <ds-input aria-label="Search" placeholder="Search...">
+        ${remix('search', 'dsLeadingIcon')}
+        <div dsDropdownMenu dsInputAction align="end">
+          <button dsInputDropdown [attr.aria-label]="'Search in: ' + where()" dsDropdownMenuTrigger>{{ where() }}</button>
+          @for (label of ['Messages', 'Files', 'People']; track label) { <div dsDropdownMenuItem (click)="where.set(label)">{{ label }}</div> }
+        </div>
+      </ds-input>
+    </div>`,
+  }),
+};
+
+/** Figma demo "Input Group Buttons": a button in the T slot (Outline or Ghost), an icon button, and a stepper. */
+export const InputGroupButtons: StoryObj = {
+  render: () => {
+    const count = signal(0);
+    return {
+      props: { count, copy: () => navigator.clipboard?.writeText('https://example.com/u/shiryoku'), set: (v: string) => count.set(Number(v) || 0) },
+      template: `<div style="display: grid; gap: 12px;">
+        <ds-input aria-label="Search" placeholder="Search">${remix('search', 'dsLeadingIcon')}<button dsInputAction>Search</button></ds-input>
+        <ds-input aria-label="Search (ghost)" placeholder="Search">${remix('search', 'dsLeadingIcon')}<button dsInputAction variant="ghost">Search</button></ds-input>
+        <ds-input aria-label="Profile link" readonly value="https://example.com/u/shiryoku">
+          <button dsInputAction variant="ghost" aria-label="Copy link" (click)="copy()">${remix('fileCopy')}</button>
+        </ds-input>
+        <ds-input aria-label="Quantity" inputmode="numeric" [value]="'' + count()" (valueChange)="set($event)" inputStyle="text-align: center;">
+          <button dsInputAction dsPrefix variant="ghost" aria-label="Decrease" (click)="count.set(count() - 1)">${remix('subtract')}</button>
+          <button dsInputAction dsSuffix variant="ghost" aria-label="Increase" (click)="count.set(count() + 1)">${remix('add')}</button>
+        </ds-input>
+      </div>`,
+    };
+  },
 };
 
 /** Figma Input Group "Alignment" demo: inline text, and Block start / Block end rows in the same box. */

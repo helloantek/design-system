@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, computed, effect, inject, input, model, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, afterNextRender, computed, effect, inject, input, model, viewChild } from '@angular/core';
 import { uniqueId } from '../internal/ids';
 import { popupPlacement } from '../internal/placement';
 
@@ -62,7 +62,7 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([ty
           }
         </div>
       }
-      <div class="ds-popover__body"><ng-content /></div>
+      <div #body class="ds-popover__body"><ng-content /></div>
     </div>
   `,
 })
@@ -88,6 +88,7 @@ export class DsPopover {
   readonly panelId = `${this.id}-panel`;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
   private trigger: HTMLElement | null = null;
   private readonly placed = popupPlacement(() => this.panel().nativeElement, () => this.open(), () => this.side());
   protected readonly panelClasses = computed(() =>
@@ -97,6 +98,11 @@ export class DsPopover {
   );
 
   constructor() {
+    // A popover with only a title and a description has no body, as in React.
+    afterNextRender(() => {
+      const body = this.body().nativeElement;
+      if (!Array.from(body.childNodes).some((n) => n.nodeType === Node.ELEMENT_NODE || (n.nodeType === Node.TEXT_NODE && n.textContent?.trim()))) body.remove();
+    });
     // Focus moves into the panel when it opens (not when it starts open).
     let first = true;
     effect(() => {

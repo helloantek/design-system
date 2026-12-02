@@ -62,6 +62,7 @@ export class DsSuffix {}
     '[attr.invalid]': 'null',
     '[attr.touched]': 'null',
     '[attr.shortcut]': 'null',
+    '[attr.inputStyle]': 'null',
     '[attr.prefix]': 'null',
     '[attr.suffix]': 'null',
     '[attr.addonBefore]': 'null',
@@ -112,6 +113,7 @@ export class DsSuffix {}
             [attr.aria-labelledby]="label() === undefined && blockStart() !== undefined && ariaLabel() === undefined ? blockStartId() : null"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-keyshortcuts]="shortcut() ?? ariaKeyshortcuts() ?? null"
+            [attr.style]="inputStyle() ?? null"
             (input)="edit($event)"
             (blur)="blurred()"
           />
@@ -133,7 +135,7 @@ export class DsSuffix {}
       @if (addonAfter() !== undefined) {
         <span class="ds-input__addon ds-input__addon--end">{{ addonAfter() }}</span>
       }
-      <ng-content select="[dsInputAction]" />
+      <ng-content select="[dsInputAction]:not([dsPrefix]):not([dsSuffix])" />
     </ng-template>
     <div [class]="'ds-field ds-field--' + size()">
       @if (label() !== undefined) {
@@ -201,6 +203,8 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
   readonly name = input<string>('');
   readonly autocomplete = input<string>();
   readonly inputmode = input<string>();
+  /** Inline styles for the native input, e.g. `text-align: center` (React's `style`; the element itself takes no space). */
+  readonly inputStyle = input<string>();
   readonly maxlength = input<number | undefined>(undefined);
   readonly id = input<string>();
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
@@ -303,6 +307,35 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
 export class DsInputAction {
   /** Button Outline xs (default) or Ghost xs. */
   readonly variant = input<'outline' | 'ghost'>('outline');
+  readonly type = input<'button' | 'submit' | 'reset'>('button');
+  readonly disabled = input(false, { transform: booleanAttribute });
+  protected readonly input = inject(DsInput, { optional: true });
+}
+
+/**
+ * Figma "Input Group Dropdown": a menu button in the T slot, e.g. a currency or a scope. Make it a Dropdown Menu's
+ * trigger, and project that menu into the Input as its action:
+ *
+ *     <ds-input aria-label="Amount" prefix="$">
+ *       <div dsDropdownMenu dsInputAction align="end">
+ *         <button dsInputDropdown dsDropdownMenuTrigger>{{ currency }}</button>
+ *         <div dsDropdownMenuItem (click)="currency = 'EUR'">EUR</div>
+ *       </div>
+ *     </ds-input>
+ *
+ * An icon marked `dsIcon` goes before the label. Disabled together with its Input.
+ */
+@Component({
+  selector: 'button[dsInputDropdown]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'ds-input__dropdown',
+    '[attr.type]': 'type()',
+    '[disabled]': 'disabled() || (input?.isDisabled() ?? false)',
+  },
+  template: `<ng-content select="[dsIcon]" /><ng-content /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>`,
+})
+export class DsInputDropdown {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   readonly disabled = input(false, { transform: booleanAttribute });
   protected readonly input = inject(DsInput, { optional: true });

@@ -5,7 +5,7 @@ export { DsBadge, type BadgeColor, type BadgeShape, type BadgeSize, type BadgeVa
 export { DsCheckbox, DsCheckboxGroup } from './lib/checkbox/checkbox';
 export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFieldSeparator, DsFieldSet, type FieldOrientation } from './lib/field/field';
 export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
-export { DsInput, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
+export { DsInput, DsInputDropdown, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
 export { DS_MODAL, DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal } from './lib/dialog/dialog';
 // Sheet and Drawer share Dialog's trigger, close and footer directives; these names read better in their templates.
