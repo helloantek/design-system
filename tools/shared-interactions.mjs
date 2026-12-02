@@ -75,6 +75,36 @@ export async function reopenAfterEscape(page, url, times = 5) {
   return lost;
 }
 
+// The same race with real keys: Escape, then Enter on the trigger (where focus goes back as the dialog closes), sent
+// back to back over CDP with nothing awaited between them, so both reach the page before the close event's task.
+export async function reopenAfterEscapeKeys(page, url, times = 5) {
+  const cdp = await page.context().newCDPSession(page);
+  const key = (type, key, code) => {
+    const vk = { Escape: 27, Enter: 13 }[key];
+    return cdp.send('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, ...(type === 'keyDown' && key === 'Enter' ? { text: '\r' } : {}) });
+  };
+  let lost = 0;
+  try {
+    for (let i = 0; i < times; i++) {
+      await page.goto(url);
+      const trigger = page.locator('[aria-haspopup="dialog"]').first();
+      await trigger.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('dialog')?.open && document.querySelector('dialog').contains(document.activeElement));
+      await Promise.all([key('keyDown', 'Escape', 'Escape'), key('keyUp', 'Escape', 'Escape'), key('keyDown', 'Enter', 'Enter'), key('keyUp', 'Enter', 'Enter')]);
+      await page.evaluate(() => new Promise((resolve) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(resolve)), 100)));
+      const open = await page.evaluate(() => {
+        const dialog = document.querySelector('dialog');
+        return dialog.open && dialog.contains(document.activeElement);
+      });
+      if (!open) lost++;
+    }
+  } finally {
+    await cdp.detach();
+  }
+  return lost;
+}
+
 // Dropdown Menu (WAI-ARIA menu button): open a story whose menu starts open and close it with a click on its button.
 const menuHelpers = (page, base) => ({
   menuButton: async (id, name) => {
@@ -247,6 +277,11 @@ export const sharedTests = {
   },
   'dialog: opened again right after Escape, it stays open with focus inside (the late close event is not a close)': async (page, base) => {
     assert.equal(await reopenAfterEscape(page, `${base}/iframe.html?id=components-dialog--playground&viewMode=story`), 0);
+  },
+  'dialog, sheet, drawer: Escape and Enter on the trigger pressed back to back (CDP key events) leave it open with focus inside': async (page, base) => {
+    for (const name of ['dialog', 'sheet', 'drawer']) {
+      assert.equal(await reopenAfterEscapeKeys(page, `${base}/iframe.html?id=components-${name}--playground&viewMode=story`), 0, name);
+    }
   },
   'approval card: a named card; Esc denies and folds it to a status line with Undo, which brings it back; Enter approves; the approving card is busy': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-approval-card--high-risk&viewMode=story`);
