@@ -135,7 +135,7 @@ export class DsSuffix {}
       @if (addonAfter() !== undefined) {
         <span class="ds-input__addon ds-input__addon--end">{{ addonAfter() }}</span>
       }
-      <ng-content select="[dsInputAction]" />
+      <ng-content select="[dsInputAction]:not([dsPrefix]):not([dsSuffix])" />
     </ng-template>
     <div [class]="'ds-field ds-field--' + size()">
       @if (label() !== undefined) {
