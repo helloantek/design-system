@@ -1,5 +1,11 @@
 # @helloantek/ds-react
 
+## 2.61.0
+
+### Patch Changes
+
+- @helloantek/ds-core@2.61.0
+
 ## 2.60.0
 
 ### Patch Changes
