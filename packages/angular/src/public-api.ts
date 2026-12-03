@@ -7,6 +7,9 @@ export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFi
 export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
 export { DsInput, DsInputDropdown, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
+export { DsHoverCard, DsHoverCardTrigger, type HoverCardSide, type HoverCardAlign } from './lib/hover-card/hover-card';
+export { DsContextMenu, DsContextMenuTrigger } from './lib/context-menu/context-menu';
+export { DsMenubar, DsMenubarMenu } from './lib/menubar/menubar';
 export { DS_MODAL, DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal } from './lib/dialog/dialog';
 // Sheet and Drawer share Dialog's trigger, close and footer directives; these names read better in their templates.
 export { DsDialogClose as DsDrawerClose, DsDialogClose as DsSheetClose, DsDialogFooter as DsDrawerFooter, DsDialogFooter as DsSheetFooter, DsDialogTrigger as DsDrawerTrigger, DsDialogTrigger as DsSheetTrigger } from './lib/dialog/dialog';
