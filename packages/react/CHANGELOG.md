@@ -1,5 +1,14 @@
 # @helloantek/ds-react
 
+## 2.60.0
+
+### Patch Changes
+
+- 6de40eb: Attachment and File Icon for Angular, with the same markup as ds-react. `<div dsAttachment>` (`type`: file, file-sm, card, image; `state`: done, uploading, error; `title`, `description`, `error`, `uploadingLabel`, `typeLabel`, `src`, `href`, `target`) takes an icon marked `dsAttachmentIcon` (by default the File Icon for the title's extension) and buttons marked `dsAttachmentAction`; `<div dsAttachmentGroup>` lines several up (`direction`). `<svg dsFileIcon>` (`variant`, `size`, `title`) draws Figma's File Icons. `fileIconFor(name)` now lives in ds-core and is shared by both adapters (ds-react still exports it).
+- Updated dependencies [6de40eb]
+- Updated dependencies [105e8ec]
+  - @helloantek/ds-core@2.60.0
+
 ## 2.59.0
 
 ### Patch Changes
