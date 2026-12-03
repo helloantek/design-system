@@ -2110,6 +2110,189 @@ export const sharedTests = {
   'alert dialog: Escape and Enter on the trigger pressed back to back (CDP key events) leave it open with focus inside': async (page, base) => {
     assert.equal(await reopenAfterEscapeKeys(page, `${base}/iframe.html?id=components-alert-dialog--playground&viewMode=story`), 0);
   },
+  'aspect ratio: keeps the ratio at any width; the picture fills it, cropped from the middle; rounded is 12 px': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-aspect-ratio--ratios&viewMode=story`);
+    await page.locator('.ds-aspect-ratio').first().waitFor();
+    const boxes = await page.locator('.ds-aspect-ratio').evaluateAll((els) => els.map((el) => Math.round((el.offsetHeight / el.offsetWidth) * 1000) / 1000));
+    const expected = [1, 3 / 4, 2 / 3, 9 / 16, 9 / 21, 3 / 2, 4 / 3, 16 / 9];
+    boxes.forEach((r, i) => assert.ok(Math.abs(r - expected[i]) < 0.01, `ratio ${i}: ${r} ≠ ${expected[i]}`));
+    assert.deepEqual(await page.locator('.ds-aspect-ratio img').first().evaluate((el) => { const cs = getComputedStyle(el); return [cs.objectFit, el.offsetWidth, el.offsetHeight]; }), ['cover', 120, 120], 'the picture fills the box, cropped');
+    await page.goto(`${base}/iframe.html?id=components-aspect-ratio--demo&viewMode=story`);
+    const demo = page.locator('.ds-aspect-ratio');
+    await demo.waitFor();
+    assert.deepEqual(await demo.evaluate((el) => [el.offsetWidth, el.offsetHeight, getComputedStyle(el).borderTopLeftRadius]), [320, 180, '12px']);
+  },
+  'marker: separator centres the text between equal rules; border sits 8 px under; loading spins (not with reduced motion); links stay reachable': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-marker--variants&viewMode=story`);
+    const separator = page.locator('.ds-marker--separator');
+    await separator.waitFor();
+    const rules = await separator.evaluate((el) => ['::before', '::after'].map((p) => parseFloat(getComputedStyle(el, p).width)));
+    assert.ok(Math.abs(rules[0] - rules[1]) < 0.5 && rules[0] > 100, `equal rules either side (${rules})`);
+    const border = await page.locator('.ds-marker--border').evaluate((el) => ({ pad: getComputedStyle(el).paddingBottom, h: el.offsetHeight }));
+    assert.deepEqual(border, { pad: '8px', h: 28 });
+    await page.goto(`${base}/iframe.html?id=components-marker--loading&viewMode=story`);
+    const spin = page.locator('.ds-marker__icon--spin svg');
+    await spin.waitFor();
+    assert.notEqual(await spin.evaluate((el) => getComputedStyle(el).animationName), 'none', 'the spinner turns');
+    assert.equal(await page.locator('[aria-current="step"]').textContent(), 'Comparing guest reviews…');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await spin.evaluate((el) => getComputedStyle(el).animationName), 'none', 'reduced motion stops it');
+    await page.emulateMedia({ reducedMotion: null });
+    await page.goto(`${base}/iframe.html?id=components-marker--chat&viewMode=story`);
+    const link = page.getByRole('link', { name: 'View receipt' });
+    await link.waitFor();
+    await link.focus();
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'View receipt', 'the receipt link takes focus');
+  },
+  'input otp: one named one-time-code input; typing fills the slots and moves the active slot; letters are dropped; Backspace clears; paste fills; a Field error makes it invalid': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-input-otp--digits-only&viewMode=story`);
+    const input = page.getByRole('textbox', { name: 'Verification code' });
+    await input.waitFor();
+    assert.deepEqual(await input.evaluate((el) => [el.autocomplete, el.inputMode]), ['one-time-code', 'numeric']);
+    const slots = page.locator('.ds-input-otp__slot');
+    const continueButton = page.getByRole('button', { name: 'Continue' });
+    assert.equal(await continueButton.isDisabled(), true);
+    await page.keyboard.press('Tab');
+    await settles(() => page.locator('.ds-input-otp__slot--active').getAttribute('data-index'), '0', 'focus makes the first slot active');
+    await settles(() => page.locator('.ds-input-otp__caret').count(), 1, 'with a caret');
+    await page.keyboard.type('12a3');
+    await settles(() => slots.allTextContents(), ['1', '2', '3', '', '', ''], 'letters are dropped');
+    await settles(() => page.locator('.ds-input-otp__slot--active').getAttribute('data-index'), '3', 'the next slot is active');
+    await page.keyboard.press('Backspace');
+    await settles(() => slots.allTextContents(), ['1', '2', '', '', '', ''], 'Backspace clears the last character');
+    await page.keyboard.type('3456');
+    assert.equal(await input.inputValue(), '123456');
+    await settles(() => continueButton.isDisabled(), false, 'a full code enables Continue');
+    await page.keyboard.type('7');
+    assert.equal(await input.inputValue(), '123456', 'no seventh character');
+    await page.keyboard.press('Tab');
+    await settles(() => page.locator('.ds-input-otp__slot--active').count(), 0, 'no active slot without focus');
+
+    await page.goto(`${base}/iframe.html?id=components-input-otp--separator&viewMode=story`);
+    const code = page.getByRole('textbox', { name: 'Verification code' });
+    await code.waitFor();
+    assert.equal(await page.locator('.ds-input-otp__group').count(), 2, 'two groups');
+    assert.equal(await page.locator('.ds-input-otp__separator').count(), 1, 'with one separator');
+    await code.focus();
+    // insertText delivers the whole string at once, as a paste does.
+    await page.keyboard.insertText('98 76-54');
+    assert.equal(await code.inputValue(), '987654', 'a pasted code keeps its digits');
+
+    await page.goto(`${base}/iframe.html?id=components-input-otp--with-field&viewMode=story`);
+    const recovery = page.getByRole('textbox', { name: 'Recovery code' });
+    await recovery.waitFor();
+    await recovery.focus();
+    await page.keyboard.type('111111');
+    await settles(() => recovery.getAttribute('aria-invalid'), 'true', 'a Field error makes it invalid');
+    assert.equal(await page.locator('.ds-input-otp--invalid').count(), 1);
+    assert.equal(await recovery.evaluate((el) => document.getElementById(el.getAttribute('aria-describedby').split(' ').pop()).textContent), 'That code is not right. Check the email and try again.');
+  },
+  'item: groups are lists of rows; link rows take hover and the focus ring, rows with their own buttons do not; label rows toggle their switch; joined groups clip into one block; sizes follow Figma': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-item--default&viewMode=story`);
+    const group = page.getByRole('list', { name: 'Backups' });
+    await group.waitFor();
+    assert.equal(await group.getByRole('listitem').count(), 3, 'a list of three rows');
+    assert.equal(await group.locator('.ds-item').first().evaluate((el) => el.tagName), 'DIV', 'a row with its own button stays a div');
+    const link = group.getByRole('link', { name: /Open the audit log/ });
+    const muted = await link.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await link.hover();
+    await page.waitForTimeout(250);
+    assert.notEqual(await link.evaluate((el) => getComputedStyle(el).backgroundColor), muted, 'Muted hover turns fill-2');
+    await page.mouse.move(0, 0);
+    await link.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    assert.match(await link.evaluate((el) => getComputedStyle(el).boxShadow), /inset/, 'focus draws the ring stroke inside');
+    assert.equal(await group.locator('.ds-item__header').first().textContent(), 'Backup2 hours ago');
+
+    await page.goto(`${base}/iframe.html?id=components-item--sizes&viewMode=story`);
+    await page.locator('.ds-item').first().waitFor();
+    assert.deepEqual(
+      await page.locator('.ds-item').evaluateAll((els) => els.map((el) => { const cs = getComputedStyle(el); return [cs.paddingTop, cs.paddingLeft, cs.rowGap, Math.round(el.getBoundingClientRect().height)]; })),
+      [['14px', '16px', '14px', 72], ['12px', '14px', '14px', 68], ['8px', '12px', '8px', 60]],
+      'Size=default, sm and xs padding, gap and height',
+    );
+
+    await page.goto(`${base}/iframe.html?id=components-item--with-switch&viewMode=story`);
+    const sw = page.getByRole('switch', { name: 'Error alerts' });
+    await sw.waitFor();
+    assert.equal(await sw.isChecked(), false);
+    await page.getByText('Page me when the error rate passes 1%.').click();
+    assert.equal(await sw.isChecked(), true, 'a click anywhere on the label row toggles the switch');
+
+    await page.goto(`${base}/iframe.html?id=components-item--navigation&viewMode=story`);
+    const nav = page.getByRole('navigation', { name: 'Settings' });
+    await nav.waitFor();
+    assert.equal(await nav.getByRole('link').count(), 4);
+    assert.deepEqual(await nav.locator('ul').evaluate((el) => [getComputedStyle(el).overflow, getComputedStyle(el).borderTopLeftRadius, getComputedStyle(el).rowGap]), ['hidden', '16px', '0px'], 'one clipped block');
+    assert.equal(await nav.locator('.ds-item').first().evaluate((el) => getComputedStyle(el).borderTopLeftRadius), '0px', 'square rows inside');
+  },
+  'message: a group shows its avatar beside the last message only, 8 px from the bubbles and level with their bottom; end messages mirror it; header and footer sit 8 px from the bubbles; bubbles hug up to 320 px; the typing line is a status': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-message--demo&viewMode=story`);
+    const messages = page.locator('.ds-message');
+    await messages.first().waitFor();
+    const box = (loc) => loc.boundingBox();
+    const group = page.locator('.ds-message-group').first();
+    assert.equal(await group.locator('.ds-avatar').count(), 1, 'one avatar per group');
+    assert.equal(await messages.nth(0).locator('.ds-message__avatar .ds-avatar').count(), 0, 'not on the first message');
+    const last = messages.nth(1);
+    const [avatar, bubbles] = [await box(last.locator('.ds-avatar')), await box(last.locator('.ds-message__bubbles'))];
+    assert.ok(Math.abs(avatar.x + avatar.width + 8 - bubbles.x) < 1, 'the avatar sits 8 px before the bubbles');
+    assert.ok(Math.abs(avatar.y + avatar.height - (bubbles.y + bubbles.height)) < 1, 'level with their bottom');
+    const first = messages.nth(0);
+    const [header, firstBubbles] = [await box(first.locator('.ds-message__header')), await box(first.locator('.ds-message__bubbles'))];
+    assert.ok(Math.abs(header.y + header.height + 8 - firstBubbles.y) < 1, 'the header keeps 8 px from the bubbles');
+    assert.ok(Math.abs(avatar.x - firstBubbles.x + 40) < 1, 'an earlier message keeps the avatar column');
+    const footer = await box(last.locator('.ds-message__footer'));
+    assert.ok(Math.abs(bubbles.y + bubbles.height + 8 - footer.y) < 1, 'the footer keeps 8 px from the bubbles');
+    assert.ok(bubbles.width <= 320.5, 'bubbles hug up to 320 px');
+    const mine = messages.nth(2);
+    const [mineAvatar, mineBubbles, row] = [await box(mine.locator('.ds-avatar')), await box(mine.locator('.ds-message__bubbles')), await box(mine)];
+    assert.ok(Math.abs(mineAvatar.x + mineAvatar.width - (row.x + row.width)) < 1, 'an end message puts the avatar at the end');
+    assert.ok(Math.abs(mineBubbles.x + mineBubbles.width + 8 - mineAvatar.x) < 1, '8 px after its bubbles');
+    assert.equal(await page.getByRole('status').textContent(), 'Olivia is typing…');
+  },
+  'usage-bar: a named group whose segments share the bar by value and are read by their labels; hovering or focusing a focusable segment highlights it (and the readout names it); a segment tooltip shows on hover and keyboard focus; the axis spreads its ticks evenly': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-usage-bar--variants-and-an-axis&viewMode=story`);
+    const bar = page.getByRole('group', { name: 'Database storage' });
+    await bar.waitFor();
+    const segments = bar.getByRole('img');
+    assert.equal(await segments.count(), 5);
+    const widths = await segments.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+    const total = widths.reduce((a, b) => a + b, 0);
+    [18, 7, 9, 11, 5].forEach((gb, i) => assert.ok(Math.abs(widths[i] / total - gb / 50) < 0.005, `segment ${i} takes its share`));
+    const tables = bar.getByRole('img', { name: 'Tables, 18 GB' });
+    const tint = () => tables.evaluate((el) => getComputedStyle(el, '::after').content);
+    assert.equal(await tint(), 'none');
+    await tables.hover();
+    assert.notEqual(await tint(), 'none', 'hover draws the active overlay');
+    await page.getByText('Tables · 18 GB').waitFor();
+    await page.mouse.move(0, 0);
+    await page.getByText('Hover a segment').waitFor();
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Tables, 18 GB');
+    await page.getByText('Tables · 18 GB').waitFor();
+    await page.keyboard.press('Tab');
+    await page.getByText('Indexes · 7 GB').waitFor();
+    const ticks = await bar.locator('.ds-usage-bar-tick').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().left));
+    const gaps = ticks.slice(1).map((x, i) => x - ticks[i]);
+    assert.ok(gaps.every((g) => Math.abs(g - gaps[0]) < 0.5), 'ticks are evenly spaced');
+
+    await page.goto(`${base}/iframe.html?id=components-usage-bar--with-tooltips&viewMode=story`);
+    const phone = page.getByRole('group', { name: 'Phone storage' });
+    await phone.waitFor();
+    const photosTip = page.getByRole('tooltip', { name: 'Photos · 42 GB' });
+    await photosTip.waitFor();
+    await page.keyboard.press('Escape');
+    await photosTip.waitFor({ state: 'hidden' });
+    await phone.getByRole('img', { name: 'Apps, 31 GB' }).hover();
+    await page.getByRole('tooltip', { name: 'Apps · 31 GB' }).waitFor();
+    await page.mouse.move(0, 0);
+    await page.getByRole('tooltip', { name: 'Apps · 31 GB' }).waitFor({ state: 'hidden' });
+    await page.keyboard.press('Tab');
+    await page.getByRole('tooltip', { name: 'Photos · 42 GB' }).waitFor();
+    assert.ok((await phone.getByRole('img', { name: 'Photos, 42 GB' }).getAttribute('aria-describedby'))?.length, 'the tooltip describes its segment');
+  },
   'stepper: a named ordered list; the current step is aria-current="step"; done and failed steps say so; Next and Back move the current step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-stepper--in-a-form&viewMode=story`);
     const stepper = page.getByRole('list', { name: 'Create a workspace' });

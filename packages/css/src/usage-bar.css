@@ -20,7 +20,8 @@
  *   Figma Variant: none (Default, foreground at 30 %), --muted, --primary, --dashed, --striped; --usage-bar-color
  *   recolours Default (the demos use the chart colours). Figma State=Active: --active, also on hover and keyboard focus
  *   of a focusable segment (one with tabindex). A segment with a tooltip is wrapped in
- *   <span class="ds-usage-bar__cell" style="--usage-bar-value: 42"> around the .ds-tooltip-anchor.
+ *   <span class="ds-usage-bar__cell" style="--usage-bar-value: 42"> around the .ds-tooltip-anchor (a descendant, so
+ *   an adapter may put its tooltip element between them).
  *
  *   <ul class="ds-usage-bar-legend [ds-usage-bar-legend--columns]" style="[--usage-bar-legend-columns: 2]">
  *     <li class="ds-usage-bar-legend__item [variant]" style="[--usage-bar-color: …]">       (Figma "Usage Bar Legend Item")
@@ -59,7 +60,7 @@
     display: flex;
   }
 
-  .ds-usage-bar__cell > .ds-tooltip-anchor {
+  .ds-usage-bar__cell .ds-tooltip-anchor {
     display: flex;
     flex: 1;
     min-width: 0;

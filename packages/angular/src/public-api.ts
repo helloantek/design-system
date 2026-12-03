@@ -182,3 +182,32 @@ export { DsFileIcon, fileIconFor, type FileIconVariant } from './lib/file-icon/f
 export { DsAttachment, DsAttachmentAction, DsAttachmentGroup, DsAttachmentIcon, type AttachmentState, type AttachmentType } from './lib/attachment/attachment';
 export { DsAlertDialog, DsAlertDialogAction, DsAlertDialogCancel, DsAlertDialogMedia, DsAlertDialogTrigger, type AlertDialogSize } from './lib/alert-dialog/alert-dialog';
 export { DsCollapsible, DsCollapsibleContent, DsCollapsibleToggle, DsCollapsibleTrigger } from './lib/collapsible/collapsible';
+export { DsAspectRatio, type AspectRatioPreset } from './lib/aspect-ratio/aspect-ratio';
+export { DsMarker, DsMarkerIcon, DsMarkerTrailingIcon, type MarkerVariant } from './lib/marker/marker';
+export {
+  DsItem,
+  DsItemActions,
+  DsItemEntry,
+  DsItemFooter,
+  DsItemGroup,
+  DsItemHeader,
+  DsItemMedia,
+  DsItemSeparator,
+  DsItemStart,
+  DsItemTitle,
+  type ItemSize,
+  type ItemVariant,
+} from './lib/item/item';
+export { DsMessage, DsMessageAvatar, DsMessageBadge, DsMessageFooter, DsMessageGroup, DsMessageGroupAvatar, DsMessageHeader, DsMessageTyping, type MessageAlign } from './lib/message/message';
+export {
+  DsUsageBar,
+  DsUsageBarCell,
+  DsUsageBarLegend,
+  DsUsageBarLegendItem,
+  DsUsageBarLegendValue,
+  DsUsageBarSegment,
+  DsUsageBarTick,
+  type UsageBarTickAlign,
+  type UsageBarVariant,
+} from './lib/usage-bar/usage-bar';
+export { DsInputOTP, type InputOTPLayout, type InputOTPPattern } from './lib/input-otp/input-otp';
