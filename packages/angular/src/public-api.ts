@@ -7,6 +7,9 @@ export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFi
 export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
 export { DsInput, DsInputDropdown, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
+export { DsHoverCard, DsHoverCardTrigger, type HoverCardSide, type HoverCardAlign } from './lib/hover-card/hover-card';
+export { DsContextMenu, DsContextMenuTrigger } from './lib/context-menu/context-menu';
+export { DsMenubar, DsMenubarMenu } from './lib/menubar/menubar';
 export { DsNavigationMenu, DsNavigationMenuItem, DsNavigationMenuList, DsNavigationMenuLink } from './lib/navigation-menu/navigation-menu';
 export { DsToast, DsToastActions, DsToaster, toast, type ToastType, type ToastId, type ToastButton, type ToastOptions, type ToasterPosition } from './lib/sonner/sonner';
 export { DS_MODAL, DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal } from './lib/dialog/dialog';
