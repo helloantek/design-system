@@ -182,7 +182,7 @@ export const Groups: StoryObj = {
             .map(
               (g, i) => `<section aria-labelledby="group-${g.label}" style="padding: 20px; display: grid; gap: 8px; align-content: start;${i === groups.length - 1 ? ' background: var(--ds-fill-1);' : ''}">
             <h3 id="group-${g.label}" style="${textWith('12px', '16px', ' font-weight: 500; color: var(--ds-muted-foreground); padding-bottom: 4px;')}">${g.label}</h3>
-            <hr style="margin: 4px 0px; border-top: 1px solid var(--ds-border); border-right: 0px; border-bottom: 0px; border-left: 0px; border-image: none;" />
+            <hr style="margin: 4px 0px; border-width: 1px 0px 0px; border-style: solid; border-color: var(--ds-border);" />
             ${list(g.links, { description: true }, ' style="margin: 0px -8px;"')}
           </section>`,
             )
