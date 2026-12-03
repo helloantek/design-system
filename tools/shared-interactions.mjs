@@ -1318,6 +1318,144 @@ export const sharedTests = {
     await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
     await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
   },
+  'context-menu: a right-click opens it at the pointer; arrows move; Escape closes and returns focus': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-context-menu--photo&viewMode=story`);
+    const area = page.getByText('Right-click the photo');
+    await area.waitFor();
+    const menu = page.getByRole('menu', { name: 'Photo' });
+    await settles(() => menu.isVisible(), false, 'closed at first');
+    const box = await area.boundingBox();
+    await page.mouse.click(box.x + 40, box.y + 30, { button: 'right' });
+    await settles(() => menu.isVisible(), true, 'a right-click opens it');
+    const at = await menu.boundingBox();
+    assert.deepEqual([Math.round(at.x), Math.round(at.y)], [Math.round(box.x + 40), Math.round(box.y + 30)], 'at the pointer');
+    await settles(() => menu.evaluate((el) => el === document.activeElement), true, 'focus moves onto the menu');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Copy image⌘C', 'ArrowDown reaches the first item');
+    await page.keyboard.press('Escape');
+    await settles(() => menu.isVisible(), false, 'Escape closes it');
+    await settles(() => area.evaluate((el) => el === document.activeElement), true, 'focus goes back to the area');
+    await page.mouse.click(box.x + box.width - 4, box.y + box.height - 4, { button: 'right' });
+    await page.mouse.click(box.x + 4, box.y + box.height + 120);
+    await settles(() => menu.isVisible(), false, 'a click outside closes it');
+  },
+  'context-menu: Shift+F10 opens it with the first item focused; an item runs and closes it; it stays in the viewport': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-context-menu--chat-message&viewMode=story`);
+    const area = page.getByText('Right-click the message');
+    await area.waitFor();
+    await area.focus();
+    await page.keyboard.press('Shift+F10');
+    const menu = page.getByRole('menu', { name: 'Message' });
+    await settles(() => menu.isVisible(), true, 'Shift+F10 opens it');
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Smile', 'the first item takes focus');
+    await settles(() => page.getByRole('group', { name: 'Reactions' }).getByRole('menuitem').count(), 6);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await settles(() => menu.isVisible(), false, 'picking an item closes the menu');
+    await settles(() => page.getByText('Reaction: 😴').count(), 1, 'the item ran');
+    const viewport = page.viewportSize();
+    // A narrow viewport leaves less than the menu's width right of the area.
+    await page.setViewportSize({ width: 600, height: viewport.height });
+    // Resizing closes an open menu; let the resize event pass before opening it again.
+    await page.waitForFunction(() => window.innerWidth === 600);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 100)));
+    const box = await area.boundingBox();
+    await page.mouse.click(box.x + box.width - 2, box.y + 10, { button: 'right' });
+    const at = await menu.boundingBox();
+    assert.equal(at.x + at.width <= 600, true, 'near the right edge it opens to the left of the pointer');
+    await page.setViewportSize(viewport);
+  },
+  'hover card: opens after resting on the link, not on a quick pass; stays while moving onto the card; closes after leaving; keyboard focus opens it, Tab into it keeps it, Escape closes it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-hover-card--profile&viewMode=story`);
+    const trigger = page.getByRole('link', { name: '@maya.travels' });
+    await trigger.waitFor();
+    const card = page.locator('.ds-hover-card__content');
+    await settles(() => card.isVisible(), false, 'closed at first');
+    await trigger.hover();
+    await page.waitForTimeout(300);
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(600);
+    await settles(() => card.isVisible(), false, 'a quick pass does not open it');
+    await trigger.hover();
+    await page.waitForTimeout(800);
+    await settles(() => card.isVisible(), true, 'resting on the link opens it');
+    const [t, c] = await Promise.all([trigger.boundingBox(), card.boundingBox()]);
+    assert.equal(Math.round(c.y - (t.y + t.height)), 4, '4 px under the link');
+    assert.equal(Math.round(c.x), Math.round(t.x), 'align start');
+    assert.equal(Math.round(c.width), 288, '288 px wide');
+    await page.mouse.move(c.x + 40, c.y + 40, { steps: 4 });
+    await page.waitForTimeout(400);
+    await settles(() => card.isVisible(), true, 'moving onto the card keeps it open');
+    await page.mouse.move(c.x + c.width + 120, c.y + c.height + 80);
+    await page.waitForTimeout(450);
+    await settles(() => card.isVisible(), false, 'leaving closes it after the delay');
+
+    await page.goto(`${base}/iframe.html?id=components-hover-card--avatar-trigger&viewMode=story`);
+    await page.getByRole('link', { name: 'Leo Park' }).waitFor();
+    await page.keyboard.press('Tab');
+    const leo = page.locator('.ds-hover-card__content');
+    await settles(() => leo.isVisible(), true, 'keyboard focus opens it at once');
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Follow', 'Tab moves into the card');
+    await settles(() => leo.isVisible(), true, 'and keeps it open');
+    await page.keyboard.press('Escape');
+    await settles(() => leo.isVisible(), false, 'Escape closes it');
+    await page.keyboard.press('Shift+Tab');
+    await page.evaluate(() => document.body.appendChild(Object.assign(document.createElement('button'), { textContent: 'Outside' })).focus());
+    await settles(() => leo.isVisible(), false, 'focus leaving closes it');
+  },
+  'menubar: a named menubar with one Tab stop; Arrow Left / Right move between triggers; Enter and Arrow Down open a menu on its first item; with a menu open, Arrow Left / Right and the pointer switch menus; Escape and a click outside close it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-menubar--default&viewMode=story`);
+    const bar = page.getByRole('menubar', { name: 'Browser' });
+    await bar.waitFor();
+    const triggers = bar.locator('.ds-menubar__trigger');
+    await settles(() => triggers.count(), 4, 'four triggers');
+    assert.deepEqual(await triggers.evaluateAll((els) => els.map((el) => [el.getAttribute('role'), el.tabIndex])), [['menuitem', 0], ['menuitem', -1], ['menuitem', -1], ['menuitem', -1]], 'menu items with one Tab stop');
+    const file = bar.getByRole('menuitem', { name: 'File', exact: true });
+    await settles(() => file.getAttribute('aria-expanded'), 'true', 'File starts open');
+    const fileMenu = page.getByRole('menu', { name: 'File' });
+    const [tb, mb] = [await file.boundingBox(), await fileMenu.boundingBox()];
+    assert.equal(Math.round(mb.y - (tb.y + tb.height)), 8, 'the menu opens 8 px under its trigger');
+    assert.equal(Math.round(tb.height), 26, 'triggers are 26 px');
+    assert.equal(Math.round((await bar.boundingBox()).height), 32, 'the bar is 32 px');
+
+    await page.getByRole('menuitem', { name: /New Tab/ }).focus();
+    await page.keyboard.press('Escape');
+    await settles(() => file.getAttribute('aria-expanded'), 'false', 'Escape closes the menu');
+    await settles(() => file.evaluate((el) => el === document.activeElement), true, 'and focus is on its trigger');
+    await page.keyboard.press('ArrowRight');
+    const edit = bar.getByRole('menuitem', { name: 'Edit', exact: true });
+    await settles(() => edit.evaluate((el) => el === document.activeElement), true, 'Arrow Right moves to the next trigger');
+    await settles(() => edit.evaluate((el) => el.tabIndex), 0, 'which takes the Tab stop');
+    await settles(() => edit.getAttribute('aria-expanded'), 'false', 'without opening it while no menu is open');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement?.textContent?.startsWith('Undo'));
+    await settles(() => edit.getAttribute('aria-expanded'), 'true', 'Enter opens the menu on its first item');
+    await page.keyboard.press('ArrowRight');
+    const view = bar.getByRole('menuitem', { name: 'View', exact: true });
+    await page.waitForFunction(() => document.activeElement?.textContent?.startsWith('Always Show Bookmarks'));
+    await settles(() => view.getAttribute('aria-expanded'), 'true', 'Arrow Right in an open menu opens the next one');
+    await settles(() => edit.getAttribute('aria-expanded'), 'false', 'and closes this one');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => document.activeElement?.textContent?.startsWith('Undo'));
+    await settles(() => edit.getAttribute('aria-expanded'), 'true', 'Arrow Left goes back');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('End');
+    await settles(() => bar.getByRole('menuitem', { name: 'Profiles', exact: true }).evaluate((el) => el === document.activeElement), true, 'End moves to the last trigger');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => file.evaluate((el) => el === document.activeElement), true, 'and Arrow Right wraps to the first');
+
+    await view.click();
+    await settles(() => view.getAttribute('aria-expanded'), 'true');
+    await bar.getByRole('menuitem', { name: 'Profiles', exact: true }).hover();
+    await settles(() => bar.getByRole('menuitem', { name: 'Profiles', exact: true }).getAttribute('aria-expanded'), 'true', 'pointing at another trigger switches menus');
+    await settles(() => view.getAttribute('aria-expanded'), 'false');
+    const luis = page.getByRole('menuitemradio', { name: 'Luis' });
+    await luis.click();
+    await settles(() => luis.getAttribute('aria-checked'), 'true', 'a radio item picks the profile (the menu stays open)');
+    await page.mouse.click(700, 380);
+    await settles(() => bar.getByRole('menuitem', { name: 'Profiles', exact: true }).getAttribute('aria-expanded'), 'false', 'a click outside closes the menu');
+  },
   'table: a named table with column headers; rows are 36 px (header 40) with lines between; a checkbox selects a row; sort buttons set aria-sort; expand buttons open a details row; the card draws its body box': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-table--default&viewMode=story`);
     const table = page.getByRole('table', { name: /Web adoption/ });

@@ -40,7 +40,7 @@ const angularStories = storiesOf(angularDir);
 //   an SVG paint server's `url(#…)` (a File Icon's gradient and mask).
 const canonical = () => {
   const skip = (name) => name === 'ng-version' || /^ds[a-z]*$/i.test(name) || name.startsWith('_ng');
-  const refs = new Set(['id', 'name', 'for', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'list', 'form', 'headers']);
+  const refs = new Set(['id', 'name', 'for', 'data-value', 'aria-describedby', 'aria-labelledby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'list', 'form', 'headers']);
   const ids = new Map();
   const id = (value) => value.split(/\s+/).filter(Boolean).map((v) => (ids.has(v) ? ids.get(v) : (ids.set(v, `#${ids.size + 1}`), ids.get(v)))).join(' ');
   const tidy = (html) => html.replace(/\s+/g, ' ').replace(/ ?(<[^>]+>) ?/g, '$1').trim();
