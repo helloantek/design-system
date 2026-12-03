@@ -7,6 +7,8 @@ export { DsField, DsFieldAddon, DsFieldControl, DsFieldGroup, DsFieldLabel, DsFi
 export { DS_FIELD, type DsFieldState } from './lib/field/field-context';
 export { DsInput, DsInputDropdown, DsInputAction, DsPrefix, DsSuffix, type InputSize, type InputVariant } from './lib/input/input';
 export { DsTooltip, type TooltipSide } from './lib/tooltip/tooltip';
+export { DsNavigationMenu, DsNavigationMenuItem, DsNavigationMenuList, DsNavigationMenuLink } from './lib/navigation-menu/navigation-menu';
+export { DsToast, DsToastActions, DsToaster, toast, type ToastType, type ToastId, type ToastButton, type ToastOptions, type ToasterPosition } from './lib/sonner/sonner';
 export { DS_MODAL, DsDialog, DsDialogClose, DsDialogFooter, DsDialogTrigger, type DsModal } from './lib/dialog/dialog';
 // Sheet and Drawer share Dialog's trigger, close and footer directives; these names read better in their templates.
 export { DsDialogClose as DsDrawerClose, DsDialogClose as DsSheetClose, DsDialogFooter as DsDrawerFooter, DsDialogFooter as DsSheetFooter, DsDialogTrigger as DsDrawerTrigger, DsDialogTrigger as DsSheetTrigger } from './lib/dialog/dialog';
