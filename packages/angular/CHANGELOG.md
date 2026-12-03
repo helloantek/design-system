@@ -1,5 +1,26 @@
 # @helloantek/ds-angular
 
+## 2.60.0
+
+### Minor Changes
+
+- 6c2e354: Alert Dialog and Collapsible for Angular, with the same markup and behaviour as ds-react. `<ds-alert-dialog>` (`[(open)]`, `size`, `variant`, `title`, `titleAs`, `description`) is a native modal `<dialog role="alertdialog">`: `dsAlertDialogTrigger` opens it, focus starts on the button marked `dsAlertDialogCancel`, `dsAlertDialogAction` closes it after its own `(click)` unless that calls `event.preventDefault()`, an icon marked `dsAlertDialogMedia` goes on the tile, Escape closes it and focus goes back; the backdrop does not close it. `<div dsCollapsible>` (`[(open)]`, `disabled`) with `<button dsCollapsibleTrigger>` (label and chevron, `showChevron`) or `dsCollapsibleToggle` on any button, and `<div dsCollapsibleContent>` (`contentStyle`, `contentClass`, `keepMounted`) is a disclosure whose content animates open and closed.
+- b9499c9: Alert and Progress for Angular, with the same markup as ds-react. `<div dsAlert>` (variant, title, description; `dsAlertIcon`, `dsAlertAction` and `dsAlertDescription` mark projected content) is a live region: `status`, or `alert` when destructive, and `[role]="null"` for none. `<div dsProgress>` (value of max, `variant="dashed"` in steps, label, valueLabel, description; indeterminate without a value) and `<div dsProgressCircle>` (value, max, variant, size, thickness, label) are `role="progressbar"` with their value read as text.
+- 6de40eb: Attachment and File Icon for Angular, with the same markup as ds-react. `<div dsAttachment>` (`type`: file, file-sm, card, image; `state`: done, uploading, error; `title`, `description`, `error`, `uploadingLabel`, `typeLabel`, `src`, `href`, `target`) takes an icon marked `dsAttachmentIcon` (by default the File Icon for the title's extension) and buttons marked `dsAttachmentAction`; `<div dsAttachmentGroup>` lines several up (`direction`). `<svg dsFileIcon>` (`variant`, `size`, `title`) draws Figma's File Icons. `fileIconFor(name)` now lives in ds-core and is shared by both adapters (ds-react still exports it).
+- bf5cd71: Command and Combobox for Angular, with the same markup and behaviour as ds-react. `<ds-combobox>` (the Select's options, groups and separators; `[(value)]`, `multiple` with chips, `size`, `variant`, a leading icon and picture, `error`, `disabled`, `emptyMessage`, `filter`) is the WAI-ARIA combobox with list autocomplete and works with Signal Forms, Reactive Forms and `ngModel`. `<div dsCommand>` with `dsCommandInput`, `dsCommandList`, `dsCommandGroup`, `dsCommandItem` (`(select)`), `dsCommandSeparator` and `dsCommandEmpty` is a command palette whose search filters the items by text and keywords; `<ds-command-dialog>` opens it in a modal window.
+- 9d07ad7: Sheet and Drawer for Angular, with the same markup and behaviour as ds-react: `<ds-sheet side>` and `<ds-drawer direction swipeHandle closeButton>` (drag the handle towards the edge to close), sharing Dialog's modal panel, with `dsSheetTrigger` / `dsDrawerTrigger`, `dsSheetFooter` / `dsDrawerFooter` and `dsSheetClose` / `dsDrawerClose`. Also `<div dsSeparator>` and `<div dsButtonGroup>` (with `<span dsButtonGroupText>`). A Dialog without content no longer keeps an empty, hidden body, as in React.
+- 105e8ec: Slider and Calendar for Angular, with the same markup and behaviour as ds-react. `<ds-slider>` (a value or a `[from, to]` range, `min` / `max` / `step`, vertical, `block` and `scrubber` looks with marks and a thumb dot, a label row, form submission; Reactive Forms and `ngModel`) and `<div dsCalendar>` (single or range, several months, label or dropdown navigation, disabled days, locale and week start, footer and aside presets). The date and slider maths moves to ds-core (`calendarWeeks`, `calendarWeekdays`, `calendarKeyTarget`, `addMonths`… and `sliderSnap`, `sliderFraction`, `sliderKeyTarget`, `sliderNearestThumb`), which ds-react now uses too.
+- b8e6e11: Avatar Badge (`<span dsAvatarBadge>`) and the Sort UI 1.3 Status Badge (`<span dsStatusBadge>`) for Angular, in an avatar's corners through `dsAvatarBottomBadge` and `dsAvatarTopBadge`. Switch takes `helper` (Figma Field Label "Helper") and `fieldClass` (React's `className`). The Avatar, Kbd, Spinner, Switch, Toggle and Toggle Group stories now match ds-react's (33 more).
+- 54a07d7: Input Group Dropdown for Angular (`<button dsInputDropdown>`, a Dropdown Menu's trigger in an Input's T slot); `<ds-input>` takes `inputStyle` for the native input, and a `<button dsInputAction>` marked `dsPrefix` or `dsSuffix` now sits beside the text (it went to the T slot). Dialog, Sheet and Drawer take `panelStyle` (React's `style` on the panel). A Popover with only a title and a description no longer keeps an empty body. The Popover, Dialog, Field and Input stories now match ds-react's.
+
+### Patch Changes
+
+- 105e8ec: Command dialog: opened again right after Escape (a key pressed before the dialog's close event), it now stays open, with `[(open)]` too.
+- 7cdcafe: Dialog, Sheet and Drawer opened through `[(open)]` from outside: reopened right after Escape, they now stay open (the binding no longer misses the close and the reopen).
+- Updated dependencies [6de40eb]
+- Updated dependencies [105e8ec]
+  - @helloantek/ds-core@2.60.0
+
 ## 2.59.0
 
 ### Minor Changes

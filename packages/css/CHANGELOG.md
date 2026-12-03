@@ -1,5 +1,7 @@
 # @helloantek/ds-css
 
+## 2.60.0
+
 ## 2.59.0
 
 ### Patch Changes
