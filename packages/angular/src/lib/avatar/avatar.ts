@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Directive, InjectionToken, type Signal, booleanAttribute, computed, contentChild, contentChildren, forwardRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, InjectionToken, type Signal, booleanAttribute, computed, contentChild, contentChildren, effect, forwardRef, inject, input, numberAttribute, signal } from '@angular/core';
 import { DsIcon, DsImage } from '../slots/slots';
 
 // Styles live in @helloantek/ds-css (classes ds-avatar*); these components only render the markup, as ds-react's
@@ -17,7 +17,7 @@ export class DsAvatarBottomBadge {}
 @Directive({ selector: '[dsAvatarTopBadge]' })
 export class DsAvatarTopBadge {}
 
-const DS_AVATAR_GROUP = new InjectionToken<{ size: Signal<AvatarSize> }>('DS_AVATAR_GROUP');
+const DS_AVATAR_GROUP = new InjectionToken<{ size: Signal<AvatarSize>; shows(avatar: unknown): boolean }>('DS_AVATAR_GROUP');
 
 /**
  * Figma "Avatar" on a native `<span>`. Its variant follows the content: `src` → image, `initials` → fallback, neither
@@ -80,6 +80,21 @@ export class DsAvatar {
   readonly ring = input(false, { transform: booleanAttribute });
 
   private readonly group = inject(DS_AVATAR_GROUP, { optional: true });
+
+  constructor() {
+    // Past a group's `max`, the avatar leaves the page (as ds-react renders only the first `max`); a comment keeps its
+    // place, so it comes back where it was when `max` grows.
+    if (!this.group) return;
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const place = document.createComment('ds-avatar');
+    effect(() => {
+      const shown = this.group!.shows(this);
+      if (shown && place.parentNode) place.replaceWith(host);
+      else if (!shown && host.parentNode) host.replaceWith(place);
+    });
+    inject(DestroyRef).onDestroy(() => place.remove());
+  }
+
   protected readonly icon = contentChild(DsIcon, { descendants: false });
   protected readonly topBadge = contentChild(DsAvatarTopBadge);
   protected readonly bottomBadge = contentChild(DsAvatarBottomBadge);
@@ -100,9 +115,9 @@ export class DsAvatar {
 
 /**
  * Figma "Avatar Group" on a native `<span>`: overlapping avatars, each with the group's size and the ring, and an
- * optional "+N" count when `total` is more than the avatars given.
+ * optional "+N" count for the avatars past `max`, or when `total` is more than the avatars given.
  *
- *     <span dsAvatarGroup size="sm" [total]="12" aria-label="Reviewers"><span dsAvatar …></span>…</span>
+ *     <span dsAvatarGroup size="sm" max="3" aria-label="Reviewers"><span dsAvatar …></span>…</span>
  */
 @Component({
   selector: 'span[dsAvatarGroup]',
@@ -113,6 +128,7 @@ export class DsAvatar {
     class: 'ds-avatar-group',
     '[attr.size]': 'null',
     '[attr.total]': 'null',
+    '[attr.max]': 'null',
   },
   template: `
     <ng-content />
@@ -124,11 +140,23 @@ export class DsAvatar {
 export class DsAvatarGroup {
   /** Figma "Size". */
   readonly size = input<AvatarSize>('default');
+  /** Shows at most this many avatars; the rest become the Figma "Count" ("+N"). */
+  readonly max = input<number | undefined, unknown>(undefined, { transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)) });
   /** Total number of people when there are more than the avatars given; the count shows the difference. */
-  readonly total = input<number>();
+  readonly total = input<number | undefined, unknown>(undefined, { transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)) });
 
   private readonly avatars = contentChildren(DsAvatar);
-  protected readonly hidden = computed(() => (this.total() ?? this.avatars().length) - this.avatars().length);
+  private readonly shown = computed(() => {
+    const max = this.max();
+    return max === undefined ? this.avatars().length : Math.min(max, this.avatars().length);
+  });
+  protected readonly hidden = computed(() => (this.total() ?? this.avatars().length) - this.shown());
+
+  /** Whether `avatar` is one of the first `max`. */
+  shows(avatar: unknown) {
+    const index = this.avatars().indexOf(avatar as DsAvatar);
+    return index === -1 || index < this.shown();
+  }
 }
 
 /**

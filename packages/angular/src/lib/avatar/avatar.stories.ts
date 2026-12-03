@@ -12,7 +12,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Implements the Sort UI 2.0 **Avatar** and **Avatar Group** ([open in Figma](${FIGMA_URL})) for Angular: \`<span dsAvatar>\` and \`<span dsAvatarGroup>\` with the same markup and \`ds-avatar\` classes as the React Avatar. The variant follows the content: \`src\` → image, \`initials\` → fallback, neither → icon (a person, or an icon marked \`dsIcon\`); a picture that fails to load falls back. \`size\`, \`shape\`, \`ring\`; \`name\` is the accessible name. The group gives its avatars its size and the ring, and shows "+N" when \`total\` is more than the avatars given.`,
+        component: `Implements the Sort UI 2.0 **Avatar** and **Avatar Group** ([open in Figma](${FIGMA_URL})) for Angular: \`<span dsAvatar>\` and \`<span dsAvatarGroup>\` with the same markup and \`ds-avatar\` classes as the React Avatar. The variant follows the content: \`src\` → image, \`initials\` → fallback, neither → icon (a person, or an icon marked \`dsIcon\`); a picture that fails to load falls back. \`size\`, \`shape\`, \`ring\`; \`name\` is the accessible name. The group gives its avatars its size and the ring, and shows "+N" for the avatars past \`max\`, or when \`total\` is more than the avatars given.`,
       },
     },
   },
@@ -147,12 +147,11 @@ const people = [
   { src: undefined, initials: 'LC', name: 'Lily Chen' },
 ];
 
-// React's max={3}: the first three avatars, and the total for the "+N" count.
-const group = (size: string, label = 'Reviewers') => `<span dsAvatarGroup [size]="${size}" [total]="people.length" aria-label="${label}">
-  @for (p of people.slice(0, 3); track p.name) { <span dsAvatar [src]="p.src" [initials]="p.initials" [name]="p.name"></span> }
+const group = (size: string, label = 'Reviewers') => `<span dsAvatarGroup [size]="${size}" max="3" aria-label="${label}">
+  @for (p of people; track p.name) { <span dsAvatar [src]="p.src" [initials]="p.initials" [name]="p.name"></span> }
 </span>`;
 
-/** Figma "Avatar Group": avatars overlap by 8 px with the ring; the people past the third become the "+N" count. */
+/** Figma "Avatar Group": avatars overlap by 8 px with the ring, and `max` turns the rest into the "+N" count. */
 export const Group: StoryObj = {
   render: () => ({
     props: { people, sizes },
