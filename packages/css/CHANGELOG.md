@@ -1,5 +1,11 @@
 # @helloantek/ds-css
 
+## 2.61.0
+
+### Patch Changes
+
+- 3ef2830: Usage Bar: a segment's tooltip anchor may sit anywhere inside its `.ds-usage-bar__cell`, not only as its direct child, so an adapter can put its tooltip element between them. Nothing changes for ds-react.
+
 ## 2.60.0
 
 ## 2.59.0
