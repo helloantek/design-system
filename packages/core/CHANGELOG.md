@@ -1,5 +1,12 @@
 # @helloantek/ds-core
 
+## 2.63.0
+
+### Minor Changes
+
+- 2710703: Angular: Date Picker (`dsDatePicker`), Message Scroller (`dsMessageScroller` with `dsMessageScrollerItem`) and the charts (`dsBarChart`, `dsLineChart`, `dsAreaChart`, `dsPieChart`, `dsRadialChart`, with `dsChartLegend`, `dsChartTooltip`, `dsChartSwatch`, `dsChartGrid` and `dsChartAxis`), with the same markup as ds-react; ds-angular now has every ds-react component. The charts' scale, colours, line paths and keyboard targets move to ds-core (`niceMax`, `chartColor`, `linearPath`, `monotonePath`, `stepPath`, `chartIndexAt`, `chartKeyTarget`), so both adapters share them; ds-react still exports `niceMax` and `chartColor`. React's Date Picker with `input` inside a Field no longer lists the Field's description twice in `aria-describedby`.
+- 2141b03: Angular: AI Trace (`dsTrace`, `dsTraceLine`, `dsTraceCollapsible`, `dsTraceContent`, `dsTraceCode`), Diff (`dsDiff`, `dsDiffLine`, `dsDiffFold`, `dsDiffActions`, `dsDiffSplit` with `dsDiffSide`, `dsDiffToken`, `dsDiffWord`) and Carousel (`dsCarousel` with `*dsCarouselSlide`), with the same markup as ds-react. `diffLines`, `diffWords` and the Carousel's `toneUnder` move to ds-core, so both adapters share them; ds-react still exports `diffLines` and `diffWords`.
+
 ## 2.62.0
 
 ## 2.61.0
