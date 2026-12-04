@@ -219,3 +219,6 @@ export { DsInputOTP, type InputOTPLayout, type InputOTPPattern } from './lib/inp
 export { DsTrace, DsTraceCode, DsTraceCollapsible, DsTraceContent, DsTraceLine, type TraceStatus } from './lib/ai-trace/ai-trace';
 export { DsDiff, DsDiffActions, DsDiffFold, DsDiffLine, DsDiffSide, DsDiffSplit, DsDiffToken, DsDiffWord, type DiffLineType, type DiffNumbers, type DiffTokenKind } from './lib/diff/diff';
 export { DsCarousel, DsCarouselSlide, type CarouselOrientation, type CarouselTone } from './lib/carousel/carousel';
+export { DsDatePicker, parseDate } from './lib/date-picker/date-picker';
+export { DsMessageScroller, DsMessageScrollerItem, type MessageScrollerAnimation, type MessageScrollerPosition, type MessageScrollerScrollOptions, type MessageScrollerState } from './lib/message-scroller/message-scroller';
+export { DsAreaChart, DsBarChart, DsChartAxis, DsChartGrid, DsChartLegend, DsChartSwatch, DsChartTooltip, DsLineChart, DsPieChart, DsRadialChart, chartColor, niceMax, type ChartDatum, type ChartLegendItem, type ChartReference, type ChartRow, type ChartSeries, type ChartSwatchVariant, type ChartTooltipItem, type ChartValueAxis } from './lib/chart/chart';

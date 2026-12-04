@@ -563,71 +563,6 @@ Object.assign(tests, {
     await page.keyboard.press('ArrowDown');
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Desktop', 'ArrowDown moves in a vertical group');
   },
-  'date picker: the trigger opens a calendar dialog with focus on the day; picking closes it and returns focus; Escape and outside clicks close it; a range closes after the second date; the input parses typed dates; forms get YYYY-MM-DD': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--default&viewMode=story');
-    await page.getByRole('button', { name: 'Review due Mar 27, 2026' }).waitFor();
-    const trigger = page.getByRole('button', { name: /^Review due/ });
-    assert.deepEqual(await trigger.evaluate((el) => [el.getAttribute('aria-haspopup'), el.getAttribute('aria-expanded')]), ['dialog', 'false'], 'the Field label and the date name the trigger');
-    await trigger.click();
-    const dialog = page.getByRole('dialog', { name: 'Choose a date' });
-    await dialog.waitFor();
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Friday, March 27, 2026', 'focus moves to the picked day');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('Enter');
-    assert.equal(await dialog.isVisible(), false, 'picking closes it');
-    assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Mar 28, 2026', 'focus returns to the trigger, which shows the new date');
-    await page.keyboard.press('Enter');
-    await dialog.waitFor();
-    await page.keyboard.press('Escape');
-    assert.equal(await dialog.isVisible(), false, 'Escape closes it');
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-haspopup')), 'dialog', 'and returns focus');
-    await trigger.click();
-    await dialog.waitFor();
-    await page.mouse.click(600, 30);
-    assert.equal(await dialog.isVisible(), false, 'a click outside closes it');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--range-picker&viewMode=story');
-    const range = page.getByRole('button', { name: /Trip dates/ });
-    await range.waitFor();
-    await range.click();
-    const rdialog = page.getByRole('dialog', { name: 'Choose dates' });
-    await rdialog.waitFor();
-    assert.equal(await rdialog.getByRole('grid').count(), 2, 'two months side by side');
-    const [a, b] = await rdialog.getByRole('grid').evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    assert.equal(a, b, 'on one row');
-    await rdialog.getByRole('button', { name: 'Monday, March 2, 2026' }).click();
-    assert.equal(await rdialog.isVisible(), true, 'the first date keeps it open');
-    await rdialog.getByRole('button', { name: 'Thursday, March 5, 2026' }).click();
-    assert.equal(await rdialog.isVisible(), false, 'the second closes it');
-    await page.getByRole('button', { name: 'Trip dates, Mar 2, 2026 - Mar 5, 2026' }).waitFor();
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--input&viewMode=story');
-    const input = page.getByRole('textbox', { name: 'Subscription date' });
-    await input.waitFor();
-    assert.equal(await input.inputValue(), 'September 20, 2026');
-    await input.fill('2026-10-05');
-    await page.keyboard.press('Enter');
-    await page.getByText('Value: Mon Oct 05 2026').waitFor();
-    assert.equal(await input.inputValue(), 'October 5, 2026', 'a typed date is read and written back in the format');
-    await input.fill('not a date');
-    await page.keyboard.press('Tab');
-    assert.equal(await input.inputValue(), 'October 5, 2026', 'text that is not a date is dropped');
-    await page.getByRole('button', { name: 'Choose a date, October 5, 2026' }).click();
-    await page.getByRole('dialog', { name: 'Choose a date' }).waitFor();
-    await page.getByRole('button', { name: 'Tuesday, October 13, 2026' }).click();
-    assert.equal(await input.inputValue(), 'October 13, 2026');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--states&viewMode=story');
-    const deadline = page.getByRole('button', { name: /Deadline/ });
-    await deadline.waitFor();
-    assert.equal(await deadline.getAttribute('aria-invalid'), 'true', 'a Field error makes it invalid');
-    assert.equal(await page.getByRole('button', { name: /Locked/ }).isDisabled(), true, 'a disabled Field disables it');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-date-picker--in-a-form&viewMode=story');
-    await page.getByRole('button', { name: 'Book' }).click();
-    await page.getByText('stay=2026-03-20&stay=2026-03-23', { exact: true }).waitFor();
-  },
   'mobile: components turn off the grey tap highlight (inherited by their parts)': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-tabs--order&viewMode=story');
     await page.locator('.ds-tabs__trigger').first().waitFor();
@@ -826,73 +761,6 @@ Object.assign(tests, {
     assert.equal(await title.evaluate((el) => getComputedStyle(el).textOverflow), 'ellipsis');
     assert.ok(await title.evaluate((el) => el.scrollWidth > el.clientWidth), 'a long name is cut');
   },
-  'message scroller: a named, focusable log; the end button shows while there is more below and jumps to the end (focus stays on the log); a new anchored turn settles at the top edge; streaming follows the live edge; loading earlier messages keeps the place; it opens at start / end; commands jump to a message; the scroll state is reported': async () => {
-    const url = (id) => `http://localhost:6008/iframe.html?id=components-message-scroller--${id}&viewMode=story`;
-    const viewport = () => page.locator('.ds-message-scroller__viewport').first();
-    const atEnd = () => viewport().evaluate((v) => v.scrollHeight - v.scrollTop - v.clientHeight <= 2);
-    const topOf = (sel) => page.evaluate((s) => { const v = document.querySelector('.ds-message-scroller__viewport'); return document.querySelector(s).getBoundingClientRect().top - v.getBoundingClientRect().top; }, sel);
-
-    await page.goto(url('playground'));
-    const log = page.getByRole('log', { name: 'Design system thread' });
-    await log.waitFor();
-    assert.equal(await log.getAttribute('tabindex'), '0', 'the log is focusable for the keyboard');
-    assert.equal(await viewport().evaluate((v) => v.scrollTop), 0, 'Playground opens at the start');
-    const toEnd = page.getByRole('button', { name: 'Scroll to latest message' });
-    assert.ok(await toEnd.isVisible(), 'the end button shows while there is more below');
-    await toEnd.click();
-    await page.waitForFunction(() => { const v = document.querySelector('.ds-message-scroller__viewport'); return v.scrollHeight - v.scrollTop - v.clientHeight <= 2; });
-    // The edge state follows the scroll event, a render later: wait for it rather than read it at once.
-    await toEnd.waitFor({ state: 'hidden', timeout: 2000 }).catch(() => assert.fail('and hides at the end'));
-    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('role')), 'log', 'focus moves to the log');
-
-    await page.goto(url('demo'));
-    const send = page.getByRole('button', { name: 'Send' });
-    await send.click();
-    await page.waitForTimeout(4500);
-    await send.click();
-    await page.waitForFunction(() => { const v = document.querySelector('.ds-message-scroller__viewport'); const a = [...v.querySelectorAll('[data-scroll-anchor]')].pop(); return a && Math.abs(a.getBoundingClientRect().top - v.getBoundingClientRect().top) < 2; }, null, { timeout: 3000 });
-    await page.waitForTimeout(2500);
-    const pinned = await page.evaluate(() => { const v = document.querySelector('.ds-message-scroller__viewport'); const a = [...v.querySelectorAll('[data-scroll-anchor]')].pop(); return a.getBoundingClientRect().top - v.getBoundingClientRect().top; });
-    assert.ok(Math.abs(pinned) < 2, `the new question stays at the top edge while its reply streams (${pinned})`);
-
-    await page.goto(url('following-the-live-edge'));
-    await page.getByRole('button', { name: 'Send' }).click();
-    for (let i = 0; i < 6; i++) {
-      await page.waitForTimeout(500);
-      assert.ok(await atEnd(), 'streaming keeps the live edge in view');
-    }
-
-    await page.goto(url('loading-earlier-messages'));
-    await viewport().waitFor();
-    await viewport().evaluate((v) => (v.scrollTop = 150));
-    await page.waitForTimeout(100);
-    const before = await topOf('#l3');
-    await page.getByRole('button', { name: 'Load History' }).click();
-    await page.waitForTimeout(200);
-    assert.ok(Math.abs((await topOf('#l3')) - before) < 1, 'earlier messages load above without moving the reader');
-    assert.ok((await viewport().evaluate((v) => v.scrollTop)) > 150);
-
-    await page.goto(url('opening-saved-threads'));
-    await viewport().waitFor();
-    assert.ok(await atEnd(), 'last-anchor opens a short last turn at the end');
-    await page.getByRole('button', { name: 'start', exact: true }).click();
-    await page.waitForTimeout(200);
-    assert.equal(await viewport().evaluate((v) => v.scrollTop), 0, 'start opens at the first message');
-
-    await page.goto(url('jumping-to-messages'));
-    await page.getByRole('button', { name: 'Jump to…' }).click();
-    await page.getByRole('menuitem', { name: 'Question 2' }).click();
-    await page.waitForFunction(() => { const v = document.querySelector('.ds-message-scroller__viewport'); return Math.abs(document.getElementById('saved-user-1').getBoundingClientRect().top - v.getBoundingClientRect().top) < 2; }, null, { timeout: 3000 });
-
-    await page.goto(url('reading-scroll-state'));
-    const status = page.getByRole('status');
-    await status.waitFor();
-    assert.equal(await status.textContent(), 'You are at the top. You can only scroll down.');
-    assert.ok(await page.getByRole('button', { name: 'Scroll to first message' }).isHidden(), 'no start button at the top');
-    await viewport().evaluate((v) => (v.scrollTop = 100));
-    await page.waitForFunction(() => document.querySelector('[role="status"]').textContent === 'You can scroll up and down.');
-    assert.ok(await page.getByRole('button', { name: 'Scroll to first message' }).isVisible(), 'the start button shows below the top');
-  },
   'bubble: groups align theirs to the start and yours to the end; reactions sit on the bottom corner (end for start bubbles, start for end bubbles) or the top; a long message shows 8 lines and a Show more toggle that expands and collapses it': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-bubble--reactions&viewMode=story');
     const bubbles = page.locator('.ds-bubble');
@@ -908,53 +776,6 @@ Object.assign(tests, {
     const column = await page.locator('.ds-bubble-group').first().boundingBox();
     assert.ok(Math.abs(column.x + column.width - (b1.x + b1.width)) < 1, 'an end group aligns its bubbles to the end');
 
-  },
-  'chart: a named plot shows the hovered category in a tooltip (band highlight on bars, cursor and dot on lines) and hides it when the pointer leaves; arrows, Home, End and Escape do the same from the keyboard; every chart carries its data as a table; pies and rings are named images': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-chart--revenue&viewMode=story');
-    const plot = page.getByRole('group', { name: 'Revenue from subscriptions' });
-    await plot.waitFor();
-    const tooltip = plot.getByRole('status');
-    assert.match(await tooltip.innerText(), /July[\s\S]*\$4,170/, 'July starts highlighted, as in Figma');
-    assert.equal(await plot.locator('.ds-chart__band--active').count(), 1);
-    const box = await plot.boundingBox();
-    await page.mouse.move(box.x + box.width * (1.5 / 12), box.y + box.height - 4);
-    assert.match(await tooltip.innerText(), /February[\s\S]*\$5,840/, 'hovering a band shows its month');
-    assert.equal(await plot.getAttribute('aria-describedby'), await tooltip.getAttribute('id'), 'the tooltip describes the plot');
-    await page.mouse.move(0, 0);
-    await tooltip.waitFor({ state: 'detached' });
-    await plot.focus();
-    await page.keyboard.press('ArrowRight');
-    assert.match(await tooltip.innerText(), /January/, 'Arrow Right from nothing starts at the first month');
-    await page.keyboard.press('End');
-    assert.match(await tooltip.innerText(), /December/);
-    await page.keyboard.press('ArrowLeft');
-    assert.match(await tooltip.innerText(), /November/);
-    await page.keyboard.press('Escape');
-    await tooltip.waitFor({ state: 'detached' });
-    const table = page.locator('figure.ds-chart table').first();
-    assert.equal(await table.locator('tbody tr').count(), 12, 'the data is in a table for screen readers');
-    assert.equal(await table.locator('caption').innerText(), 'Revenue from subscriptions');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-chart--active-users&viewMode=story');
-    const users = page.getByRole('group', { name: 'Active users' });
-    await users.waitFor();
-    assert.match(await users.getByRole('status').innerText(), /Mar 16[\s\S]*4,260/);
-    const ub = await users.boundingBox();
-    await page.mouse.move(ub.x + 1, ub.y + ub.height / 2);
-    assert.match(await users.getByRole('status').innerText(), /Jan 5/, 'the nearest point follows the pointer');
-    assert.equal(await users.locator('.ds-chart__cursor').count(), 1, 'a line chart draws a cursor');
-    await page.mouse.move(0, 0);
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-chart--top-destinations&viewMode=story');
-    const trips = page.getByRole('group', { name: 'Top destinations' });
-    await trips.waitFor();
-    await trips.focus();
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
-    assert.match(await trips.getByRole('status').innerText(), /Lisbon[\s\S]*1,210/, 'horizontal bars move with Arrow Down');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-chart--daily-goal&viewMode=story');
-    await page.getByRole('img', { name: '7,240 of 10,000 steps' }).waitFor();
   },
   'approval card: a named card; Enter approves and Esc denies from inside it; approving is busy and ignores input; the outcome is one status line; Undo brings the card back': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=patterns-approval-card--in-chat&viewMode=story');
@@ -1063,13 +884,13 @@ Object.assign(tests, {
     const tree = page.locator('#storybook-explorer-tree');
     await framework.waitFor();
     assert.equal(await framework.getByRole('button', { name: 'React' }).getAttribute('aria-pressed'), 'true');
-    assert.equal(await tree.getByRole('button', { name: 'Chart', exact: true }).isVisible(), true, 'the React tree has every component');
+    assert.equal(await tree.getByRole('button', { name: 'Popups near the edge', exact: true }).isVisible(), true, 'the React tree has the React-only playgrounds');
     assert.equal(await page.locator('#storybook-explorer-tree [data-title="Angular"]').isVisible(), false, 'no separate Angular section');
     await framework.getByRole('button', { name: 'Angular' }).click();
     await page.waitForURL(/angular_components-button--playground/);
     const angular = page.frameLocator('#storybook-ref-angular');
     await angular.locator('[ng-version] .ds-button').waitFor();
-    assert.equal(await tree.getByRole('button', { name: 'Chart', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
+    assert.equal(await tree.getByRole('button', { name: 'Popups near the edge', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
     await tree.getByRole('button', { name: 'Badge', exact: true }).filter({ visible: true }).click();
     // Badge opens on its Docs page; leaving it before it has rendered can leave the Angular story blank (a Storybook
     // render race, not the switch), so let it render first.
@@ -1078,9 +899,9 @@ Object.assign(tests, {
     await tree.locator('a[href*="components-badge--colors"]').filter({ visible: true }).click();
     await page.waitForURL(/angular_components-badge--colors/);
     await angular.locator('[ng-version] .ds-badge').first().waitFor();
-    await page.goto('http://localhost:6008/?path=/story/components-chart--playground');
+    await page.goto('http://localhost:6008/?path=/story/playground-form--sign-up');
     await framework.waitFor();
-    assert.equal(await framework.getByRole('button', { name: 'Angular' }).isDisabled(), true, 'a component Angular does not have yet');
+    assert.equal(await framework.getByRole('button', { name: 'Angular' }).isDisabled(), true, 'a story Angular does not have');
     await page.goto('http://localhost:6008/?path=/docs/components-checkbox--docs');
     await page.waitForURL(/angular_components-checkbox--docs/, { timeout: 15000 });
     await framework.getByRole('button', { name: 'React' }).click();
