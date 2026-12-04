@@ -583,6 +583,66 @@ export const sharedTests = {
     await page.keyboard.press('Enter');
     await settles(() => page.getByRole('button', { name: 'Show steps' }).count(), 1, 'Enter folds it again');
   },
+  'agent monitor: a named card with its status; a step opens its details; Esc and Enter answer the ask; it folds into a bar and back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--running&viewMode=story`);
+    const card = page.locator('section.ds-agent-monitor');
+    const steps = page.getByRole('list', { name: 'Finished steps' });
+    await steps.waitFor();
+    assert.equal(await card.getAttribute('aria-labelledby'), await page.getByRole('heading', { level: 3, name: 'Release agent' }).getAttribute('id'));
+    assert.equal((await card.locator('.ds-agent-monitor__header .ds-badge').textContent()).trim(), 'Running');
+    assert.equal((await page.getByRole('status').locator('.ds-agent-monitor__now').textContent()).trim(), 'Drafting the release notes');
+    assert.equal((await page.getByRole('status').locator('.ds-agent-monitor__clock').textContent()).trim(), '0:42');
+    assert.equal(await steps.locator(':scope > li').count(), 3);
+    for (const name of ['Pause', 'Cancel', 'Log']) assert.equal(await card.locator('footer').getByRole('button', { name }).count(), 1, `footer: ${name}`);
+    assert.equal(await card.locator('.ds-agent-monitor__segment').count(), 4, 'a segment per finished step and the current one');
+
+    // A step opens its details (a named dialog); Escape closes them and returns focus to the step.
+    const matched = page.getByRole('button', { name: /Matched them to 6 cards/ });
+    assert.equal(await matched.getAttribute('aria-expanded'), 'false');
+    await matched.click();
+    const details = page.getByRole('dialog', { name: 'Trello' });
+    await settles(() => details.isVisible(), true, 'the details open');
+    assert.equal(await matched.getAttribute('aria-expanded'), 'true');
+    assert.equal((await details.locator('.ds-agent-monitor__detail').textContent()).trim(), 'board: Design system · 6 cards');
+    assert.equal(await card.locator('.ds-agent-monitor__segment').nth(1).evaluate((el) => el.classList.contains('ds-agent-monitor__segment--selected')), true, 'its segment of the strip is marked');
+    await page.keyboard.press('Escape');
+    await settles(() => details.isVisible(), false, 'Escape closes them');
+    await settles(() => matched.evaluate((el) => document.activeElement === el), true, 'focus returns to the step');
+
+    // Folds into a bar, which keeps the name, and opens back.
+    await page.getByRole('button', { name: 'Fold' }).click();
+    const unfold = page.getByRole('button', { name: 'Unfold' });
+    await settles(() => unfold.getAttribute('aria-expanded'), 'false');
+    assert.equal(await steps.count(), 0, 'folded: no steps');
+    assert.equal((await card.locator('.ds-agent-monitor__bar .ds-agent-monitor__now').textContent()).trim(), 'Drafting the release notes');
+    assert.equal(await card.locator('.ds-agent-monitor__tools .ds-agent-monitor__logo').count(), 3, 'the tools it has used');
+    assert.equal(await card.getAttribute('aria-labelledby'), await page.getByRole('heading', { level: 3, name: 'Release agent' }).getAttribute('id'));
+    await unfold.click();
+    await settles(() => steps.locator(':scope > li').count(), 3, 'opened again');
+
+    // The ask: Esc declines and Enter allows, wherever focus is in the card but on another control.
+    for (const [key, badge] of [['Escape', 'Failed'], ['Enter', 'Running']]) {
+      await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--needs-you&viewMode=story`);
+      const allow = page.getByRole('button', { name: /Allow/ });
+      await allow.waitFor();
+      assert.equal(await allow.getAttribute('aria-keyshortcuts'), 'Enter');
+      assert.equal(await page.getByRole('button', { name: /Decline/ }).getAttribute('aria-keyshortcuts'), 'Escape');
+      assert.equal(await page.getByRole('group', { name: 'Ready to publish v4.2.0' }).count(), 1);
+      await page.locator('.ds-agent-monitor__command').click();
+      await page.keyboard.press(key);
+      await settles(async () => (await card.locator('.ds-agent-monitor__header .ds-badge').textContent()).trim(), badge, `${key} answers the ask`);
+    }
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--finished&viewMode=story`);
+    await steps.waitFor();
+    const labels = await steps.locator('.ds-agent-monitor__label').evaluateAll((els) => els.map((el) => el.textContent.trim()));
+    assert.deepEqual(labels, ['Drafted the release notes', 'Published the release', 'Posted to #releases'], 'the last three, in the order they ran');
+    assert.equal(await card.locator('.ds-agent-monitor__segment').count(), 6, 'finished: no current segment');
+    assert.equal(await page.getByRole('button', { name: 'Run again' }).count(), 1);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--step-details&viewMode=story`);
+    await settles(() => page.getByRole('dialog', { name: 'Trello' }).isVisible(), true, 'openStep starts with its details open');
+  },
   'switch: role switch; label click and Space toggle; disabled does not; error describes it': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-switch--with-description&viewMode=story`);
     const onboarding = page.getByRole('switch', { name: 'User onboarding emails' });

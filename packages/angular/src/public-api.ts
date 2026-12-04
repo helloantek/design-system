@@ -93,6 +93,7 @@ export { DsCitedAnswer, DsCitedAnswerIcon, type CitedAnswerLabels, type CitedAns
 export { DsInlineDiff, type InlineDiffDecision, type InlineDiffEdit, type InlineDiffLabels, type InlineDiffSegment } from './lib/inline-diff/inline-diff';
 export { DsPromptLibrary, estimateTokens, fillPrompt, promptGaps, promptParts, type PromptLibraryLabels, type PromptTemplate, type PromptValues } from './lib/prompt-library/prompt-library';
 export { DsAgentTrail, type AgentStep, type AgentStepStatus, type AgentSubstep, type AgentTrailLabels } from './lib/agent-trail/agent-trail';
+export { DsAgentMonitor, DsAgentMonitorIcon, type AgentMonitorAsk, type AgentMonitorLabels, type AgentMonitorNow, type AgentMonitorStatus, type AgentMonitorStep } from './lib/agent-monitor/agent-monitor';
 export { DsMemoryPanel, DsMemoryPanelIcon, type Memory, type MemoryPanelLabels } from './lib/memory-panel/memory-panel';
 export { DsBubble, DsBubbleGroup, DsBubbleReactions, type BubbleReactionsPlacement, type BubbleVariant } from './lib/bubble/bubble';
 export {

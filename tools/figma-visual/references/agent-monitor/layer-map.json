@@ -1,0 +1,121 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (.ds-agent-monitor).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-monitor__header"
+    },
+    "Tile": {
+      "selector": ".ds-agent-monitor__avatar"
+    },
+    "Agent": {
+      "selector": ".ds-agent-monitor__agent",
+      "skip": ["w"],
+      "$why": "It takes the room the bill and the badge leave; both hug text whose width follows the font."
+    },
+    "Agent/TEXT": {
+      "selector": ".ds-agent-monitor__name"
+    },
+    "Agent/TEXT#1": {
+      "selector": ".ds-agent-monitor__model"
+    },
+    "Header/TEXT#2": {
+      "selector": ".ds-agent-monitor__header > .ds-agent-monitor__cost"
+    },
+    "Body": {
+      "selector": ".ds-agent-monitor__body"
+    },
+    "Well": {
+      "selector": ".ds-agent-monitor__well"
+    },
+    "Well/Tile": {
+      "selector": ".ds-agent-monitor__tile"
+    },
+    "Well/TEXT": {
+      "selector": ".ds-agent-monitor__well > .ds-agent-monitor__now"
+    },
+    "Well/TEXT#1": {
+      "selector": ".ds-agent-monitor__well > .ds-agent-monitor__clock"
+    },
+    "Time strip": {
+      "selector": ".ds-agent-monitor__strip"
+    },
+    "Time strip/RECTANGLE": {
+      "selector": ".ds-agent-monitor__segment",
+      "skip": ["w"],
+      "$why": "Segment lengths follow the square root of each step's time in code; Figma draws them by hand."
+    },
+    "Finished steps": {
+      "selector": ".ds-agent-monitor__steps"
+    },
+    "Step": {
+      "selector": ".ds-agent-monitor__step"
+    },
+    "Step/TEXT": {
+      "selector": ".ds-agent-monitor__step > .ds-agent-monitor__label"
+    },
+    "Step/TEXT#1": {
+      "selector": ".ds-agent-monitor__step > .ds-agent-monitor__time"
+    },
+    "Footer": {
+      "selector": ".ds-agent-monitor__footer"
+    },
+    "Footer/TEXT": {
+      "selector": ".ds-agent-monitor__footer > .ds-button"
+    },
+    "Ask": {
+      "selector": ".ds-agent-monitor__ask"
+    },
+    "Ask/Title": {
+      "selector": ".ds-agent-monitor__ask-title"
+    },
+    "Ask/Title/TEXT": {
+      "selector": ".ds-agent-monitor__ask-title"
+    },
+    "Command": {
+      "selector": ".ds-agent-monitor__command",
+      "stroke": "inset-shadow"
+    },
+    "Command/TEXT": {
+      "selector": ".ds-agent-monitor__command"
+    },
+    "Actions": {
+      "selector": ".ds-agent-monitor__actions"
+    },
+    "Bar": {
+      "selector": ".ds-agent-monitor__bar"
+    },
+    "Bar/TEXT": {
+      "selector": ".ds-agent-monitor__bar > .ds-agent-monitor__now"
+    },
+    "Tools used": {
+      "selector": ".ds-agent-monitor__tools"
+    },
+    "Bar/TEXT#1": {
+      "selector": ".ds-agent-monitor__bar > .ds-agent-monitor__clock"
+    },
+    "Bar/TEXT#2": {
+      "selector": ".ds-agent-monitor__bar > .ds-agent-monitor__cost"
+    },
+    "Step details/Body": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-popover__body"
+    },
+    "Tool": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-agent-monitor__tool"
+    },
+    "Tool/TEXT": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-agent-monitor__tool-name"
+    },
+    "Step details/Body/TEXT#2": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-agent-monitor__description"
+    },
+    "Detail": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-agent-monitor__detail"
+    },
+    "Detail/TEXT": {
+      "selector": ".ds-agent-monitor__details:not([hidden]) .ds-agent-monitor__detail"
+    }
+  }
+}
