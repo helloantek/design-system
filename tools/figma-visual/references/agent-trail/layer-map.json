@@ -1,0 +1,104 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (.ds-agent-trail).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-trail__header"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-agent-trail__header > .ds-agent-trail__title"
+    },
+    "Header/TEXT#1": {
+      "selector": ".ds-agent-trail__header > :last-child"
+    },
+    "Header/Badge": {
+      "selector": ".ds-agent-trail__header > .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Trail": {
+      "selector": ".ds-agent-trail__steps"
+    },
+    "Step": {
+      "selector": ".ds-agent-trail__step"
+    },
+    "Rail": {
+      "selector": ".ds-agent-trail__rail"
+    },
+    "Body": {
+      "selector": ".ds-agent-trail__body"
+    },
+    "Title row": {
+      "selector": ".ds-agent-trail__row"
+    },
+    "Title row/TEXT": {
+      "selector": ".ds-agent-trail__row > .ds-agent-trail__label"
+    },
+    "Title row/TEXT#1": {
+      "selector": ".ds-agent-trail__row > :nth-child(2)"
+    },
+    "Connector": {
+      "selector": ".ds-agent-trail__connector"
+    },
+    "Status done": {
+      "selector": ".ds-agent-trail__status--done"
+    },
+    "Status done/ELLIPSE": {
+      "selector": ".ds-agent-trail__status--done"
+    },
+    "Status pend/ELLIPSE": {
+      "selector": ".ds-agent-trail__status--pending",
+      "stroke": "inset-shadow"
+    },
+    "Step#2/Title row/TEXT": {
+      "selector": ".ds-agent-trail__step:nth-child(3) .ds-agent-trail__row > .ds-agent-trail__label"
+    },
+    "Step#2/Title row/TEXT#1": {
+      "selector": ".ds-agent-trail__step:nth-child(3) .ds-agent-trail__row > :nth-child(2)"
+    },
+    "Step#2/Title row/TEXT#2": {
+      "selector": ".ds-agent-trail__step:nth-child(3) .ds-agent-trail__row > :nth-child(3)"
+    },
+    "Step#2/Body/TEXT#3": {
+      "selector": ".ds-agent-trail__step:nth-child(3) .ds-agent-trail__description"
+    },
+    "Sub-step": {
+      "selector": ".ds-agent-trail__substep"
+    },
+    "Sub-step/TEXT": {
+      "selector": ".ds-agent-trail__substep > .ds-agent-trail__label"
+    },
+    "Sub-step/TEXT#1": {
+      "selector": ".ds-agent-trail__substep > .ds-agent-trail__detail"
+    },
+    "Status dot/ELLIPSE": {
+      "selector": ".ds-agent-trail__substep:not(.ds-agent-trail__substep--running) > .ds-agent-trail__dot"
+    },
+    "Status dotOn/ELLIPSE": {
+      "selector": ".ds-agent-trail__substep--running > .ds-agent-trail__dot"
+    },
+    "Actions": {
+      "selector": ".ds-agent-trail__actions"
+    },
+    "Earlier steps": {
+      "selector": ".ds-agent-trail__fold"
+    },
+    "Earlier steps/TEXT": {
+      "selector": ".ds-agent-trail__fold"
+    },
+    "Summary": {
+      "selector": ".ds-agent-trail__summary"
+    },
+    "Summary/TEXT": {
+      "selector": ".ds-agent-trail__summary > .ds-agent-trail__title"
+    },
+    "Summary/TEXT#1": {
+      "selector": ".ds-agent-trail__summary > .ds-agent-trail__meta"
+    }
+  }
+}

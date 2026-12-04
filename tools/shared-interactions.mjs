@@ -532,6 +532,57 @@ export const sharedTests = {
     await page.keyboard.press('Enter');
     await settles(() => head.getAttribute('aria-expanded'), 'false', 'Enter folds it again');
   },
+  'agent trail: steps are a list with a named status each; a waiting step answers to Esc and Enter; long runs fold; done opens back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-trail--working&viewMode=story`);
+    const steps = page.getByRole('list', { name: 'Steps' });
+    await steps.waitFor();
+    const marks = () => steps.locator(':scope > li .ds-agent-trail__rail [role="img"]').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
+    assert.deepEqual(await marks(), ['Done', 'Done', 'Running', 'Needs you', 'Not started']);
+    assert.equal(await page.locator('.ds-agent-trail__status--running .ds-spinner').getAttribute('aria-hidden'), 'true');
+    assert.equal(await page.locator('.ds-agent-trail__substep').count(), 2);
+    assert.equal((await page.getByRole('heading', { level: 3 }).textContent()).trim(), 'Refund Ana Silva’s order');
+    assert.equal(await page.locator('section.ds-agent-trail').getAttribute('aria-labelledby'), await page.getByRole('heading', { level: 3 }).getAttribute('id'));
+
+    // A waiting step: Esc declines, Enter sends, wherever focus is in the trail but on another control.
+    for (const [key, expected] of [['Escape', ['Done', 'Failed', 'Not started']], ['Enter', ['Done', 'Done', 'Not started']]]) {
+      await page.goto(`${base}/iframe.html?id=patterns-agent-trail--needs-you&viewMode=story`);
+      await page.getByRole('button', { name: /Send email/ }).waitFor();
+      assert.equal(await page.getByRole('button', { name: /Decline/ }).getAttribute('aria-keyshortcuts'), 'Escape');
+      assert.equal(await page.getByRole('button', { name: /Send email/ }).getAttribute('aria-keyshortcuts'), 'Enter');
+      await page.locator('.ds-agent-trail__description').click();
+      await page.keyboard.press(key);
+      await settles(marks, expected, `${key} answers the waiting step`);
+    }
+    assert.equal(await page.locator('.ds-agent-trail__header .ds-badge').count(), 0, 'sent: the badge goes');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-trail--failed&viewMode=story`);
+    await page.getByRole('button', { name: 'Retry step' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Skip' }).count(), 1);
+    assert.equal((await page.locator('.ds-agent-trail__header .ds-badge').textContent()).trim(), 'Failed');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-trail--long-run&viewMode=story`);
+    const earlier = page.getByRole('button', { name: '6 earlier steps' });
+    await earlier.waitFor();
+    assert.equal(await earlier.getAttribute('aria-expanded'), 'false');
+    assert.equal(await steps.locator(':scope > li').count(), 6, 'folded: 6 earlier, 2 done, the step at work, 1 ahead, 2 more');
+    assert.equal((await steps.locator(':scope > li').last().textContent()).trim(), '2 more steps');
+    await earlier.focus();
+    await page.keyboard.press('Enter');
+    await settles(() => steps.locator(':scope > li').count(), 11, 'opened: every done step');
+    await settles(() => steps.evaluate((el) => document.activeElement === el), true, 'focus stays in the trail');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-trail--done&viewMode=story`);
+    const show = page.getByRole('button', { name: 'Show steps' });
+    await show.waitFor();
+    assert.equal(await show.getAttribute('aria-expanded'), 'false');
+    assert.equal(await steps.isVisible(), false, 'folded: the steps are hidden');
+    await show.click();
+    const hide = page.getByRole('button', { name: 'Hide steps' });
+    await settles(() => hide.getAttribute('aria-expanded'), 'true');
+    assert.equal(await steps.locator(':scope > li').count(), 5, 'opened: every step');
+    await page.keyboard.press('Enter');
+    await settles(() => page.getByRole('button', { name: 'Show steps' }).count(), 1, 'Enter folds it again');
+  },
   'switch: role switch; label click and Space toggle; disabled does not; error describes it': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-switch--with-description&viewMode=story`);
     const onboarding = page.getByRole('switch', { name: 'User onboarding emails' });
