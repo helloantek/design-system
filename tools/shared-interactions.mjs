@@ -1318,6 +1318,135 @@ export const sharedTests = {
     await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
     await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
   },
+  'diff: a figure named by its file; diffLines finds the changed lines of two versions and diffWords their changed words; a fold is a button that shows its lines; accepting or rejecting a change keeps one side and updates the counts': async (page, base) => {
+    const url = (id) => `${base}/iframe.html?id=components-diff--${id}&viewMode=story`;
+    await page.goto(url('from-two-versions'));
+    const figure = page.getByRole('figure', { name: /package\.json/ });
+    await figure.waitFor();
+    await settles(() => figure.locator('.ds-diff-line--added').count(), 6);
+    await settles(() => figure.locator('.ds-diff-line--removed').count(), 5);
+    assert.deepEqual(await figure.locator('.ds-diff-line--added .ds-diff-word').allTextContents(), ['4', ' --turbopack', ',', '16', '0', '2']);
+    assert.ok((await figure.locator('.ds-diff-line--added .ds-diff-line__code').first().textContent()).startsWith('Added: '), 'an added line says so to assistive technology');
+
+    await page.goto(url('folded-context'));
+    const fold = page.getByRole('button', { name: 'Show 5 unchanged lines' });
+    await fold.waitFor();
+    const before = await page.locator('.ds-diff-line--context').count();
+    await fold.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Show 5 unchanged lines' }).waitFor({ state: 'detached' });
+    await settles(() => page.locator('.ds-diff-line--context').count(), before + 5, 'the fold shows its five lines');
+
+    await page.goto(url('review-an-agents-edit'));
+    const stats = page.locator('.ds-diff__stats');
+    await stats.waitFor();
+    await settles(() => stats.textContent(), '+10−3');
+    await page.getByRole('button', { name: 'Accept' }).first().click();
+    await settles(() => stats.textContent(), '+3−1', 'the accepted change leaves the counts');
+    await settles(() => page.getByRole('button', { name: 'Accept' }).count(), 1, 'its actions go away');
+    await page.getByRole('button', { name: 'Reject' }).click();
+    await settles(() => page.locator('.ds-diff-line--added, .ds-diff-line--removed').count(), 0, 'nothing is left to review');
+    assert.ok((await page.locator('.ds-diff__lines').textContent()).includes('return [...notes].sort((a, b) => b.updatedAt - a.updatedAt)'), 'the rejected change keeps the old line');
+  },
+
+  'ai trace: a step that opens is a button with aria-expanded and aria-controls; click, Enter and Space open and close it; running, failed and pending steps say so; a link step opens its page': async (page, base) => {
+    const url = (id) => `${base}/iframe.html?id=components-ai-trace--${id}&viewMode=story`;
+    await page.goto(url('collapsible'));
+    const trigger = page.getByRole('button', { name: 'Ran node --version' });
+    await trigger.waitFor();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'true', 'it starts open');
+    const content = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
+    assert.ok(await content.isVisible(), 'aria-controls points at the visible content');
+    await trigger.click();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false');
+    await settles(() => content.isHidden(), true, 'closed, the content is hidden');
+    await page.keyboard.press('Enter');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'true', 'Enter opens it');
+    await page.keyboard.press('Space');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'Space closes it');
+    await settles(() => trigger.evaluate((el) => getComputedStyle(el).boxShadow.includes('rgba')), true, 'focus shows the ring');
+
+    await page.goto(url('status'));
+    await page.locator('.ds-trace').waitFor();
+    const lines = await page.locator('.ds-trace-line').evaluateAll((els) => els.map((el) => el.textContent));
+    assert.deepEqual(lines, ['Ran pnpm install', 'Failed to start the dev server, Failed', 'Running the test suite, In progress', 'Deploy a preview, Not started']);
+    await settles(() => page.locator('.ds-trace-line__status').first().evaluate((el) => el.getBoundingClientRect().width), 1, 'the status is visually hidden');
+
+    await page.goto(url('link'));
+    const link = page.getByRole('link', { name: 'Read the Base UI install guide' });
+    await link.waitFor();
+    await settles(() => link.getAttribute('target'), '_blank');
+    await settles(() => link.getAttribute('rel'), 'noreferrer');
+  },
+
+  'carousel: a named carousel region of "n of total" slides; Previous / Next (disabled at the ends), the arrow keys, Home and End on the viewport, indicators and outside controls move it; slides out of view are hidden and inert; overlay controls are white over near-black pictures and dark over grey and light ones': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-carousel--demo&viewMode=story`);
+    const region = page.getByRole('region', { name: 'Destinations' });
+    await region.waitFor();
+    await settles(() => region.getAttribute('aria-roledescription'), 'carousel');
+    const previous = region.getByRole('button', { name: 'Previous slide' });
+    const next = region.getByRole('button', { name: 'Next slide' });
+    assert.ok(await previous.isDisabled(), 'Previous starts disabled');
+    const slide = (n) => region.locator('.ds-carousel__slide').nth(n);
+    await settles(() => slide(0).getAttribute('aria-label'), '1 of 3');
+    await settles(() => slide(1).getAttribute('aria-hidden'), 'true', 'slides out of view are hidden');
+    await settles(() => slide(1).evaluate((el) => el.inert), true, 'and inert');
+    await next.click();
+    await settles(() => slide(1).getAttribute('aria-hidden'), null);
+    await settles(() => slide(0).getAttribute('aria-hidden'), 'true');
+    await settles(() => previous.isDisabled(), false);
+    await page.waitForTimeout(400);
+    const viewport = region.locator('.ds-carousel__viewport');
+    const [vb, sb] = [await viewport.boundingBox(), await slide(1).boundingBox()];
+    assert.ok(Math.abs(vb.x - sb.x) < 1, 'the second slide moved into the viewport');
+    await next.click();
+    await settles(() => next.isDisabled(), true, 'Next is disabled on the last slide');
+    await viewport.focus();
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => slide(1).getAttribute('aria-hidden'), null, 'Arrow Left goes back');
+    await page.keyboard.press('Home');
+    await settles(() => slide(0).getAttribute('aria-hidden'), null);
+    await page.keyboard.press('End');
+    await settles(() => slide(2).getAttribute('aria-hidden'), null);
+
+    await page.goto(`${base}/iframe.html?id=components-carousel--multiple-items&viewMode=story`);
+    const albums = page.getByRole('region', { name: 'New albums' });
+    await albums.waitFor();
+    await settles(() => albums.locator('.ds-carousel__slide:not([aria-hidden])').count(), 3, 'three slides in view');
+    await albums.getByRole('button', { name: 'Next slide' }).click();
+    await albums.getByRole('button', { name: 'Next slide' }).click();
+    await settles(() => albums.getByRole('button', { name: 'Next slide' }).isDisabled(), true, 'it stops when the last slide is in view');
+
+    await page.goto(`${base}/iframe.html?id=components-carousel--with-indicators&viewMode=story`);
+    const steps = page.getByRole('region', { name: 'Getting started' });
+    await steps.waitFor();
+    await steps.getByRole('button', { name: 'Slide 3 of 3' }).click();
+    await settles(() => steps.getByRole('button', { name: 'Slide 3 of 3' }).getAttribute('aria-current'), 'true');
+    await settles(() => steps.locator('.ds-carousel__slide').nth(2).getAttribute('aria-hidden'), null, 'a dot moves to its slide');
+
+    await page.goto(`${base}/iframe.html?id=components-carousel--in-a-card&viewMode=story`);
+    const reviews = page.getByRole('region', { name: 'Reviews' });
+    await reviews.waitFor();
+    await settles(() => reviews.getByRole('button').count(), 0, 'controls="none" renders no buttons');
+    await page.getByRole('button', { name: 'Next review' }).click();
+    await settles(() => reviews.locator('.ds-carousel__slide').nth(1).getAttribute('aria-hidden'), null, 'buttons outside drive it through index');
+
+    await page.goto(`${base}/iframe.html?id=components-carousel--adaptive-controls&viewMode=story`);
+    const pictures = page.getByRole('region', { name: 'Pictures' });
+    await pictures.waitFor();
+    const nextPicture = pictures.getByRole('button', { name: 'Next slide' });
+    const isLight = (el) => el.evaluate((node) => node.classList.contains('ds-carousel__control--light'));
+    await page.waitForFunction(() => document.querySelector('.ds-carousel__next')?.classList.contains('ds-carousel__control--light'));
+    assert.ok(await isLight(nextPicture), 'over the night picture the control is light');
+    await nextPicture.click();
+    await page.waitForFunction(() => !document.querySelector('.ds-carousel__next')?.classList.contains('ds-carousel__control--light'));
+    assert.ok(!(await isLight(nextPicture)), 'over the snow picture it turns dark');
+    assert.ok(!(await pictures.locator('.ds-carousel__indicators').evaluate((n) => n.classList.contains('ds-carousel__indicators--light'))), 'and so does the dot pill');
+    await nextPicture.click();
+    await nextPicture.click();
+    await page.waitForTimeout(450);
+    assert.ok(!(await isLight(pictures.getByRole('button', { name: 'Previous slide' }))), 'over the grey picture it stays dark');
+  },
   'sonner: a toast shows in a polite live region, closes after its duration and waits while the pointer is over it': async (page, base) => {
     await page.mouse.move(0, 0);
     await page.goto(`${base}/iframe.html?id=components-sonner--playground&viewMode=story&args=duration:1000;action:!false`);

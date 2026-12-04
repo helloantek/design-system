@@ -753,65 +753,6 @@ Object.assign(tests, {
     await page.locator('.ds-attachment').first().waitFor();
     assert.ok(await page.locator('.ds-attachment__media .ds-file-icon').count() > 0, 'an attachment without an icon shows the File Icon for its name');
   },
-  'diff: a figure named by its file; diffLines finds the changed lines of two versions and diffWords their changed words; a fold is a button that shows its lines; accepting or rejecting a change keeps one side and updates the counts': async () => {
-    const url = (id) => `http://localhost:6008/iframe.html?id=components-diff--${id}&viewMode=story`;
-    await page.goto(url('from-two-versions'));
-    const figure = page.getByRole('figure', { name: /package\.json/ });
-    await figure.waitFor();
-    assert.equal(await figure.locator('.ds-diff-line--added').count(), 6);
-    assert.equal(await figure.locator('.ds-diff-line--removed').count(), 5);
-    assert.deepEqual(await figure.locator('.ds-diff-line--added .ds-diff-word').allTextContents(), ['4', ' --turbopack', ',', '16', '0', '2']);
-    assert.ok((await figure.locator('.ds-diff-line--added .ds-diff-line__code').first().textContent()).startsWith('Added: '), 'an added line says so to assistive technology');
-
-    await page.goto(url('folded-context'));
-    const fold = page.getByRole('button', { name: 'Show 5 unchanged lines' });
-    await fold.waitFor();
-    const before = await page.locator('.ds-diff-line--context').count();
-    await fold.focus();
-    await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Show 5 unchanged lines' }).waitFor({ state: 'detached' });
-    assert.equal(await page.locator('.ds-diff-line--context').count(), before + 5, 'the fold shows its five lines');
-
-    await page.goto(url('review-an-agents-edit'));
-    const stats = page.locator('.ds-diff__stats');
-    await stats.waitFor();
-    assert.equal(await stats.textContent(), '+10−3');
-    await page.getByRole('button', { name: 'Accept' }).first().click();
-    assert.equal(await stats.textContent(), '+3−1', 'the accepted change leaves the counts');
-    assert.equal(await page.getByRole('button', { name: 'Accept' }).count(), 1, 'its actions go away');
-    await page.getByRole('button', { name: 'Reject' }).click();
-    assert.equal(await page.locator('.ds-diff-line--added, .ds-diff-line--removed').count(), 0, 'nothing is left to review');
-    assert.ok((await page.locator('.ds-diff__lines').textContent()).includes('return [...notes].sort((a, b) => b.updatedAt - a.updatedAt)'), 'the rejected change keeps the old line');
-  },
-  'ai trace: a step that opens is a button with aria-expanded and aria-controls; click, Enter and Space open and close it; running, failed and pending steps say so; a link step opens its page': async () => {
-    const url = (id) => `http://localhost:6008/iframe.html?id=components-ai-trace--${id}&viewMode=story`;
-    await page.goto(url('collapsible'));
-    const trigger = page.getByRole('button', { name: 'Ran node --version' });
-    await trigger.waitFor();
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true', 'it starts open');
-    const content = page.locator(`#${await trigger.getAttribute('aria-controls')}`);
-    assert.ok(await content.isVisible(), 'aria-controls points at the visible content');
-    await trigger.click();
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
-    assert.ok(await content.isHidden(), 'closed, the content is hidden');
-    await page.keyboard.press('Enter');
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'true', 'Enter opens it');
-    await page.keyboard.press('Space');
-    assert.equal(await trigger.getAttribute('aria-expanded'), 'false', 'Space closes it');
-    assert.equal(await trigger.evaluate((el) => getComputedStyle(el).boxShadow.includes('rgba')), true, 'focus shows the ring');
-
-    await page.goto(url('status'));
-    await page.locator('.ds-trace').waitFor();
-    const lines = await page.locator('.ds-trace-line').evaluateAll((els) => els.map((el) => el.textContent));
-    assert.deepEqual(lines, ['Ran pnpm install', 'Failed to start the dev server, Failed', 'Running the test suite, In progress', 'Deploy a preview, Not started']);
-    assert.equal(await page.locator('.ds-trace-line__status').first().evaluate((el) => el.getBoundingClientRect().width), 1, 'the status is visually hidden');
-
-    await page.goto(url('link'));
-    const link = page.getByRole('link', { name: 'Read the Base UI install guide' });
-    await link.waitFor();
-    assert.equal(await link.getAttribute('target'), '_blank');
-    assert.equal(await link.getAttribute('rel'), 'noreferrer');
-  },
   'ai chat composer: Enter sends and clears, Shift+Enter adds a line; a wrapping prompt turns the row into a column without losing focus; /commands are tinted; the expand button grows a long prompt; dictation records, transcribes and fills the prompt': async () => {
     const url = (id) => `http://localhost:6008/iframe.html?id=components-ai-chat-composer--${id}&viewMode=story`;
     await page.goto(url('playground'));
@@ -968,74 +909,6 @@ Object.assign(tests, {
     assert.ok(Math.abs(column.x + column.width - (b1.x + b1.width)) < 1, 'an end group aligns its bubbles to the end');
 
   },
-  'carousel: a named carousel region of "n of total" slides; Previous / Next (disabled at the ends), the arrow keys, Home and End on the viewport, indicators and outside controls move it; slides out of view are hidden and inert; overlay controls are white over near-black pictures and dark over grey and light ones': async () => {
-    await page.goto('http://localhost:6008/iframe.html?id=components-carousel--demo&viewMode=story');
-    const region = page.getByRole('region', { name: 'Destinations' });
-    await region.waitFor();
-    assert.equal(await region.getAttribute('aria-roledescription'), 'carousel');
-    const previous = region.getByRole('button', { name: 'Previous slide' });
-    const next = region.getByRole('button', { name: 'Next slide' });
-    assert.ok(await previous.isDisabled(), 'Previous starts disabled');
-    const slide = (n) => region.locator('.ds-carousel__slide').nth(n);
-    assert.equal(await slide(0).getAttribute('aria-label'), '1 of 3');
-    assert.equal(await slide(1).getAttribute('aria-hidden'), 'true', 'slides out of view are hidden');
-    assert.equal(await slide(1).evaluate((el) => el.inert), true, 'and inert');
-    await next.click();
-    assert.equal(await slide(1).getAttribute('aria-hidden'), null);
-    assert.equal(await slide(0).getAttribute('aria-hidden'), 'true');
-    assert.ok(!(await previous.isDisabled()));
-    await page.waitForTimeout(400);
-    const viewport = region.locator('.ds-carousel__viewport');
-    const [vb, sb] = [await viewport.boundingBox(), await slide(1).boundingBox()];
-    assert.ok(Math.abs(vb.x - sb.x) < 1, 'the second slide moved into the viewport');
-    await next.click();
-    assert.ok(await next.isDisabled(), 'Next is disabled on the last slide');
-    await viewport.focus();
-    await page.keyboard.press('ArrowLeft');
-    assert.equal(await slide(1).getAttribute('aria-hidden'), null, 'Arrow Left goes back');
-    await page.keyboard.press('Home');
-    assert.equal(await slide(0).getAttribute('aria-hidden'), null);
-    await page.keyboard.press('End');
-    assert.equal(await slide(2).getAttribute('aria-hidden'), null);
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-carousel--multiple-items&viewMode=story');
-    const albums = page.getByRole('region', { name: 'New albums' });
-    await albums.waitFor();
-    assert.equal(await albums.locator('.ds-carousel__slide:not([aria-hidden])').count(), 3, 'three slides in view');
-    await albums.getByRole('button', { name: 'Next slide' }).click();
-    await albums.getByRole('button', { name: 'Next slide' }).click();
-    assert.ok(await albums.getByRole('button', { name: 'Next slide' }).isDisabled(), 'it stops when the last slide is in view');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-carousel--with-indicators&viewMode=story');
-    const steps = page.getByRole('region', { name: 'Getting started' });
-    await steps.waitFor();
-    await steps.getByRole('button', { name: 'Slide 3 of 3' }).click();
-    assert.equal(await steps.getByRole('button', { name: 'Slide 3 of 3' }).getAttribute('aria-current'), 'true');
-    assert.equal(await steps.locator('.ds-carousel__slide').nth(2).getAttribute('aria-hidden'), null, 'a dot moves to its slide');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-carousel--in-a-card&viewMode=story');
-    const reviews = page.getByRole('region', { name: 'Reviews' });
-    await reviews.waitFor();
-    assert.equal(await reviews.getByRole('button').count(), 0, 'controls="none" renders no buttons');
-    await page.getByRole('button', { name: 'Next review' }).click();
-    assert.equal(await reviews.locator('.ds-carousel__slide').nth(1).getAttribute('aria-hidden'), null, 'buttons outside drive it through index');
-
-    await page.goto('http://localhost:6008/iframe.html?id=components-carousel--adaptive-controls&viewMode=story');
-    const pictures = page.getByRole('region', { name: 'Pictures' });
-    await pictures.waitFor();
-    const nextPicture = pictures.getByRole('button', { name: 'Next slide' });
-    const isLight = (el) => el.evaluate((node) => node.classList.contains('ds-carousel__control--light'));
-    await page.waitForFunction(() => document.querySelector('.ds-carousel__next')?.classList.contains('ds-carousel__control--light'));
-    assert.ok(await isLight(nextPicture), 'over the night picture the control is light');
-    await nextPicture.click();
-    await page.waitForFunction(() => !document.querySelector('.ds-carousel__next')?.classList.contains('ds-carousel__control--light'));
-    assert.ok(!(await isLight(nextPicture)), 'over the snow picture it turns dark');
-    assert.ok(!(await pictures.locator('.ds-carousel__indicators').evaluate((n) => n.classList.contains('ds-carousel__indicators--light'))), 'and so does the dot pill');
-    await nextPicture.click();
-    await nextPicture.click();
-    await page.waitForTimeout(450);
-    assert.ok(!(await isLight(pictures.getByRole('button', { name: 'Previous slide' }))), 'over the grey picture it stays dark');
-  },
   'chart: a named plot shows the hovered category in a tooltip (band highlight on bars, cursor and dot on lines) and hides it when the pointer leaves; arrows, Home, End and Escape do the same from the keyboard; every chart carries its data as a table; pies and rings are named images': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-chart--revenue&viewMode=story');
     const plot = page.getByRole('group', { name: 'Revenue from subscriptions' });
@@ -1190,13 +1063,13 @@ Object.assign(tests, {
     const tree = page.locator('#storybook-explorer-tree');
     await framework.waitFor();
     assert.equal(await framework.getByRole('button', { name: 'React' }).getAttribute('aria-pressed'), 'true');
-    assert.equal(await tree.getByRole('button', { name: 'Carousel', exact: true }).isVisible(), true, 'the React tree has every component');
+    assert.equal(await tree.getByRole('button', { name: 'Chart', exact: true }).isVisible(), true, 'the React tree has every component');
     assert.equal(await page.locator('#storybook-explorer-tree [data-title="Angular"]').isVisible(), false, 'no separate Angular section');
     await framework.getByRole('button', { name: 'Angular' }).click();
     await page.waitForURL(/angular_components-button--playground/);
     const angular = page.frameLocator('#storybook-ref-angular');
     await angular.locator('[ng-version] .ds-button').waitFor();
-    assert.equal(await tree.getByRole('button', { name: 'Carousel', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
+    assert.equal(await tree.getByRole('button', { name: 'Chart', exact: true }).filter({ visible: true }).count(), 0, 'the Angular tree has only what Angular has');
     await tree.getByRole('button', { name: 'Badge', exact: true }).filter({ visible: true }).click();
     // Badge opens on its Docs page; leaving it before it has rendered can leave the Angular story blank (a Storybook
     // render race, not the switch), so let it render first.
@@ -1205,7 +1078,7 @@ Object.assign(tests, {
     await tree.locator('a[href*="components-badge--colors"]').filter({ visible: true }).click();
     await page.waitForURL(/angular_components-badge--colors/);
     await angular.locator('[ng-version] .ds-badge').first().waitFor();
-    await page.goto('http://localhost:6008/?path=/story/components-carousel--playground');
+    await page.goto('http://localhost:6008/?path=/story/components-chart--playground');
     await framework.waitFor();
     assert.equal(await framework.getByRole('button', { name: 'Angular' }).isDisabled(), true, 'a component Angular does not have yet');
     await page.goto('http://localhost:6008/?path=/docs/components-checkbox--docs');
