@@ -1,5 +1,16 @@
 # @helloantek/ds-angular
 
+## 2.62.0
+
+### Minor Changes
+
+- ca4157c: Angular: Hover Card (`<span dsHoverCard>` with `dsHoverCardTrigger`), Context Menu (`<div dsContextMenu>` with `dsContextMenuTrigger` and the Dropdown Menu items) and Menubar (`<div dsMenubar>` with `<div dsMenubarMenu>`), with ds-react's markup and behaviour.
+- 6940104: Angular: Navigation Menu (`<nav dsNavigationMenu>` with `<li dsNavigationMenuItem>`, `<ul dsNavigationMenuList>` and `<a dsNavigationMenuLink>`) and Sonner (`<ds-toaster>`, `toast()` and `<div dsToast>`), with ds-react's markup and behaviour.
+
+### Patch Changes
+
+- @helloantek/ds-core@2.62.0
+
 ## 2.61.0
 
 ### Minor Changes
