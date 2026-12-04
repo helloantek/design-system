@@ -251,7 +251,7 @@ export const Groups: StoryObj = {
               <h3 id={`group-${g.label}`} style={{ ...text, fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'var(--ds-muted-foreground)', paddingBottom: 4 }}>
                 {g.label}
               </h3>
-              <hr style={{ margin: '4px 0', border: 0, borderTop: '1px solid var(--ds-border)' }} />
+              <hr style={{ margin: '4px 0', borderWidth: '1px 0 0', borderStyle: 'solid', borderColor: 'var(--ds-border)' }} />
               <NavigationMenuList style={{ margin: '0 -8px' }}>
                 {g.links.map((l) => (
                   <NavigationMenuLink key={l.title} href={href(l.title)} title={l.title} description={l.description} />

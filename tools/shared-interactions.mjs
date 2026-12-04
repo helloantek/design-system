@@ -1318,6 +1318,155 @@ export const sharedTests = {
     await settles(() => page.getByRole('menuitemradio', { name: 'Left' }).getAttribute('aria-checked'), 'true');
     await settles(() => page.getByRole('menuitemradio', { name: 'Bottom' }).getAttribute('aria-checked'), 'false');
   },
+  'sonner: a toast shows in a polite live region, closes after its duration and waits while the pointer is over it': async (page, base) => {
+    await page.mouse.move(0, 0);
+    await page.goto(`${base}/iframe.html?id=components-sonner--playground&viewMode=story&args=duration:1000;action:!false`);
+    const show = page.getByRole('button', { name: 'Show toast' });
+    await show.waitFor();
+    const region = page.getByRole('region', { name: 'Notifications' });
+    assert.equal(await region.getAttribute('aria-keyshortcuts'), 'Alt+T');
+    assert.equal(await region.locator('ol').getAttribute('aria-live'), 'polite', 'the list is a live region before any toast');
+    await show.click();
+    const item = region.locator('li', { hasText: 'Table booked for 4' });
+    await item.waitFor();
+    await page.waitForTimeout(1500);
+    assert.equal(await item.count(), 0, 'it closes after 1 s');
+    await show.click();
+    await item.waitFor();
+    await item.hover();
+    await page.waitForTimeout(1500);
+    assert.equal(await item.count(), 1, 'it waits while the pointer is over it');
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(1500);
+    assert.equal(await item.count(), 0, 'and closes after the pointer leaves');
+  },
+  'sonner: action and cancel close it; Alt+T moves focus to the toasts and Escape back; promise turns loading into success; close button': async (page, base) => {
+    await page.mouse.move(0, 0);
+    await page.goto(`${base}/iframe.html?id=components-sonner--toasts&viewMode=story`);
+    const trigger = page.getByRole('button', { name: 'Action and cancel' });
+    await trigger.waitFor();
+    await trigger.click();
+    const region = page.getByRole('region', { name: 'Notifications' });
+    const invite = region.locator('li', { hasText: 'Maya invited you to a trip' });
+    await invite.waitFor();
+    await page.keyboard.press('Alt+t');
+    await settles(() => page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Notifications', 'Alt+T focuses the region');
+    await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Decline');
+    await page.keyboard.press('Escape');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Action and cancel', 'Escape returns focus');
+    await invite.getByRole('button', { name: 'Join' }).click();
+    await region.locator('li', { hasText: "You've joined Weekend in Porto" }).waitFor();
+    await page.waitForTimeout(300);
+    assert.equal(await invite.count(), 0, 'the action closes it');
+    await page.getByRole('button', { name: 'Promise' }).click();
+    const upload = region.locator('li.ds-toast--loading', { hasText: 'Uploading 12 photos…' });
+    await upload.waitFor();
+    await region.locator('li.ds-toast--success', { hasText: '12 photos uploaded' }).waitFor({ timeout: 4000 });
+    await page.goto(`${base}/iframe.html?id=components-sonner--with-close-button&viewMode=story`);
+    await page.getByRole('button', { name: 'Show toast' }).click();
+    const driver = page.locator('li', { hasText: 'Your driver is 3 minutes away' });
+    await driver.getByRole('button', { name: 'Close notification' }).click();
+    await page.waitForTimeout(300);
+    assert.equal(await driver.count(), 0, 'the close button closes it');
+  },
+  'sonner: stacked piles toasts behind the newest (14 px out, smaller, its height) and hover or focus spreads them out': async (page, base) => {
+    await page.mouse.move(0, 0);
+    await page.goto(`${base}/iframe.html?id=components-sonner--stacked&viewMode=story`);
+    const three = page.getByRole('button', { name: 'Show three' });
+    await three.waitFor();
+    await three.click();
+    await page.mouse.move(0, 0);
+    const items = page.locator('.ds-toaster li');
+    await page.waitForFunction(() => document.querySelectorAll('.ds-toaster li').length === 3);
+    await page.waitForTimeout(500);
+    const boxes = () => items.evaluateAll((els) => els.map((el) => ({ top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom, h: el.offsetHeight, front: el.hasAttribute('data-front') })));
+    const piled = await boxes();
+    const front = piled.find((b) => b.front);
+    assert.equal(piled.indexOf(front), 2, 'the newest is in front');
+    assert.deepEqual(piled.map((b) => b.h), [front.h, front.h, front.h], 'the ones behind take its height');
+    assert.ok(Math.abs(front.bottom - piled[1].bottom - 14) < 2 && Math.abs(piled[1].bottom - piled[0].bottom - 14) < 2, 'each peeks 14 px out (bottom edges 14 px apart)');
+    await items.nth(2).hover();
+    await page.waitForTimeout(500);
+    const spread = await boxes();
+    assert.ok(spread[0].bottom <= spread[1].top - 13 && spread[1].bottom <= spread[2].top - 13, 'hover spreads them 14 px apart');
+    assert.equal(spread[1].h, 52, 'each takes its own height again (the warning has no description)');
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Alt+t');
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(500);
+    const focused = await boxes();
+    assert.ok(focused[0].bottom <= focused[1].top - 13, 'focus inside spreads them too');
+  },
+  'navigation menu: a named nav with triggers (aria-expanded) and links; click, Arrow Down and resting the mouse open a panel, one at a time; Escape, Tab out and a click outside close it (a pending hover does not reopen it); Arrow Left / Right move between items': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-navigation-menu--default&viewMode=story`);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await nav.waitFor();
+    const product = nav.getByRole('button', { name: 'Product' });
+    const solutions = nav.getByRole('button', { name: 'Solutions' });
+    await settles(() => product.getAttribute('aria-expanded'), 'true', 'Product starts open');
+    const productPanel = nav.locator('.ds-navigation-menu__content').first();
+    await settles(() => productPanel.isVisible(), true);
+    await settles(() => productPanel.getByRole('link').count(), 4, 'the panel holds four links');
+    await page.waitForTimeout(300); // the panel slides 4 px in when it opens
+    const [tb, pb] = [await product.boundingBox(), await productPanel.boundingBox()];
+    assert.equal(Math.round(pb.y - (tb.y + tb.height)), 8, 'the panel opens 8 px under its trigger');
+    assert.equal(Math.round(pb.width), 288, '288 px wide');
+    assert.equal(Math.round(tb.height), 32, 'triggers are 32 px');
+
+    await solutions.click();
+    await settles(() => solutions.getAttribute('aria-expanded'), 'true', 'a click opens another panel');
+    await settles(() => product.getAttribute('aria-expanded'), 'false', 'and closes the first');
+    await page.keyboard.press('Escape');
+    await settles(() => solutions.getAttribute('aria-expanded'), 'false', 'Escape closes it');
+    await settles(() => solutions.evaluate((el) => el === document.activeElement), true, 'and focus is on the trigger');
+    // Resting the mouse after Escape opens the panel again (a hover flag used to stay stuck and block it).
+    const sb = await solutions.boundingBox();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(300);
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.waitForTimeout(300);
+    await settles(() => solutions.getAttribute('aria-expanded'), 'true', 'resting the mouse after Escape opens it again');
+    await page.keyboard.press('Escape');
+    // A click and Escape decide over a pending hover: resting the mouse starts a 150 ms timer, and when the click and
+    // Escape land before it fires (a busy main thread runs input before timers, as on CI) it must not reopen the panel.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(300);
+    await settles(() => solutions.getAttribute('aria-expanded'), 'false', 'a pending hover does not reopen the panel after Escape');
+
+    await page.keyboard.press('ArrowRight');
+    const resources = nav.getByRole('button', { name: 'Resources' });
+    await settles(() => resources.evaluate((el) => el === document.activeElement), true, 'Arrow Right moves to the next item');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => resources.getAttribute('aria-expanded'), 'true', 'Arrow Down opens the panel');
+    await page.waitForFunction(() => document.activeElement?.classList.contains('ds-navigation-menu__link'));
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Documentation', 'and focuses the first link');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+    await settles(() => page.evaluate(() => document.activeElement.textContent), 'Pricing', 'Tab past the last link reaches the next item');
+    await settles(() => resources.getAttribute('aria-expanded'), 'false', 'and closes the panel');
+    await settles(() => nav.getByRole('link', { name: 'Pricing' }).getAttribute('aria-expanded'), null, 'a top-level link has no panel');
+
+    await product.hover();
+    await page.waitForTimeout(400);
+    await settles(() => product.getAttribute('aria-expanded'), 'true', 'resting the mouse opens a panel');
+    await product.click();
+    await settles(() => product.getAttribute('aria-expanded'), 'true', 'the click right after hovering keeps it open');
+    await page.mouse.click(700, 400);
+    await settles(() => product.getAttribute('aria-expanded'), 'false', 'a click outside closes it');
+
+    await page.goto(`${base}/iframe.html?id=components-navigation-menu--states&viewMode=story`);
+    const states = page.getByRole('navigation', { name: 'States' });
+    await states.waitFor();
+    await settles(() => states.getByRole('button', { name: 'Disabled' }).isDisabled(), true);
+    await settles(() => states.getByRole('link', { name: 'Current', exact: true }).getAttribute('aria-current'), 'page', 'the current page link');
+    await settles(() => states.getByRole('link', { name: 'Disabled link' }).getAttribute('aria-disabled'), 'true');
+  },
   'context-menu: a right-click opens it at the pointer; arrows move; Escape closes and returns focus': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-context-menu--photo&viewMode=story`);
     const area = page.getByText('Right-click the photo');
