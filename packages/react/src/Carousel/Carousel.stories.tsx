@@ -197,7 +197,7 @@ export const Vertical: StoryObj = {
       <Carousel aria-label="Upcoming events" orientation="vertical" perView={2} gap={8} slideSize={88}>
         {events.map((e) => (
           <CarouselSlide key={e.title} style={{ display: 'flex', alignItems: 'center', gap: 16, padding: 12, borderRadius: 16, background: 'var(--ds-muted)' }}>
-            <div style={{ display: 'grid', placeItems: 'center', alignContent: 'center', flex: 'none', width: 64, height: 64, borderRadius: 10, background: 'var(--ds-background)' }}>
+            <div style={{ display: 'grid', placeItems: 'center', alignContent: 'center', flex: '0 0 auto', width: 64, height: 64, borderRadius: 10, background: 'var(--ds-background)' }}>
               <span style={{ ...text, fontSize: 12, lineHeight: '16px', fontWeight: 500, color: 'var(--ds-muted-foreground)' }}>OCT</span>
               <span style={{ ...text, fontSize: 16, lineHeight: '24px', fontWeight: 600, color: 'var(--ds-foreground)' }}>{e.day}</span>
             </div>

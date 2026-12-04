@@ -168,14 +168,21 @@ export const WebSearch: StoryObj = {
   ),
 };
 
-/** Steps that appear over time, for the demos with a Replay button. */
+/** Steps that appear over time, for the demos with a Replay button. They start after a second, so a snapshot right
+ * after the first render (the Angular parity check) is always the same. */
 function useTimeline(steps: number, interval: number) {
   const [step, setStep] = useState(0);
   const [run, setRun] = useState(0);
   useEffect(() => {
     setStep(0);
-    const id = window.setInterval(() => setStep((s) => (s >= steps ? s : s + 1)), interval);
-    return () => window.clearInterval(id);
+    let id: number | undefined;
+    const delay = window.setTimeout(() => {
+      id = window.setInterval(() => setStep((s) => (s >= steps ? s : s + 1)), interval);
+    }, 1000);
+    return () => {
+      window.clearTimeout(delay);
+      window.clearInterval(id);
+    };
   }, [run, steps, interval]);
   return { step, replay: () => setRun((r) => r + 1) };
 }

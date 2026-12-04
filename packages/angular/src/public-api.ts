@@ -216,3 +216,6 @@ export {
   type UsageBarVariant,
 } from './lib/usage-bar/usage-bar';
 export { DsInputOTP, type InputOTPLayout, type InputOTPPattern } from './lib/input-otp/input-otp';
+export { DsTrace, DsTraceCode, DsTraceCollapsible, DsTraceContent, DsTraceLine, type TraceStatus } from './lib/ai-trace/ai-trace';
+export { DsDiff, DsDiffActions, DsDiffFold, DsDiffLine, DsDiffSide, DsDiffSplit, DsDiffToken, DsDiffWord, type DiffLineType, type DiffNumbers, type DiffTokenKind } from './lib/diff/diff';
+export { DsCarousel, DsCarouselSlide, type CarouselOrientation, type CarouselTone } from './lib/carousel/carousel';

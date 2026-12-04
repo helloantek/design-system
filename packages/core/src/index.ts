@@ -8,3 +8,7 @@ export { addDays, addMonths, calendarDay, calendarKeyTarget, calendarWeekdays, c
 export { sliderFraction, sliderKeyTarget, sliderNearestThumb, sliderSnap } from './slider.ts';
 export { fileIconFor } from './file-icon.ts';
 export type { FileIconVariant } from './file-icon.ts';
+export { diffLines, diffWords } from './diff.ts';
+export type { DiffRow } from './diff.ts';
+export { toneUnder } from './carousel-tone.ts';
+export type { CarouselTone } from './carousel-tone.ts';
