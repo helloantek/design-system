@@ -189,7 +189,7 @@ export const Vertical: StoryObj = {
       <section dsCarousel aria-label="Upcoming events" orientation="vertical" [perView]="2" [gap]="8" [slideSize]="88">
         @for (e of events; track e.title) {
           <div *dsCarouselSlide style="display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 16px; background: var(--ds-muted);">
-            <div style="display: grid; place-items: center; align-content: center; flex: none; width: 64px; height: 64px; border-radius: 10px; background: var(--ds-background);">
+            <div style="display: grid; place-items: center; align-content: center; flex: 0 0 auto; width: 64px; height: 64px; border-radius: 10px; background: var(--ds-background);">
               <span style="${TEXT} font-size: 12px; line-height: 16px; font-weight: 500; color: var(--ds-muted-foreground);">OCT</span>
               <span style="${TEXT} font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ds-foreground);">{{ e.day }}</span>
             </div>
