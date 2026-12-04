@@ -1,13 +1,9 @@
 import { useId, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monotonePath, niceMax, stepPath, type ChartPoint as Point } from '@helloantek/ds-core';
 
 // Styles live in @helloantek/ds-css (classes ds-chart*); these components compute the geometry and render the markup.
 
 const cx = (...names: (string | false | undefined | null)[]) => names.filter(Boolean).join(' ');
-
-/** The chart colours in the order the Figma demos use them (pink, orange, teal, …). */
-const PALETTE = [7, 3, 5, 6, 1, 2, 4, 8, 9, 10];
-/** Colour of the series at `index` when it has none of its own. */
-export const chartColor = (index: number) => `var(--ds-chart-${PALETTE[index % PALETTE.length]})`;
 
 /** One series of a cartesian chart: a numeric field of every row. */
 export interface ChartSeries {
@@ -22,17 +18,9 @@ export interface ChartSeries {
 /** A row of chart data: the category (`index` field) and one number per series. */
 export type ChartRow = Record<string, string | number>;
 
+export { chartColor, niceMax };
+
 const defaultFormat = (value: number) => value.toLocaleString('en-US');
-
-/** The smallest "round" number (1, 2, 2.5 or 5 × 10ⁿ) at or above `value`. */
-export function niceMax(value: number) {
-  if (value <= 0) return 1;
-  const power = 10 ** Math.floor(Math.log10(value));
-  const step = [1, 2, 2.5, 5, 10].find((s) => s * power >= value - 1e-9) ?? 10;
-  return step * power;
-}
-
-const clampPct = (v: number) => Math.min(100, Math.max(0, v));
 
 /* ----------------------------------------------------------------------------------------------------------------
  * Parts
@@ -243,23 +231,19 @@ function useActive(count: number, value: number | null | undefined, defaultValue
 }
 
 /** Keyboard and pointer handling of a plot: arrows move between categories, Escape clears. */
-function plotHandlers(count: number, active: number | null, setActive: (i: number | null) => void, indexAt: (fraction: number) => number, vertical: boolean) {
+function plotHandlers(count: number, active: number | null, setActive: (i: number | null) => void, bands: boolean, vertical: boolean) {
   return {
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const rect = event.currentTarget.getBoundingClientRect();
       const fraction = vertical ? (event.clientY - rect.top) / rect.height : (event.clientX - rect.left) / rect.width;
-      setActive(indexAt(Math.min(1, Math.max(0, fraction))));
+      setActive(chartIndexAt(fraction, count, bands));
     },
     onPointerLeave: () => setActive(null),
     onBlur: () => setActive(null),
     onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-      const next: Record<string, number> = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: 1, ArrowLeft: -1 };
-      const step = next[event.key];
-      if (step) setActive(active === null ? (step > 0 ? 0 : count - 1) : active + step);
-      else if (event.key === 'Home') setActive(0);
-      else if (event.key === 'End') setActive(count - 1);
-      else if (event.key === 'Escape' && active !== null) setActive(null);
-      else return;
+      const target = chartKeyTarget(event.key, active, count, vertical);
+      if (target === undefined) return;
+      setActive(target);
       event.preventDefault();
     },
   };
@@ -405,7 +389,7 @@ export function BarChart(props: BarChartProps) {
   const maxValue = max ?? niceMax(Math.max(0, ...totals));
   const [active, setActive] = useActive(data.length, activeIndex, defaultActiveIndex, onActiveIndexChange);
   const format = formatValue ?? ((v: number) => defaultFormat(v));
-  const handlers = tooltip ? plotHandlers(data.length, active, setActive, (f) => Math.min(data.length - 1, Math.floor(f * data.length)), horizontal) : null;
+  const handlers = tooltip ? plotHandlers(data.length, active, setActive, true, horizontal) : null;
 
   const bands = (
     <div className="ds-chart__bands" aria-hidden>
@@ -457,54 +441,6 @@ export function BarChart(props: BarChartProps) {
   );
 }
 
-/* Paths in a 100 × 100 box stretched over the plot. */
-type Point = [number, number];
-
-function linearPath(points: Point[]) {
-  return points.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join('');
-}
-
-// Monotone cubic interpolation in x (Fritsch–Carlson): smooth, without overshooting the data.
-function monotonePath(points: Point[]) {
-  const n = points.length;
-  if (n < 3) return linearPath(points);
-  const slopes = points.slice(0, -1).map(([x, y], i) => (points[i + 1][1] - y) / (points[i + 1][0] - x));
-  const tangents = points.map((_, i) => (i === 0 ? slopes[0] : i === n - 1 ? slopes[n - 2] : slopes[i - 1] * slopes[i] <= 0 ? 0 : (slopes[i - 1] + slopes[i]) / 2));
-  for (let i = 0; i < n - 1; i++) {
-    if (slopes[i] === 0) {
-      tangents[i] = tangents[i + 1] = 0;
-      continue;
-    }
-    const a = tangents[i] / slopes[i];
-    const b = tangents[i + 1] / slopes[i];
-    const h = a * a + b * b;
-    if (h > 9) {
-      const t = 3 / Math.sqrt(h);
-      tangents[i] = t * a * slopes[i];
-      tangents[i + 1] = t * b * slopes[i];
-    }
-  }
-  let d = `M${points[0][0]},${points[0][1]}`;
-  for (let i = 0; i < n - 1; i++) {
-    const [x0, y0] = points[i];
-    const [x1, y1] = points[i + 1];
-    const dx = (x1 - x0) / 3;
-    d += `C${x0 + dx},${y0 + tangents[i] * dx},${x1 - dx},${y1 - tangents[i + 1] * dx},${x1},${y1}`;
-  }
-  return d;
-}
-
-// Steps between the band centres, from the start of the plot to its end.
-function stepPath(points: Point[]) {
-  let d = `M0,${points[0][1]}`;
-  points.forEach(([x, y], i) => {
-    if (i > 0) d += `V${y}`;
-    const next = points[i + 1];
-    d += `H${next ? (x + next[0]) / 2 : 100}`;
-  });
-  return d;
-}
-
 export interface LineChartProps extends CartesianProps {
   /** `monotone` (default, smooth), `linear` or `step`. */
   curve?: 'monotone' | 'linear' | 'step';
@@ -530,8 +466,7 @@ export function LineChart(props: LineChartProps) {
   const format = formatValue ?? ((v: number) => defaultFormat(v));
   const xAt = (i: number) => (curve === 'step' ? ((i + 0.5) / n) * 100 : n > 1 ? (i / (n - 1)) * 100 : 50);
   const yAt = (v: number) => 100 - clampPct(((v - min) / (maxValue - min)) * 100);
-  const indexAt = (f: number) => (curve === 'step' ? Math.min(n - 1, Math.floor(f * n)) : Math.round(f * (n - 1)));
-  const handlers = tooltip ? plotHandlers(n, active, setActive, indexAt, false) : null;
+  const handlers = tooltip ? plotHandlers(n, active, setActive, curve === 'step', false) : null;
   const path = curve === 'step' ? stepPath : curve === 'linear' ? linearPath : monotonePath;
 
   const lines = (

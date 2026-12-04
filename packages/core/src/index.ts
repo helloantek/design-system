@@ -12,3 +12,5 @@ export { diffLines, diffWords } from './diff.ts';
 export type { DiffRow } from './diff.ts';
 export { toneUnder } from './carousel-tone.ts';
 export type { CarouselTone } from './carousel-tone.ts';
+export { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monotonePath, niceMax, stepPath } from './chart.ts';
+export type { ChartPoint } from './chart.ts';

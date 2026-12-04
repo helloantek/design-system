@@ -251,7 +251,6 @@ export function DatePicker(props: DatePickerProps) {
           disabled={disabled}
           aria-invalid={invalid || undefined}
           aria-label={ariaLabel}
-          aria-describedby={field?.describedBy}
           action={
             <InputAction variant="ghost" aria-label={single ? `Choose a date, ${formatDate(single)}` : 'Choose a date'} {...sharedTrigger} onClick={() => setOpen(!open)}>
               {calendarIcon}
