@@ -643,6 +643,113 @@ export const sharedTests = {
     await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--step-details&viewMode=story`);
     await settles(() => page.getByRole('dialog', { name: 'Trello' }).isVisible(), true, 'openStep starts with its details open');
   },
+  'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
+    const card = page.locator('section.ds-agent-plan');
+    const steps = page.getByRole('list', { name: 'Steps' });
+    await steps.waitFor();
+    const labels = () => steps.locator('.ds-agent-plan__label').evaluateAll((els) => els.map((el) => el.textContent.trim()));
+    const hint = card.locator('footer [role="status"]');
+    assert.equal(await card.getAttribute('aria-labelledby'), await page.getByRole('heading', { level: 3, name: 'Move the help center to the new domain' }).getAttribute('id'));
+    assert.equal((await card.locator('.ds-agent-plan__meta > span').first().textContent()).trim(), 'Plan · 5 steps');
+    assert.deepEqual(await labels(), ['Export every article', 'Rewrite the internal links', 'Import into the new help center', 'Check for broken links', 'Tell the support team']);
+    assert.equal((await hint.textContent()).trim(), 'Drag to reorder');
+    assert.equal(await page.getByRole('button', { name: /Run plan/ }).getAttribute('aria-keyshortcuts'), 'Meta+Enter Control+Enter');
+
+    // The grip and Remove show on the row under the pointer.
+    const grip2 = page.getByRole('button', { name: 'Move step 2', exact: true });
+    const opacity = (locator) => locator.evaluate((el) => getComputedStyle(el).opacity);
+    assert.equal(await opacity(grip2), '0', 'no grip until hovered');
+    await steps.locator('[data-step="rewrite"]').hover();
+    await settles(() => opacity(grip2), '1', 'hover shows the grip');
+    assert.equal(await opacity(page.getByRole('button', { name: 'Remove step 2' })), '1', 'and Remove');
+
+    // ArrowUp on a grip moves the step; focus stays on its grip.
+    await grip2.focus();
+    assert.equal(await grip2.getAttribute('aria-keyshortcuts'), 'ArrowUp ArrowDown');
+    await page.keyboard.press('ArrowUp');
+    await settles(async () => (await labels())[0], 'Rewrite the internal links', 'ArrowUp moves it up');
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')), 'Move step 1', 'focus stays on its grip');
+    assert.equal((await hint.textContent()).trim(), 'Moved to step 1');
+    await page.keyboard.press('ArrowDown');
+    await settles(async () => (await labels())[1], 'Rewrite the internal links', 'ArrowDown moves it back');
+
+    // Enter on a name renames it: Enter saves, Escape cancels; focus returns to the name.
+    const exportName = page.getByRole('button', { name: /^Export every article, Rename step 1$/ });
+    await exportName.focus();
+    await page.keyboard.press('Enter');
+    const field = page.getByRole('textbox', { name: 'Rename step 1' });
+    await settles(() => field.evaluate((el) => document.activeElement === el), true, 'the Input takes focus');
+    assert.equal(await field.inputValue(), 'Export every article');
+    assert.equal((await hint.textContent()).trim(), 'Enter to save · Esc to cancel');
+    await field.fill('Export the articles');
+    await page.keyboard.press('Escape');
+    await settles(async () => (await labels())[0], 'Export every article', 'Escape keeps the old name');
+    await settles(() => page.evaluate(() => document.activeElement?.classList.contains('ds-agent-plan__label')), true, 'focus returns to the name');
+    await page.getByRole('button', { name: /Rewrite the internal links, Rename step 2/ }).dblclick();
+    await page.getByRole('textbox', { name: 'Rename step 2' }).fill('Rewrite every link');
+    await page.keyboard.press('Enter');
+    await settles(async () => (await labels())[1], 'Rewrite every link', 'a double-click renames, Enter saves');
+
+    // A drag on a grip lifts the step, shows where it lands, and moves it there.
+    await steps.locator('[data-step="export"]').hover();
+    const grip1 = page.getByRole('button', { name: 'Move step 1', exact: true });
+    const from = await grip1.boundingBox();
+    const to = await steps.locator('[data-step="import"]').boundingBox();
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2, to.y + to.height - 4, { steps: 6 });
+    await settles(() => card.locator('.ds-agent-plan__drop').count(), 1, 'the drop line shows');
+    assert.equal(await card.locator('.ds-agent-plan__step--lifted').count(), 1, 'the step is lifted');
+    assert.equal((await hint.textContent()).trim(), 'Drop to move step 3');
+    await page.mouse.up();
+    await settles(async () => (await labels()).slice(0, 3).join(' | '), 'Rewrite every link | Import into the new help center | Export every article', 'dropped after Import');
+    assert.equal(await card.locator('.ds-agent-plan__drop, .ds-agent-plan__step--lifted').count(), 0);
+
+    // Remove, then Add step (its name opens in an Input).
+    await steps.locator('[data-step="tell"]').hover();
+    await page.getByRole('button', { name: 'Remove step 5' }).click();
+    await settles(async () => (await labels()).length, 4, 'Remove takes the step out');
+    assert.equal((await card.locator('.ds-agent-plan__meta > span').first().textContent()).trim(), 'Plan · 4 steps');
+    await page.getByRole('button', { name: 'Add step' }).click();
+    const added = page.getByRole('textbox', { name: 'Rename step 5' });
+    await settles(() => added.evaluate((el) => document.activeElement === el), true, 'Add step opens its name');
+    await added.fill('Close the old help center');
+    await page.keyboard.press('Enter');
+    await settles(async () => (await labels())[4], 'Close the old help center');
+
+    // ⌘↵ (Ctrl+Enter) runs the plan.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-plan--playground&viewMode=story`);
+    await steps.waitFor();
+    await page.getByRole('button', { name: /Export every article, Rename/ }).focus();
+    await page.keyboard.press('Control+Enter');
+    await settles(() => card.evaluate((el) => el.classList.contains('ds-agent-plan--running')), true, 'Ctrl+Enter runs it');
+    assert.equal(await card.locator('.ds-agent-plan__step--running .ds-spinner').count(), 1);
+    assert.equal(await page.getByRole('button', { name: 'Pause' }).count(), 1);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-plan--running&viewMode=story`);
+    await steps.waitFor();
+    const marks = await steps.locator(':scope > li').evaluateAll((els) => els.map((el) => el.className.replace('ds-agent-plan__step ds-agent-plan__step--', '')));
+    assert.deepEqual(marks, ['done', 'done', 'running', 'pending', 'pending']);
+    assert.equal((await steps.locator('.ds-agent-plan__activity').textContent()).trim(), 'Importing');
+    assert.equal((await hint.textContent()).trim(), '2 of 5 done');
+    assert.equal(await page.getByRole('button', { name: /^Move step/ }).count(), 0, 'no grips while it runs');
+    assert.equal(await page.getByRole('button', { name: 'Add step' }).count(), 0);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-plan--failed&viewMode=story`);
+    await steps.waitFor();
+    const failed = steps.locator('.ds-agent-plan__step--failed');
+    assert.equal((await failed.locator('.ds-agent-plan__activity').textContent()).trim(), 'Failed');
+    assert.equal((await failed.locator('.ds-agent-plan__error').textContent()).trim(), '14 links still point to help.old.io.');
+    for (const name of ['Retry from here', 'Show links']) assert.equal(await failed.getByRole('button', { name }).count(), 1, name);
+    for (const name of ['Edit plan', 'Cancel']) assert.equal(await card.locator('footer').getByRole('button', { name }).count(), 1, name);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-plan--done&viewMode=story`);
+    await steps.waitFor();
+    assert.equal((await hint.textContent()).trim(), 'All 5 steps done');
+    assert.equal(await steps.locator('.ds-agent-plan__detail').count(), 0, 'done: one line per step');
+    assert.equal(await page.getByRole('button', { name: 'Run again' }).count(), 1);
+  },
   'switch: role switch; label click and Space toggle; disabled does not; error describes it': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-switch--with-description&viewMode=story`);
     const onboarding = page.getByRole('switch', { name: 'User onboarding emails' });

@@ -1,6 +1,7 @@
 import { renderAlert } from './alert';
 import { renderAccordion } from './accordion';
 import { renderAgentMonitor } from './agent-monitor';
+import { renderAgentPlan } from './agent-plan';
 import { renderAgentTrail } from './agent-trail';
 import { renderAIAnswer } from './ai-answer';
 import { renderAIChatComposer, renderAIChatComposerToken } from './ai-chat-composer';
@@ -147,6 +148,7 @@ export const renderers: Record<string, Renderer> = {
   item: renderItem,
   'memory-panel': renderMemoryPanel,
   'agent-monitor': renderAgentMonitor,
+  'agent-plan': renderAgentPlan,
   'agent-trail': renderAgentTrail,
   message: renderMessage,
   'message-actions': renderMessageActions,

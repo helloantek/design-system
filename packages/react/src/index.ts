@@ -1,6 +1,7 @@
 export * from './Accordion';
 export * from './AgentTrail';
 export * from './AgentMonitor';
+export * from './AgentPlan';
 export * from './AIAnswer';
 export * from './AIChatComposer';
 export * from './AITrace';

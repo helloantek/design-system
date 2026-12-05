@@ -172,6 +172,8 @@ for (const component of components) {
     // entry.interaction overrides the input State implies (Tabs' State=Active is the selected tab, not focus).
     const state = entry.interaction ?? entry.props.State;
     if (state === 'Hover') await el.hover();
+    // entry.hover: an element inside the render to point at (Agent Plan's Edit frame points at one step).
+    if (entry.hover) await page.locator(entry.hover).first().hover();
     if (state === 'Press') {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();

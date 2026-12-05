@@ -1,0 +1,92 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Plan (6150:3487): review, edit (renaming step 3, pointer on step 2), running, failed and done (1x PNG, get_screenshot, cropped to the card's own box). Dragging is a pointer gesture, covered by the interaction tests. renderers/agent-plan.tsx renders them.",
+ "component": "agent-plan",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6150:3487",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "review",
+   "nodeId": "6174:4014",
+   "props": {
+    "State": "Review"
+   },
+   "target": "#target > .ds-agent-plan",
+   "nodeW": 420,
+   "nodeH": 423
+  },
+  {
+   "slug": "edit",
+   "nodeId": "6174:4106",
+   "props": {
+    "State": "Edit"
+   },
+   "target": "#target > .ds-agent-plan",
+   "nodeW": 420,
+   "nodeH": 413,
+   "hover": "#target [data-step='rewrite']",
+   "specOverride": {
+    "Text": {
+     "w": 342
+    },
+    "Title row": {
+     "w": 342
+    },
+    "Detail": {
+     "w": 342
+    },
+    "Input": {
+     "w": 342
+    }
+   },
+   "$why": "Figma's Edit frame moves the whole list 8 px to the left of the other frames; code keeps the 24 px inset in every state, so the rows' content is 16 px narrower here (the hovered row, grip and fill match)."
+  },
+  {
+   "slug": "running",
+   "nodeId": "6174:4301",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target > .ds-agent-plan",
+   "nodeW": 420,
+   "nodeH": 389
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6174:4424",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target > .ds-agent-plan",
+   "nodeW": 420,
+   "nodeH": 421
+  },
+  {
+   "slug": "done",
+   "nodeId": "6174:4503",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target > .ds-agent-plan",
+   "nodeW": 420,
+   "nodeH": 279,
+   "specOverride": {
+    "Footer": {
+     "p": [
+      8,
+      8,
+      8,
+      16
+     ]
+    }
+   },
+   "$why": "Figma's Done footer is padded 16 px on the right, the other frames 8 px; code keeps 8 px, so Run again lines up with the other states' last button."
+  }
+ ]
+}
