@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (26):** Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (27):** Agent Checkpoints, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -795,6 +795,40 @@ A pattern from the Sort UI 2.0 **Patterns** page: a run's steps on a timeline, t
 | Lines: now (with a dot), the planned finish, the ETA (dashed, amber when late, green when early) | Hidden from screen readers; the legend says the ETA and the plan | `__lines` · `__now` · `__plan-line` · `__eta-line` |
 | Legend: Plan, Actual, Over plan; ETA 3:34 (or Finished 3:33) and Plan 3:20 | | `__legend` · `__key` · `--eta` · `--finished` · `__swatch` |
 | Texts | `labels`, for other languages (the badge's are functions of the gap: `behind`, `ahead`, `overPlan`, `underPlan`) | |
+
+## Agent Checkpoints
+
+A pattern from the Sort UI 2.0 **Patterns** page: an agent's run as a line of checkpoints, like git for agents (**Agent Checkpoints**, node `6155:3908`). The line comes from `checkpointLines` in `@helloantek/ds-core`.
+
+```tsx
+<AgentCheckpoints
+  task="Update the pricing page"
+  meta="4 checkpoints · $0.13"
+  checkpoints={[
+    { id: 'brief', label: 'Read the brief in #pricing', icon: <RiSlackFill />, time: '0:09' },
+    { id: 'table', label: 'Built the plan table', icon: <RiGithubFill />, files: 3, time: '1:02' },
+    { id: 'tests', label: 'Tests failing – 4 of 12', icon: <RiTerminalBoxLine />, status: 'failed', time: '2:31' },
+  ]}
+  onRewind={rewind}
+/>
+```
+
+```html
+<section dsAgentCheckpoints task="Update the pricing page" meta="4 checkpoints · $0.13" [checkpoints]="checkpoints" (rewind)="rewind($event)">
+  <ng-template dsAgentCheckpointsIcon="GitHub"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: the branch icon, "Checkpoints", the run, "4 checkpoints · $0.13" | A region named by its `title` ("Checkpoints", an `h3`) and `task`; `meta` | `ds-agent-checkpoints` · `__header` · `__title` · `__task` · `__meta` |
+| Checkpoints: a line with dots, the tool's logo, what it did, the files and the time | `checkpoints` (`id`, `label`, `icon`, `files`, `time`, `status`: `done`, `running`, `failed`, `stopped`), an ordered list ("Checkpoints"); the current one (`current`, by default the last not left behind or stopped) has `aria-current="step"` | `__list` · `__checkpoint` · `--done` · `--running` · `--failed` · `--stopped` · `__body` · `__logo` · `__label` · `__files` · `__time` |
+| The line: blue up to the current checkpoint, grey after it; the current dot 8 px, red when it failed | An SVG beside each checkpoint, hidden from screen readers | `__line` · `__seg` · `--path` · `--off` · `__dot` · `--current` · `--failed` · `__ring` |
+| Hover: Rewind takes the place of the files and the time | `onRewind` (with the id) on every checkpoint but the current one, those left behind and those still running or stopped; an Outline xs Button, there for the keyboard and shown on hover or focus; it is described by its checkpoint | `--rewindable` · `__rewind` |
+| Failed: a red badge | A red tint Badge, never colour alone | |
+| Rewound: the new attempt branches out; the checkpoint it left fades back but stays | `abandoned`: on the old lane, faded, read out as "left behind"; the ones after it run on a second lane | `--abandoned` · `__hidden` |
+| Stopped: you rewound while it worked | `status: 'stopped'`: "Stopped" before its time, faded | `__stopped` |
+| Texts | `labels`, for other languages (`files` is a function of the count) | |
 
 ## Memory Panel
 
@@ -2609,6 +2643,7 @@ These come from the Figma files, not the code:
 - Button (2.0), Destructive: the border was the 50 % destructive red (`alpha/destructive/50`, #fb2c3680), and in Focus the full `destructive` (#fb2c36), lighter than the label. It is the label's colour now (`destructive-foreground`, #c10007) in every state, in Figma and in code. Disabled keeps its own look per variant: Default the muted fill with `primary-control-disabled` and no border (its `primary-border-disabled` stroke showed as a dark band on the sides and the bottom under the effect's top highlight, so it was removed in Figma and in code; the style's 1 px white top highlight went too, in Figma's `Controls/primary-control-disabled` and in `--ds-controls-primary-control-disabled`), Outline and Destructive their Hover fill, all at 50 %.
 - Button (2.0), Default in Focus: under the ring stroke it drew a second, dark 0.5 px outline (`primary-border`) inside the 2 px ring, a double edge the other variants do not have (Size=xl without an icon already lacked it). Removed in Figma and in code; the drop shadow and the inner glow stay.
 - Inline Diff (2.0): the states did not add up ("Reviewing" showed 3 edits and said "4 suggestions"; "One accepted" had two edits gone and said 3; "All decided" said "3 edits accepted · 1 rejected" over a text with every edit accepted), the focused edit was not darker than the others though the description says so, and the Accept / Reject popover sat on the focused edit's words. Fixed in Figma: 3, then 2 suggestions (only the first edit accepted) and "3 edits accepted", the focused edit in the strong tints with its words in the text colour (red or green text on the strong tints is under 4.5:1), the popover 4 px above it with radius 10 (the xs buttons' 6 plus its 4 px padding).
+- Agent Checkpoints (2.0): a checkpoint left behind (Rewound) or stopped fades its whole body to 60%, which puts its grey words and the Failed badge under 4.5:1 contrast; the code fades only the logo. The rows are radius 8 and the pointed-at one radius 6; the code follows both. the current dot's ring is the Control, Sidebar or Background colour from frame to frame, the code uses the card's.
 - Agent Monitor (2.0): the Needs you and Finished frames list the newest step first, Running, Paused, Failed and Step details the oldest first; the code lists the last three in the order they ran. The time strip's segments are drawn by hand in Figma (Drafted the release notes is 80 px in one frame, 60 in another); the code sizes them after the square root of each step's time, which comes within 7 px of each segment in the Running frame. The Failed frame's well uses the raw `red/50` colour rather than a palette variable; the code uses `--ds-palette-red-tint` (the same colour in Light). Step details is a Popover with a 12 px radius (Popover is 14 px) and its own padding. The Finished well's clock is grey in Figma; on the green tint in Dark that is 4.32:1, so the code draws it in the well's green.
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.

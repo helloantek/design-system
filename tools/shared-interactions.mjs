@@ -690,6 +690,56 @@ export const sharedTests = {
     assert.equal(await text(empty.locator('.ds-running-now__empty > p:last-child')), 'Work you hand to an agent shows up here.');
     assert.equal(await empty.getByRole('button', { name: 'Open Tasks' }).count(), 0);
   },
+  'agent checkpoints: a named card; the current checkpoint is marked; Rewind shows on hover or focus in place of the files and time and names its checkpoint; a rewind branches out and the checkpoint it left stays, read out as left behind': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--run&viewMode=story`);
+    const card = page.locator('section.ds-agent-checkpoints');
+    await card.waitFor();
+    const [titleId, taskId] = (await card.getAttribute('aria-labelledby')).split(' ');
+    assert.equal(titleId, await page.getByRole('heading', { level: 3, name: 'Checkpoints' }).getAttribute('id'));
+    assert.equal((await page.locator(`[id="${taskId}"]`).textContent()).trim(), 'Update the pricing page');
+    const list = card.getByRole('list', { name: 'Checkpoints' });
+    const items = list.getByRole('listitem');
+    assert.equal(await items.count(), 4);
+    assert.deepEqual(await items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-current'))), [null, null, null, 'step']);
+    // Every checkpoint but the current one can be rewound to; the button is there for the keyboard but shows only on
+    // hover or focus, in place of the files and the time.
+    const table = list.locator('li[data-checkpoint="table"]');
+    const rewind = table.getByRole('button', { name: 'Rewind' });
+    assert.equal(await list.getByRole('button', { name: 'Rewind' }).count(), 3);
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '0');
+    assert.equal(await table.locator('.ds-agent-checkpoints__time').evaluate((el) => getComputedStyle(el).visibility), 'visible');
+    assert.equal(await rewind.evaluate((el) => document.getElementById(el.getAttribute('aria-describedby')).textContent.trim()), 'Built the plan table');
+    await rewind.focus();
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '1');
+    assert.equal(await table.locator('.ds-agent-checkpoints__time').evaluate((el) => getComputedStyle(el).visibility), 'hidden');
+    assert.equal(await table.locator('.ds-agent-checkpoints__files').evaluate((el) => getComputedStyle(el).visibility), 'hidden');
+    await rewind.blur();
+    await list.locator('li[data-checkpoint="prices"]').hover();
+    assert.equal(await list.locator('li[data-checkpoint="prices"] .ds-agent-checkpoints__rewind').evaluate((el) => getComputedStyle(el).opacity), '1');
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '0');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--failed&viewMode=story`);
+    await card.waitFor();
+    const failed = list.locator('li[data-checkpoint="tests"]');
+    assert.equal(await failed.getAttribute('aria-current'), 'step');
+    assert.equal((await failed.locator('.ds-badge').textContent()).trim(), 'Failed');
+    assert.equal(await failed.locator('.ds-agent-checkpoints__dot--failed').count(), 1);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--rewound&viewMode=story`);
+    await card.waitFor();
+    const left = list.locator('li[data-checkpoint="tests"]');
+    assert.match(await left.getAttribute('class'), /ds-agent-checkpoints__checkpoint--abandoned/);
+    assert.equal((await left.locator('.ds-agent-checkpoints__hidden').textContent()).trim(), 'left behind');
+    assert.equal(await left.getByRole('button', { name: 'Rewind' }).count(), 0, 'a checkpoint left behind cannot be rewound to');
+    assert.equal(await left.locator('path[d^="M6 0C"]').count(), 1, 'the branch curves out past it');
+    assert.equal(await list.locator('li[data-checkpoint="design"]').getAttribute('aria-current'), 'step');
+    assert.equal(await list.locator('li[data-checkpoint="design"] circle.ds-agent-checkpoints__dot').getAttribute('cx'), '22');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--stopped&viewMode=story`);
+    await card.waitFor();
+    assert.equal(await list.locator('li[data-checkpoint="prices"]').getAttribute('aria-current'), 'step');
+    assert.equal((await list.locator('li[data-checkpoint="table"] .ds-agent-checkpoints__stopped').textContent()).trim(), 'Stopped');
+  },
   'plan vs actual: a named card; each step reads its time, the plan and how far off it was; the bars, now, plan and ETA lines sit on the timeline; finished drops now and the ETA': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--behind&viewMode=story`);
     const card = page.locator('section.ds-plan-vs-actual');

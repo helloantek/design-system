@@ -16,3 +16,5 @@ export { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monoton
 export type { ChartPoint } from './chart.ts';
 export { formatClock, formatGap, planAxis, planTimeline } from './plan-vs-actual.ts';
 export type { PlanRow, PlanStepStatus, PlanStepTimes, PlanTimeline } from './plan-vs-actual.ts';
+export { checkpointLines, currentCheckpoint } from './checkpoints.ts';
+export type { CheckpointLine, CheckpointNode, CheckpointStatus, CheckpointTone } from './checkpoints.ts';
