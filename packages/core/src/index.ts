@@ -18,3 +18,5 @@ export { markTerm, signalBars } from './recommendation.ts';
 export type { SignalLevel } from './recommendation.ts';
 export { attemptsFinished, attemptsSettled, bestAttempt, rankAttempts } from './attempts.ts';
 export type { AttemptLike, AttemptStatus } from './attempts.ts';
+export { giveHandoff, handoffColumns, handoffTargets } from './handoff.ts';
+export type { HandoffLike } from './handoff.ts';

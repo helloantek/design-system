@@ -1,0 +1,157 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-handoff; agents by data-agent, handoffs by data-handoff, columns in relay order.",
+  "layers": {
+    "root": {
+      "skip": [
+        "w",
+        "h"
+      ],
+      "$why": "Figma's Relay frame is drawn 12 to 14 px taller than its content; the reference is cropped to the content and checked in the pixels."
+    },
+    "Agent · Researcher": {
+      "selector": "[data-agent='researcher']",
+      "stroke": "inset-shadow"
+    },
+    "Agent · Researcher/Header": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__head"
+    },
+    "Agent · Researcher/Who": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__who",
+      "skip": [
+        "w"
+      ],
+      "$why": "Figma hugs the words; in code it takes the room left before the cost and badge."
+    },
+    "Agent · Researcher/Who/TEXT": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__name"
+    },
+    "Agent · Researcher/Who/TEXT#1": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__model"
+    },
+    "Agent · Researcher/Meta": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__meta",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its words, whose width follows the font."
+    },
+    "Agent · Researcher/Meta/TEXT": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__meta > span:first-child"
+    },
+    "Agent · Researcher/Badge": {
+      "selector": "[data-agent='researcher'] .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Agent · Researcher/Description": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__role"
+    },
+    "Agent · Researcher/Task": {
+      "selector": "[data-agent='researcher'] .ds-agent-handoff__task"
+    },
+    "Agent · Writer/Badge": {
+      "selector": "[data-agent='writer'] .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Agent · Writer/Task": {
+      "selector": "[data-agent='writer'] .ds-agent-handoff__task"
+    },
+    "Agent · Checker/Task": {
+      "selector": "[data-agent='checker'] .ds-agent-handoff__task"
+    },
+    "Handoffs · Researcher → Writer": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(1)"
+    },
+    "Handoffs · Researcher → Writer/Header": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(1) .ds-agent-handoff__route"
+    },
+    "Handoffs · Researcher → Writer/Header/TEXT": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(1) .ds-agent-handoff__route > span:first-of-type"
+    },
+    "Handoffs · Researcher → Writer/Count": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(1) .ds-agent-handoff__count",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its number, whose width follows the font."
+    },
+    "Handoffs · Researcher → Writer/Count/TEXT": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(1) .ds-agent-handoff__count"
+    },
+    "Handoffs · Researcher → Writer/Handoff card": {
+      "selector": "[data-handoff='pricing']",
+      "stroke": "inset-shadow"
+    },
+    "Handoffs · Researcher → Writer/Handoff card/Task": {
+      "selector": "[data-handoff='pricing'] .ds-agent-handoff__title"
+    },
+    "Handoffs · Researcher → Writer/Handoff card/Task/TEXT": {
+      "selector": "[data-handoff='pricing'] .ds-agent-handoff__title"
+    },
+    "Handoffs · Researcher → Writer/Handoff card/TEXT#1": {
+      "selector": "[data-handoff='pricing'] .ds-agent-handoff__summary"
+    },
+    "Handoffs · Researcher → Writer/Handoff card/Status": {
+      "selector": "[data-handoff='pricing'] .ds-agent-handoff__status",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its words, whose width follows the font."
+    },
+    "Handoffs · Researcher → Writer/Handoff card/Status/TEXT": {
+      "selector": "[data-handoff='pricing'] .ds-agent-handoff__status"
+    },
+    "Handoffs · Researcher → Writer/Handoff card#1": {
+      "selector": "[data-handoff='refund']",
+      "stroke": "inset-shadow"
+    },
+    "Handoffs · Researcher → Writer/Handoff card#1/Item": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__item"
+    },
+    "Handoffs · Researcher → Writer/Handoff card#1/Item/TEXT": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__item .ds-agent-handoff__label"
+    },
+    "Handoffs · Researcher → Writer/Lost item": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__item--lost",
+      "skip": [
+        "g"
+      ],
+      "$why": "Figma stacks the item, why and Add back 4 px apart; in code they wrap in one row with a 4 px row gap and 6 px between the icon and the words."
+    },
+    "Handoffs · Researcher → Writer/Lost item/Item/TEXT": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__item--lost .ds-agent-handoff__label"
+    },
+    "Handoffs · Researcher → Writer/Lost item/TEXT#1": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__why"
+    },
+    "Handoffs · Researcher → Writer/Lost item/Button": {
+      "selector": "[data-handoff='refund'] .ds-agent-handoff__item--lost .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r",
+        "stroke"
+      ],
+      "$why": "The DS Button (Outline xs) is checked by its own reference; Figma's instance differs in radius and stroke."
+    },
+    "Handoffs · Researcher → Writer/Handoff card#2": {
+      "selector": "[data-handoff='changelog-brief']",
+      "stroke": "inset-shadow"
+    },
+    "Handoffs · Writer → Checker": {
+      "selector": ".ds-agent-handoff__handoffs:nth-of-type(2)"
+    },
+    "Handoffs · Writer → Checker/Handoff card": {
+      "selector": "[data-handoff='macro']",
+      "stroke": "inset-shadow"
+    }
+  }
+}

@@ -85,7 +85,7 @@ const BARS = '<span class="ds-signal__bar"></span><span class="ds-signal__bar"><
           } @else {
             <div dsDropdownMenu align="end" menuClass="ds-smart-recommendation__menu" [(open)]="menuOpen">
               <button dsButton dsDropdownMenuTrigger variant="outline" size="sm">${riArrowUpDownLineLead}{{ t().alternatives }}</button>
-              <div dsDropdownMenuRadioGroup [value]="shown() ?? null" (valueChange)="pick($event)">
+              <div dsDropdownMenuRadioGroup [value]="shown()" (valueChange)="pick($event)">
                 @for (item of options(); track item.value) {
                   <div dsDropdownMenuRadioItem [value]="item.value" [attr.data-option]="item.value">
                     <span class="ds-smart-recommendation__option">{{ item.label }}</span>

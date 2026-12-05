@@ -1,0 +1,475 @@
+/*
+ * Agent Handoff — the Sort UI 2.0 pattern "Agent Handoff" (node 6157:3856 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): agents that hand work on to each other, in relay order. Each agent is a card with its model,
+ * what it costs, whether it works and what it does next; between two agents a column lists what was handed on, latest
+ * on top. An opened handoff shows the items that went along; a lost one says why and can be added back. A handoff can
+ * be dragged only further down the relay, onto the agent that takes it. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works (ds-core's handoffColumns groups the handoffs).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-handoff [ds-agent-handoff--narrow]" aria-label="Agent handoff">
+ *     <div class="ds-agent-handoff__relay" style="--agents: 3">
+ *       <article class="ds-agent-handoff__agent [--drop]" data-agent="researcher" aria-labelledby="n">
+ *         <header class="ds-agent-handoff__head"><span class="ds-agent-handoff__logo">…16 px logo…</span>
+ *           <span class="ds-agent-handoff__who"><h3 class="ds-agent-handoff__name" id="n">Researcher</h3><span class="ds-agent-handoff__model">Claude Sonnet</span></span>
+ *           <span class="ds-agent-handoff__meta"><span>$1.12</span> …Badge (Idle, Working, Drop to give)…</span></header>
+ *         <p class="ds-agent-handoff__role">Finds the sources, pulls the facts and decides the angle.</p>
+ *         <p class="ds-agent-handoff__task [--give]">[Up next] […12 px icon or Spinner…] <span class="ds-agent-handoff__label">Release notes v4.2</span> [<span class="ds-agent-handoff__aside">+1</span>]</p>
+ *       </article>
+ *       <section class="ds-agent-handoff__handoffs" style="--column: 1" aria-label="Researcher to Writer">
+ *         <svg class="ds-agent-handoff__wires" aria-hidden="true">…</svg>
+ *         <header class="ds-agent-handoff__route">…logo… Researcher …arrow… …logo… <span class="ds-agent-handoff__to">Writer</span> <span class="ds-agent-handoff__count">3</span></header>
+ *         <ol class="ds-agent-handoff__cards">
+ *           <li class="ds-agent-handoff__card [--open] [--past] [--lifted]" data-handoff="pricing">
+ *             <button class="ds-agent-handoff__title" aria-expanded="false">…14 px icon… <span class="ds-agent-handoff__label">Pricing page copy</span></button>
+ *             <span class="ds-agent-handoff__summary">pricing-brief.md, 9 sources</span>
+ *             <span class="ds-agent-handoff__status ds-agent-handoff__status--handing|warning|good">…Spinner, alert or dot… Handing on</span>
+ *             (open: <ul class="ds-agent-handoff__items"><li class="ds-agent-handoff__item [--lost]">…12 px icon… <span>refund-policy.md</span>
+ *               [<span class="ds-agent-handoff__why">Over the writer's context budget</span> …Add back (outline xs)…]</li></ul>)
+ *           </li>
+ *         </ol>
+ *       </section>
+ *       …the next agent, the next handoffs…
+ *     </div>
+ *     [<div class="ds-agent-handoff__card ds-agent-handoff__card--ghost" aria-hidden="true" style="left: …; top: …">…</div>]   (while dragging)
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-handoff {
+    position: relative;
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-handoff :where(h3, p, ol, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-handoff :where(ol, ul) {
+    list-style: none;
+  }
+
+  /* Figma "Relay": the agents side by side (252 px, 16 apart); each handoff column under the gap between two agents,
+     58 px lower, wired to both. */
+  .ds-agent-handoff__relay {
+    display: grid;
+    grid-template-columns: repeat(var(--agents, 3), 252px);
+    column-gap: var(--ds-spacing-4);
+    row-gap: 58px;
+    align-items: start;
+    width: max-content;
+  }
+
+  .ds-agent-handoff__agent {
+    grid-row: 1;
+  }
+
+  .ds-agent-handoff__handoffs {
+    grid-row: 2;
+    grid-column: var(--column, 1) / span 2;
+    justify-self: center;
+  }
+
+  /* Narrow: an agent, its handoffs, the next agent, one under the other, joined by 2 px lines. */
+  .ds-agent-handoff--narrow .ds-agent-handoff__relay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-4);
+    width: 252px;
+  }
+
+  /* Figma "Agent": a card with who, what it costs and whether it works; what it does; its task. */
+  .ds-agent-handoff__agent {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 252px;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--agent-stroke, var(--ds-stroke-width-1)) var(--agent-line, var(--ds-border)), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+  }
+
+  /* The agent a dragged handoff is over: it takes it. */
+  .ds-agent-handoff__agent--drop {
+    --agent-stroke: 1.5px;
+    --agent-line: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-handoff__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-agent-handoff__logo {
+    display: flex;
+    flex: none;
+    padding-top: var(--ds-spacing-0-5);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-handoff__logo > svg {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-agent-handoff__who {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-handoff__name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__model {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__meta {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__role {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Figma "Task": what the agent does now (a spinner), next ("Up next") or nothing yet ("Ready for a task"). */
+  .ds-agent-handoff__task {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__task > svg {
+    flex: none;
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-handoff__task > .ds-spinner {
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-handoff__task .ds-agent-handoff__label {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-handoff__task--give,
+  .ds-agent-handoff__task--give .ds-agent-handoff__label {
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* Figma "Handoffs": a muted column, 248 px: the route and how many, then the cards. */
+  .ds-agent-handoff__handoffs {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    width: 248px;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-1) var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-muted);
+  }
+
+  /* The wires from the two agents' bottom middles to the column's top, 14 px either side of its middle. */
+  .ds-agent-handoff__wires {
+    position: absolute;
+    top: -56px;
+    left: -10px;
+    width: 268px;
+    height: 56px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: 1.5px;
+    pointer-events: none;
+  }
+
+  .ds-agent-handoff__wires circle {
+    fill: var(--ds-card);
+  }
+
+  .ds-agent-handoff--narrow .ds-agent-handoff__wires {
+    display: none;
+  }
+
+  .ds-agent-handoff--narrow .ds-agent-handoff__handoffs::before,
+  .ds-agent-handoff--narrow .ds-agent-handoff__handoffs::after {
+    position: absolute;
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--ds-spacing-4);
+    background-color: var(--ds-border);
+    content: '';
+  }
+
+  .ds-agent-handoff--narrow .ds-agent-handoff__handoffs::before {
+    top: calc(-1 * var(--ds-spacing-4));
+  }
+
+  .ds-agent-handoff--narrow .ds-agent-handoff__handoffs::after {
+    bottom: calc(-1 * var(--ds-spacing-4));
+  }
+
+  .ds-agent-handoff__route {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-1) var(--ds-spacing-0-5) var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__route > svg {
+    flex: none;
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-handoff__to {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-handoff__count {
+    flex: none;
+    padding: 0 var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-card);
+  }
+
+  .ds-agent-handoff__cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+  }
+
+  /* Figma "Handoff card": the task, what went along, how it went. */
+  .ds-agent-handoff__card {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+    padding: 10px var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--card-stroke, var(--ds-stroke-width-1)) var(--ds-border);
+    color: var(--ds-card-foreground);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .ds-agent-handoff__card:not(.ds-agent-handoff__card--past) {
+    cursor: grab;
+  }
+
+  .ds-agent-handoff__card--open {
+    --card-stroke: 1.5px;
+  }
+
+  /* Lifted while it is dragged. */
+  .ds-agent-handoff__card--lifted {
+    opacity: 0.35;
+  }
+
+  /* Passed on further: Figma fades the whole card to 35%, which puts its words under 4.5:1 contrast; the code fades
+     its icon and status mark and greys the task. */
+  .ds-agent-handoff__card--past .ds-agent-handoff__title {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-handoff__card--past :is(.ds-agent-handoff__title > svg, .ds-agent-handoff__status > svg, .ds-agent-handoff__status::before) {
+    opacity: 0.35;
+  }
+
+  /* The card that follows the pointer. */
+  .ds-agent-handoff__card--ghost {
+    position: absolute;
+    z-index: 1;
+    width: 240px;
+    border-radius: var(--ds-radius-xl);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    transform: rotate(-2deg);
+    cursor: grabbing;
+    pointer-events: none;
+  }
+
+  /* The task opens the card; closed, the whole card is its target. */
+  .ds-agent-handoff__title {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    border-radius: var(--ds-radius-xs);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    cursor: inherit;
+  }
+
+  .ds-agent-handoff__card:not(.ds-agent-handoff__card--open) .ds-agent-handoff__title::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .ds-agent-handoff__title:focus-visible {
+    outline: none;
+  }
+
+  .ds-agent-handoff__card:has(> .ds-agent-handoff__title:focus-visible) {
+    box-shadow: inset 0 0 0 var(--card-stroke, var(--ds-stroke-width-1)) var(--ds-border), 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-handoff__title > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-handoff__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__summary {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-handoff__status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-handoff__status > svg {
+    flex: none;
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-handoff__status > .ds-spinner {
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-handoff__status--warning > svg {
+    color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-agent-handoff__status--good::before {
+    flex: none;
+    width: var(--ds-spacing-1-5);
+    height: var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    content: '';
+  }
+
+  /* Opened: the items that went along. */
+  .ds-agent-handoff__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-handoff__item {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-handoff__item > svg {
+    flex: none;
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* A lost item: struck through, why, and Add back. */
+  .ds-agent-handoff__item--lost {
+    flex-wrap: wrap;
+    row-gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-alpha-destructive-10);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-handoff__item--lost > svg {
+    color: inherit;
+  }
+
+  .ds-agent-handoff__item--lost > .ds-agent-handoff__label {
+    flex: 1 1 0;
+    text-decoration: line-through;
+  }
+
+  .ds-agent-handoff__why {
+    flex: 1 0 100%;
+  }
+
+  .ds-agent-handoff__item--lost > .ds-button {
+    position: relative;
+  }
+
+  .ds-agent-handoff__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

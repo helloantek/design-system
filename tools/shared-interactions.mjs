@@ -779,6 +779,67 @@ export const sharedTests = {
     const open = card.getByRole('button', { name: 'Open the change' });
     await settles(() => open.evaluate((el) => document.activeElement === el), true, 'focus goes to Open the change');
   },
+  'agent handoff: agents in relay order with the handoffs between them; a handoff opens to its items and a lost one is added back; a handoff is dragged, or moved with Alt+→, only further down the relay': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-handoff--playground&viewMode=story`);
+    const relay = page.getByRole('region', { name: 'Agent handoff' });
+    await relay.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const agents = () => relay.locator('article').evaluateAll((els) => els.map((el) => el.dataset.agent).join(' '));
+    const column = (name) => relay.getByRole('region', { name });
+    const cards = (name) => column(name).locator('li[data-handoff]').evaluateAll((els) => els.map((el) => el.dataset.handoff).join(' '));
+    assert.equal(await agents(), 'researcher writer checker');
+    assert.equal(await relay.getByRole('heading', { level: 3 }).count(), 3);
+    assert.equal(await cards('Researcher to Writer'), 'pricing refund changelog-brief', 'latest on top');
+    assert.equal(clean(await column('Researcher to Writer').locator('.ds-agent-handoff__count').textContent()), '3');
+    assert.equal(clean(await relay.locator('[data-agent="writer"] .ds-badge').textContent()), 'Working');
+    assert.equal(await relay.locator('[data-handoff="changelog-brief"] button').isDisabled(), true, 'a past handoff cannot be opened');
+
+    // Open: the items; the lost one says why; Add back keeps focus on the card.
+    const refund = column('Researcher to Writer').getByRole('button', { name: 'Refund reply macro' });
+    assert.equal(await refund.getAttribute('aria-expanded'), 'false');
+    await refund.click();
+    await settles(() => refund.getAttribute('aria-expanded'), 'true', 'the card opens');
+    const card = relay.locator('[data-handoff="refund"]');
+    assert.deepEqual(await card.locator('.ds-agent-handoff__item .ds-agent-handoff__label').allTextContents(), ['refund-policy.md', '50 good replies from #support', 'Tone notes']);
+    assert.equal(clean(await card.locator('.ds-agent-handoff__why').textContent()), 'Over the writer’s context budget');
+    await card.getByRole('button', { name: 'Add back' }).click();
+    await settles(() => card.locator('.ds-agent-handoff__item--lost').count(), 0, 'the item is back');
+    await settles(() => refund.evaluate((el) => document.activeElement === el), true, 'focus stays on the card');
+    await page.keyboard.press('Enter');
+    await settles(() => refund.getAttribute('aria-expanded'), 'false', 'Enter closes it');
+    assert.equal(clean(await card.locator('.ds-agent-handoff__status').textContent()), 'Looks good');
+
+    // Drag: not back up the relay; onto the checker, which shows it takes it.
+    const box = async (locator) => locator.boundingBox();
+    const from = await box(card);
+    const researcher = await box(relay.locator('[data-agent="researcher"]'));
+    const checker = await box(relay.locator('[data-agent="checker"]'));
+    await page.mouse.move(from.x + 40, from.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y + 10, { steps: 3 });
+    await settles(() => relay.locator('.ds-agent-handoff__card--ghost').count(), 1, 'the card follows the pointer');
+    await page.mouse.move(researcher.x + 120, researcher.y + 80, { steps: 4 });
+    assert.equal(await relay.locator('.ds-agent-handoff__agent--drop').count(), 0, 'not back up the relay');
+    await page.mouse.move(checker.x + 120, checker.y + 80, { steps: 4 });
+    await settles(() => relay.locator('[data-agent="checker"] .ds-badge').textContent().then(clean), 'Drop to give', 'the checker takes it');
+    assert.equal(clean(await relay.locator('[data-agent="checker"] .ds-agent-handoff__task').textContent()), 'Give “Refund reply macro”');
+    await page.mouse.up();
+    await settles(() => cards('Writer to Checker'), 'refund macro changelog', 'it goes to the checker, on top');
+    assert.equal(await relay.locator('.ds-agent-handoff__card--ghost').count(), 0);
+    assert.equal(clean(await relay.locator('[data-agent="checker"] .ds-badge').textContent()), 'Idle');
+    assert.equal(await refund.count(), 0, 'and leaves the writer');
+
+    // Keyboard: Alt+→ gives the pricing copy on to the checker; the last agent takes nothing further.
+    const pricing = column('Researcher to Writer').getByRole('button', { name: 'Pricing page copy' });
+    assert.equal(await pricing.getAttribute('aria-keyshortcuts'), 'Alt+ArrowRight');
+    await pricing.focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await settles(() => cards('Writer to Checker'), 'pricing refund macro changelog', 'Alt+→ gives it on');
+    assert.equal(clean(await relay.locator('.ds-agent-handoff__hidden').textContent()), 'Pricing page copy given to Checker');
+    const moved = column('Writer to Checker').getByRole('button', { name: 'Pricing page copy' });
+    await settles(() => moved.evaluate((el) => document.activeElement === el), true, 'focus follows the card');
+    assert.equal(await moved.getAttribute('aria-keyshortcuts'), null, 'nothing after the checker');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

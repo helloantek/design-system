@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (26):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (27):** Agent Handoff, Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -785,6 +785,40 @@ A pattern from the Sort UI 2.0 **Patterns** page: an agent tries the same task s
 | Finished and Switched | Once every attempt has finished, they are ranked (`rankAttempts` in ds-core): the picked one first and filled, then by score, failed last. The best is picked by default ("Best", green tint); Use this one (a Ghost xs Button described by its attempt) picks another (`picked` / `defaultPicked` / `onPickedChange`, Angular `[(picked)]`), which leads as "Your pick" (blue tint) while the best keeps "Best score" (Outline). A failed one fades its letter and bar | `--picked` · `--best` · `__action` |
 | Footer | What was picked and why (`summary`, `role="status"`), Undo back to the best (Ghost sm) and Open the change (Default sm, `onOpen` with the picked id; Angular `(open)`, `[openable]`). Focus moves to the footer when the button pressed goes away | `__footer` · `__note` |
 | — | `labels`, for other languages | |
+
+## Agent Handoff
+
+A pattern from the Sort UI 2.0 **Patterns** page: agents that hand work on to each other, in relay order, with what went along and what got lost (**Agent Handoff**, node `6157:3856`).
+
+```tsx
+const [handoffs, setHandoffs] = useState(initialHandoffs);
+
+<AgentHandoff
+  agents={[
+    { id: 'researcher', name: 'Researcher', model: 'Claude Sonnet', icon: <RiClaudeFill />, cost: '$1.12', status: 'idle', description: 'Finds the sources, pulls the facts and decides the angle.' },
+    { id: 'writer', name: 'Writer', model: 'Claude Opus', icon: <RiClaudeFill />, cost: '$0.71', status: 'working', task: { label: 'Pricing page copy', detail: 'Drafting' } },
+  ]}
+  handoffs={handoffs}
+  onGive={(id, agent) => setHandoffs((list) => giveHandoff(list, id, agent))}
+  onAddBack={addBack}
+/>
+```
+
+```html
+<section dsAgentHandoff [agents]="agents" [handoffs]="handoffs" (give)="handoffs = giveHandoff(handoffs, $event.handoff, $event.agent)" (addBack)="addBack($event)">
+  <ng-template dsAgentHandoffIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Relay | `agents` in relay order, side by side (252 px, 16 apart); each handoff column sits under the gap between two agents, wired to both. `narrow`: an agent, its handoffs and the next agent, one under the other, joined by short lines | `ds-agent-handoff` · `--narrow` · `__relay` · `__wires` |
+| Agent | Its logo (`icon`), `name` (a heading), `model`, `cost` and a Badge: Idle (neutral tint) or Working (blue tint); `description`; its `task`: working, a spinner, the task and its step; idle, "Up next", the task and how many more; none, "Ready for a task" | `__agent` · `__head` · `__logo` · `__who` · `__name` · `__model` · `__meta` · `__role` · `__task` |
+| Handoffs | A muted column per pair of agents (a region named "Researcher to Writer"): the route with both logos and how many, then the `handoffs` going `to` the second agent, latest on top (`handoffColumns` in ds-core) | `__handoffs` · `__route` · `__to` · `__count` · `__cards` |
+| Handoff card | The task's icon and name (a button that opens the card), `summary`, and its `status` with a spinner (handing), an amber alert (warning) or a green dot (good) and its `note`; one passed on further (`past`) is greyed, its icon and mark faded, and stays | `__card` · `--past` · `__title` · `__summary` · `__status` · `--handing` · `--warning` · `--good` |
+| Opened | `opened` / `defaultOpened` / `onOpenedChange` (Angular `[(opened)]`), one at a time: the `items` that went along; a `lost` one is struck through in red, says why and has Add back (Outline xs, `onAddBack`), after which focus stays on the card | `--open` · `__items` · `__item` · `--lost` · `__why` |
+| Dragging | A handoff is dragged only further down the relay (`handoffTargets` in ds-core): the card follows the pointer, tilted, its place fades; the agent under it shows "Drop to give" and "Give “Refund reply macro”"; dropping calls `onGive` (Angular `(give)`), and `giveHandoff` in ds-core puts it on top of that agent's column. By keyboard, Alt+→ on a card gives it to the next agent, announced, and focus follows it | `--lifted` · `--ghost` · `__agent--drop` · `__task--give` |
+| — | `labels`, for other languages; without `onGive` (Angular `[movable]="false"`) the relay only shows the handoffs | |
 
 ## Memory Panel
 
@@ -2604,6 +2638,7 @@ These come from the Figma files, not the code:
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
 - Smart Recommendation (2.0): the header's fold button is a Ghost xs icon Button whose chevron has no fill, so nothing shows; the code makes the heading itself the button that folds the card. The Alternatives menu is drawn without a check column; the code keeps the menu's radio items (`aria-checked`) without the check mark, so the reason, signal and Accept show which option is picked. Its items are rounded 6 px under the pointer and 8 px otherwise; the code uses 6.
 - Parallel Attempts (2.0): Finished and Switched fade the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only its letter and bar and greys the model name. "Best score" is an Outline Badge (white, the card's line, foreground words), which the Badge has no variant for; the pattern sets the soft neutral bordered Badge to it. The 72 px Numbers column wraps "3:52 · $0.09" onto two lines, so that row is 80 px tall; the code keeps the column and the wrap. An empty Action column is drawn 1 px high.
+- Agent Handoff (2.0): a past handoff card is faded whole to 35%, under 4.5:1 contrast; the code greys its task and fades only its icon and status mark. The wires and dots between the agents and the columns are loose vectors placed by hand, so the code draws them per column (an SVG of the same paths); the Relay frames are 12 to 14 px taller than what they hold. The opened card's stroke is 1.5 px of `input`, the others 1 px of `border` (the same colour). In Dragging, the Writer to Checker column has lost its Refund reply macro card although only the writer's copy is dragged. Narrow shortens the pricing card's summary.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.
