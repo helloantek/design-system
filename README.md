@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (24):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (25):** Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -726,6 +726,44 @@ A pattern from the Sort UI 2.0 **Patterns** page: the work agents do in the back
 | Open Tasks | A button under a 1 px line (`onOpenAll`) | `__all` |
 | Empty | "No tasks running" and what shows up here, centred | `__empty` · `__empty-title` |
 | — | `open` / `defaultOpen` / `onOpenChange` (Angular `[(open)]`); `labels`, for other languages (counts and names are functions) | |
+
+## Agent Steering
+
+A pattern from the Sort UI 2.0 **Patterns** page: steer an agent while it works (**Agent Steering**, node `6155:3326`).
+
+```tsx
+<AgentSteering
+  title="Update the pricing page"
+  meta="Sonnet · step 2 of 5"
+  statusText="Running · 1:31"
+  steps={[
+    { id: 'read', label: 'Read the current pricing page', status: 'done', time: '6s' },
+    { id: 'draft', label: 'Draft the new plan table', status: 'running', activity: 'Drafting', time: '0:48' },
+    { id: 'faq', label: 'Update the FAQ', status: 'pending' },
+  ]}
+  queued={[{ id: 'prices', text: 'Use the 2026 prices from the finance sheet, not the old ones' }]}
+  onQueue={queue}
+  onInterrupt={interrupt}
+  onSendNow={sendNow}
+  onRemove={removeNote}
+  onPause={pause}
+/>
+```
+
+```html
+<section dsAgentSteering title="Update the pricing page" meta="Sonnet · step 2 of 5" statusText="Running · 1:31" [steps]="steps" [queued]="queued"
+  (queue)="queue($event)" (interrupt)="interrupt($event)" (sendNow)="sendNow($event)" (remove)="removeNote($event)" (pause)="pause()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: the robot, the task, "Sonnet · step 2 of 5", the status and Pause | A region named by its `title` (an `h3`), `meta`; `status` (`running`, `replanning`, `paused`, `done`) with `statusText` ("Running · 1:24") after a 6 px dot, blue at work and grey paused; an Outline xs icon Pause (`onPause`), or Resume when paused (`onResume`) | `ds-agent-steering` · `--running` · `--replanning` · `--paused` · `--done` · `__header` · `__avatar` · `__task` · `__title` · `__meta` · `__status` · `__dot` |
+| Steps: done, at work (the Spinner and what it is doing), paused, stopped, not yet; each with its time | `steps` (`id`, `label`, `status`: `done`, `running`, `paused`, `stopped`, `pending`; `activity`, `time`, `description`), an ordered list ("Steps"); each mark is an image named after its status | `__steps` · `__step` · `--done` · `--running` · `--paused` · `--stopped` · `--pending` · `__rail` · `__mark` · `__connector` · `__body` · `__row` · `__label` · `__activity` · `__time` · `__description` |
+| Writing a note: Interrupt now (Ctrl ↵), Queue for next step (↵) | A textarea ("Note for the agent"): Enter queues it (`onQueue`), Ctrl+Enter or ⌘+Enter interrupts (`onInterrupt`), Shift+Enter is a new line; the field then empties and keeps focus. `note` / `defaultNote` / `onNoteChange`; paused it says "Notes wait until you resume" | `__steer` · `__field` · `__input` · `__actions` |
+| Queued: "Joins the next step", Now and ×, under the step it will join | `queued` (`id`, `text`), under the first step not started yet, each a group named by its heading; Now (`onSendNow`) and Remove (`onRemove`) with its id | `__queued` · `__queued-head` · `__queued-label` · `__queued-text` |
+| Picked up / Interrupted / Done | A step's `note` (`text`, `state`): `picked-up` ("Your note: …", Picked up), `used` once done ("With your note: …", in blue); an interrupt is a step of its own with `description` "Your note, sent as an interrupt" | `__picked` · `__used` |
+| Done: the Done badge and Open pull request; no field | A green tint Badge and `doneAction` (`onDoneAction`), an Outline xs Button | |
+| Texts | `labels`, for other languages | |
 
 ## Memory Panel
 
@@ -2543,6 +2581,7 @@ These come from the Figma files, not the code:
 - Agent Monitor (2.0): the Needs you and Finished frames list the newest step first, Running, Paused, Failed and Step details the oldest first; the code lists the last three in the order they ran. The time strip's segments are drawn by hand in Figma (Drafted the release notes is 80 px in one frame, 60 in another); the code sizes them after the square root of each step's time, which comes within 7 px of each segment in the Running frame. The Failed frame's well uses the raw `red/50` colour rather than a palette variable; the code uses `--ds-palette-red-tint` (the same colour in Light). Step details is a Popover with a 12 px radius (Popover is 14 px) and its own padding. The Finished well's clock is grey in Figma; on the green tint in Dark that is 4.32:1, so the code draws it in the well's green.
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
+- Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.

@@ -1,0 +1,150 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (#target > .ds-agent-steering).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-steering__header"
+    },
+    "Tile": {
+      "selector": ".ds-agent-steering__avatar"
+    },
+    "Task": {
+      "selector": ".ds-agent-steering__task",
+      "skip": [
+        "w"
+      ],
+      "$why": "Takes the room the status and the buttons leave; they hug text whose width follows the font."
+    },
+    "Task/TEXT": {
+      "selector": ".ds-agent-steering__title"
+    },
+    "Task/TEXT#1": {
+      "selector": ".ds-agent-steering__meta"
+    },
+    "Status": {
+      "selector": ".ds-agent-steering__status",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Status/ELLIPSE": {
+      "selector": ".ds-agent-steering__dot"
+    },
+    "Status/TEXT": {
+      "selector": ".ds-agent-steering__status"
+    },
+    "Header/Button": {
+      "selector": ".ds-agent-steering__header > .ds-button",
+      "stroke": "inset-shadow",
+      "skip": [
+        "w",
+        "p",
+        "g"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Header/Badge": {
+      "selector": ".ds-agent-steering__header > .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Steps": {
+      "selector": ".ds-agent-steering__steps"
+    },
+    "Step": {
+      "selector": ".ds-agent-steering__step:nth-child(1)"
+    },
+    "Step#1": {
+      "selector": ".ds-agent-steering__step:nth-child(2)"
+    },
+    "Step#2": {
+      "selector": ".ds-agent-steering__step:nth-child(3)"
+    },
+    "Rail": {
+      "selector": ".ds-agent-steering__step:nth-child(1) > .ds-agent-steering__rail"
+    },
+    "Rail#1": {
+      "selector": ".ds-agent-steering__step:nth-child(2) > .ds-agent-steering__rail"
+    },
+    "Status done": {
+      "selector": ".ds-agent-steering__mark--done"
+    },
+    "Status pend": {
+      "selector": ".ds-agent-steering__mark--pending"
+    },
+    "Status pause": {
+      "selector": ":is(.ds-agent-steering__mark--paused, .ds-agent-steering__mark--stopped)"
+    },
+    "Connector": {
+      "selector": ".ds-agent-steering__step:nth-child(1) .ds-agent-steering__connector"
+    },
+    "Body": {
+      "selector": ".ds-agent-steering__step:nth-child(1) > .ds-agent-steering__body"
+    },
+    "Title row": {
+      "selector": ".ds-agent-steering__step:nth-child(1) .ds-agent-steering__row"
+    },
+    "Title row/TEXT": {
+      "selector": ".ds-agent-steering__step:nth-child(1) .ds-agent-steering__label"
+    },
+    "Title row/TEXT#1": {
+      "selector": ".ds-agent-steering__step:nth-child(1) .ds-agent-steering__row > :nth-child(2)"
+    },
+    "Step#1/Title row/TEXT#1": {
+      "selector": ".ds-agent-steering__step:nth-child(2) .ds-agent-steering__row > :nth-child(2)"
+    },
+    "Step#1/Title row/TEXT#2": {
+      "selector": ".ds-agent-steering__step:nth-child(2) .ds-agent-steering__row > :nth-child(3)"
+    },
+    "Step#2/Title row/TEXT#1": {
+      "selector": ".ds-agent-steering__step:nth-child(3) .ds-agent-steering__row > :nth-child(2)"
+    },
+    "Step#2/Title row/TEXT#2": {
+      "selector": ".ds-agent-steering__step:nth-child(3) .ds-agent-steering__row > :nth-child(3)"
+    },
+    "Used": {
+      "selector": ".ds-agent-steering__used"
+    },
+    "Queued note": {
+      "selector": ".ds-agent-steering__queued"
+    },
+    "Queued note/Label": {
+      "selector": ".ds-agent-steering__queued-head"
+    },
+    "Queued note/Label/TEXT": {
+      "selector": ".ds-agent-steering__queued-label"
+    },
+    "Your note": {
+      "selector": ".ds-agent-steering__picked"
+    },
+    "Your note/TEXT": {
+      "selector": ".ds-agent-steering__picked > span:first-of-type"
+    },
+    "Your note/TEXT#1": {
+      "selector": ".ds-agent-steering__picked > .ds-agent-steering__activity"
+    },
+    "Steer": {
+      "selector": ".ds-agent-steering__steer"
+    },
+    "Note field": {
+      "selector": ".ds-agent-steering__field",
+      "stroke": "inset-shadow"
+    },
+    "Note field/TEXT": {
+      "selector": ".ds-agent-steering__input",
+      "skip": [
+        "color"
+      ],
+      "$why": "Without a note Figma's text is the placeholder, drawn by ::placeholder (muted), which getComputedStyle cannot read; the pixels compare it."
+    },
+    "Actions": {
+      "selector": ".ds-agent-steering__actions"
+    }
+  }
+}
