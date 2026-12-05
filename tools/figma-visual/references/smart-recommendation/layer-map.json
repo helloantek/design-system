@@ -1,0 +1,116 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (.ds-smart-recommendation, or .ds-smart-recommendation__menu for the menu).",
+  "layers": {
+    "root": {
+      "stroke": "outer-shadow",
+      "skip": [
+        "p"
+      ],
+      "$why": "The card has no padding either way; for the menu entry Figma pads its Options frame, the code the menu itself (see Options)."
+    },
+    "Header": {
+      "selector": ".ds-smart-recommendation__heading"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-smart-recommendation__toggle"
+    },
+    "Reason": {
+      "selector": ".ds-smart-recommendation__reason"
+    },
+    "Reason/TEXT": {
+      "selector": ".ds-smart-recommendation__reason",
+      "skip": [
+        "fw"
+      ],
+      "$why": "Mixed weights: the option it names is medium, the rest regular (strong)."
+    },
+    "Separator": {
+      "selector": ".ds-smart-recommendation__separator"
+    },
+    "Footer": {
+      "selector": ".ds-smart-recommendation__footer"
+    },
+    "Signal": {
+      "selector": ".ds-smart-recommendation__signal",
+      "skip": [
+        "w"
+      ],
+      "$why": "Takes the room the buttons leave (Figma puts a Spacer after it); its words' width follows the font."
+    },
+    "Signal/TEXT": {
+      "selector": ".ds-smart-recommendation__signal"
+    },
+    "Signal bars": {
+      "selector": ".ds-smart-recommendation__signal .ds-signal"
+    },
+    "Footer/Button": {
+      "selector": ".ds-smart-recommendation__footer .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r",
+        "stroke"
+      ],
+      "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+    },
+    "Footer/Button#1": {
+      "selector": ".ds-smart-recommendation__footer > .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r",
+        "stroke"
+      ],
+      "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+    },
+    "Accepted": {
+      "selector": ".ds-smart-recommendation__accepted",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its words, whose width follows the font."
+    },
+    "Accepted/TEXT": {
+      "selector": ".ds-smart-recommendation__accepted"
+    },
+    "Options": {
+      "$why": "Figma wraps the items in an Options frame with the 4 px padding; in code that is the menu itself (no selector)."
+    },
+    "Option": {
+      "selector": "[data-option='team']",
+      "skip": [
+        "fill"
+      ],
+      "$why": "The Dropdown Menu's own focus fill (fill-2, 8% grey), which draws the same #f5f5f5 on the white menu."
+    },
+    "Option#1": {
+      "selector": "[data-option='team-yearly']",
+      "skip": [
+        "r"
+      ],
+      "$why": "Figma rounds the items not under the pointer 8 px, the one under it 6 px; the code rounds them all 6 px (only the one under the pointer has a background)."
+    },
+    "Option/TEXT": {
+      "selector": "[data-option='team'] .ds-smart-recommendation__option"
+    },
+    "Option#1/TEXT": {
+      "selector": "[data-option='team-yearly'] .ds-smart-recommendation__option"
+    },
+    "Badge": {
+      "selector": ".ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Badge/TEXT": {
+      "selector": ".ds-badge"
+    },
+    "Option/Signal bars": {
+      "selector": "[data-option='team'] .ds-signal"
+    }
+  }
+}

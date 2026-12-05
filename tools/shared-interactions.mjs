@@ -690,6 +690,61 @@ export const sharedTests = {
     assert.equal(await text(empty.locator('.ds-running-now__empty > p:last-child')), 'Work you hand to an agent shows up here.');
     assert.equal(await empty.getByRole('button', { name: 'Open Tasks' }).count(), 0);
   },
+  'smart recommendation: Alternatives opens a menu of radio items; picking one brings its reason, signal and Accept; Accept turns into a confirmation with Undo; the heading folds the card': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-smart-recommendation--playground&viewMode=story`);
+    const card = page.locator('.ds-smart-recommendation');
+    await card.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const text = (locator) => locator.evaluate((el) => el.textContent).then(clean);
+    assert.equal(await text(card.locator('.ds-smart-recommendation__reason strong')), 'Team plan', 'the reason names the option');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__signal')), 'Strong signal');
+
+    // Alternatives: a menu of radio items, the shown one checked; picking one closes it and focus goes back.
+    const alternatives = card.getByRole('button', { name: 'Alternatives' });
+    await alternatives.click();
+    const menu = page.getByRole('menu');
+    await settles(() => menu.isVisible(), true, 'Alternatives opens the menu');
+    const items = menu.getByRole('menuitemradio');
+    assert.equal(await items.count(), 3);
+    assert.equal(await items.nth(0).getAttribute('aria-checked'), 'true');
+    assert.equal(await text(items.nth(0)), 'Team planRecommendedStrong signal', 'the name, the badge and the signal in words');
+    assert.equal(await text(items.nth(2)), 'Stay on BusinessWeak signal');
+    await items.nth(1).click();
+    await settles(() => menu.isVisible(), false, 'picking closes the menu');
+    await settles(() => alternatives.evaluate((el) => document.activeElement === el), true, 'focus goes back to Alternatives');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__reason strong')), 'Team, billed yearly', 'the reason follows the pick');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__signal')), 'Fair signal');
+
+    // By keyboard: the menu opens on its first item.
+    await page.keyboard.press('Enter');
+    await settles(() => menu.isVisible(), true, 'Enter opens the menu');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await settles(() => text(card.locator('.ds-smart-recommendation__reason strong')), 'Stay on Business', 'Enter picks the item');
+
+    // Accept turns into a confirmation with Undo, and back.
+    await card.getByRole('button', { name: 'Accept Stay on Business' }).click();
+    const status = card.getByRole('status');
+    await settles(() => status.count(), 1, 'Accept shows the confirmation');
+    assert.equal(await text(status), 'Stay on Business accepted');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => document.activeElement === el), true, 'focus goes to Undo');
+    assert.equal(await alternatives.count(), 0, 'no Alternatives once accepted');
+    await undo.click();
+    const accept = card.getByRole('button', { name: 'Accept Stay on Business' });
+    await settles(() => accept.count(), 1, 'Undo brings Accept back');
+    await settles(() => accept.evaluate((el) => document.activeElement === el), true, 'focus goes back to Accept');
+
+    // The heading folds the card and opens it again.
+    const toggle = card.getByRole('button', { name: 'Smart recommendation' });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false', 'the heading folds the card');
+    assert.equal(await card.locator('.ds-smart-recommendation__reason').isVisible(), false);
+    await toggle.click();
+    await settles(() => card.locator('.ds-smart-recommendation__reason').isVisible(), true, 'and opens it again');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

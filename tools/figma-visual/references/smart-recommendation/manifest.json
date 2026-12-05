@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Smart Recommendation (6157:3968): the card of the Suggested, Alternatives, Alternative picked, Accepted and Folded frames, and the Alternatives menu with its first item under the pointer (1x PNG, get_screenshot, cropped to the card's or the menu's own box without the shadows' margin). renderers/smart-recommendation.tsx renders them.",
+ "component": "smart-recommendation",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6157:3968",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "suggested",
+   "nodeId": "6194:4231",
+   "props": {
+    "State": "Suggested"
+   },
+   "target": "#target .ds-smart-recommendation",
+   "nodeW": 440,
+   "nodeH": 141
+  },
+  {
+   "slug": "alternatives",
+   "nodeId": "6194:4274",
+   "props": {
+    "State": "Alternatives"
+   },
+   "target": "#target .ds-smart-recommendation",
+   "nodeW": 440,
+   "nodeH": 141,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   },
+   "hover": "#target [data-option='team']"
+  },
+  {
+   "slug": "alternatives-menu",
+   "nodeId": "6194:4288",
+   "props": {
+    "State": "Alternatives"
+   },
+   "target": "#target .ds-smart-recommendation__menu",
+   "nodeW": 260,
+   "nodeH": 104,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   },
+   "hover": "#target [data-option='team']"
+  },
+  {
+   "slug": "picked",
+   "nodeId": "6194:4346",
+   "props": {
+    "State": "Alternative picked"
+   },
+   "target": "#target .ds-smart-recommendation",
+   "nodeW": 440,
+   "nodeH": 141
+  },
+  {
+   "slug": "accepted",
+   "nodeId": "6194:4388",
+   "props": {
+    "State": "Accepted"
+   },
+   "target": "#target .ds-smart-recommendation",
+   "nodeW": 440,
+   "nodeH": 141
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6194:4404",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target .ds-smart-recommendation",
+   "nodeW": 440,
+   "nodeH": 48
+  }
+ ]
+}

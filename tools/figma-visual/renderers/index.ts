@@ -51,6 +51,7 @@ import { renderBubble } from './bubble';
 import { renderCarousel } from './carousel';
 import { renderChart } from './chart';
 import { renderRunningNow } from './running-now';
+import { renderSmartRecommendation } from './smart-recommendation';
 import { renderUsageBar } from './usage-bar';
 import { renderWritingAssistant } from './writing-assistant';
 import { renderSidebar } from './sidebar';
@@ -174,6 +175,7 @@ export const renderers: Record<string, Renderer> = {
   'radio-card': renderRadioCard,
   select: renderSelect,
   'running-now': renderRunningNow,
+  'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,
   separator: renderSeparator,
   sheet: renderSheet,
