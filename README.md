@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (25):** Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (26):** Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -764,6 +764,37 @@ A pattern from the Sort UI 2.0 **Patterns** page: steer an agent while it works 
 | Picked up / Interrupted / Done | A step's `note` (`text`, `state`): `picked-up` ("Your note: …", Picked up), `used` once done ("With your note: …", in blue); an interrupt is a step of its own with `description` "Your note, sent as an interrupt" | `__picked` · `__used` |
 | Done: the Done badge and Open pull request; no field | A green tint Badge and `doneAction` (`onDoneAction`), an Outline xs Button | |
 | Texts | `labels`, for other languages | |
+
+## Plan vs Actual
+
+A pattern from the Sort UI 2.0 **Patterns** page: a run's steps on a timeline, the plan against what each step took (**Plan vs Actual**, node `6155:3862`). The layout comes from `planTimeline` in `@helloantek/ds-core`: done steps where they ran, the step at work from where it started, the rest after it.
+
+```tsx
+<PlanVsActual
+  task="Migrate the billing tables"
+  steps={[
+    { id: 'schema', label: 'Read the schema', status: 'done', planned: 20, actual: 16 },
+    { id: 'copy', label: 'Copy the invoices', status: 'done', planned: 60, actual: 78 },
+    { id: 'count', label: 'Check the row counts', status: 'running', planned: 20 },
+    { id: 'switch', label: 'Switch reads', status: 'pending', planned: 40 },
+  ]}
+  now={108}
+  cost={{ spent: '$0.21', budget: '$0.60' }}
+/>
+```
+
+```html
+<section dsPlanVsActual task="Migrate the billing tables" [steps]="steps" [now]="108" [cost]="{ spent: '$0.21', budget: '$0.60' }"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: "Plan vs actual", the run, Time 1:48 / 3:20, Cost $0.21 / $0.60 and a badge (14s behind, 18s ahead, 13s over plan) | A region named by its `title` ("Plan vs actual", an `h3`) and `task`; the time is `now` (finished, when it ended) against the plan's total; `cost` (`spent`, `budget`) already formatted; an amber or green tint Badge | `ds-plan-vs-actual` · `--behind` · `--ahead` · `--finished` · `__header` · `__heading` · `__title` · `__task` · `__figure` · `__value` |
+| Chart: STEP, the axis (0:30 … 3:30) and a grid line every tick | The axis ends on a round tick past the plan and the ETA, at most 8 ticks (`scale` to set it) | `__chart` · `__grid` · `__gridline` · `__axis` · `__step-head` · `__ticks` · `__tick` |
+| Rows: a mark, the step, the plan as a dashed bar, what it took in blue, over plan in amber; "1:18 +18s" | `steps` (`id`, `label`, `status`: `done`, `running`, `pending`; `planned` and, done, `actual`, in seconds), an ordered list ("Steps"); each mark is an image named after its status; after the time a hidden "planned 1:00" | `__rows` · `__row` · `--done` · `--running` · `--pending` · `__step` · `__mark` · `__label` · `__track` · `__planned` · `__actual` · `__over` · `__figures` · `__time` · `__delta` · `--over` · `--under` |
+| Lines: now (with a dot), the planned finish, the ETA (dashed, amber when late, green when early) | Hidden from screen readers; the legend says the ETA and the plan | `__lines` · `__now` · `__plan-line` · `__eta-line` |
+| Legend: Plan, Actual, Over plan; ETA 3:34 (or Finished 3:33) and Plan 3:20 | | `__legend` · `__key` · `--eta` · `--finished` · `__swatch` |
+| Texts | `labels`, for other languages (the badge's are functions of the gap: `behind`, `ahead`, `overPlan`, `underPlan`) | |
 
 ## Memory Panel
 
@@ -2582,6 +2613,7 @@ These come from the Figma files, not the code:
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
+- Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.

@@ -690,6 +690,50 @@ export const sharedTests = {
     assert.equal(await text(empty.locator('.ds-running-now__empty > p:last-child')), 'Work you hand to an agent shows up here.');
     assert.equal(await empty.getByRole('button', { name: 'Open Tasks' }).count(), 0);
   },
+  'plan vs actual: a named card; each step reads its time, the plan and how far off it was; the bars, now, plan and ETA lines sit on the timeline; finished drops now and the ETA': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--behind&viewMode=story`);
+    const card = page.locator('section.ds-plan-vs-actual');
+    await card.waitFor();
+    // Named by what it compares and the run: "Plan vs actual Migrate the billing tables".
+    const [titleId, taskId] = (await card.getAttribute('aria-labelledby')).split(' ');
+    assert.equal(titleId, await page.getByRole('heading', { level: 3, name: 'Plan vs actual' }).getAttribute('id'));
+    assert.equal((await page.locator(`[id="${taskId}"]`).textContent()).trim(), 'Migrate the billing tables');
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--behind/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '14s behind');
+    const steps = card.getByRole('list', { name: 'Steps' });
+    assert.deepEqual(await steps.getByRole('img').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Done', 'Done', 'Running', 'Not started', 'Not started', 'Not started']);
+    assert.deepEqual(
+      await steps.locator('.ds-plan-vs-actual__figures').evaluateAll((els) => els.map((el) => el.textContent)),
+      ['0:16planned 0:20−4s', '1:18planned 1:00+18s', '0:14planned 0:20', '0:40planned', '0:30planned', '0:30planned'],
+    );
+    // The timeline runs 0–4:00: now at 1:48 (45%), the plan's end at 3:20, the ETA at 3:34.
+    const left = (selector) => card.locator(selector).evaluate((el) => el.style.left);
+    assert.equal(await left('.ds-plan-vs-actual__now'), '45%');
+    assert.equal(await left('.ds-plan-vs-actual__plan-line'), '83.3333%');
+    assert.equal(await left('.ds-plan-vs-actual__eta-line'), '89.1667%');
+    assert.deepEqual(await card.locator('.ds-plan-vs-actual__tick').allTextContents(), ['0:30', '1:00', '1:30', '2:00', '2:30', '3:00', '3:30']);
+    // The copy ran 18 s over: its blue bar stops at its plan, the amber one runs on from there.
+    const copy = steps.locator('li[data-step="copy"]');
+    const box = (selector) => copy.locator(selector).boundingBox();
+    const actual = await box('.ds-plan-vs-actual__actual');
+    const over = await box('.ds-plan-vs-actual__over');
+    assert.ok(Math.abs(actual.x + actual.width + 2 - over.x) < 0.6, 'the amber bar starts 2 px after the blue one');
+    assert.ok(Math.abs((await box('.ds-plan-vs-actual__planned')).width - actual.width - 2) < 0.6, 'the blue bar is as long as the plan');
+    assert.equal((await card.locator('.ds-plan-vs-actual__key--eta').textContent()).trim(), 'ETA 3:34');
+
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--ahead&viewMode=story`);
+    await card.waitFor();
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--ahead/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '18s ahead');
+
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--finished&viewMode=story`);
+    await card.waitFor();
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--finished/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '13s over plan');
+    assert.equal(await card.locator('.ds-plan-vs-actual__now, .ds-plan-vs-actual__eta-line').count(), 0);
+    assert.equal((await card.locator('.ds-plan-vs-actual__key--finished').textContent()).trim(), 'Finished 3:33');
+    assert.equal((await card.locator('.ds-plan-vs-actual__figure').first().textContent()).replace(/\s+/g, ''), 'Time3:33/3:20');
+  },
   'agent steering: a named card with its steps; Enter queues the note and Ctrl+Enter interrupts, each emptying the field and keeping focus in it; Shift+Enter is a new line; a queued note has Now and Remove; paused and done change the header and the field': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-steering--writing&viewMode=story`);
     const card = page.locator('section.ds-agent-steering');

@@ -97,6 +97,7 @@ export { DsAgentMonitor, DsAgentMonitorIcon, type AgentMonitorAsk, type AgentMon
 export { DsAgentPlan, type AgentPlanLabels, type AgentPlanStatus, type AgentPlanStep, type AgentPlanStepStatus } from './lib/agent-plan/agent-plan';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
+export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';
 export { DsMemoryPanel, DsMemoryPanelIcon, type Memory, type MemoryPanelLabels } from './lib/memory-panel/memory-panel';
 export { DsBubble, DsBubbleGroup, DsBubbleReactions, type BubbleReactionsPlacement, type BubbleVariant } from './lib/bubble/bubble';
 export {

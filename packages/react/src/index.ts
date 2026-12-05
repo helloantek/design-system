@@ -4,6 +4,7 @@ export * from './AgentMonitor';
 export * from './AgentPlan';
 export * from './RunningNow';
 export * from './AgentSteering';
+export * from './PlanVsActual';
 export * from './AIAnswer';
 export * from './AIChatComposer';
 export * from './AITrace';

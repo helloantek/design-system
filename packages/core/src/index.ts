@@ -14,3 +14,5 @@ export { toneUnder } from './carousel-tone.ts';
 export type { CarouselTone } from './carousel-tone.ts';
 export { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monotonePath, niceMax, stepPath } from './chart.ts';
 export type { ChartPoint } from './chart.ts';
+export { formatClock, formatGap, planAxis, planTimeline } from './plan-vs-actual.ts';
+export type { PlanRow, PlanStepStatus, PlanStepTimes, PlanTimeline } from './plan-vs-actual.ts';

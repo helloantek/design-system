@@ -3,6 +3,7 @@ import { renderAccordion } from './accordion';
 import { renderAgentMonitor } from './agent-monitor';
 import { renderAgentPlan } from './agent-plan';
 import { renderAgentSteering } from './agent-steering';
+import { renderPlanVsActual } from './plan-vs-actual';
 import { renderAgentTrail } from './agent-trail';
 import { renderAIAnswer } from './ai-answer';
 import { renderAIChatComposer, renderAIChatComposerToken } from './ai-chat-composer';
@@ -152,6 +153,7 @@ export const renderers: Record<string, Renderer> = {
   'agent-monitor': renderAgentMonitor,
   'agent-plan': renderAgentPlan,
   'agent-steering': renderAgentSteering,
+  'plan-vs-actual': renderPlanVsActual,
   'agent-trail': renderAgentTrail,
   message: renderMessage,
   'message-actions': renderMessageActions,
