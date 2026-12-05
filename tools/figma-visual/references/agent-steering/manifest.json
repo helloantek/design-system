@@ -1,0 +1,117 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Steering (6155:3326; one frame per state, no component set): writing a note, queued, picked up, interrupted, paused and done (1x PNG, get_screenshot, cropped to the card's own box). renderers/agent-steering.tsx renders them.",
+ "component": "agent-steering",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6155:3326",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "writing",
+   "nodeId": "6176:4004",
+   "props": {
+    "State": "Writing"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 315,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "specOverride": {
+    "Rail#1": {
+     "w": 16
+    }
+   },
+   "$why": "Figma's Spinner is a 16 px ring drawn rotated, so its box (and the rail around it) is 17.3 px wide and the text beside it 1.3 px narrower; the code's Spinner is 16 px."
+  },
+  {
+   "slug": "queued",
+   "nodeId": "6176:4125",
+   "props": {
+    "State": "Queued"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 405,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "specOverride": {
+    "Rail#1": {
+     "w": 16
+    }
+   },
+   "$why": "Figma's Spinner is a 16 px ring drawn rotated, so its box (and the rail around it) is 17.3 px wide and the text beside it 1.3 px narrower; the code's Spinner is 16 px."
+  },
+  {
+   "slug": "picked-up",
+   "nodeId": "6176:4235",
+   "props": {
+    "State": "Picked up"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 361,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "specOverride": {
+    "Your note": {
+     "w": 380
+    }
+   },
+   "$why": "Figma's Spinner is a 16 px ring drawn rotated, so its box (and the rail around it) is 17.3 px wide and the text beside it 1.3 px narrower; the code's Spinner is 16 px."
+  },
+  {
+   "slug": "interrupted",
+   "nodeId": "6176:4340",
+   "props": {
+    "State": "Interrupted"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 361,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "6176:4446",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 315,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6176:4544",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target > .ds-agent-steering",
+   "nodeW": 440,
+   "nodeH": 259,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   }
+  }
+ ]
+}

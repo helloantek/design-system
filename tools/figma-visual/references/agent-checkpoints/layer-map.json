@@ -1,0 +1,88 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (#target > .ds-agent-checkpoints).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-checkpoints__header"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-agent-checkpoints__title"
+    },
+    "Header/TEXT#1": {
+      "selector": ".ds-agent-checkpoints__task"
+    },
+    "Header/TEXT#2": {
+      "selector": ".ds-agent-checkpoints__meta"
+    },
+    "Checkpoints#1": {
+      "selector": ".ds-agent-checkpoints__list"
+    },
+    "Checkpoint": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(1)"
+    },
+    "Checkpoint#2": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(3)"
+    },
+    "Checkpoint#3": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(4)"
+    },
+    "Line": {
+      "selector": ".ds-agent-checkpoints__line"
+    },
+    "Body": {
+      "selector": ".ds-agent-checkpoints__body"
+    },
+    "Body/TEXT": {
+      "selector": ".ds-agent-checkpoints__label"
+    },
+    "Checkpoint/TEXT#1": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(1) .ds-agent-checkpoints__time"
+    },
+    "Files": {
+      "selector": ".ds-agent-checkpoints__files",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text, whose width follows the font."
+    },
+    "Files/TEXT": {
+      "selector": ".ds-agent-checkpoints__files"
+    },
+    "Checkpoint#3/Body": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(4) .ds-agent-checkpoints__body",
+      "skip": [
+        "w"
+      ],
+      "$why": "Takes the room the files and the time leave; they hug text whose width follows the font."
+    },
+    "Checkpoint#3/Body/TEXT": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(4) .ds-agent-checkpoints__label"
+    },
+    "Checkpoint#2/TEXT#1": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(3) .ds-agent-checkpoints__rewind"
+    },
+    "Button": {
+      "selector": ".ds-agent-checkpoints__checkpoint:nth-child(3) .ds-agent-checkpoints__rewind",
+      "stroke": "inset-shadow",
+      "skip": [
+        "w",
+        "p",
+        "g"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Badge": {
+      "selector": ".ds-agent-checkpoints__body > .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px."
+    },
+    "Badge/TEXT": {
+      "selector": ".ds-agent-checkpoints__body > .ds-badge"
+    }
+  }
+}

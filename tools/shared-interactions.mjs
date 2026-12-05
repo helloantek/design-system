@@ -690,6 +690,163 @@ export const sharedTests = {
     assert.equal(await text(empty.locator('.ds-running-now__empty > p:last-child')), 'Work you hand to an agent shows up here.');
     assert.equal(await empty.getByRole('button', { name: 'Open Tasks' }).count(), 0);
   },
+  'agent checkpoints: a named card; the current checkpoint is marked; Rewind shows on hover or focus in place of the files and time and names its checkpoint; a rewind branches out and the checkpoint it left stays, read out as left behind': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--run&viewMode=story`);
+    const card = page.locator('section.ds-agent-checkpoints');
+    await card.waitFor();
+    const [titleId, taskId] = (await card.getAttribute('aria-labelledby')).split(' ');
+    assert.equal(titleId, await page.getByRole('heading', { level: 3, name: 'Checkpoints' }).getAttribute('id'));
+    assert.equal((await page.locator(`[id="${taskId}"]`).textContent()).trim(), 'Update the pricing page');
+    const list = card.getByRole('list', { name: 'Checkpoints' });
+    const items = list.getByRole('listitem');
+    assert.equal(await items.count(), 4);
+    assert.deepEqual(await items.evaluateAll((els) => els.map((el) => el.getAttribute('aria-current'))), [null, null, null, 'step']);
+    // Every checkpoint but the current one can be rewound to; the button is there for the keyboard but shows only on
+    // hover or focus, in place of the files and the time.
+    const table = list.locator('li[data-checkpoint="table"]');
+    const rewind = table.getByRole('button', { name: 'Rewind' });
+    assert.equal(await list.getByRole('button', { name: 'Rewind' }).count(), 3);
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '0');
+    assert.equal(await table.locator('.ds-agent-checkpoints__time').evaluate((el) => getComputedStyle(el).visibility), 'visible');
+    assert.equal(await rewind.evaluate((el) => document.getElementById(el.getAttribute('aria-describedby')).textContent.trim()), 'Built the plan table');
+    await rewind.focus();
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '1');
+    assert.equal(await table.locator('.ds-agent-checkpoints__time').evaluate((el) => getComputedStyle(el).visibility), 'hidden');
+    assert.equal(await table.locator('.ds-agent-checkpoints__files').evaluate((el) => getComputedStyle(el).visibility), 'hidden');
+    await rewind.blur();
+    await list.locator('li[data-checkpoint="prices"]').hover();
+    assert.equal(await list.locator('li[data-checkpoint="prices"] .ds-agent-checkpoints__rewind').evaluate((el) => getComputedStyle(el).opacity), '1');
+    assert.equal(await rewind.evaluate((el) => getComputedStyle(el).opacity), '0');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--failed&viewMode=story`);
+    await card.waitFor();
+    const failed = list.locator('li[data-checkpoint="tests"]');
+    assert.equal(await failed.getAttribute('aria-current'), 'step');
+    assert.equal((await failed.locator('.ds-badge').textContent()).trim(), 'Failed');
+    assert.equal(await failed.locator('.ds-agent-checkpoints__dot--failed').count(), 1);
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--rewound&viewMode=story`);
+    await card.waitFor();
+    const left = list.locator('li[data-checkpoint="tests"]');
+    assert.match(await left.getAttribute('class'), /ds-agent-checkpoints__checkpoint--abandoned/);
+    assert.equal((await left.locator('.ds-agent-checkpoints__hidden').textContent()).trim(), 'left behind');
+    assert.equal(await left.getByRole('button', { name: 'Rewind' }).count(), 0, 'a checkpoint left behind cannot be rewound to');
+    assert.equal(await left.locator('path[d^="M6 0C"]').count(), 1, 'the branch curves out past it');
+    assert.equal(await list.locator('li[data-checkpoint="design"]').getAttribute('aria-current'), 'step');
+    assert.equal(await list.locator('li[data-checkpoint="design"] circle.ds-agent-checkpoints__dot').getAttribute('cx'), '22');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-checkpoints--stopped&viewMode=story`);
+    await card.waitFor();
+    assert.equal(await list.locator('li[data-checkpoint="prices"]').getAttribute('aria-current'), 'step');
+    assert.equal((await list.locator('li[data-checkpoint="table"] .ds-agent-checkpoints__stopped').textContent()).trim(), 'Stopped');
+  },
+  'plan vs actual: a named card; each step reads its time, the plan and how far off it was; the bars, now, plan and ETA lines sit on the timeline; finished drops now and the ETA': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--behind&viewMode=story`);
+    const card = page.locator('section.ds-plan-vs-actual');
+    await card.waitFor();
+    // Named by what it compares and the run: "Plan vs actual Migrate the billing tables".
+    const [titleId, taskId] = (await card.getAttribute('aria-labelledby')).split(' ');
+    assert.equal(titleId, await page.getByRole('heading', { level: 3, name: 'Plan vs actual' }).getAttribute('id'));
+    assert.equal((await page.locator(`[id="${taskId}"]`).textContent()).trim(), 'Migrate the billing tables');
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--behind/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '14s behind');
+    const steps = card.getByRole('list', { name: 'Steps' });
+    assert.deepEqual(await steps.getByRole('img').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Done', 'Done', 'Running', 'Not started', 'Not started', 'Not started']);
+    assert.deepEqual(
+      await steps.locator('.ds-plan-vs-actual__figures').evaluateAll((els) => els.map((el) => el.textContent)),
+      ['0:16planned 0:20−4s', '1:18planned 1:00+18s', '0:14planned 0:20', '0:40planned', '0:30planned', '0:30planned'],
+    );
+    // The timeline runs 0–4:00: now at 1:48 (45%), the plan's end at 3:20, the ETA at 3:34.
+    const left = (selector) => card.locator(selector).evaluate((el) => el.style.left);
+    assert.equal(await left('.ds-plan-vs-actual__now'), '45%');
+    assert.equal(await left('.ds-plan-vs-actual__plan-line'), '83.3333%');
+    assert.equal(await left('.ds-plan-vs-actual__eta-line'), '89.1667%');
+    assert.deepEqual(await card.locator('.ds-plan-vs-actual__tick').allTextContents(), ['0:30', '1:00', '1:30', '2:00', '2:30', '3:00', '3:30']);
+    // The copy ran 18 s over: its blue bar stops at its plan, the amber one runs on from there.
+    const copy = steps.locator('li[data-step="copy"]');
+    const box = (selector) => copy.locator(selector).boundingBox();
+    const actual = await box('.ds-plan-vs-actual__actual');
+    const over = await box('.ds-plan-vs-actual__over');
+    assert.ok(Math.abs(actual.x + actual.width + 2 - over.x) < 0.6, 'the amber bar starts 2 px after the blue one');
+    assert.ok(Math.abs((await box('.ds-plan-vs-actual__planned')).width - actual.width - 2) < 0.6, 'the blue bar is as long as the plan');
+    assert.equal((await card.locator('.ds-plan-vs-actual__key--eta').textContent()).trim(), 'ETA 3:34');
+
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--ahead&viewMode=story`);
+    await card.waitFor();
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--ahead/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '18s ahead');
+
+    await page.goto(`${base}/iframe.html?id=patterns-plan-vs-actual--finished&viewMode=story`);
+    await card.waitFor();
+    assert.match(await card.getAttribute('class'), /ds-plan-vs-actual--finished/);
+    assert.equal((await card.locator('.ds-plan-vs-actual__header > .ds-badge').textContent()).trim(), '13s over plan');
+    assert.equal(await card.locator('.ds-plan-vs-actual__now, .ds-plan-vs-actual__eta-line').count(), 0);
+    assert.equal((await card.locator('.ds-plan-vs-actual__key--finished').textContent()).trim(), 'Finished 3:33');
+    assert.equal((await card.locator('.ds-plan-vs-actual__figure').first().textContent()).replace(/\s+/g, ''), 'Time3:33/3:20');
+  },
+  'agent steering: a named card with its steps; Enter queues the note and Ctrl+Enter interrupts, each emptying the field and keeping focus in it; Shift+Enter is a new line; a queued note has Now and Remove; paused and done change the header and the field': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-steering--writing&viewMode=story`);
+    const card = page.locator('section.ds-agent-steering');
+    await card.waitFor();
+    assert.equal(await card.getAttribute('aria-labelledby'), await page.getByRole('heading', { level: 3, name: 'Update the pricing page' }).getAttribute('id'));
+    assert.equal((await card.getByRole('status').textContent()).trim(), 'Running · 1:24');
+    assert.equal(await card.getByRole('button', { name: 'Pause' }).count(), 1);
+    const steps = card.getByRole('list', { name: 'Steps' });
+    assert.deepEqual(await steps.getByRole('img').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Done', 'Running', 'Not started', 'Not started', 'Not started']);
+
+    // The note goes out with Enter or Ctrl+Enter; each empties the field and keeps focus there.
+    const field = card.getByRole('textbox', { name: 'Note for the agent' });
+    assert.equal(await field.inputValue(), 'Use the 2026 prices from the finance sheet, not the old ones');
+    assert.equal(await card.getByRole('button', { name: /Queue for next step/ }).getAttribute('aria-keyshortcuts'), 'Enter');
+    assert.equal(await card.getByRole('button', { name: /Interrupt now/ }).getAttribute('aria-keyshortcuts'), 'Control+Enter Meta+Enter');
+    await field.focus();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.type('and round them');
+    assert.equal(await field.inputValue(), 'Use the 2026 prices from the finance sheet, not the old ones\nand round them', 'Shift+Enter is a new line');
+    await page.keyboard.press('Enter');
+    await settles(() => field.inputValue(), '', 'Enter queues it and empties the field');
+    assert.equal(await field.evaluate((el) => document.activeElement === el), true, 'focus stays in the field');
+    await page.keyboard.press('Enter');
+    assert.equal(await field.inputValue(), '', 'Enter on an empty field does nothing');
+    await page.keyboard.type('Stop and check the totals');
+    await page.keyboard.press('Control+Enter');
+    await settles(() => field.inputValue(), '', 'Ctrl+Enter interrupts and empties the field');
+    await field.fill('Skip the FAQ');
+    await card.getByRole('button', { name: /Queue for next step/ }).click();
+    await settles(() => field.inputValue(), '', 'Queue for next step empties it too');
+    await settles(() => field.evaluate((el) => document.activeElement === el), true, 'and puts focus back in the field');
+
+    // A queued note waits under the step it will join, named by its heading.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-steering--queued&viewMode=story`);
+    const queued = page.getByRole('group', { name: 'Joins the next step' });
+    await queued.waitFor();
+    assert.equal(await queued.evaluate((el) => el.closest('li')?.dataset.step), 'faq');
+    assert.equal((await queued.locator('.ds-agent-steering__queued-text').textContent()).trim(), 'Use the 2026 prices from the finance sheet, not the old ones');
+    assert.equal(await queued.getByRole('button', { name: 'Now', exact: true }).count(), 1);
+    assert.equal(await queued.getByRole('button', { name: 'Remove note' }).count(), 1);
+    assert.equal(await page.getByRole('textbox', { name: 'Note for the agent' }).getAttribute('placeholder'), 'Add a note for the agent…');
+
+    // Picked up: the note joins its step.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-steering--picked-up&viewMode=story`);
+    const picked = page.locator('[data-step="faq"] .ds-agent-steering__picked');
+    await picked.waitFor();
+    assert.equal((await picked.textContent()).replace(/\s+/g, ' ').trim(), 'Your note: use the 2026 prices from the finance sheet Picked up');
+
+    // Paused: Resume in the header, and the field says notes wait.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-steering--paused&viewMode=story`);
+    await page.getByRole('button', { name: 'Resume' }).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Pause' }).count(), 0);
+    assert.equal(await page.getByRole('textbox', { name: 'Note for the agent' }).getAttribute('placeholder'), 'Notes wait until you resume');
+
+    // Done: a badge and the done action, no field; the note stays with its step.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-steering--done&viewMode=story`);
+    await page.getByRole('button', { name: 'Open pull request' }).waitFor();
+    assert.equal((await page.locator('.ds-agent-steering__header .ds-badge').textContent()).trim(), 'Done');
+    assert.equal(await page.getByRole('textbox').count(), 0);
+    assert.equal(await page.getByRole('status').count(), 0);
+    assert.equal((await page.locator('[data-step="faq"] .ds-agent-steering__used').textContent()).trim(), 'With your note: 2026 prices');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');
