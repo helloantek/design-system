@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (23):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (24):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Running Now, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -693,6 +693,39 @@ A pattern from the Sort UI 2.0 **Patterns** page: the steps an agent means to ta
 | Done: one line per step | Descriptions and tools hide | |
 | Footer: the hint or how far it is; Cancel and Run plan ⌘↵ / Pause and Cancel / Edit plan and Cancel / Run again | A live hint ("Drag to reorder", "Enter to save · Esc to cancel", "2 of 5 done", "All 5 steps done"); sm Buttons by `status` (`onCancel`, `onRun` with the steps, also on ⌘↵ / Ctrl+Enter anywhere in the card, `onPause`, `onEdit`, `onRunAgain`) | `__footer` · `__hint` |
 | Texts | `labels`, for other languages (counts and positions are functions) | |
+
+## Running Now
+
+A pattern from the Sort UI 2.0 **Patterns** page: the work agents do in the background, from the app header (**Running Now**, node `6155:3741`).
+
+```tsx
+<RunningNow
+  tasks={[
+    { id: 'refunds', title: 'Refund queue', detail: 'Refunding 18 of 24 orders', status: 'running', done: 3, total: 4 },
+    { id: 'ana', title: 'Refund for Ana Silva', detail: 'Approve a $240 refund to her card', status: 'needs-you', done: 3, total: 8 },
+    { id: 'translate', title: 'Translate the help center', detail: 'Paused · 41 of 160 articles', status: 'paused', done: 1, total: 4 },
+  ]}
+  onPause={pause}
+  onResume={resume}
+  onRetry={retry}
+  onOpen={openTask}
+  onOpenAll={openTasksPage}
+/>
+```
+
+```html
+<div dsRunningNow [tasks]="tasks" (pause)="pause($event)" (resume)="resume($event)" (retry)="retry($event)" (openTask)="openTask($event)" (openAll)="openTasksPage()"></div>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Trigger: "3 running · 2 need you", "5 paused", "No tasks running" | A 28 px pill that opens the panel (a Popover, end-aligned): the running tasks with a blue ring and the ones that need you with an amber dot; only paused ones with a clock; none with a grey ring. Muted while open | `ds-running-now` · `__trigger` · `__group` · `__ring` · `--idle` · `__dot` · `__separator` |
+| Background tasks: the heading and how many | The panel (a dialog named "Background tasks"), 348 px | `__panel` · `__header` · `__heading` |
+| Task: progress, what it is, its step, its count | `tasks` (`id`, `title`, `detail`, `status`, `done`, `total`): the progress icon in eighths of `done`/`total` in the status's colour (blue running, amber needs you, grey paused, green done; a red cross failed), the count "3/4"; filled under the pointer | `__tasks` · `__task` · `--running` · `--needs-you` · `--paused` · `--done` · `--failed` · `__progress` · `__text` · `__title` · `__detail` · `__count` |
+| Pause / Resume / Retry; Needs you and Open | Ghost xs icon Buttons named after the task (`onPause`, `onResume`, `onRetry` with its id); a task that needs you has an amber tint Badge and an Outline xs Open, a done one a ghost Open (`onOpen`) | |
+| Open Tasks | A button under a 1 px line (`onOpenAll`) | `__all` |
+| Empty | "No tasks running" and what shows up here, centred | `__empty` · `__empty-title` |
+| — | `open` / `defaultOpen` / `onOpenChange` (Angular `[(open)]`); `labels`, for other languages (counts and names are functions) | |
 
 ## Memory Panel
 
@@ -2509,6 +2542,7 @@ These come from the Figma files, not the code:
 - Inline Diff (2.0): the states did not add up ("Reviewing" showed 3 edits and said "4 suggestions"; "One accepted" had two edits gone and said 3; "All decided" said "3 edits accepted · 1 rejected" over a text with every edit accepted), the focused edit was not darker than the others though the description says so, and the Accept / Reject popover sat on the focused edit's words. Fixed in Figma: 3, then 2 suggestions (only the first edit accepted) and "3 edits accepted", the focused edit in the strong tints with its words in the text colour (red or green text on the strong tints is under 4.5:1), the popover 4 px above it with radius 10 (the xs buttons' 6 plus its 4 px padding).
 - Agent Monitor (2.0): the Needs you and Finished frames list the newest step first, Running, Paused, Failed and Step details the oldest first; the code lists the last three in the order they ran. The time strip's segments are drawn by hand in Figma (Drafted the release notes is 80 px in one frame, 60 in another); the code sizes them after the square root of each step's time, which comes within 7 px of each segment in the Running frame. The Failed frame's well uses the raw `red/50` colour rather than a palette variable; the code uses `--ds-palette-red-tint` (the same colour in Light). Step details is a Popover with a 12 px radius (Popover is 14 px) and its own padding. The Finished well's clock is grey in Figma; on the green tint in Dark that is 4.32:1, so the code draws it in the well's green.
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
+- Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.

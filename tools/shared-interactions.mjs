@@ -643,6 +643,53 @@ export const sharedTests = {
     await page.goto(`${base}/iframe.html?id=patterns-agent-monitor--step-details&viewMode=story`);
     await settles(() => page.getByRole('dialog', { name: 'Trello' }).isVisible(), true, 'openStep starts with its details open');
   },
+  'running now: the pill sums up what runs and what waits; it opens the Background tasks panel, where tasks are paused, resumed and opened; Escape closes it back to the pill': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-running-now--triggers&viewMode=story`);
+    const pills = page.locator('.ds-running-now__trigger');
+    await pills.first().waitFor();
+    // Whitespace as one space; the separator's spacing is a CSS gap, so none around it.
+    const clean = (s) => s.replace(/\s+/g, ' ').replace(/ ?· ?/g, ' · ').trim();
+    const text = (locator) => locator.evaluate((el) => el.textContent).then(clean);
+    assert.deepEqual((await pills.evaluateAll((els) => els.map((el) => el.textContent))).map(clean), ['2 running · 2 need you', '2 running · 1 needs you', '2 running', '2 paused', 'No tasks running']);
+
+    await page.goto(`${base}/iframe.html?id=patterns-running-now--playground&viewMode=story`);
+    const pill = page.locator('.ds-running-now__trigger');
+    await pill.waitFor();
+    const panel = page.getByRole('dialog', { name: 'Background tasks' });
+    assert.equal(await pill.getAttribute('aria-expanded'), 'false');
+    assert.equal(await panel.isVisible(), false, 'closed at first');
+    await pill.click();
+    await settles(() => panel.isVisible(), true, 'the pill opens the panel');
+    assert.equal(await pill.getAttribute('aria-expanded'), 'true');
+    assert.equal(await text(panel.locator('.ds-running-now__header')), 'Background tasks 5');
+    assert.equal(await text(panel.locator('[data-task="refunds"] .ds-running-now__count')), '3/4');
+    assert.equal(await text(panel.locator('[data-task="ana"] .ds-badge')), 'Needs you');
+
+    // Pause and Resume a running task; the pill follows.
+    await panel.getByRole('button', { name: 'Pause Refund queue' }).click();
+    await settles(() => panel.locator('[data-task="refunds"]').getAttribute('class'), 'ds-running-now__task ds-running-now__task--paused', 'Pause pauses it');
+    await settles(() => text(pill), '1 running · 2 need you', 'the pill counts one running');
+    await panel.getByRole('button', { name: 'Resume Refund queue' }).click();
+    await settles(() => text(pill), '2 running · 2 need you', 'Resume runs it again');
+
+    // Open a task that needs you.
+    await panel.getByRole('button', { name: 'Open Refund for Ana Silva' }).click();
+    await settles(() => text(pill), '3 running · 1 needs you', 'answered, it runs');
+    assert.equal(await panel.locator('[data-task="ana"] .ds-badge').count(), 0);
+
+    // Escape closes the panel and focus goes back to the pill.
+    await panel.getByRole('button', { name: 'Pause Weekly support report' }).focus();
+    await page.keyboard.press('Escape');
+    await settles(() => panel.isVisible(), false, 'Escape closes it');
+    await settles(() => pill.evaluate((el) => document.activeElement === el), true, 'focus returns to the pill');
+
+    await page.goto(`${base}/iframe.html?id=patterns-running-now--empty&viewMode=story`);
+    const empty = page.getByRole('dialog', { name: 'Background tasks' });
+    await empty.waitFor();
+    assert.equal(await text(empty.locator('.ds-running-now__empty-title')), 'No tasks running');
+    assert.equal(await text(empty.locator('.ds-running-now__empty > p:last-child')), 'Work you hand to an agent shows up here.');
+    assert.equal(await empty.getByRole('button', { name: 'Open Tasks' }).count(), 0);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

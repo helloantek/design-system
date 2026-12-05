@@ -50,6 +50,7 @@ import { renderModelPicker } from './model-picker';
 import { renderBubble } from './bubble';
 import { renderCarousel } from './carousel';
 import { renderChart } from './chart';
+import { renderRunningNow } from './running-now';
 import { renderUsageBar } from './usage-bar';
 import { renderWritingAssistant } from './writing-assistant';
 import { renderSidebar } from './sidebar';
@@ -172,6 +173,7 @@ export const renderers: Record<string, Renderer> = {
   radio: renderRadio,
   'radio-card': renderRadioCard,
   select: renderSelect,
+  'running-now': renderRunningNow,
   'select-item': renderSelectItem,
   separator: renderSeparator,
   sheet: renderSheet,
