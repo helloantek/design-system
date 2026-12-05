@@ -1,0 +1,89 @@
+{
+ "$comment": "Sort UI 2.0 pattern Parallel Attempts (6157:3552): the card of the Racing, Mixed, Finished and Switched frames (1x PNG, get_screenshot, cropped to the card's own box without the Surface/Card shadow's margin). renderers/parallel-attempts.tsx renders them.",
+ "component": "parallel-attempts",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6157:3552",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "racing",
+   "nodeId": "6182:4154",
+   "props": {
+    "State": "Racing"
+   },
+   "target": "#target .ds-parallel-attempts",
+   "nodeW": 640,
+   "nodeH": 233,
+   "viewport": {
+    "width": 720,
+    "height": 400
+   }
+  },
+  {
+   "slug": "mixed",
+   "nodeId": "6182:4209",
+   "props": {
+    "State": "Mixed"
+   },
+   "target": "#target .ds-parallel-attempts",
+   "nodeW": 640,
+   "nodeH": 233,
+   "viewport": {
+    "width": 720,
+    "height": 400
+   }
+  },
+  {
+   "slug": "finished",
+   "nodeId": "6182:4293",
+   "props": {
+    "State": "Finished"
+   },
+   "target": "#target .ds-parallel-attempts",
+   "nodeW": 640,
+   "nodeH": 296,
+   "viewport": {
+    "width": 720,
+    "height": 400
+   },
+   "specOverride": {
+    "Attempt B": {
+     "opacity": 1
+    },
+    "Attempt B/Who/TEXT": {
+     "color": "#626262"
+    }
+   },
+   "$why": "Figma fades the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only the mark and the bar and greys the model name."
+  },
+  {
+   "slug": "switched",
+   "nodeId": "6182:4399",
+   "props": {
+    "State": "Switched"
+   },
+   "target": "#target .ds-parallel-attempts",
+   "nodeW": 640,
+   "nodeH": 296,
+   "viewport": {
+    "width": 720,
+    "height": 400
+   },
+   "specOverride": {
+    "Attempt B": {
+     "opacity": 1
+    },
+    "Attempt B/Who/TEXT": {
+     "color": "#626262"
+    }
+   },
+   "$why": "Figma fades the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only the mark and the bar and greys the model name."
+  }
+ ]
+}

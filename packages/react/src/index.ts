@@ -2,6 +2,7 @@ export * from './Accordion';
 export * from './AgentTrail';
 export * from './AgentMonitor';
 export * from './AgentPlan';
+export * from './ParallelAttempts';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AIAnswer';

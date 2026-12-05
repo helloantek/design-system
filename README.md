@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (25):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Permission Request, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (26):** Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -755,6 +755,36 @@ A pattern from the Sort UI 2.0 **Patterns** page: a suggestion card with a confi
 | Accept | A Default sm Button, "Accept Team plan" (`onAccept` with the value) | |
 | Accepted and Undo | A green chip (`role="status"`) and an Outline sm Undo (`onUndo`); focus moves between Accept and Undo | `__accepted` |
 | — | `accepted` / `defaultAccepted`, `open` / `defaultOpen` / `onOpenChange`, `menuOpen` / `defaultMenuOpen` (Angular `[(value)]`, `[(accepted)]`, `[(open)]`, `[(menuOpen)]`); `labels`, for other languages | |
+
+## Parallel Attempts
+
+A pattern from the Sort UI 2.0 **Patterns** page: an agent tries the same task several ways at once and the best one wins (**Parallel Attempts**, node `6157:3552`).
+
+```tsx
+<ParallelAttempts
+  task="Speed up the search page"
+  cost="$0.54"
+  summary="the fastest page with every test passing"
+  attempts={[
+    { id: 'a', mark: 'A', model: 'Sonnet', approach: 'Add a search index', status: 'done', detail: 'Page loads in 0.4 s · all tests pass', score: 92, time: '3:10', cost: '$0.21' },
+    { id: 'b', mark: 'B', model: 'Opus', approach: 'Cache the results', status: 'failed', detail: 'Failed: 3 tests broke', progress: 64, time: '2:41', cost: '$0.24' },
+  ]}
+  onOpen={openChange}
+/>
+```
+
+```html
+<section dsParallelAttempts task="Speed up the search page" [attempts]="attempts" [(picked)]="picked" (open)="openChange($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: "Best of 3", the task, "2 of 3 done" and the cost | `title` (by default "Best of" the count), `task`, `cost`; the card is named by the heading and the task | `ds-parallel-attempts` · `--settled` · `__header` · `__title` · `__task` · `__progress` · `__cost` |
+| Attempt: the letter, model · approach, the step | `attempts`: `mark`, `model`, `approach`, `detail` (the step, the outcome, why it failed), in an ordered list | `__attempt` · `--running` · `--done` · `--failed` · `__mark` · `__who` · `__model` · `__approach` · `__detail` |
+| Bar and numbers | `progress` while running (blue), `score` once done (green for the best, grey otherwise), where it got to when it failed (red); the percentage, Score or Failed over `time` · `cost` | `__bar` · `__fill` · `__numbers` · `__figure` · `__meta` |
+| Finished and Switched | Once every attempt has finished, they are ranked (`rankAttempts` in ds-core): the picked one first and filled, then by score, failed last. The best is picked by default ("Best", green tint); Use this one (a Ghost xs Button described by its attempt) picks another (`picked` / `defaultPicked` / `onPickedChange`, Angular `[(picked)]`), which leads as "Your pick" (blue tint) while the best keeps "Best score" (Outline). A failed one fades its letter and bar | `--picked` · `--best` · `__action` |
+| Footer | What was picked and why (`summary`, `role="status"`), Undo back to the best (Ghost sm) and Open the change (Default sm, `onOpen` with the picked id; Angular `(open)`, `[openable]`). Focus moves to the footer when the button pressed goes away | `__footer` · `__note` |
+| — | `labels`, for other languages | |
 
 ## Memory Panel
 
@@ -2573,6 +2603,7 @@ These come from the Figma files, not the code:
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
 - Smart Recommendation (2.0): the header's fold button is a Ghost xs icon Button whose chevron has no fill, so nothing shows; the code makes the heading itself the button that folds the card. The Alternatives menu is drawn without a check column; the code keeps the menu's radio items (`aria-checked`) without the check mark, so the reason, signal and Accept show which option is picked. Its items are rounded 6 px under the pointer and 8 px otherwise; the code uses 6.
+- Parallel Attempts (2.0): Finished and Switched fade the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only its letter and bar and greys the model name. "Best score" is an Outline Badge (white, the card's line, foreground words), which the Badge has no variant for; the pattern sets the soft neutral bordered Badge to it. The 72 px Numbers column wraps "3:52 · $0.09" onto two lines, so that row is 80 px tall; the code keeps the column and the wrap. An empty Action column is drawn 1 px high.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.

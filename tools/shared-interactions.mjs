@@ -745,6 +745,40 @@ export const sharedTests = {
     await toggle.click();
     await settles(() => card.locator('.ds-smart-recommendation__reason').isVisible(), true, 'and opens it again');
   },
+  'parallel attempts: once all have finished the best leads and is picked; Use this one picks another, which leads as Your pick with Undo back to the best; focus moves to the footer': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-parallel-attempts--playground&viewMode=story`);
+    const card = page.locator('section.ds-parallel-attempts');
+    const list = page.getByRole('list', { name: 'Attempts' });
+    await list.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const order = () => list.locator('li').evaluateAll((els) => els.map((el) => el.dataset.attempt).join(''));
+    const note = card.getByRole('status');
+    assert.equal(await page.getByRole('region', { name: 'Best of 3 Speed up the search page' }).count(), 1, 'the card is named by its heading and task');
+    assert.equal(clean(await card.locator('.ds-parallel-attempts__progress').textContent()), '3 of 3 done$0.54');
+    assert.equal(await order(), 'acb', 'ranked by score, failed last');
+    assert.equal(clean(await list.locator('[data-attempt="a"] .ds-badge').textContent()), 'Best');
+    assert.equal(clean(await note.textContent()), 'Picked A: the fastest page with every test passing');
+    assert.equal(await card.getByRole('button', { name: 'Undo' }).count(), 0, 'no Undo while the best is picked');
+    assert.equal(await list.locator('[data-attempt="b"] button').count(), 0, 'a failed one cannot be picked');
+
+    // Use this one: C leads as Your pick, A keeps Best score; focus moves to Undo.
+    const use = list.locator('[data-attempt="c"]').getByRole('button', { name: 'Use this one' });
+    assert.equal(clean(await page.locator(`[id="${await use.getAttribute('aria-describedby')}"]`).textContent()), 'Haiku·Load results in pages', 'Use this one is described by its attempt');
+    await use.click();
+    await settles(order, 'cab', 'your pick leads');
+    assert.equal(clean(await list.locator('[data-attempt="c"] .ds-badge').textContent()), 'Your pick');
+    assert.equal(clean(await list.locator('[data-attempt="a"] .ds-badge').textContent()), 'Best score');
+    assert.equal(clean(await note.textContent()), 'You picked C instead of the best score');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => document.activeElement === el), true, 'focus goes to Undo');
+
+    // Undo goes back to the best; focus moves to Open the change.
+    await page.keyboard.press('Enter');
+    await settles(order, 'acb', 'Undo goes back to the best');
+    assert.equal(await undo.count(), 0);
+    const open = card.getByRole('button', { name: 'Open the change' });
+    await settles(() => open.evaluate((el) => document.activeElement === el), true, 'focus goes to Open the change');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

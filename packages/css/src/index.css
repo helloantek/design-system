@@ -52,6 +52,7 @@
 @import './agent-monitor.css';
 @import './agent-plan.css';
 @import './running-now.css';
+@import './parallel-attempts.css';
 @import './smart-recommendation.css';
 @import './menubar.css';
 @import './message.css';

@@ -16,3 +16,5 @@ export { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monoton
 export type { ChartPoint } from './chart.ts';
 export { markTerm, signalBars } from './recommendation.ts';
 export type { SignalLevel } from './recommendation.ts';
+export { attemptsFinished, attemptsSettled, bestAttempt, rankAttempts } from './attempts.ts';
+export type { AttemptLike, AttemptStatus } from './attempts.ts';
