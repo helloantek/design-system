@@ -99,6 +99,9 @@ export { DsSmartRecommendation, type SignalLevel, type SmartRecommendationLabels
 export { DsParallelAttempts, type AttemptStatus, type ParallelAttempt, type ParallelAttemptsLabels } from './lib/parallel-attempts/parallel-attempts';
 export { DsAgentHandoff, DsAgentHandoffIcon, type AgentHandoffLabels, type Handoff, type HandoffAgent, type HandoffAgentTask, type HandoffItem } from './lib/agent-handoff/agent-handoff';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
+export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
+export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';
+export { DsAgentCheckpoints, DsAgentCheckpointsIcon, type AgentCheckpoint, type AgentCheckpointsLabels, type AgentCheckpointStatus } from './lib/agent-checkpoints/agent-checkpoints';
 export { DsMemoryPanel, DsMemoryPanelIcon, type Memory, type MemoryPanelLabels } from './lib/memory-panel/memory-panel';
 export { DsBubble, DsBubbleGroup, DsBubbleReactions, type BubbleReactionsPlacement, type BubbleVariant } from './lib/bubble/bubble';
 export {

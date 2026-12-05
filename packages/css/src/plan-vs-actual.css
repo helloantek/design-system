@@ -1,0 +1,439 @@
+/*
+ * Plan vs Actual — the Sort UI 2.0 pattern "Plan vs Actual" (node 6155:3862 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): a run's steps on a timeline, each step's plan as a dashed bar and what it took in blue,
+ * the time over its plan in amber. Lines mark now, the planned finish and the ETA; the header compares time and cost
+ * with the plan. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. Bars and
+ * lines are placed with inline `left` and `width` percentages of the timeline (ds-core's planTimeline works them out).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-plan-vs-actual ds-plan-vs-actual--behind|ahead|finished" aria-labelledby="t k">
+ *     <header class="ds-plan-vs-actual__header">
+ *       <div class="ds-plan-vs-actual__heading"><h3 class="ds-plan-vs-actual__title" id="t">Plan vs actual</h3>
+ *         [<p class="ds-plan-vs-actual__task" id="k">Migrate the billing tables</p>]</div>
+ *       <p class="ds-plan-vs-actual__figure"><span>Time</span><span class="ds-plan-vs-actual__value">1:48</span><span>/ 3:20</span></p>
+ *       […Cost, the same…] …Badge (tint, amber or green): 14s behind…
+ *     </header>
+ *     <div class="ds-plan-vs-actual__chart">
+ *       <div class="ds-plan-vs-actual__grid" aria-hidden="true"><span class="ds-plan-vs-actual__gridline" style="left: 12.5%"></span>…</div>
+ *       <div class="ds-plan-vs-actual__axis" aria-hidden="true"><span class="ds-plan-vs-actual__step-head">Step</span>
+ *         <div class="ds-plan-vs-actual__ticks"><span class="ds-plan-vs-actual__tick" style="left: 12.5%">0:30</span>…</div></div>
+ *       <ol class="ds-plan-vs-actual__rows" aria-label="Steps">
+ *         <li class="ds-plan-vs-actual__row ds-plan-vs-actual__row--done|running|pending">
+ *           <span class="ds-plan-vs-actual__step"><span class="ds-plan-vs-actual__mark ds-plan-vs-actual__mark--done" role="img" aria-label="Done">…check…</span>
+ *             <span class="ds-plan-vs-actual__label">Copy the invoices</span></span>
+ *           <span class="ds-plan-vs-actual__track">
+ *             <span class="ds-plan-vs-actual__planned" style="left: 6.67%; width: 25%"></span>
+ *             [<span class="ds-plan-vs-actual__actual" style="…"></span>] [<span class="ds-plan-vs-actual__over" style="…"></span>]
+ *             <span class="ds-plan-vs-actual__figures" style="left: 39.2%"><span class="ds-plan-vs-actual__time">1:18</span>
+ *               [<span class="ds-plan-vs-actual__hidden">planned 1:00</span>] [<span class="ds-plan-vs-actual__delta ds-plan-vs-actual__delta--over|under">+18s</span>]</span>
+ *           </span>
+ *         </li>
+ *       </ol>
+ *       <div class="ds-plan-vs-actual__lines" aria-hidden="true"><span class="ds-plan-vs-actual__plan-line" style="left: 83.3%"></span>
+ *         [<span class="ds-plan-vs-actual__eta-line" style="…"></span>] [<span class="ds-plan-vs-actual__now" style="…"></span>]</div>
+ *     </div>
+ *     <footer class="ds-plan-vs-actual__legend">
+ *       <span class="ds-plan-vs-actual__key"><span class="ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--plan"></span>Plan</span> …Actual, Over plan…
+ *       (<span class="ds-plan-vs-actual__key ds-plan-vs-actual__key--eta"><span class="ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--eta"></span>ETA 3:34</span>
+ *        | <span class="ds-plan-vs-actual__key ds-plan-vs-actual__key--finished">Finished 3:33</span>)
+ *       <span class="ds-plan-vs-actual__key"><span class="ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--finish"></span>Plan 3:20</span>
+ *     </footer>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-plan-vs-actual {
+    /* The step column, and the room right of the timeline for the last bar's figures. */
+    --pva-step: 216px;
+    --pva-end: 28px;
+    /* Late in amber, early in green: the ETA line and its key. */
+    --pva-eta: var(--ds-palette-amber-solid);
+    --pva-eta-text: var(--ds-palette-amber-text);
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-plan-vs-actual--ahead {
+    --pva-eta: var(--ds-palette-green-text);
+    --pva-eta-text: var(--ds-palette-green-text);
+  }
+
+  .ds-plan-vs-actual :where(h3, p, ol) {
+    margin: 0;
+  }
+
+  /* Figma "Header": what it compares, then time and cost against the plan, and how far off it is. */
+  .ds-plan-vs-actual__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-4);
+    margin-bottom: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    box-shadow: 0 var(--ds-stroke-width-1) 0 var(--ds-border);
+  }
+
+  .ds-plan-vs-actual__heading {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-plan-vs-actual__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-plan-vs-actual__task {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-plan-vs-actual__figure {
+    display: inline-flex;
+    flex: none;
+    gap: var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-plan-vs-actual__value {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-plan-vs-actual__header > .ds-badge {
+    flex: none;
+  }
+
+  /* Figma "Chart": the step column, then the timeline; 28 px of axis, 32 px rows, 8 px under them. The separators
+     are 1 px of their own in Figma, so the header and the chart keep 1 px under their shadow. */
+  .ds-plan-vs-actual__chart {
+    position: relative;
+    margin-bottom: var(--ds-stroke-width-1);
+    padding-bottom: var(--ds-spacing-2);
+    box-shadow: 0 var(--ds-stroke-width-1) 0 var(--ds-border);
+  }
+
+  .ds-plan-vs-actual__grid,
+  .ds-plan-vs-actual__lines {
+    position: absolute;
+    inset: 0 var(--pva-end) 0 calc(var(--ds-spacing-4) + var(--pva-step));
+    pointer-events: none;
+  }
+
+  .ds-plan-vs-actual__gridline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--ds-stroke-width-1);
+    margin-left: -0.5px;
+    background-color: var(--ds-alpha-foreground-5);
+  }
+
+  .ds-plan-vs-actual__axis {
+    position: relative;
+    display: flex;
+    box-sizing: border-box;
+    height: 28px;
+    padding: var(--ds-spacing-1) var(--pva-end) 0 var(--ds-spacing-4);
+    box-shadow: inset 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-plan-vs-actual__step-head {
+    flex: none;
+    width: var(--pva-step);
+    font-weight: var(--ds-font-weight-medium);
+    text-transform: uppercase;
+  }
+
+  .ds-plan-vs-actual__ticks {
+    position: relative;
+    flex: 1 1 0;
+  }
+
+  .ds-plan-vs-actual__tick {
+    position: absolute;
+    top: 0;
+    margin-left: var(--ds-spacing-1);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-plan-vs-actual__rows {
+    position: relative;
+    padding: 0 var(--pva-end) 0 var(--ds-spacing-4);
+    list-style: none;
+  }
+
+  .ds-plan-vs-actual__row {
+    display: flex;
+    align-items: center;
+    height: var(--ds-spacing-8);
+  }
+
+  .ds-plan-vs-actual__step {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    width: var(--pva-step);
+    min-width: 0;
+    padding-right: var(--ds-spacing-2);
+    box-sizing: border-box;
+  }
+
+  .ds-plan-vs-actual__label {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-plan-vs-actual__row--pending .ds-plan-vs-actual__label {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* 16 px marks: green with a check (done), a grey ring (not yet); at work, the Spinner. */
+  .ds-plan-vs-actual__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-full);
+    color: var(--ds-background);
+  }
+
+  .ds-plan-vs-actual__mark > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-plan-vs-actual__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-plan-vs-actual__mark--pending {
+    box-shadow: inset 0 0 0 1.5px var(--ds-border);
+  }
+
+  .ds-plan-vs-actual__mark--running {
+    width: auto;
+    height: auto;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  /* The bars: 12 px, what it took drawn over the plan (dashed, 3 on, 2 off), the time over plan in amber after it. */
+  .ds-plan-vs-actual__track {
+    position: relative;
+    flex: 1 1 0;
+    align-self: stretch;
+  }
+
+  .ds-plan-vs-actual__planned,
+  .ds-plan-vs-actual__actual,
+  .ds-plan-vs-actual__over {
+    position: absolute;
+    top: 10px;
+    height: var(--ds-spacing-3);
+    box-sizing: border-box;
+  }
+
+  .ds-plan-vs-actual__planned {
+    opacity: 0.6;
+  }
+
+  .ds-plan-vs-actual__actual {
+    background-color: var(--ds-palette-blue-tint-strong);
+  }
+
+  .ds-plan-vs-actual__over {
+    background-color: var(--ds-palette-amber-tint-strong);
+  }
+
+  .ds-plan-vs-actual__planned,
+  .ds-plan-vs-actual__swatch--plan {
+    --pva-dash: var(--ds-muted-foreground);
+
+    border-radius: 2px;
+    background:
+      repeating-linear-gradient(90deg, var(--pva-dash) 0 3px, transparent 3px 5px) top / 100% 1px no-repeat,
+      repeating-linear-gradient(90deg, var(--pva-dash) 0 3px, transparent 3px 5px) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(180deg, var(--pva-dash) 0 3px, transparent 3px 5px) left / 1px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--pva-dash) 0 3px, transparent 3px 5px) right / 1px 100% no-repeat;
+  }
+
+  /* The figures after the bars: what it took (or, not started, the plan) in mono, and how far off. */
+  .ds-plan-vs-actual__figures {
+    position: absolute;
+    top: 6px;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin-left: var(--ds-spacing-1-5);
+    white-space: nowrap;
+  }
+
+  .ds-plan-vs-actual__time {
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-plan-vs-actual__row--pending .ds-plan-vs-actual__time {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-plan-vs-actual__delta {
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-plan-vs-actual__delta--under {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-plan-vs-actual__delta--over {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-plan-vs-actual__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The lines over the rows: the planned finish, the ETA (dashed, 3 on, 3 off) and now, with a 7 px dot on the axis. */
+  .ds-plan-vs-actual__plan-line,
+  .ds-plan-vs-actual__eta-line,
+  .ds-plan-vs-actual__now {
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    z-index: 2;
+  }
+
+  .ds-plan-vs-actual__plan-line {
+    width: var(--ds-stroke-width-1);
+    background-color: var(--ds-muted-foreground);
+  }
+
+  .ds-plan-vs-actual__eta-line {
+    width: 1.5px;
+    background: repeating-linear-gradient(180deg, var(--pva-eta) 0 3px, transparent 3px 6px);
+  }
+
+  .ds-plan-vs-actual__now {
+    top: 24px;
+    width: var(--ds-stroke-width-1);
+    background-color: var(--ds-foreground);
+  }
+
+  .ds-plan-vs-actual__now::before {
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-foreground);
+    content: '';
+  }
+
+  /* Figma "Legend": what the bars mean; then the ETA (or when it finished) and the planned finish. */
+  .ds-plan-vs-actual__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1) var(--ds-spacing-4);
+    padding: 10px var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-plan-vs-actual__key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-plan-vs-actual__key--eta,
+  .ds-plan-vs-actual__key--finished {
+    margin-left: auto;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-plan-vs-actual__key--eta {
+    color: var(--pva-eta-text);
+  }
+
+  .ds-plan-vs-actual__key--finished {
+    color: var(--ds-foreground);
+  }
+
+  .ds-plan-vs-actual__swatch {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-2);
+    box-sizing: border-box;
+    border-radius: 2px;
+  }
+
+  .ds-plan-vs-actual__swatch--actual {
+    background-color: var(--ds-palette-blue-tint-strong);
+  }
+
+  .ds-plan-vs-actual__swatch--over {
+    background-color: var(--ds-palette-amber-tint-strong);
+  }
+
+  .ds-plan-vs-actual__swatch--eta,
+  .ds-plan-vs-actual__swatch--finish {
+    width: var(--ds-spacing-3);
+    height: 3px;
+  }
+
+  .ds-plan-vs-actual__swatch--eta {
+    background-color: var(--pva-eta);
+  }
+
+  .ds-plan-vs-actual__swatch--finish {
+    background-color: var(--ds-muted-foreground);
+  }
+}

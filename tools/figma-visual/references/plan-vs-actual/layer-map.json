@@ -1,0 +1,151 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (#target > .ds-plan-vs-actual).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-plan-vs-actual__header"
+    },
+    "Title": {
+      "selector": ".ds-plan-vs-actual__heading",
+      "skip": [
+        "w"
+      ],
+      "$why": "Takes the room the figures and the badge leave; they hug text whose width follows the font."
+    },
+    "Title/TEXT": {
+      "selector": ".ds-plan-vs-actual__title"
+    },
+    "Title/TEXT#1": {
+      "selector": ".ds-plan-vs-actual__task"
+    },
+    "Time": {
+      "selector": ".ds-plan-vs-actual__figure:nth-of-type(1)",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text, whose width follows the font."
+    },
+    "Time/TEXT": {
+      "selector": ".ds-plan-vs-actual__figure:nth-of-type(1) > span:first-child"
+    },
+    "Time/TEXT#1": {
+      "selector": ".ds-plan-vs-actual__figure:nth-of-type(1) > .ds-plan-vs-actual__value"
+    },
+    "Time/TEXT#2": {
+      "selector": ".ds-plan-vs-actual__figure:nth-of-type(1) > span:last-child"
+    },
+    "Cost": {
+      "selector": ".ds-plan-vs-actual__figure:nth-of-type(2)",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text, whose width follows the font."
+    },
+    "Badge": {
+      "selector": ".ds-plan-vs-actual__header > .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px."
+    },
+    "Badge/TEXT": {
+      "selector": ".ds-plan-vs-actual__header > .ds-badge"
+    },
+    "Chart": {
+      "selector": ".ds-plan-vs-actual__chart"
+    },
+    "Chart/TEXT": {
+      "selector": ".ds-plan-vs-actual__step-head"
+    },
+    "Chart/TEXT#1": {
+      "selector": ".ds-plan-vs-actual__tick"
+    },
+    "Axis": {
+      "skip": [
+        "w",
+        "h",
+        "fill"
+      ],
+      "$why": "The axis line is the bottom edge of the 28 px axis row (an inset shadow), not a layer of its own."
+    },
+    "Status done": {
+      "selector": ".ds-plan-vs-actual__mark--done"
+    },
+    "Status pend": {
+      "selector": ".ds-plan-vs-actual__mark--pending"
+    },
+    "Chart/TEXT#8": {
+      "selector": ".ds-plan-vs-actual__row:first-child .ds-plan-vs-actual__label"
+    },
+    "Chart/TEXT#13": {
+      "selector": ".ds-plan-vs-actual__row:nth-child(2) .ds-plan-vs-actual__delta"
+    },
+    "Planned": {
+      "selector": ".ds-plan-vs-actual__planned",
+      "skip": [
+        "stroke"
+      ],
+      "$why": "The dashed outline (3 on, 2 off) is drawn with gradients: CSS dashed borders cannot set the dash."
+    },
+    "Actual": {
+      "selector": ".ds-plan-vs-actual__row:first-child .ds-plan-vs-actual__actual"
+    },
+    "Actual#1": {
+      "selector": ".ds-plan-vs-actual__row:nth-child(2) .ds-plan-vs-actual__actual"
+    },
+    "Over plan": {
+      "selector": ".ds-plan-vs-actual__over"
+    },
+    "Label#2/TEXT": {
+      "selector": ".ds-plan-vs-actual__row:nth-child(2) .ds-plan-vs-actual__time"
+    },
+    "Label#3/TEXT": {
+      "selector": ".ds-plan-vs-actual__row:nth-child(3) .ds-plan-vs-actual__time"
+    },
+    "Plan finish": {
+      "selector": ".ds-plan-vs-actual__plan-line"
+    },
+    "Now": {
+      "selector": ".ds-plan-vs-actual__now"
+    },
+    "Legend": {
+      "selector": ".ds-plan-vs-actual__legend"
+    },
+    "Legend/Plan": {
+      "selector": ".ds-plan-vs-actual__key:first-child",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text, whose width follows the font."
+    },
+    "Legend/Plan/TEXT": {
+      "selector": ".ds-plan-vs-actual__key:first-child"
+    },
+    "Legend/Plan/Swatch": {
+      "selector": ".ds-plan-vs-actual__swatch--plan",
+      "skip": [
+        "stroke"
+      ],
+      "$why": "The dashed outline is drawn with gradients, as on the planned bars."
+    },
+    "Legend/Actual/Swatch": {
+      "selector": ".ds-plan-vs-actual__swatch--actual"
+    },
+    "Legend/Over plan/Swatch": {
+      "selector": ".ds-plan-vs-actual__swatch--over"
+    },
+    "Finished": {
+      "selector": ".ds-plan-vs-actual__key--finished",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text, whose width follows the font."
+    },
+    "Finished/TEXT": {
+      "selector": ".ds-plan-vs-actual__key--finished"
+    }
+  }
+}

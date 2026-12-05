@@ -1,0 +1,106 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Checkpoints (6155:3908; one frame per state, no component set): the run, pointed at (Rewind), running, failed, rewound and stopped (1x PNG, get_screenshot, cropped to the card's own box). renderers/agent-checkpoints.tsx renders them.",
+ "component": "agent-checkpoints",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6155:3908",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "run",
+   "nodeId": "6190:4221",
+   "props": {
+    "State": "Run"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 170,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   }
+  },
+  {
+   "slug": "hover",
+   "nodeId": "6190:4292",
+   "props": {
+    "State": "Hover"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 170,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   },
+   "hover": "#target [data-checkpoint='table']"
+  },
+  {
+   "slug": "running",
+   "nodeId": "6190:4354",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 170,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6190:4425",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 170,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   }
+  },
+  {
+   "slug": "rewound",
+   "nodeId": "6190:4525",
+   "props": {
+    "State": "Rewound"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 230,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   },
+   "specOverride": {
+    "Checkpoint#3/Body": {
+     "opacity": 1
+    }
+   },
+   "$why": "Figma fades the left-behind checkpoint's body to 60%, which puts its grey words and the Failed badge under 4.5:1 contrast; the code fades only the logo."
+  },
+  {
+   "slug": "stopped",
+   "nodeId": "6190:4572",
+   "props": {
+    "State": "Stopped"
+   },
+   "target": "#target > .ds-agent-checkpoints",
+   "nodeW": 480,
+   "nodeH": 140,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   }
+  }
+ ]
+}

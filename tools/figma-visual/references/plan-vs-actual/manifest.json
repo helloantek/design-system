@@ -1,0 +1,57 @@
+{
+ "$comment": "Sort UI 2.0 pattern Plan vs Actual (6155:3862; one frame per state, no component set): behind, ahead and finished (1x PNG, get_screenshot, cropped to the card's own box). renderers/plan-vs-actual.tsx renders them.",
+ "component": "plan-vs-actual",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6155:3862",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "behind",
+   "nodeId": "6179:4008",
+   "props": {
+    "State": "Behind"
+   },
+   "target": "#target > .ds-plan-vs-actual",
+   "nodeW": 760,
+   "nodeH": 314,
+   "viewport": {
+    "width": 900,
+    "height": 500
+   }
+  },
+  {
+   "slug": "ahead",
+   "nodeId": "6179:4125",
+   "props": {
+    "State": "Ahead"
+   },
+   "target": "#target > .ds-plan-vs-actual",
+   "nodeW": 760,
+   "nodeH": 314,
+   "viewport": {
+    "width": 900,
+    "height": 500
+   }
+  },
+  {
+   "slug": "finished",
+   "nodeId": "6179:4236",
+   "props": {
+    "State": "Finished"
+   },
+   "target": "#target > .ds-plan-vs-actual",
+   "nodeW": 760,
+   "nodeH": 314,
+   "viewport": {
+    "width": 900,
+    "height": 500
+   }
+  }
+ ]
+}

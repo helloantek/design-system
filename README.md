@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (27):** Agent Handoff, Agent Monitor, Agent Plan, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (30):** Agent Checkpoints, Agent Handoff, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -726,6 +726,109 @@ A pattern from the Sort UI 2.0 **Patterns** page: the work agents do in the back
 | Open Tasks | A button under a 1 px line (`onOpenAll`) | `__all` |
 | Empty | "No tasks running" and what shows up here, centred | `__empty` · `__empty-title` |
 | — | `open` / `defaultOpen` / `onOpenChange` (Angular `[(open)]`); `labels`, for other languages (counts and names are functions) | |
+
+## Agent Steering
+
+A pattern from the Sort UI 2.0 **Patterns** page: steer an agent while it works (**Agent Steering**, node `6155:3326`).
+
+```tsx
+<AgentSteering
+  title="Update the pricing page"
+  meta="Sonnet · step 2 of 5"
+  statusText="Running · 1:31"
+  steps={[
+    { id: 'read', label: 'Read the current pricing page', status: 'done', time: '6s' },
+    { id: 'draft', label: 'Draft the new plan table', status: 'running', activity: 'Drafting', time: '0:48' },
+    { id: 'faq', label: 'Update the FAQ', status: 'pending' },
+  ]}
+  queued={[{ id: 'prices', text: 'Use the 2026 prices from the finance sheet, not the old ones' }]}
+  onQueue={queue}
+  onInterrupt={interrupt}
+  onSendNow={sendNow}
+  onRemove={removeNote}
+  onPause={pause}
+/>
+```
+
+```html
+<section dsAgentSteering title="Update the pricing page" meta="Sonnet · step 2 of 5" statusText="Running · 1:31" [steps]="steps" [queued]="queued"
+  (queue)="queue($event)" (interrupt)="interrupt($event)" (sendNow)="sendNow($event)" (remove)="removeNote($event)" (pause)="pause()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: the robot, the task, "Sonnet · step 2 of 5", the status and Pause | A region named by its `title` (an `h3`), `meta`; `status` (`running`, `replanning`, `paused`, `done`) with `statusText` ("Running · 1:24") after a 6 px dot, blue at work and grey paused; an Outline xs icon Pause (`onPause`), or Resume when paused (`onResume`) | `ds-agent-steering` · `--running` · `--replanning` · `--paused` · `--done` · `__header` · `__avatar` · `__task` · `__title` · `__meta` · `__status` · `__dot` |
+| Steps: done, at work (the Spinner and what it is doing), paused, stopped, not yet; each with its time | `steps` (`id`, `label`, `status`: `done`, `running`, `paused`, `stopped`, `pending`; `activity`, `time`, `description`), an ordered list ("Steps"); each mark is an image named after its status | `__steps` · `__step` · `--done` · `--running` · `--paused` · `--stopped` · `--pending` · `__rail` · `__mark` · `__connector` · `__body` · `__row` · `__label` · `__activity` · `__time` · `__description` |
+| Writing a note: Interrupt now (Ctrl ↵), Queue for next step (↵) | A textarea ("Note for the agent"): Enter queues it (`onQueue`), Ctrl+Enter or ⌘+Enter interrupts (`onInterrupt`), Shift+Enter is a new line; the field then empties and keeps focus. `note` / `defaultNote` / `onNoteChange`; paused it says "Notes wait until you resume" | `__steer` · `__field` · `__input` · `__actions` |
+| Queued: "Joins the next step", Now and ×, under the step it will join | `queued` (`id`, `text`), under the first step not started yet, each a group named by its heading; Now (`onSendNow`) and Remove (`onRemove`) with its id | `__queued` · `__queued-head` · `__queued-label` · `__queued-text` |
+| Picked up / Interrupted / Done | A step's `note` (`text`, `state`): `picked-up` ("Your note: …", Picked up), `used` once done ("With your note: …", in blue); an interrupt is a step of its own with `description` "Your note, sent as an interrupt" | `__picked` · `__used` |
+| Done: the Done badge and Open pull request; no field | A green tint Badge and `doneAction` (`onDoneAction`), an Outline xs Button | |
+| Texts | `labels`, for other languages | |
+
+## Plan vs Actual
+
+A pattern from the Sort UI 2.0 **Patterns** page: a run's steps on a timeline, the plan against what each step took (**Plan vs Actual**, node `6155:3862`). The layout comes from `planTimeline` in `@helloantek/ds-core`: done steps where they ran, the step at work from where it started, the rest after it.
+
+```tsx
+<PlanVsActual
+  task="Migrate the billing tables"
+  steps={[
+    { id: 'schema', label: 'Read the schema', status: 'done', planned: 20, actual: 16 },
+    { id: 'copy', label: 'Copy the invoices', status: 'done', planned: 60, actual: 78 },
+    { id: 'count', label: 'Check the row counts', status: 'running', planned: 20 },
+    { id: 'switch', label: 'Switch reads', status: 'pending', planned: 40 },
+  ]}
+  now={108}
+  cost={{ spent: '$0.21', budget: '$0.60' }}
+/>
+```
+
+```html
+<section dsPlanVsActual task="Migrate the billing tables" [steps]="steps" [now]="108" [cost]="{ spent: '$0.21', budget: '$0.60' }"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: "Plan vs actual", the run, Time 1:48 / 3:20, Cost $0.21 / $0.60 and a badge (14s behind, 18s ahead, 13s over plan) | A region named by its `title` ("Plan vs actual", an `h3`) and `task`; the time is `now` (finished, when it ended) against the plan's total; `cost` (`spent`, `budget`) already formatted; an amber or green tint Badge | `ds-plan-vs-actual` · `--behind` · `--ahead` · `--finished` · `__header` · `__heading` · `__title` · `__task` · `__figure` · `__value` |
+| Chart: STEP, the axis (0:30 … 3:30) and a grid line every tick | The axis ends on a round tick past the plan and the ETA, at most 8 ticks (`scale` to set it) | `__chart` · `__grid` · `__gridline` · `__axis` · `__step-head` · `__ticks` · `__tick` |
+| Rows: a mark, the step, the plan as a dashed bar, what it took in blue, over plan in amber; "1:18 +18s" | `steps` (`id`, `label`, `status`: `done`, `running`, `pending`; `planned` and, done, `actual`, in seconds), an ordered list ("Steps"); each mark is an image named after its status; after the time a hidden "planned 1:00" | `__rows` · `__row` · `--done` · `--running` · `--pending` · `__step` · `__mark` · `__label` · `__track` · `__planned` · `__actual` · `__over` · `__figures` · `__time` · `__delta` · `--over` · `--under` |
+| Lines: now (with a dot), the planned finish, the ETA (dashed, amber when late, green when early) | Hidden from screen readers; the legend says the ETA and the plan | `__lines` · `__now` · `__plan-line` · `__eta-line` |
+| Legend: Plan, Actual, Over plan; ETA 3:34 (or Finished 3:33) and Plan 3:20 | | `__legend` · `__key` · `--eta` · `--finished` · `__swatch` |
+| Texts | `labels`, for other languages (the badge's are functions of the gap: `behind`, `ahead`, `overPlan`, `underPlan`) | |
+
+## Agent Checkpoints
+
+A pattern from the Sort UI 2.0 **Patterns** page: an agent's run as a line of checkpoints, like git for agents (**Agent Checkpoints**, node `6155:3908`). The line comes from `checkpointLines` in `@helloantek/ds-core`.
+
+```tsx
+<AgentCheckpoints
+  task="Update the pricing page"
+  meta="4 checkpoints · $0.13"
+  checkpoints={[
+    { id: 'brief', label: 'Read the brief in #pricing', icon: <RiSlackFill />, time: '0:09' },
+    { id: 'table', label: 'Built the plan table', icon: <RiGithubFill />, files: 3, time: '1:02' },
+    { id: 'tests', label: 'Tests failing – 4 of 12', icon: <RiTerminalBoxLine />, status: 'failed', time: '2:31' },
+  ]}
+  onRewind={rewind}
+/>
+```
+
+```html
+<section dsAgentCheckpoints task="Update the pricing page" meta="4 checkpoints · $0.13" [checkpoints]="checkpoints" (rewind)="rewind($event)">
+  <ng-template dsAgentCheckpointsIcon="GitHub"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header: the branch icon, "Checkpoints", the run, "4 checkpoints · $0.13" | A region named by its `title` ("Checkpoints", an `h3`) and `task`; `meta` | `ds-agent-checkpoints` · `__header` · `__title` · `__task` · `__meta` |
+| Checkpoints: a line with dots, the tool's logo, what it did, the files and the time | `checkpoints` (`id`, `label`, `icon`, `files`, `time`, `status`: `done`, `running`, `failed`, `stopped`), an ordered list ("Checkpoints"); the current one (`current`, by default the last not left behind or stopped) has `aria-current="step"` | `__list` · `__checkpoint` · `--done` · `--running` · `--failed` · `--stopped` · `__body` · `__logo` · `__label` · `__files` · `__time` |
+| The line: blue up to the current checkpoint, grey after it; the current dot 8 px, red when it failed | An SVG beside each checkpoint, hidden from screen readers | `__line` · `__seg` · `--path` · `--off` · `__dot` · `--current` · `--failed` · `__ring` |
+| Hover: Rewind takes the place of the files and the time | `onRewind` (with the id) on every checkpoint but the current one, those left behind and those still running or stopped; an Outline xs Button, there for the keyboard and shown on hover or focus; it is described by its checkpoint | `--rewindable` · `__rewind` |
+| Failed: a red badge | A red tint Badge, never colour alone | |
+| Rewound: the new attempt branches out; the checkpoint it left fades back but stays | `abandoned`: on the old lane, faded, read out as "left behind"; the ones after it run on a second lane | `--abandoned` · `__hidden` |
+| Stopped: you rewound while it worked | `status: 'stopped'`: "Stopped" before its time, faded | `__stopped` |
+| Texts | `labels`, for other languages (`files` is a function of the count) | |
 
 ## Smart Recommendation
 
@@ -2633,12 +2736,15 @@ These come from the Figma files, not the code:
 - Button (2.0), Destructive: the border was the 50 % destructive red (`alpha/destructive/50`, #fb2c3680), and in Focus the full `destructive` (#fb2c36), lighter than the label. It is the label's colour now (`destructive-foreground`, #c10007) in every state, in Figma and in code. Disabled keeps its own look per variant: Default the muted fill with `primary-control-disabled` and no border (its `primary-border-disabled` stroke showed as a dark band on the sides and the bottom under the effect's top highlight, so it was removed in Figma and in code; the style's 1 px white top highlight went too, in Figma's `Controls/primary-control-disabled` and in `--ds-controls-primary-control-disabled`), Outline and Destructive their Hover fill, all at 50 %.
 - Button (2.0), Default in Focus: under the ring stroke it drew a second, dark 0.5 px outline (`primary-border`) inside the 2 px ring, a double edge the other variants do not have (Size=xl without an icon already lacked it). Removed in Figma and in code; the drop shadow and the inner glow stay.
 - Inline Diff (2.0): the states did not add up ("Reviewing" showed 3 edits and said "4 suggestions"; "One accepted" had two edits gone and said 3; "All decided" said "3 edits accepted · 1 rejected" over a text with every edit accepted), the focused edit was not darker than the others though the description says so, and the Accept / Reject popover sat on the focused edit's words. Fixed in Figma: 3, then 2 suggestions (only the first edit accepted) and "3 edits accepted", the focused edit in the strong tints with its words in the text colour (red or green text on the strong tints is under 4.5:1), the popover 4 px above it with radius 10 (the xs buttons' 6 plus its 4 px padding).
+- Agent Checkpoints (2.0): a checkpoint left behind (Rewound) or stopped fades its whole body to 60%, which puts its grey words and the Failed badge under 4.5:1 contrast; the code fades only the logo. The rows are radius 8 and the pointed-at one radius 6; the code follows both. the current dot's ring is the Control, Sidebar or Background colour from frame to frame, the code uses the card's.
 - Agent Monitor (2.0): the Needs you and Finished frames list the newest step first, Running, Paused, Failed and Step details the oldest first; the code lists the last three in the order they ran. The time strip's segments are drawn by hand in Figma (Drafted the release notes is 80 px in one frame, 60 in another); the code sizes them after the square root of each step's time, which comes within 7 px of each segment in the Running frame. The Failed frame's well uses the raw `red/50` colour rather than a palette variable; the code uses `--ds-palette-red-tint` (the same colour in Light). Step details is a Popover with a 12 px radius (Popover is 14 px) and its own padding. The Finished well's clock is grey in Figma; on the green tint in Dark that is 4.32:1, so the code draws it in the well's green.
 - Agent Plan (2.0): the Edit frame insets the list 8 px (the other frames 16) and pads its rows 8 px, so every step's content sits 8 px further left than in Review; the code keeps the 24 px inset of the other frames in every state and draws the hover fill 8 px past the content, as the Edit frame's hovered row does. Rows are rounded 10 px (8 when done) with no fill, the hovered one 6 px; the Done footer is padded 16 px on the right, the others 8 px (the code keeps 8). The Dragging frame numbers the remaining steps 1–4 while the lifted one says 4, and has no static state in code, so the interaction tests cover it instead of the visual check.
 - Running Now (2.0): the Open frame pads the task list 8 px at the sides (rows 332 px), the other frames 4 px (rows 340); the code uses 8 in every state. The panel is rounded 12 px, not the Popover's 14, and the pill is filled with the card colour (white), not the page background. The Open frame draws the panel 22 px under the pill; the code keeps the Popover's offset.
 - Smart Recommendation (2.0): the header's fold button is a Ghost xs icon Button whose chevron has no fill, so nothing shows; the code makes the heading itself the button that folds the card. The Alternatives menu is drawn without a check column; the code keeps the menu's radio items (`aria-checked`) without the check mark, so the reason, signal and Accept show which option is picked. Its items are rounded 6 px under the pointer and 8 px otherwise; the code uses 6.
 - Parallel Attempts (2.0): Finished and Switched fade the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only its letter and bar and greys the model name. "Best score" is an Outline Badge (white, the card's line, foreground words), which the Badge has no variant for; the pattern sets the soft neutral bordered Badge to it. The 72 px Numbers column wraps "3:52 · $0.09" onto two lines, so that row is 80 px tall; the code keeps the column and the wrap. An empty Action column is drawn 1 px high.
 - Agent Handoff (2.0): a past handoff card is faded whole to 35%, under 4.5:1 contrast; the code greys its task and fades only its icon and status mark. The wires and dots between the agents and the columns are loose vectors placed by hand, so the code draws them per column (an SVG of the same paths); the Relay frames are 12 to 14 px taller than what they hold. The opened card's stroke is 1.5 px of `input`, the others 1 px of `border` (the same colour). In Dragging, the Writer to Checker column has lost its Refund reply macro card although only the writer's copy is dragged. Narrow shortens the pricing card's summary.
+- Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
+- Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.

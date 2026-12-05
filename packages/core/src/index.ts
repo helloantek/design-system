@@ -20,3 +20,7 @@ export { attemptsFinished, attemptsSettled, bestAttempt, rankAttempts } from './
 export type { AttemptLike, AttemptStatus } from './attempts.ts';
 export { giveHandoff, handoffColumns, handoffTargets } from './handoff.ts';
 export type { HandoffLike } from './handoff.ts';
+export { formatClock, formatGap, planAxis, planTimeline } from './plan-vs-actual.ts';
+export type { PlanRow, PlanStepStatus, PlanStepTimes, PlanTimeline } from './plan-vs-actual.ts';
+export { checkpointLines, currentCheckpoint } from './checkpoints.ts';
+export type { CheckpointLine, CheckpointNode, CheckpointStatus, CheckpointTone } from './checkpoints.ts';
