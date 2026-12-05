@@ -1,5 +1,8 @@
 import { renderAlert } from './alert';
 import { renderAccordion } from './accordion';
+import { renderAgentMonitor } from './agent-monitor';
+import { renderAgentPlan } from './agent-plan';
+import { renderAgentTrail } from './agent-trail';
 import { renderAIAnswer } from './ai-answer';
 import { renderAIChatComposer, renderAIChatComposerToken } from './ai-chat-composer';
 import { renderAITrace, renderAITraceContent } from './ai-trace';
@@ -47,6 +50,7 @@ import { renderModelPicker } from './model-picker';
 import { renderBubble } from './bubble';
 import { renderCarousel } from './carousel';
 import { renderChart } from './chart';
+import { renderRunningNow } from './running-now';
 import { renderUsageBar } from './usage-bar';
 import { renderWritingAssistant } from './writing-assistant';
 import { renderSidebar } from './sidebar';
@@ -144,6 +148,9 @@ export const renderers: Record<string, Renderer> = {
   'input-otp': renderInputOTP,
   item: renderItem,
   'memory-panel': renderMemoryPanel,
+  'agent-monitor': renderAgentMonitor,
+  'agent-plan': renderAgentPlan,
+  'agent-trail': renderAgentTrail,
   message: renderMessage,
   'message-actions': renderMessageActions,
   'message-scroller': renderMessageScroller,
@@ -166,6 +173,7 @@ export const renderers: Record<string, Renderer> = {
   radio: renderRadio,
   'radio-card': renderRadioCard,
   select: renderSelect,
+  'running-now': renderRunningNow,
   'select-item': renderSelectItem,
   separator: renderSeparator,
   sheet: renderSheet,

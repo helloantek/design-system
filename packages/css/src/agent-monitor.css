@@ -1,0 +1,449 @@
+/*
+ * Agent Monitor — the Sort UI 2.0 pattern "Agent Monitor" (node 6150:3218 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): one agent at work, as a compact card. Who it is, the bill so far and a status badge; a well
+ * with the step it is on and its clock (or the outcome, or what went wrong); a time strip; the last finished steps with
+ * the logo of each tool, each opening its details; Pause, Cancel and the log in the footer. When it needs your OK the
+ * well becomes the exact command with Decline and Allow. It folds into a one-line bar.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-monitor ds-agent-monitor--running|needs-you|paused|finished|failed" aria-labelledby="n">
+ *     <header class="ds-agent-monitor__header">
+ *       <span class="ds-agent-monitor__avatar">…robot…</span>
+ *       <div class="ds-agent-monitor__agent"><h3 class="ds-agent-monitor__name" id="n">Release agent</h3>
+ *         [<p class="ds-agent-monitor__model">Sonnet · design-system</p>]</div>
+ *       [<span class="ds-agent-monitor__cost">$0.04</span>] <span class="ds-badge …">Running</span>
+ *       <button class="ds-button …" aria-expanded="true" aria-controls="b">…chevron…</button>
+ *     </header>
+ *     <div class="ds-agent-monitor__body" id="b">
+ *       <div class="ds-agent-monitor__well" role="status"><span class="ds-agent-monitor__tile">…icon…</span>
+ *         <span class="ds-agent-monitor__now">Drafting the release notes</span>[<span class="ds-agent-monitor__clock">0:42</span>]</div>
+ *       (needs you: <div class="ds-agent-monitor__ask" role="group" aria-labelledby="a">
+ *          <p class="ds-agent-monitor__ask-title" id="a">…icon… Ready to publish v4.2.0</p>
+ *          <code class="ds-agent-monitor__command">gh release create v4.2.0 --latest</code>
+ *          <div class="ds-agent-monitor__actions">…Decline (Esc) and Allow (Enter) sm buttons…</div></div>)
+ *       <div class="ds-agent-monitor__strip" aria-hidden="true">
+ *         <span class="ds-agent-monitor__segment [ds-agent-monitor__segment--selected]" style="--grow: 1.4"></span> …
+ *         [<span class="ds-agent-monitor__segment ds-agent-monitor__segment--current" style="--grow: 6.5"></span>]</div>
+ *       <ul class="ds-agent-monitor__steps" aria-label="Finished steps">
+ *         <li><div class="ds-popover"><button class="ds-agent-monitor__step" aria-haspopup="dialog" aria-expanded="false">
+ *             <span class="ds-agent-monitor__logo">…logo…</span><span class="ds-agent-monitor__label">Collected 14 merged pull requests</span>
+ *             <span class="ds-agent-monitor__time">1.9s</span></button>
+ *           <div class="ds-popover__content ds-agent-monitor__details" role="dialog" aria-label="…" hidden>
+ *             <div class="ds-popover__body"><div class="ds-agent-monitor__tool">…logo… <span>GitHub</span> <span>1.9s</span></div>
+ *               [<p class="ds-agent-monitor__description">…</p>] [<code class="ds-agent-monitor__detail">…</code>]</div></div></div></li>
+ *       </ul>
+ *     </div>
+ *     <footer class="ds-agent-monitor__footer">…ghost xs buttons… <span class="ds-agent-monitor__progress">4 / 6</span> …Log…</footer>
+ *   </section>
+ * Folded (ds-agent-monitor--folded): only <div class="ds-agent-monitor__bar"> with a Spinner (or the status icon), the
+ * step, the logos of the tools used (ds-agent-monitor__tools), the clock, the bill and the chevron that opens it.
+ */
+@layer ds.components {
+  .ds-agent-monitor {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    outline: none;
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-monitor :where(h3, p, ul) {
+    margin: 0;
+  }
+
+  .ds-agent-monitor :where(ul) {
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-agent-monitor :is(.ds-agent-monitor__avatar, .ds-agent-monitor__logo, .ds-agent-monitor__ask-title, .ds-agent-monitor__tool) svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  /* Figma "Header": the agent's tile, its name and model, the bill, the status and the chevron that folds it. */
+  .ds-agent-monitor__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-3) var(--ds-spacing-2);
+  }
+
+  .ds-agent-monitor__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-7);
+    height: var(--ds-spacing-7);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-monitor__agent {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-monitor__name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-monitor__model {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-monitor__cost,
+  .ds-agent-monitor__progress,
+  .ds-agent-monitor__time {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-monitor__cost {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-monitor__progress,
+  .ds-agent-monitor__time {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-monitor__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-agent-monitor__body[hidden] {
+    display: none;
+  }
+
+  /* Figma "Well": the step it is on and its clock; green with the outcome when finished, red with why when failed. */
+  .ds-agent-monitor__well {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-monitor__tile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-6);
+    height: var(--ds-spacing-6);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+  }
+
+  .ds-agent-monitor__tile svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-agent-monitor__now {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ds-agent-monitor__clock {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-monitor--paused .ds-agent-monitor__tile {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-monitor--finished .ds-agent-monitor__well {
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-monitor--failed .ds-agent-monitor__well {
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+  }
+
+  /* On the green well the clock takes the well's colour: Figma's grey falls under 4.5:1 there in Dark. */
+  .ds-agent-monitor--finished .ds-agent-monitor__clock {
+    color: inherit;
+  }
+
+  /* Figma "Ask": what it wants to do, the exact command, and Decline / Allow. */
+  .ds-agent-monitor__ask {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-monitor__ask-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-monitor__command {
+    display: block;
+    overflow: hidden;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-monitor__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ds-spacing-2);
+  }
+
+  /* Figma "Time strip": a segment per finished step, its length after the square root of its time, then the current one. */
+  .ds-agent-monitor__strip {
+    display: flex;
+    gap: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-1);
+  }
+
+  .ds-agent-monitor__segment {
+    flex: var(--grow, 1) 1 0;
+    min-width: var(--ds-spacing-2);
+    border-radius: calc(var(--ds-radius-xs) / 2);
+    background-color: var(--ds-border);
+  }
+
+  .ds-agent-monitor__segment--selected {
+    background-color: var(--ds-palette-blue-tint-strong);
+  }
+
+  .ds-agent-monitor__segment--current {
+    background-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-monitor--needs-you .ds-agent-monitor__segment--current {
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-agent-monitor--paused .ds-agent-monitor__segment--current {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-monitor--failed .ds-agent-monitor__segment--current {
+    background-color: var(--ds-palette-red-solid);
+  }
+
+  /* Figma "Finished steps": the tool's logo, what it did and how long; a click opens the details. */
+  .ds-agent-monitor__steps > li > .ds-popover {
+    display: flex;
+  }
+
+  .ds-agent-monitor__step {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: var(--ds-spacing-1) 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-agent-monitor__step:hover,
+  .ds-agent-monitor__step[aria-expanded='true'] {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-monitor__step:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-monitor__logo {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .ds-agent-monitor__label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Figma "Step details": 260 px, the tool and its time, what it did, and the value it worked on. */
+  .ds-agent-monitor__details {
+    --popover-width: calc(var(--ds-spacing-1) * 65);
+
+    border-radius: var(--ds-radius-xl);
+  }
+
+  .ds-agent-monitor__details .ds-popover__body,
+  .ds-agent-monitor__details .ds-popover__body:first-child {
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-3);
+  }
+
+  .ds-agent-monitor__tool {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-popover-foreground);
+  }
+
+  .ds-agent-monitor__tool-name {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-monitor__description {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-monitor__detail {
+    display: block;
+    padding: var(--ds-spacing-1) var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  /* Figma "Separator" (1 px, drawn in the margin above) and "Footer": the controls, how far it is and the log. */
+  .ds-agent-monitor__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    box-shadow: 0 calc(var(--ds-stroke-width-1) * -1) 0 var(--ds-border);
+  }
+
+  .ds-agent-monitor__progress,
+  .ds-agent-monitor__log:not(.ds-agent-monitor__progress + *) {
+    margin-inline-start: auto;
+  }
+
+  .ds-agent-monitor__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Folded: Figma "Agent Monitor · folded", one 40 px bar. */
+  .ds-agent-monitor__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-agent-monitor__bar > .ds-agent-monitor__now {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-monitor__mark {
+    display: inline-flex;
+    flex: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-monitor__mark svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-monitor--needs-you .ds-agent-monitor__mark {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-monitor--finished .ds-agent-monitor__mark {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-monitor--failed .ds-agent-monitor__mark {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-monitor__tools {
+    display: flex;
+    flex: none;
+    gap: var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-monitor .ds-agent-monitor__tools svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (.ds-agent-plan).",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-plan__header"
+    },
+    "Meta": {
+      "selector": ".ds-agent-plan__meta"
+    },
+    "Meta/TEXT": {
+      "selector": ".ds-agent-plan__meta > span:first-child"
+    },
+    "Meta/TEXT#1": {
+      "selector": ".ds-agent-plan__summary"
+    },
+    "Header/TEXT#2": {
+      "selector": ".ds-agent-plan__title"
+    },
+    "Steps": {
+      "selector": ".ds-agent-plan__steps",
+      "skip": [
+        "p"
+      ],
+      "$why": "The list is inset 8 px and each row 16 px (Figma: 16 and 8), so a row's hover fill reaches 8 px past its content as in Figma's Edit frame; the content starts at 24 px either way."
+    },
+    "Step": {
+      "selector": ".ds-agent-plan__steps > .ds-agent-plan__step",
+      "skip": [
+        "w",
+        "p",
+        "r"
+      ],
+      "$why": "See Steps: rows are 16 px wider with 16 px padding. Figma rounds the rows 10 px (8 when done) without a fill; the hover fill is 6 px, as in the Edit frame."
+    },
+    "Step#1": {
+      "selector": ".ds-agent-plan__steps > .ds-agent-plan__step:nth-child(2)",
+      "skip": [
+        "w",
+        "p",
+        "r"
+      ],
+      "$why": "See Step."
+    },
+    "Number": {
+      "selector": ".ds-agent-plan__number",
+      "stroke": "inset-shadow"
+    },
+    "Number/TEXT": {
+      "selector": ".ds-agent-plan__number"
+    },
+    "Text": {
+      "selector": ".ds-agent-plan__text"
+    },
+    "Title row": {
+      "selector": ".ds-agent-plan__row"
+    },
+    "Title row/TEXT": {
+      "selector": ".ds-agent-plan__row > .ds-agent-plan__label"
+    },
+    "Title row/TEXT#1": {
+      "selector": ".ds-agent-plan__row > :nth-child(2)"
+    },
+    "Detail": {
+      "selector": ".ds-agent-plan__detail"
+    },
+    "Detail/TEXT": {
+      "selector": ".ds-agent-plan__description"
+    },
+    "Tool": {
+      "selector": ".ds-agent-plan__detail > .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Status done": {
+      "selector": ".ds-agent-plan__step--done > .ds-agent-plan__mark"
+    },
+    "Status done/ELLIPSE": {
+      "selector": ".ds-agent-plan__step--done > .ds-agent-plan__mark"
+    },
+    "Status fail/ELLIPSE": {
+      "selector": ".ds-agent-plan__step--failed > .ds-agent-plan__mark"
+    },
+    "Status pend/ELLIPSE": {
+      "selector": ".ds-agent-plan__step--pending > .ds-agent-plan__mark",
+      "stroke": "inset-shadow"
+    },
+    "Status run": {
+      "selector": ".ds-agent-plan__step--running > .ds-agent-plan__mark"
+    },
+    "Step#3/Text/TEXT#3": {
+      "selector": ".ds-agent-plan__error"
+    },
+    "Actions": {
+      "selector": ".ds-agent-plan__actions",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its buttons, whose widths follow the font."
+    },
+    "Input": {
+      "selector": ".ds-agent-plan__step .ds-input",
+      "stroke": "inset-shadow",
+      "skip": [
+        "r",
+        "p"
+      ],
+      "$why": "The design system draws every field at 8 px (Figma 6 px here, a known finding); the 10 px side padding sits on the input inside the box."
+    },
+    "Add step": {
+      "selector": ".ds-agent-plan__add",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "See Steps."
+    },
+    "Add step/TEXT": {
+      "selector": ".ds-agent-plan__add"
+    },
+    "Footer": {
+      "selector": ".ds-agent-plan__footer"
+    },
+    "Footer/TEXT": {
+      "selector": ".ds-agent-plan__hint"
+    },
+    "Step#2/Title row/TEXT": {
+      "selector": ".ds-agent-plan__steps > :nth-child(3) .ds-agent-plan__label"
+    },
+    "Step#2/Title row/TEXT#1": {
+      "selector": ".ds-agent-plan__steps > :nth-child(3) .ds-agent-plan__row > :nth-child(2)"
+    },
+    "Step#2/Title row/TEXT#2": {
+      "selector": ".ds-agent-plan__steps > :nth-child(3) .ds-agent-plan__row > :nth-child(3)"
+    }
+  }
+}

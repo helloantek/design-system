@@ -1,0 +1,404 @@
+/*
+ * Agent Plan — the Sort UI 2.0 pattern "Agent Plan" (Patterns page 6084:1290 in file 4JnqgEbdlnKgiFrfmiwEZw): the
+ * steps an agent means to take, to review before it starts and to follow while it runs. In review each step can be
+ * renamed (double-click, or Enter on its name), moved (drag its grip, or ArrowUp / ArrowDown on it) and removed, and
+ * steps can be added; Run plan (⌘↵) starts it. Running, each step shows done, the spinner or still to do, with its
+ * time; failed, the step that stopped it says why, with Retry from here; done, one line per step.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-plan ds-agent-plan--review|running|failed|done" aria-labelledby="t">
+ *     <header class="ds-agent-plan__header">
+ *       <p class="ds-agent-plan__meta"><span>Plan · 5 steps</span> [<span class="ds-agent-plan__summary">~6 min</span>]</p>
+ *       <h3 class="ds-agent-plan__title" id="t">Move the help center to the new domain</h3>
+ *     </header>
+ *     <ol class="ds-agent-plan__steps" aria-label="Steps">
+ *       <li class="ds-agent-plan__step [ds-agent-plan__step--done|running|failed|pending]">
+ *         (review: <button class="ds-agent-plan__grip" aria-label="Move step 1" aria-keyshortcuts="ArrowUp ArrowDown">…</button>
+ *          <span class="ds-agent-plan__number" aria-hidden="true">1</span>;
+ *          otherwise: <span class="ds-agent-plan__mark">…check, close, ring or Spinner…</span>)
+ *         <div class="ds-agent-plan__text">
+ *           <div class="ds-agent-plan__row"><span class="ds-agent-plan__label">Export every article</span>
+ *             [<span class="ds-agent-plan__activity">Importing</span>] [<span class="ds-agent-plan__time">48s</span>]</div>
+ *           [<div class="ds-agent-plan__detail"><span class="ds-agent-plan__description">…</span> [<span class="ds-badge …">drive.export</span>]</div>]
+ *           [<p class="ds-agent-plan__error">14 links still point to help.old.io.</p>
+ *            <div class="ds-agent-plan__actions">…Retry from here, …xs buttons…</div>]
+ *         </div>
+ *         (review: <button class="ds-button … ds-agent-plan__remove" aria-label="Remove step 1">…</button>)
+ *       </li>
+ *       (renaming: <li class="ds-agent-plan__step"><span class="ds-agent-plan__number">3</span><div class="ds-field …">…ds-input…</div></li>)
+ *       (dragging: <li class="ds-agent-plan__drop" aria-hidden="true"></li> where it will land)
+ *       (review: <li><button class="ds-agent-plan__add">…add… Add step</button></li>)
+ *     </ol>
+ *     <footer class="ds-agent-plan__footer"><span class="ds-agent-plan__hint" role="status">Drag to reorder</span> …sm buttons…</footer>
+ *     (dragging: <div class="ds-agent-plan__step ds-agent-plan__step--lifted" aria-hidden="true" style="top: …">…</div>)
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-plan {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-plan :where(h3, p, ol) {
+    margin: 0;
+  }
+
+  .ds-agent-plan :where(ol) {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Figma "Header": how many steps and where it stands, then what the plan is for. */
+  .ds-agent-plan__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-2);
+  }
+
+  .ds-agent-plan__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-plan__summary {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-plan--running .ds-agent-plan__summary {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-plan--failed .ds-agent-plan__summary {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-plan--done .ds-agent-plan__summary {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-plan__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  /*
+   * Figma "Steps": rows 2 px apart. The list is inset 8 px and each row 16 px, so a row's hover fill reaches 8 px past
+   * its content (Figma's Edit frame), while the content keeps the 24 px inset of the other frames.
+   */
+  .ds-agent-plan__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-1);
+  }
+
+  .ds-agent-plan__step {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-agent-plan--review .ds-agent-plan__step:is(:hover, :focus-within) {
+    background-color: var(--ds-muted);
+  }
+
+  /*
+   * The grip and Remove show on the row under the pointer or with focus. Hidden, they leave the row's flow but stay in
+   * the tab order: focus on either shows both.
+   */
+  .ds-agent-plan__grip,
+  .ds-agent-plan__remove {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ds-agent-plan--review .ds-agent-plan__step:is(:hover, :focus-within) :is(.ds-agent-plan__grip, .ds-agent-plan__remove),
+  .ds-agent-plan__step--lifted .ds-agent-plan__grip {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ds-agent-plan__grip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-5);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .ds-agent-plan__grip:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-plan__grip svg {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-agent-plan__remove {
+    flex: none;
+  }
+
+  /* Figma "Number" (review) and "Status" (running): 20 px marks. */
+  .ds-agent-plan__number,
+  .ds-agent-plan__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-agent-plan__number {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-plan__mark svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-plan__step--pending .ds-agent-plan__mark {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  /* The check and the cross take the card's colour: white on the solid circle in Light, dark on the light one in Dark. */
+  .ds-agent-plan__step--done .ds-agent-plan__mark {
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-card);
+  }
+
+  .ds-agent-plan__step--failed .ds-agent-plan__mark {
+    background-color: var(--ds-palette-red-text);
+    color: var(--ds-card);
+  }
+
+  .ds-agent-plan__step--running .ds-agent-plan__mark {
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* Figma "Text": the name, what it is doing and its time; then what it covers and the tool. */
+  .ds-agent-plan__text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-agent-plan__row,
+  .ds-agent-plan__detail {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-agent-plan__detail {
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-plan__label,
+  .ds-agent-plan__description {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-plan__label {
+    color: var(--ds-foreground);
+  }
+
+  /* In review the name is a button: a double-click (or Enter) renames the step. */
+  button.ds-agent-plan__label {
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: text;
+  }
+
+  button.ds-agent-plan__label:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-plan__step:is(.ds-agent-plan__step--done, .ds-agent-plan__step--pending) .ds-agent-plan__label {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-plan__step:is(.ds-agent-plan__step--running, .ds-agent-plan__step--failed) .ds-agent-plan__label {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-plan__activity,
+  .ds-agent-plan__time {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-plan__activity {
+    color: var(--ds-palette-blue-text);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-plan__step--failed .ds-agent-plan__activity {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-plan__time {
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-plan__description {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-plan__detail > .ds-badge {
+    flex: none;
+  }
+
+  .ds-agent-plan__error {
+    color: var(--ds-palette-red-text);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-plan__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-2);
+    padding-top: var(--ds-spacing-1-5);
+  }
+
+  /* Renaming: the step's Input takes the text's place. */
+  .ds-agent-plan__step > .ds-field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* Figma "Add step". */
+  .ds-agent-plan__add {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    width: 100%;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-4);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-agent-plan__add:hover {
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-plan__add:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-plan__add svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  /* Dragging: Figma "Drop indicator" where the step will land, and the step itself, lifted and tilted. */
+  .ds-agent-plan__drop {
+    height: calc(var(--ds-stroke-width-1) * 2);
+    margin-inline: var(--ds-spacing-2);
+    border-radius: calc(var(--ds-radius-xs) / 4);
+    background-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-plan__step--lifted {
+    position: absolute;
+    z-index: 1;
+    inset-inline: var(--ds-spacing-7) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    transform: rotate(-1.5deg);
+    pointer-events: none;
+  }
+
+  /* Figma "Separator" (1 px, drawn in the margin above) and "Footer": a hint or how far it is, then the actions. */
+  .ds-agent-plan__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    box-shadow: 0 calc(var(--ds-stroke-width-1) * -1) 0 var(--ds-border);
+  }
+
+  .ds-agent-plan__hint {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

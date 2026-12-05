@@ -1,0 +1,93 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Trail (6150:2956): working with sub-steps, needs you, failed, a long run folded, starting and done (1x PNG, get_screenshot, cropped to the card's own box). renderers/agent-trail.tsx renders them.",
+ "component": "agent-trail",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6150:2956",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "working",
+   "nodeId": "6170:3765",
+   "props": {
+    "State": "Working"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 266,
+   "specOverride": {
+    "Sub-step": {
+     "w": 340
+    }
+   },
+   "$why": "The Spinner is 16 px in code (Spinner's own check); Figma's instance measures 17.3 px, so the rail of the step at work is 1.3 px wider and its body 1.3 px narrower there."
+  },
+  {
+   "slug": "needs-you",
+   "nodeId": "6170:3843",
+   "props": {
+    "State": "Needs you"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 234
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6170:3913",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 282
+  },
+  {
+   "slug": "long-run",
+   "nodeId": "6170:4006",
+   "props": {
+    "State": "Long run"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 252
+  },
+  {
+   "slug": "starting",
+   "nodeId": "6170:4088",
+   "props": {
+    "State": "Starting"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 82,
+   "specOverride": {
+    "Rail": {
+     "w": 16
+    },
+    "Body": {
+     "w": 340
+    },
+    "Title row": {
+     "w": 340
+    }
+   },
+   "$why": "The Spinner is 16 px in code (Spinner's own check); Figma's instance measures 17.3 px, so the rail of the step at work is 1.3 px wider and its body 1.3 px narrower there."
+  },
+  {
+   "slug": "done",
+   "nodeId": "6170:4105",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target > .ds-agent-trail",
+   "nodeW": 400,
+   "nodeH": 44
+  }
+ ]
+}
