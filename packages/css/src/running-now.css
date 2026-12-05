@@ -1,0 +1,305 @@
+/*
+ * Running Now — the Sort UI 2.0 pattern "Running Now" (node 6155:3741 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): the work agents do in the background, from the app header. A pill says what runs and what
+ * waits for you ("3 running · 2 need you", "5 paused", "No tasks running"); it opens the Background tasks panel: each
+ * task with its progress icon, its step and its count, Pause, Resume, Retry or Open, and a link to all tasks.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <div class="ds-running-now"><div class="ds-popover">
+ *     <button class="ds-running-now__trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="p">
+ *       <span class="ds-running-now__group"><span class="ds-running-now__ring"></span><strong>3</strong> running</span>
+ *       [<span class="ds-running-now__separator" aria-hidden="true">·</span>
+ *        <span class="ds-running-now__group"><span class="ds-running-now__dot"></span><strong>2</strong> need you</span>]
+ *       …chevron…
+ *     </button>
+ *     <div class="ds-popover__content ds-popover__content--end ds-running-now__panel" id="p" role="dialog" aria-label="Background tasks" hidden>
+ *       <div class="ds-popover__body">
+ *         <p class="ds-running-now__header"><span class="ds-running-now__heading">Background tasks</span> <span>5</span></p>
+ *         <ul class="ds-running-now__tasks">
+ *           <li class="ds-running-now__task ds-running-now__task--running|needs-you|paused|done|failed">
+ *             <span class="ds-running-now__progress">…progress icon…</span>
+ *             <span class="ds-running-now__text"><span class="ds-running-now__title">Refund queue</span>
+ *               <span class="ds-running-now__detail">Refunding 18 of 24 orders</span></span>
+ *             (<span class="ds-running-now__count">3/4</span> | <span class="ds-badge …">Needs you</span>)
+ *             …Pause / Resume / Retry (ghost xs icon) or Open (outline xs, ghost when done)…
+ *           </li>
+ *         </ul>
+ *         <button class="ds-running-now__all">…clipboard… Open Tasks …chevron…</button>
+ *         (none: <div class="ds-running-now__empty"><p class="ds-running-now__empty-title">No tasks running</p><p>…</p></div>)
+ *       </div>
+ *     </div>
+ *   </div></div>
+ */
+@layer ds.components {
+  .ds-running-now {
+    display: inline-flex;
+    font-family: var(--ds-font-sans);
+  }
+
+  /* Figma "Trigger": a 28 px pill with the counts; muted while the panel is open. */
+  .ds-running-now__trigger {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    height: var(--ds-spacing-7);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-1) var(--ds-spacing-2-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-running-now__trigger:hover,
+  .ds-running-now__trigger[aria-expanded='true'] {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-running-now__trigger:focus-visible {
+    box-shadow:
+      inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border),
+      0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-running-now__trigger > svg {
+    flex: none;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-running-now__group {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-running-now__group > strong {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-running-now__group > svg {
+    flex: none;
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  /* Running: an 8 px blue ring; needs you: a 6 px amber dot; nothing: a grey ring. */
+  .ds-running-now__ring,
+  .ds-running-now__dot {
+    box-sizing: border-box;
+    flex: none;
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-running-now__ring {
+    width: var(--ds-spacing-2);
+    height: var(--ds-spacing-2);
+    box-shadow: inset 0 0 0 calc(var(--ds-stroke-width-1) * 1.5) var(--ds-palette-blue-solid);
+  }
+
+  .ds-running-now__ring--idle {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-running-now__dot {
+    width: var(--ds-spacing-1-5);
+    height: var(--ds-spacing-1-5);
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  /* Figma "Background tasks": a 348 px panel with a 12 px radius (the Popover's is 14). */
+  .ds-popover__content.ds-running-now__panel {
+    --popover-width: calc(var(--ds-spacing-1) * 87);
+
+    border-radius: var(--ds-radius-xl);
+  }
+
+  .ds-running-now__panel .ds-popover__body,
+  .ds-running-now__panel .ds-popover__body:first-child {
+    gap: 0;
+    padding: 0;
+  }
+
+  .ds-running-now__panel :where(p, ul) {
+    margin: 0;
+  }
+
+  .ds-running-now__panel :where(ul) {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Figma "Header": BACKGROUND TASKS and how many. */
+  .ds-running-now__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-running-now__heading {
+    font-weight: var(--ds-font-weight-medium);
+    text-transform: uppercase;
+  }
+
+  /* Figma "Tasks": 52 px rows, the one under the pointer filled. */
+  .ds-running-now__tasks {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-1);
+  }
+
+  .ds-running-now__task {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    min-height: calc(var(--ds-spacing-1) * 13);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2) var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-lg);
+  }
+
+  .ds-running-now__task:is(:hover, :focus-within) {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-running-now__progress {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .ds-running-now__progress svg {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-running-now__task--running .ds-running-now__progress {
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-running-now__task--needs-you .ds-running-now__progress {
+    color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-running-now__task--paused .ds-running-now__progress {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-running-now__task--done .ds-running-now__progress {
+    color: var(--ds-palette-green-solid);
+  }
+
+  .ds-running-now__task--failed .ds-running-now__progress {
+    color: var(--ds-palette-red-solid);
+  }
+
+  .ds-running-now__text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-running-now__title,
+  .ds-running-now__detail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-running-now__title {
+    color: var(--ds-foreground);
+  }
+
+  .ds-running-now__detail,
+  .ds-running-now__count {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-running-now__count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-running-now__task > :is(.ds-badge, .ds-button) {
+    flex: none;
+  }
+
+  /* Figma "Separator" (1 px, drawn in the margin above) and "Open Tasks". */
+  .ds-running-now__all {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    width: 100%;
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border: 0;
+    border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+    outline: none;
+    background: none;
+    box-shadow: 0 calc(var(--ds-stroke-width-1) * -1) 0 var(--ds-border);
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-running-now__all:hover {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-running-now__all:focus-visible {
+    box-shadow:
+      0 calc(var(--ds-stroke-width-1) * -1) 0 var(--ds-border),
+      inset 0 0 0 var(--ds-stroke-width-3) var(--ds-alpha-ring-30);
+  }
+
+  .ds-running-now__all > span {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ds-running-now__all > svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Figma "Empty". */
+  .ds-running-now__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-3-5) var(--ds-spacing-4) var(--ds-spacing-4);
+    text-align: center;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-running-now__empty-title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+}

@@ -1,0 +1,357 @@
+/*
+ * Agent Trail — the Sort UI 2.0 pattern "Agent Trail" (node 6150:2956 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): the steps of one agent run as a quiet trail. A line joins the steps; done ones turn green
+ * with their time, the current one shows what it is doing, its sub-steps and a live timer, a step that needs you waits
+ * in amber with its two buttons, a failure in red with Retry step and Skip. Long runs fold their earlier done steps
+ * into one row that opens; a finished run folds into one line that opens back into the trail.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-trail [ds-agent-trail--done] [ds-agent-trail--open]" aria-labelledby="t">
+ *     <header class="ds-agent-trail__header"><h3 class="ds-agent-trail__title" id="t">Refund Ana Silva’s order</h3>
+ *       [<span class="ds-agent-trail__meta">3 / 5</span>] or [<span class="ds-badge …">Needs you</span>]</header>
+ *     (done: <div class="ds-agent-trail__summary"><span class="ds-agent-trail__status ds-agent-trail__status--done">…</span>
+ *        <h3 class="ds-agent-trail__title" id="t">Refunded Ana Silva’s order</h3><span class="ds-agent-trail__meta">5 steps · 1:32</span>
+ *        <button class="ds-button …" aria-expanded="…" aria-controls="s">…chevron…</button></div>)
+ *     <ol class="ds-agent-trail__steps" id="s" [hidden]>
+ *       <li class="ds-agent-trail__step ds-agent-trail__step--done|running|waiting|failed|pending [ds-agent-trail__step--current]">
+ *         <div class="ds-agent-trail__rail"><span class="ds-agent-trail__status ds-agent-trail__status--done" role="img" aria-label="Done">…check…</span>
+ *           (running: <span class="ds-spinner">…</span>)<span class="ds-agent-trail__connector"></span></div>
+ *         <div class="ds-agent-trail__body">
+ *           <div class="ds-agent-trail__row"><span class="ds-agent-trail__label">Issuing the refund</span>
+ *             [<span class="ds-agent-trail__activity">Issuing</span>] [<span class="ds-badge …">Needs you</span>]
+ *             [<span class="ds-agent-trail__time">0:12</span>]</div>
+ *           (folded: <button class="ds-agent-trail__fold" aria-expanded="false">6 earlier steps …chevron…</button>)
+ *           [<ul class="ds-agent-trail__substeps"><li class="ds-agent-trail__substep [ds-agent-trail__substep--running]">
+ *              <span class="ds-agent-trail__dot"></span><span class="ds-agent-trail__label">Created the refund</span>
+ *              [<code class="ds-agent-trail__detail">re_1Q8x…</code>] [<span class="ds-agent-trail__time">0:10</span>]</li></ul>]
+ *           [<p class="ds-agent-trail__description">Sends the refund confirmation…</p>]
+ *           [<div class="ds-agent-trail__actions">…Outline and Default (or Ghost) sm buttons…</div>]
+ *         </div>
+ *       </li>
+ *     </ol>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-trail {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    outline: none;
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-trail :where(h3, p, ol, ul) {
+    margin: 0;
+  }
+
+  /* What the run is for, and where it stands on the right: "3 / 5", "Planning…" or a badge. */
+  .ds-agent-trail__header,
+  .ds-agent-trail__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-agent-trail__title {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-trail__meta,
+  .ds-agent-trail__time {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Done: one line, the green circle, what it did, steps and time, and the chevron that opens the trail. */
+  .ds-agent-trail__summary {
+    gap: var(--ds-spacing-3);
+    padding-block: var(--ds-spacing-2-5);
+  }
+
+  .ds-agent-trail__summary > .ds-agent-trail__title {
+    flex: 0 1 auto;
+  }
+
+  .ds-agent-trail__summary > .ds-button {
+    margin-left: auto;
+  }
+
+  .ds-agent-trail--open .ds-agent-trail__summary {
+    padding-bottom: var(--ds-spacing-1);
+  }
+
+  .ds-agent-trail__steps {
+    display: flex;
+    flex-direction: column;
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-agent-trail__steps:focus {
+    outline: none;
+  }
+
+  .ds-agent-trail__steps[hidden] {
+    display: none;
+  }
+
+  /* A step: its rail (the status, then the line down to the next step) and its body. */
+  .ds-agent-trail__step {
+    display: flex;
+    gap: var(--ds-spacing-3);
+    min-width: 0;
+  }
+
+  .ds-agent-trail__rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    min-width: 16px;
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-trail__connector {
+    flex: 1 1 auto;
+    width: 1.5px;
+    background-color: var(--ds-border);
+  }
+
+  .ds-agent-trail__step--done > .ds-agent-trail__rail > .ds-agent-trail__connector {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-trail__step:last-child > .ds-agent-trail__rail > .ds-agent-trail__connector {
+    display: none;
+  }
+
+  /* At work: the 17 px Spinner in blue. */
+  .ds-agent-trail__status--running {
+    width: auto;
+    height: auto;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  /* 16 px statuses: green with a check, red with a cross, a dashed amber ring (needs you), a grey ring (not yet). */
+  .ds-agent-trail__status {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-agent-trail__status > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-agent-trail__status--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-trail__status--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-trail__status--pending {
+    box-shadow: inset 0 0 0 1.5px var(--ds-border);
+  }
+
+  .ds-agent-trail__status--waiting > svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: var(--ds-palette-amber-solid);
+    stroke-width: 1.5;
+    stroke-dasharray: 2.5 2;
+  }
+
+  /* The words, the time on the right; 14 px under each step but the last. */
+  .ds-agent-trail__body {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    padding-bottom: var(--ds-spacing-3-5);
+  }
+
+  .ds-agent-trail__step:last-child > .ds-agent-trail__body {
+    padding-bottom: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-trail__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-agent-trail__label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The step at work, waiting or failed: its words in the text colour, medium. */
+  .ds-agent-trail__step--current > .ds-agent-trail__body > .ds-agent-trail__row > .ds-agent-trail__label {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-trail__activity {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-trail__step--running .ds-agent-trail__activity {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-trail__step--waiting .ds-agent-trail__activity {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-trail__step--failed .ds-agent-trail__activity {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-trail__row > .ds-badge {
+    flex: none;
+  }
+
+  /* Earlier done steps folded into one row that opens them. */
+  .ds-agent-trail__fold {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-agent-trail__fold:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-trail__fold:focus-visible {
+    box-shadow: 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  .ds-agent-trail__fold > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  /* Sub-steps of the step at work: a 6 px dot, blue for the one going on. */
+  .ds-agent-trail__substeps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-agent-trail__substep {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-trail__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-inline: 5px;
+    border-radius: 50%;
+    background-color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-trail__substep--running > .ds-agent-trail__dot {
+    background-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-trail__substep--running > .ds-agent-trail__label {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-trail__detail {
+    flex: none;
+    max-width: 50%;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* What the waiting step will do, or what went wrong (red). */
+  .ds-agent-trail__description {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-trail__step--failed .ds-agent-trail__description {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-trail__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding-top: var(--ds-spacing-2);
+  }
+}

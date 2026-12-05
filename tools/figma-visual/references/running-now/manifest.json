@@ -1,0 +1,156 @@
+{
+ "$comment": "Sort UI 2.0 pattern Running Now (6155:3741): the Background tasks panel of the Open (third row under the pointer), Done and failed, Only paused and Empty frames, and the five trigger pills of the Closed frame (1x PNG, get_screenshot, cropped to the panel's or the pill's own box). renderers/running-now.tsx renders them.",
+ "component": "running-now",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6155:3741",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "open",
+   "nodeId": "6189:4273",
+   "props": {
+    "State": "Open"
+   },
+   "target": "#target .ds-running-now__panel",
+   "nodeW": 348,
+   "nodeH": 339,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "hover": "#target [data-task='report']"
+  },
+  {
+   "slug": "done-failed",
+   "nodeId": "6189:4401",
+   "props": {
+    "State": "Done and failed"
+   },
+   "target": "#target .ds-running-now__panel",
+   "nodeW": 348,
+   "nodeH": 235,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "specOverride": {
+    "Tasks": {
+     "p": [
+      0,
+      8,
+      4,
+      8
+     ]
+    },
+    "Task": {
+     "w": 332
+    },
+    "Task#1": {
+     "w": 332
+    }
+   },
+   "$why": "Figma pads Tasks 4 px at the sides in this frame (rows 340 wide) but 8 px in the Open frame (rows 332); the code uses the Open frame's 8 px for every state."
+  },
+  {
+   "slug": "paused",
+   "nodeId": "6189:4443",
+   "props": {
+    "State": "Only paused"
+   },
+   "target": "#target .ds-running-now__panel",
+   "nodeW": 348,
+   "nodeH": 183,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   },
+   "specOverride": {
+    "Tasks": {
+     "p": [
+      0,
+      8,
+      4,
+      8
+     ]
+    },
+    "Task": {
+     "w": 332
+    },
+    "Task#1": {
+     "w": 332
+    }
+   },
+   "$why": "Figma pads Tasks 4 px at the sides in this frame (rows 340 wide) but 8 px in the Open frame (rows 332); the code uses the Open frame's 8 px for every state."
+  },
+  {
+   "slug": "empty",
+   "nodeId": "6189:4459",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-running-now__panel",
+   "nodeW": 348,
+   "nodeH": 106,
+   "viewport": {
+    "width": 600,
+    "height": 500
+   }
+  },
+  {
+   "slug": "trigger-need-you",
+   "nodeId": "6189:4292",
+   "props": {
+    "State": "Running, two need you"
+   },
+   "target": "#target .ds-running-now__trigger",
+   "nodeW": 204,
+   "nodeH": 28
+  },
+  {
+   "slug": "trigger-needs-you",
+   "nodeId": "6189:4308",
+   "props": {
+    "State": "One needs you"
+   },
+   "target": "#target .ds-running-now__trigger",
+   "nodeW": 210,
+   "nodeH": 28
+  },
+  {
+   "slug": "trigger-running",
+   "nodeId": "6189:4324",
+   "props": {
+    "State": "Only running"
+   },
+   "target": "#target .ds-running-now__trigger",
+   "nodeW": 108,
+   "nodeH": 28
+  },
+  {
+   "slug": "trigger-paused",
+   "nodeId": "6189:4335",
+   "props": {
+    "State": "Only paused tasks left"
+   },
+   "target": "#target .ds-running-now__trigger",
+   "nodeW": 112,
+   "nodeH": 28
+  },
+  {
+   "slug": "trigger-empty",
+   "nodeId": "6189:4347",
+   "props": {
+    "State": "Nothing at all"
+   },
+   "target": "#target .ds-running-now__trigger",
+   "nodeW": 153,
+   "nodeH": 28
+  }
+ ]
+}

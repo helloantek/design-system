@@ -1,0 +1,195 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside the entry's target (.ds-running-now__panel, or .ds-running-now__trigger for the Trigger/ paths).",
+  "layers": {
+    "root": {
+      "stroke": "outer-shadow"
+    },
+    "Header": {
+      "selector": ".ds-running-now__header"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-running-now__heading"
+    },
+    "Header/TEXT#1": {
+      "selector": ".ds-running-now__header > span:last-child"
+    },
+    "Tasks": {
+      "selector": ".ds-running-now__tasks"
+    },
+    "Task": {
+      "selector": ".ds-running-now__task",
+      "skip": [
+        "p"
+      ],
+      "$why": "Rows are 52 px high with 6 px above and below their 40 px of text (Figma centres it in a fixed height); the sides match."
+    },
+    "Task/INSTANCE": {
+      "selector": ".ds-running-now__task .ds-running-now__progress svg"
+    },
+    "Text": {
+      "selector": ".ds-running-now__text",
+      "skip": [
+        "w"
+      ],
+      "$why": "Takes the room the count, the badge and the button leave; they hug text whose width follows the font."
+    },
+    "Text/TEXT": {
+      "selector": ".ds-running-now__title"
+    },
+    "Text/TEXT#1": {
+      "selector": ".ds-running-now__detail"
+    },
+    "Task/TEXT#2": {
+      "selector": ".ds-running-now__count"
+    },
+    "Badge": {
+      "selector": ".ds-running-now__task .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code."
+    },
+    "Button": {
+      "selector": ".ds-running-now__task .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Task#1": {
+      "selector": ".ds-running-now__task:nth-child(2)",
+      "skip": [
+        "p"
+      ],
+      "$why": "See Task. Figma pads the rows with an outline Open button 0 on the right, the others 8; the code pads them all 8."
+    },
+    "Task#1/Badge": {
+      "selector": ".ds-running-now__task:nth-child(2) .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "See Badge."
+    },
+    "Task#1/Button": {
+      "selector": ".ds-running-now__task:nth-child(2) .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g"
+      ],
+      "$why": "See Button.",
+      "stroke": "inset-shadow"
+    },
+    "Task#1/INSTANCE": {
+      "selector": ".ds-running-now__task:nth-child(2) .ds-running-now__progress svg"
+    },
+    "Task#1/Text/TEXT#1": {
+      "selector": ".ds-running-now__task:nth-child(2) .ds-running-now__detail"
+    },
+    "Task#3/Text/TEXT#1": {
+      "selector": ".ds-running-now__task:nth-child(4) .ds-running-now__detail"
+    },
+    "Separator": {
+      "skip": [
+        "w",
+        "h",
+        "fill"
+      ],
+      "$why": "Drawn as Open Tasks' 1 px shadow in its top margin."
+    },
+    "Open Tasks": {
+      "selector": ".ds-running-now__all"
+    },
+    "Open Tasks/TEXT": {
+      "selector": ".ds-running-now__all > span"
+    },
+    "Open Tasks/INSTANCE": {
+      "selector": ".ds-running-now__all > svg"
+    },
+    "INSTANCE": {
+      "selector": ".ds-running-now__progress svg"
+    },
+    "Empty": {
+      "selector": ".ds-running-now__empty"
+    },
+    "Empty/TEXT": {
+      "selector": ".ds-running-now__empty-title"
+    },
+    "Empty/TEXT#1": {
+      "selector": ".ds-running-now__empty > p:last-child"
+    },
+    "Trigger": {
+      "stroke": "inset-shadow",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its counts and labels, whose widths follow the font; the render size check holds it within 2 px."
+    },
+    "Trigger/running": {
+      "selector": ".ds-running-now__group:first-child",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Trigger/running/ELLIPSE": {
+      "selector": ".ds-running-now__ring",
+      "stroke": "inset-shadow"
+    },
+    "Trigger/running/TEXT": {
+      "selector": ".ds-running-now__group:first-child > strong"
+    },
+    "Trigger/running/TEXT#1": {},
+    "Trigger/need you": {
+      "selector": ".ds-running-now__group:last-of-type",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Trigger/need you/ELLIPSE": {
+      "selector": ".ds-running-now__dot"
+    },
+    "Trigger/need you/TEXT#1": {},
+    "Trigger/needs you": {
+      "selector": ".ds-running-now__group:last-of-type",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Trigger/needs you/ELLIPSE": {
+      "selector": ".ds-running-now__dot"
+    },
+    "Trigger/paused": {
+      "selector": ".ds-running-now__group",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Trigger/paused/INSTANCE": {
+      "selector": ".ds-running-now__group > svg"
+    },
+    "Trigger/paused/TEXT#1": {},
+    "Trigger/No tasks running": {
+      "selector": ".ds-running-now__group",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs its text."
+    },
+    "Trigger/No tasks running/ELLIPSE": {
+      "selector": ".ds-running-now__ring",
+      "stroke": "inset-shadow"
+    },
+    "Trigger/No tasks running/TEXT": {},
+    "Trigger/INSTANCE": {
+      "selector": ".ds-running-now__trigger > svg"
+    }
+  }
+}

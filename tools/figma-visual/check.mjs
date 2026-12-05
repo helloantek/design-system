@@ -161,6 +161,8 @@ for (const component of components) {
   if (!spec) console.warn(`Warning: ${component} has no spec.json; only pixels are compared.`);
   for (const entry of manifest.entries) {
     const params = new URLSearchParams({ component, brand: manifest.brand, scheme: manifest.scheme, props: JSON.stringify(entry.props) });
+    // `viewport` gives a render with an open popup room to open where Figma draws it (popups flip when they have none).
+    await page.setViewportSize(entry.viewport ?? { width: 600, height: 300 });
     await page.goto(`http://localhost:4179/?${params}`);
     await page.waitForSelector('body[data-ready]');
     // An entry may compare a part of the render (e.g. one menu option) instead of the whole #target.
@@ -170,6 +172,8 @@ for (const component of components) {
     // entry.interaction overrides the input State implies (Tabs' State=Active is the selected tab, not focus).
     const state = entry.interaction ?? entry.props.State;
     if (state === 'Hover') await el.hover();
+    // entry.hover: an element inside the render to point at (Agent Plan's Edit frame points at one step).
+    if (entry.hover) await page.locator(entry.hover).first().hover();
     if (state === 'Press') {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();

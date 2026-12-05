@@ -1,0 +1,95 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Monitor (6150:3218): running, needs you, paused, finished, failed, step details and folded (1x PNG, get_screenshot, cropped to the card's own box). renderers/agent-monitor.tsx renders them.",
+ "component": "agent-monitor",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6150:3218",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "running",
+   "nodeId": "6172:3842",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 261
+  },
+  {
+   "slug": "needs-you",
+   "nodeId": "6172:3963",
+   "props": {
+    "State": "Needs you"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 335
+  },
+  {
+   "slug": "paused",
+   "nodeId": "6172:4067",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 261
+  },
+  {
+   "slug": "finished",
+   "nodeId": "6172:4165",
+   "props": {
+    "State": "Finished"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 261,
+   "specOverride": {
+    "Well/TEXT#1": {
+     "color": "#008236"
+    }
+   },
+   "$why": "The clock on the green well is green-text in code, not Figma's muted grey, which falls under 4.5:1 on the green tint in Dark (axe, 4.32)."
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6172:4257",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 261
+  },
+  {
+   "slug": "step-details",
+   "nodeId": "6172:4359",
+   "props": {
+    "State": "Step details"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 261,
+   "viewport": {
+    "width": 600,
+    "height": 400
+   }
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6172:4392",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target > .ds-agent-monitor",
+   "nodeW": 380,
+   "nodeH": 40
+  }
+ ]
+}
