@@ -1,0 +1,485 @@
+/*
+ * Agent Cursors — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6365:5231): agents work in a document like
+ * multiplayer teammates. Each has a live pointer with its name; edits arrive as suggestions typed letter by letter
+ * (struck words in red, new words in green) that open a small card with Accept and Reject; an agent resizes an image or
+ * fixes code in place, and leaves comments beside the page. The bar says who is in the document, what waits for you and
+ * what it cost, with Accept all.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. An agent's colour is a
+ * palette name on __tone--<color> (red, orange, amber, lime, green, teal, cyan, blue, violet, fuchsia, pink).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-cursors" aria-label="Shared document">
+ *     <div class="ds-agent-cursors__bar">…file icon…
+ *       <nav class="ds-agent-cursors__path" aria-label="Document"><ol><li>Product</li><li aria-current="page">Launches</li></ol></nav>
+ *       <ul class="ds-agent-cursors__agents" aria-label="In this document"><li class="ds-agent-cursors__agent">…logo…
+ *         <span class="ds-agent-cursors__sr">Writer</span></li>…</ul>
+ *       [<span class="ds-agent-cursors__pending">2 suggestions</span>] [<span class="ds-agent-cursors__cost">$1.00</span>]
+ *       […Accept all (Default sm)…] or [<span class="ds-agent-cursors__done">Agents left · all suggestions accepted</span>]</div>
+ *     <div class="ds-agent-cursors__page">
+ *       <div class="ds-agent-cursors__block [--commented]" data-block="title">
+ *         <p class="ds-agent-cursors__title">Pulse 2.0 launch
+ *           <span class="ds-agent-cursors__suggestion">
+ *             <button class="ds-agent-cursors__suggestion-toggle" aria-expanded="true" aria-controls="…">[<del>brief</del>][<ins>plan</ins>]</button>
+ *             [<span class="ds-agent-cursors__popover" role="group" aria-label="Writer’s suggestion">
+ *               <span class="ds-agent-cursors__who"><span class="ds-agent-cursors__tile">…logo…</span>
+ *                 <span class="ds-agent-cursors__name">Writer</span><span class="ds-agent-cursors__muted">$0.02</span></span>
+ *               <span class="ds-agent-cursors__reason">…</span><span class="ds-agent-cursors__actions">…Accept, Reject (sm)…</span></span>]</span>
+ *           (a suggestion still being typed: <span class="ds-agent-cursors__suggestion ds-agent-cursors__suggestion--typing">…del, ins…</span>)</p>
+ *         (or <p class="ds-agent-cursors__paragraph">, <p class="ds-agent-cursors__heading">,
+ *          <div class="ds-agent-cursors__figure"><div class="ds-agent-cursors__image [__tone--teal]" role="img" style="width; height">…icon…
+ *            [<span class="ds-agent-cursors__selection"></span><span class="ds-agent-cursors__handle ds-agent-cursors__handle--nw"></span>…ne, sw, se…
+ *            <span class="ds-agent-cursors__size">220 × 110</span>]</div>[<p class="ds-agent-cursors__paragraph">…</p>]</div>,
+ *          <pre class="ds-agent-cursors__code"><span class="ds-agent-cursors__line">…</span>…</pre>)
+ *         [<div class="ds-agent-cursors__comment" role="note" aria-label="Comment from Coder"><div class="ds-agent-cursors__who">…tile, name,
+ *           Needs you (Badge tint amber)…</div><p class="ds-agent-cursors__comment-text">…</p><div class="ds-agent-cursors__actions">…</div></div>]</div>
+ *       …
+ *       [<div class="ds-agent-cursors__cursors" aria-hidden="true"><span class="ds-agent-cursors__cursor ds-agent-cursors__tone--violet"
+ *         style="left: 246px; top: 24px">…cursor icon…<span class="ds-agent-cursors__cursor-name">Writer</span></span>…</div>]</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-cursors {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-cursors__tone--red { --agent-cursors-solid: var(--ds-palette-red-solid); --agent-cursors-text: var(--ds-palette-red-text); }
+  .ds-agent-cursors__tone--orange { --agent-cursors-solid: var(--ds-palette-orange-solid); --agent-cursors-text: var(--ds-palette-orange-text); }
+  .ds-agent-cursors__tone--amber { --agent-cursors-solid: var(--ds-palette-amber-solid); --agent-cursors-text: var(--ds-palette-amber-text); }
+  .ds-agent-cursors__tone--lime { --agent-cursors-solid: var(--ds-palette-lime-solid); --agent-cursors-text: var(--ds-palette-lime-text); }
+  .ds-agent-cursors__tone--green { --agent-cursors-solid: var(--ds-palette-green-solid); --agent-cursors-text: var(--ds-palette-green-text); }
+  .ds-agent-cursors__tone--teal { --agent-cursors-solid: var(--ds-palette-teal-solid); --agent-cursors-text: var(--ds-palette-teal-text); }
+  .ds-agent-cursors__tone--cyan { --agent-cursors-solid: var(--ds-palette-cyan-solid); --agent-cursors-text: var(--ds-palette-cyan-text); }
+  .ds-agent-cursors__tone--blue { --agent-cursors-solid: var(--ds-palette-blue-solid); --agent-cursors-text: var(--ds-palette-blue-text); }
+  .ds-agent-cursors__tone--violet { --agent-cursors-solid: var(--ds-palette-violet-solid); --agent-cursors-text: var(--ds-palette-violet-text); }
+  .ds-agent-cursors__tone--fuchsia { --agent-cursors-solid: var(--ds-palette-fuchsia-solid); --agent-cursors-text: var(--ds-palette-fuchsia-text); }
+  .ds-agent-cursors__tone--pink { --agent-cursors-solid: var(--ds-palette-pink-solid); --agent-cursors-text: var(--ds-palette-pink-text); }
+
+  .ds-agent-cursors__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The bar: path, who is in, what waits, what it cost. 38 px high, 44 px with Accept all. */
+  .ds-agent-cursors__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  /* A button at the end sits 8 px from the edge, text 16 px. */
+  .ds-agent-cursors__bar:has(> .ds-button:last-child) {
+    padding-right: var(--ds-spacing-2);
+  }
+
+  .ds-agent-cursors__bar > svg {
+    flex: none;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-cursors__path {
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .ds-agent-cursors__path ol {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-cursors__path li + li::before {
+    content: '/' / '';
+    margin-right: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-normal);
+  }
+
+  .ds-agent-cursors__path li[aria-current] {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-cursors__agents {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-agent-cursors__agent,
+  .ds-agent-cursors__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-cursors__agent + .ds-agent-cursors__agent {
+    margin-left: calc(-1 * var(--ds-spacing-1));
+  }
+
+  .ds-agent-cursors__agent > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-cursors__pending {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-cursors__cost {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-cursors__done {
+    color: var(--ds-palette-green-text);
+  }
+
+  /* The page: blocks 14 px apart, with the agents’ pointers over it. */
+  .ds-agent-cursors__page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3-5);
+    padding: var(--ds-spacing-6) var(--ds-spacing-10) var(--ds-spacing-7);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-cursors__block {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* A block an agent commented on, outlined until you answer. */
+  .ds-agent-cursors__block--commented > :first-child {
+    border-radius: var(--ds-radius-sm);
+    outline: var(--ds-stroke-width-1) dashed var(--ds-palette-amber-solid);
+    outline-offset: calc(-1 * var(--ds-stroke-width-1));
+  }
+
+  .ds-agent-cursors__title,
+  .ds-agent-cursors__paragraph,
+  .ds-agent-cursors__heading {
+    margin: 0;
+  }
+
+  .ds-agent-cursors__title {
+    font-size: var(--ds-text-base);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-base--line-height);
+    letter-spacing: 0;
+  }
+
+  /* Lines 4 px apart (24 px), without the extra 2 px above the first and below the last. */
+  .ds-agent-cursors__paragraph {
+    margin-block: calc(-1 * var(--ds-spacing-0-5));
+    line-height: var(--ds-spacing-6);
+  }
+
+  .ds-agent-cursors__heading {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-cursors__figure {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-4);
+  }
+
+  .ds-agent-cursors__figure > .ds-agent-cursors__paragraph {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ds-agent-cursors__image {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-cursors__image > svg {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  /* An agent resizing the image: its selection, four handles and the size, in its colour. */
+  .ds-agent-cursors__selection {
+    position: absolute;
+    inset: calc(var(--ds-stroke-width-3) / -2);
+    border: var(--ds-stroke-width-3) solid var(--agent-cursors-text);
+    pointer-events: none;
+  }
+
+  .ds-agent-cursors__handle {
+    position: absolute;
+    box-sizing: border-box;
+    width: var(--ds-spacing-2);
+    height: var(--ds-spacing-2);
+    border: var(--ds-stroke-width-3) solid var(--agent-cursors-text);
+    border-radius: var(--ds-stroke-width-1);
+    background-color: var(--ds-card);
+  }
+
+  .ds-agent-cursors__handle--nw,
+  .ds-agent-cursors__handle--ne {
+    top: calc(-1 * var(--ds-spacing-1));
+  }
+
+  .ds-agent-cursors__handle--sw,
+  .ds-agent-cursors__handle--se {
+    bottom: calc(-1 * var(--ds-spacing-1));
+  }
+
+  .ds-agent-cursors__handle--nw,
+  .ds-agent-cursors__handle--sw {
+    left: calc(-1 * var(--ds-spacing-1));
+  }
+
+  .ds-agent-cursors__handle--ne,
+  .ds-agent-cursors__handle--se {
+    right: calc(-1 * var(--ds-spacing-1));
+  }
+
+  /* Name tags and the size sit on the palette's text colour (Figma: its solid 500), which white text reads on. */
+  .ds-agent-cursors__size,
+  .ds-agent-cursors__cursor-name {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--ds-spacing-5);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--agent-cursors-text);
+    color: var(--ds-primary-foreground);
+    font-size: var(--ds-text-2xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-2xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-cursors__size {
+    top: calc(100% + var(--ds-spacing-1-5));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ds-agent-cursors__code {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    overflow-x: auto;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    white-space: pre;
+  }
+
+  /* Suggestions: struck words in red, new words in green. */
+  .ds-agent-cursors__suggestion {
+    position: relative;
+  }
+
+  .ds-agent-cursors__suggestion del,
+  .ds-agent-cursors__suggestion ins {
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+    text-decoration: line-through;
+    box-decoration-break: clone;
+  }
+
+  .ds-agent-cursors__suggestion ins {
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+    text-decoration: none;
+  }
+
+  :is(.ds-agent-cursors__title, .ds-agent-cursors__paragraph) :is(del, ins) {
+    padding: 0 var(--ds-spacing-0-5) 0 var(--ds-stroke-width-1);
+  }
+
+  .ds-agent-cursors__suggestion-toggle {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-agent-cursors__suggestion-toggle:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-agent-cursors__suggestion-toggle[aria-expanded='true'] ins {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-green-text);
+  }
+
+  /* The open suggestion: who, what it cost, why, Accept and Reject — under it, its text lined up with the edit. */
+  .ds-agent-cursors__popover,
+  .ds-agent-cursors__comment {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+    white-space: normal;
+  }
+
+  .ds-agent-cursors__popover {
+    top: calc(100% + var(--ds-spacing-2));
+    left: calc(-1 * var(--ds-spacing-4));
+    width: var(--ds-spacing-60);
+  }
+
+  /* A comment beside the page: it hangs past the card’s edge, level with the top of its block. */
+  .ds-agent-cursors__comment {
+    top: calc(-1 * var(--ds-spacing-7));
+    right: calc(-1 * (var(--ds-spacing-10) + var(--ds-spacing-14) + var(--ds-spacing-1)));
+    width: 220px;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+  }
+
+  .ds-agent-cursors__who {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-cursors__tile {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border-radius: var(--ds-radius-lg);
+  }
+
+  .ds-agent-cursors__tile > svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ds-agent-cursors__name {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-cursors__muted,
+  .ds-agent-cursors__reason,
+  .ds-agent-cursors__comment-text {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-cursors__muted,
+  .ds-agent-cursors__reason {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-cursors__reason {
+    display: block;
+  }
+
+  .ds-agent-cursors__comment-text {
+    margin: 0;
+  }
+
+  .ds-agent-cursors__actions {
+    display: flex;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* The agents’ pointers: an arrow in the agent’s colour and its name under it. */
+  .ds-agent-cursors__cursors {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .ds-agent-cursors__cursor {
+    position: absolute;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--agent-cursors-solid);
+    transition:
+      left 120ms ease-out,
+      top 120ms ease-out;
+  }
+
+  .ds-agent-cursors__cursor > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ds-agent-cursors__cursor-name {
+    top: var(--ds-spacing-3-5);
+    left: var(--ds-spacing-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-agent-cursors__cursor {
+      transition: none;
+    }
+  }
+}

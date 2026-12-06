@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (37):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (38):** Agent Checkpoints, Agent Cursors, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1123,6 +1123,40 @@ A pattern from the Sort UI 2.0 **Patterns** page: what agents actually say to ea
 | Message details open | Details opens the message's rows (`details`: model, tokens, cost, tools, how long it took; `openDetails` / `defaultOpenDetails` / `onOpenDetailsChange`, Angular `[(openDetails)]`); open, its toggle sits in the panel's corner | `__details` · `--open` · `__details-toggle` · `__rows` · `__row` |
 | Composer | The `composer` (usually an AI Chat Composer; Angular content marked `dsCollaborationStreamComposer`), then who it writes to: the agent you answer, else the agent filtered to, else everyone (`streamTarget`) | `__composer` · `__target` |
 | — | `labels`, for other languages; Angular icons are named `<ng-template dsCollaborationStreamIcon>`s | |
+
+## Agent Cursors
+
+A pattern from the Sort UI 2.0 **Patterns** page: agents that work in a document like multiplayer teammates (**Agent Cursors**, node `6365:5231`).
+
+```tsx
+<AgentCursors
+  path={['Product', 'Launches']}
+  agents={[{ id: 'writer', name: 'Writer', icon: <RiClaudeFill />, color: 'violet' }]}
+  blocks={[{ kind: 'title', id: 'title', text: ['Pulse 2.0 launch ', { kind: 'suggestion', id: 'plan', agent: 'writer', remove: 'brief', add: 'plan', cost: '$0.02' }] }]}
+  cursors={[{ agent: 'writer', x: 246, y: 24 }]}
+  cost="$1.00"
+  onAccept={accept}
+  onReject={reject}
+  onAcceptAll={acceptAll}
+/>
+```
+
+```html
+<section dsAgentCursors [path]="path" [agents]="agents" [blocks]="blocks" [cursors]="cursors" cost="$1.00" (accept)="accept($event)" (reject)="reject($event)" (acceptAll)="acceptAll()">
+  <ng-template dsAgentCursorsIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Bar | The `path` (the last step is the document), the `agents` in it as overlapping logo tiles named for screen readers, what waits ("2 suggestions · 1 comment"; `docPending` in `@helloantek/ds-core`), what it cost (`cost`) and Accept all while there are suggestions (`onAcceptAll`, Angular `(acceptAll)`); `done`: "Agents left · all suggestions accepted", in green | `ds-agent-cursors` · `__bar` · `__path` · `__agents` · `__agent` · `__pending` · `__cost` · `__done` |
+| Page | The `blocks`, top to bottom: a `title`, `paragraph`s, `heading`s, an `image` (`width` × `height` px) with text beside it, and `code` lines | `__page` · `__block` · `__title` · `__paragraph` · `__heading` · `__figure` · `__image` · `__code` · `__line` |
+| Suggestion | In a block's text or a code line (`{ kind: 'suggestion' }`): struck words in red (`remove`) and new ones in green (`add`), named for screen readers ("removed brief added plan, suggested by Writer"); one still being typed letter by letter (`typing`) cannot be opened yet (`docSuggestions` in ds-core finds them in reading order) | `__suggestion` · `--typing` · `__suggestion-toggle` |
+| Suggestion opened | The suggestion's card under it: who, what it cost, why (`reason`), Accept and Reject (`openSuggestion` / `defaultOpenSuggestion` / `onOpenSuggestionChange`, Angular `[(openSuggestion)]`; `onAccept`, `onReject`, Angular `(accept)`, `(reject)`); Escape closes it and focus goes back to the suggestion | `__popover` · `__who` · `__tile` · `__name` · `__muted` · `__reason` · `__actions` |
+| Resizing | An image an agent resizes (`resizing`): its selection, four handles and the size, in the agent's colour | `__selection` · `__handle` · `--nw` · `--ne` · `--sw` · `--se` · `__size` · `__tone--<color>` |
+| Cursors | Each agent's pointer and name tag in its `color` (a palette name), at `x`, `y` px on the page (`cursors`); decoration, hidden from screen readers | `__cursors` · `__cursor` · `__cursor-name` |
+| Comment beside the page | A note next to its `block`, hanging past the card's edge (`comments`): who, Needs you (the block is outlined until you answer), the text, its `answers` and Reply (`onAnswer`, `onReply`; Angular `(answer)` with `{ comment, value }`, `(reply)`) | `__comment` · `__comment-text` · `__block--commented` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentCursorsIcon>`s | |
 
 ## Agent Handoff
 
@@ -2984,6 +3018,7 @@ These come from the Figma files, not the code:
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
 - Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
+- Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.

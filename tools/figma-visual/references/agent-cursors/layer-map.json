@@ -1,0 +1,237 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-cursors; blocks by data-block.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Bar": {
+   "selector": ".ds-agent-cursors__bar",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the bar as a separate 1 px Separator; the code draws it as the bar's bottom border, so the bar is 1 px taller (the card's size is compared)."
+  },
+  "Bar/Product": {
+   "selector": ".ds-agent-cursors__path li:first-child"
+  },
+  "Bar/Launches": {
+   "selector": ".ds-agent-cursors__path li[aria-current]"
+  },
+  "Agents": {
+   "selector": ".ds-agent-cursors__agents",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma overlaps the tiles with a −4 px gap; CSS has no negative gap, so each tile after the first has a −4 px left margin (same 58 px width)."
+  },
+  "Agents/Tile": {
+   "selector": ".ds-agent-cursors__agent",
+   "stroke": "inset-shadow"
+  },
+  "Agents/Tile/INSTANCE": {
+   "selector": ".ds-agent-cursors__agent > svg"
+  },
+  "Bar/2 suggestions": {
+   "selector": ".ds-agent-cursors__pending"
+  },
+  "Bar/1 comment": {
+   "selector": ".ds-agent-cursors__pending"
+  },
+  "Bar/$1.00": {
+   "selector": ".ds-agent-cursors__cost"
+  },
+  "Bar/$0.40": {
+   "selector": ".ds-agent-cursors__cost"
+  },
+  "Bar/Button": {
+   "selector": ".ds-agent-cursors__bar > .ds-button",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Bar/Agents left · all suggestions accepted": {
+   "selector": ".ds-agent-cursors__done"
+  },
+  "Page": {
+   "selector": ".ds-agent-cursors__page"
+  },
+  "Title": {
+   "selector": ".ds-agent-cursors__title",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Figma sets the title word by word in a hugging row; the code sets it as one line of text, as wide as the page."
+  },
+  "Paragraph": {
+   "selector": "[data-block='intro'] .ds-agent-cursors__paragraph",
+   "skip": [
+    "h",
+    "p",
+    "g"
+   ],
+   "$why": "Figma wraps words in a row with a 4 px row gap (two lines: 20 + 4 + 20 = 44 px); the code sets 24 px lines and pulls the paragraph 2 px in at the top and bottom, so the box is 48 px while the text and what follows sit where Figma puts them."
+  },
+  "Image row": {
+   "selector": ".ds-agent-cursors__figure"
+  },
+  "Image": {
+   "selector": ".ds-agent-cursors__image"
+  },
+  "Image/INSTANCE": {
+   "selector": ".ds-agent-cursors__image > svg"
+  },
+  "Selection": {
+   "selector": ".ds-agent-cursors__selection",
+   "skip": [
+    "w",
+    "h"
+   ],
+   "$why": "Figma centres the 1.5 px stroke on the 220 × 110 frame; the code draws it as a 1.5 px border on a box 0.75 px larger each way, so the line lands in the same place."
+  },
+  "Handle": {
+   "selector": ".ds-agent-cursors__handle--nw"
+  },
+  "Size": {
+   "selector": ".ds-agent-cursors__size",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "fill"
+   ],
+   "$why": "Figma nests the label in a Label frame (6 px padding plus 2 px); the code pads the text 8 px. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px). Its fill is the palette's text colour (teal-700, violet-700, pink-700), not Figma's solid 500: white 12 px text on the 500s is below 4.5:1 (teal 2.5:1)."
+  },
+  "Size/TEXT": {
+   "selector": ".ds-agent-cursors__size"
+  },
+  "Rollout": {
+   "selector": ".ds-agent-cursors__heading"
+  },
+  "Code": {
+   "selector": ".ds-agent-cursors__code",
+   "stroke": "outline"
+  },
+  "Code/Line": {
+   "selector": ".ds-agent-cursors__line",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Figma splits a line into parts in a hugging row; the code sets it as one line of text. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Code/Line/TEXT": {
+   "selector": ".ds-agent-cursors__line"
+  },
+  "Cursor Writer": {
+   "selector": ".ds-agent-cursors__cursor"
+  },
+  "Cursor Writer/INSTANCE": {
+   "selector": ".ds-agent-cursors__cursor > svg"
+  },
+  "Cursor Writer/Label": {
+   "selector": ".ds-agent-cursors__cursor:nth-child(1) .ds-agent-cursors__cursor-name",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "fill"
+   ],
+   "$why": "Figma nests the name in a Label frame (6 px padding plus 2 px); the code pads the text 8 px. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px). Its fill is the palette's text colour (teal-700, violet-700, pink-700), not Figma's solid 500: white 12 px text on the 500s is below 4.5:1 (teal 2.5:1)."
+  },
+  "Cursor Writer/Label/TEXT": {
+   "selector": ".ds-agent-cursors__cursor:nth-child(1) .ds-agent-cursors__cursor-name"
+  },
+  "Cursor Designer/Label": {
+   "selector": ".ds-agent-cursors__cursor:nth-child(2) .ds-agent-cursors__cursor-name",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "fill"
+   ],
+   "$why": "As Cursor Writer/Label."
+  },
+  "Cursor Coder/Label": {
+   "selector": ".ds-agent-cursors__cursor:nth-child(3) .ds-agent-cursors__cursor-name",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "fill"
+   ],
+   "$why": "As Cursor Writer/Label."
+  },
+  "Card": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads a Body frame inside the card; the code pads the card itself (Card/Body checks the padding)."
+  },
+  "Card/Body": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment)"
+  },
+  "Card/Who": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment) .ds-agent-cursors__who",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Card/Tile": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment) .ds-agent-cursors__tile",
+   "stroke": "inset-shadow"
+  },
+  "Card/Writer": {
+   "selector": ".ds-agent-cursors__popover .ds-agent-cursors__name"
+  },
+  "Card/Coder": {
+   "selector": ".ds-agent-cursors__comment .ds-agent-cursors__name"
+  },
+  "Card/Badge": {
+   "selector": ".ds-agent-cursors__comment .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Card/Body/TEXT#2": {
+   "selector": ":is(.ds-agent-cursors__reason, .ds-agent-cursors__comment-text)"
+  },
+  "Card/Actions": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment) .ds-agent-cursors__actions",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its buttons' text. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Card/Button": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment) .ds-agent-cursors__actions > .ds-button:first-child",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Card/Button#1": {
+   "selector": ":is(.ds-agent-cursors__popover, .ds-agent-cursors__comment) .ds-agent-cursors__actions > .ds-button:nth-child(2)",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  }
+ }
+}

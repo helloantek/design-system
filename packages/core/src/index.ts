@@ -33,5 +33,7 @@ export type { LaneBlockPlace, LaneBlockStatus, LaneBlockTimes, LaneStatus } from
 export { fanoutCounts, fanoutKeyTarget, fanoutTipPlace } from './fanout.ts';
 export type { FanoutCounts, FanoutGridSize, FanoutStatus, FanoutTipOptions } from './fanout.ts';
 export { delegateBusyUntil, delegateKeyTarget } from './delegate.ts';
+export { docPending, docSuggestions } from './cursors.ts';
+export type { DocBlockLike, DocSuggestionLike } from './cursors.ts';
 export { streamShows, streamTarget } from './stream.ts';
 export type { StreamAddressed } from './stream.ts';

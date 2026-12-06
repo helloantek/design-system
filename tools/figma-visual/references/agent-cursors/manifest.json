@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Cursors (6365:5231): the Card of the Agents at work, Suggestion opened, Comment beside the page and All accepted frames (1x PNG, get_screenshot, cropped to the card without its shadow margin; the comment that hangs past the card's right edge is cut at it). renderers/agent-cursors.tsx renders them.",
+ "component": "agent-cursors",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6365:5231",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "at-work",
+   "nodeId": "6365:5234",
+   "props": {
+    "State": "Working"
+   },
+   "target": "#target .ds-agent-cursors",
+   "nodeW": 600,
+   "nodeH": 475,
+   "viewport": {
+    "width": 752,
+    "height": 555
+   }
+  },
+  {
+   "slug": "suggestion",
+   "nodeId": "6365:5438",
+   "props": {
+    "State": "Suggestion"
+   },
+   "target": "#target .ds-agent-cursors",
+   "nodeW": 600,
+   "nodeH": 475,
+   "viewport": {
+    "width": 752,
+    "height": 555
+   }
+  },
+  {
+   "slug": "comment",
+   "nodeId": "6365:5646",
+   "props": {
+    "State": "Comment"
+   },
+   "target": "#target .ds-agent-cursors",
+   "nodeW": 600,
+   "nodeH": 469,
+   "viewport": {
+    "width": 752,
+    "height": 549
+   }
+  },
+  {
+   "slug": "accepted",
+   "nodeId": "6365:5845",
+   "props": {
+    "State": "Accepted"
+   },
+   "target": "#target .ds-agent-cursors",
+   "nodeW": 600,
+   "nodeH": 469,
+   "viewport": {
+    "width": 752,
+    "height": 549
+   }
+  }
+ ]
+}

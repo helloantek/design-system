@@ -61,6 +61,7 @@
 @import './fanout-grid.css';
 @import './delegate-board.css';
 @import './collaboration-stream.css';
+@import './agent-cursors.css';
 @import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';

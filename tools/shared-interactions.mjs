@@ -1318,6 +1318,56 @@ export const sharedTests = {
     assert.equal(await last.locator('.ds-collaboration-stream__text').textContent(), '$12');
     assert.equal(await head(last), 'You | to Coder | 14:13');
   },
+  'agent cursors: the bar names the document, the agents in it and what waits; a suggestion opens its card (Escape closes it), Accept and Reject settle it and the count follows; answering a comment clears it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-cursors--playground&viewMode=story`);
+    const doc = page.getByRole('region', { name: 'Shared document' });
+    await doc.waitFor();
+    const path = doc.getByRole('navigation', { name: 'Document' });
+    assert.deepEqual(await path.getByRole('listitem').allTextContents(), ['Product', 'Launches']);
+    assert.equal(await path.getByRole('listitem').last().getAttribute('aria-current'), 'page');
+    assert.deepEqual(await doc.getByRole('list', { name: 'In this document' }).getByRole('listitem').allTextContents(), ['Writer', 'Designer', 'Coder']);
+    const pending = () => doc.locator('.ds-agent-cursors__pending').evaluateAll((els) => els.map((el) => el.textContent).join(''));
+    assert.equal(await pending(), '2 suggestions · 1 comment');
+    assert.equal(await doc.locator('.ds-agent-cursors__cost').textContent(), '$1.00');
+
+    // Writer’s suggestion: its card says who, what it cost and why; Escape closes it and focus goes back.
+    const plan = doc.getByRole('button', { name: /^removed brief added plan\s*, suggested by Writer$/ });
+    assert.equal(await plan.getAttribute('aria-expanded'), 'false');
+    await plan.click();
+    await settles(() => plan.getAttribute('aria-expanded'), 'true', 'the suggestion opens');
+    const card = page.locator(`#${await plan.getAttribute('aria-controls')}`);
+    assert.equal(await card.getAttribute('role'), 'group');
+    assert.equal(await card.getAttribute('aria-label'), 'Writer’s suggestion');
+    assert.equal(await card.locator('.ds-agent-cursors__who').evaluate((el) => [...el.children].map((c) => c.textContent).filter(Boolean).join(' | ')), 'Writer | $0.02');
+    assert.equal(await card.locator('.ds-agent-cursors__reason').textContent(), '“plan” fits the page: it covers dates and owners, not only the pitch.');
+    await card.getByRole('button', { name: 'Accept' }).focus();
+    await page.keyboard.press('Escape');
+    await settles(() => plan.getAttribute('aria-expanded'), 'false', 'Escape closes it');
+    await settles(() => plan.evaluate((el) => el === document.activeElement), true, 'focus goes back to the suggestion');
+
+    // Accept keeps “plan”; the count follows.
+    await plan.click();
+    await doc.getByRole('group', { name: 'Writer’s suggestion' }).getByRole('button', { name: 'Accept' }).click();
+    const title = doc.locator('.ds-agent-cursors__title');
+    await settles(() => title.textContent(), 'Pulse 2.0 launch plan', 'Accept keeps the new word');
+    await settles(pending, '1 suggestion · 1 comment', 'one suggestion left');
+
+    // Reject keeps the old date; with no suggestion left Accept all goes.
+    await doc.getByRole('button', { name: /^removed second week of November added Nov 10\s*, suggested by Coder$/ }).click();
+    await doc.getByRole('group', { name: 'Coder’s suggestion' }).getByRole('button', { name: 'Reject' }).click();
+    await settles(() => doc.locator('.ds-agent-cursors__line').nth(2).textContent(), '  everyone: "second week of November",', 'Reject keeps the old words');
+    await settles(pending, '1 comment', 'no suggestion left');
+    assert.equal(await doc.getByRole('button', { name: 'Accept all' }).count(), 0);
+
+    // Coder’s comment outlines its block until it is answered.
+    const comment = doc.getByRole('note', { name: 'Comment from Coder' });
+    assert.equal(await comment.locator('.ds-badge').textContent(), 'Needs you');
+    assert.match(await doc.locator('[data-block="rollout"]').getAttribute('class'), /ds-agent-cursors__block--commented/);
+    await comment.getByRole('button', { name: 'Use Nov 11' }).click();
+    await settles(() => comment.count(), 0, 'the answered comment goes');
+    await settles(pending, '', 'nothing waits');
+    assert.doesNotMatch(await doc.locator('[data-block="rollout"]').getAttribute('class'), /--commented/);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

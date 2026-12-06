@@ -1,0 +1,624 @@
+{
+ "$comment": "Exported from Figma with use_figma (Agent Cursors, 6365:5231): exact layer values of the Agents at work, Suggestion opened, Comment beside the page and All accepted cards. Separator is left out: the code draws the rule under the bar as the bar's bottom border (see layer-map.json).",
+ "layers": [
+  {
+   "w": 600,
+   "h": 475,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 44,
+   "p": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "w": 58,
+   "h": 22,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": -4
+  },
+  {
+   "w": 22,
+   "h": 22,
+   "r": 6,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 12,
+   "h": 12
+  },
+  {
+   "w": 81,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4,
+   "fill": "#0a0a0a",
+   "stroke": "#26262666"
+  },
+  {
+   "w": 600,
+   "h": 1,
+   "fill": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 430,
+   "p": [
+    24,
+    40,
+    28,
+    40
+   ],
+   "g": 14
+  },
+  {
+   "w": 201,
+   "h": 24,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 520,
+   "h": 44,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 520,
+   "h": 110,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 16
+  },
+  {
+   "w": 220,
+   "h": 110,
+   "r": 6,
+   "fill": "#f5f5f5"
+  },
+  {
+   "w": 20,
+   "h": 20
+  },
+  {
+   "w": 220,
+   "h": 110,
+   "stroke": "#00786f"
+  },
+  {
+   "w": 8,
+   "h": 8,
+   "r": 1,
+   "fill": "#ffffff",
+   "stroke": "#00786f"
+  },
+  {
+   "w": 72,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#00bba7"
+  },
+  {
+   "fs": 12,
+   "fw": 500,
+   "color": "#ffffff",
+   "lh": 16
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "w": 520,
+   "h": 90,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 2,
+   "fill": "#f5f5f5"
+  },
+  {
+   "w": 123,
+   "h": 16,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 16
+  },
+  {
+   "w": 16,
+   "h": 16
+  },
+  {
+   "w": 51,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#8e51ff"
+  },
+  {
+   "w": 67,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#00bba7"
+  },
+  {
+   "w": 51,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#f6339a"
+  },
+  {
+   "w": 211,
+   "h": 24,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 200,
+   "h": 110,
+   "r": 6,
+   "fill": "#f5f5f5"
+  },
+  {
+   "w": 240,
+   "h": 144,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 240,
+   "h": 144,
+   "p": [
+    10,
+    16,
+    10,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 109,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 20,
+   "h": 20,
+   "r": 10,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 129,
+   "h": 28,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 64,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4,
+   "fill": "#0a0a0a",
+   "stroke": "#26262666"
+  },
+  {
+   "w": 59,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 469,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 38,
+   "p": [
+    8,
+    16,
+    8,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 175,
+   "h": 24,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 520,
+   "h": 90,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 2,
+   "fill": "#f5f5f5",
+   "stroke": "#fe9a00"
+  },
+  {
+   "w": 220,
+   "h": 140,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 220,
+   "h": 140,
+   "p": [
+    10,
+    16,
+    10,
+    16
+   ],
+   "g": 6
+  },
+  {
+   "w": 150,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 77,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#fffbeb"
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "w": 149,
+   "h": 28,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 88,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 55,
+   "h": 28,
+   "r": 8,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#008236",
+   "lh": 20
+  }
+ ],
+ "variants": {
+  "6365:5234": {
+   "root": 0,
+   "Bar": 1,
+   "Bar/Product": 2,
+   "Bar/Launches": 3,
+   "Agents": 4,
+   "Agents/Tile": 5,
+   "Agents/Tile/INSTANCE": 6,
+   "Bar/2 suggestions": 2,
+   "Bar/$1.00": 3,
+   "Bar/Button": 7,
+   "Page": 9,
+   "Title": 10,
+   "Paragraph": 11,
+   "Image row": 12,
+   "Image": 13,
+   "Image/INSTANCE": 14,
+   "Selection": 15,
+   "Handle": 16,
+   "Size": 17,
+   "Size/TEXT": 18,
+   "Rollout": 19,
+   "Code": 20,
+   "Code/Line": 21,
+   "Code/Line/TEXT": 22,
+   "Cursor Writer": 23,
+   "Cursor Writer/INSTANCE": 23,
+   "Cursor Writer/Label": 24,
+   "Cursor Writer/Label/TEXT": 18,
+   "Cursor Designer/Label": 25,
+   "Cursor Coder/Label": 26
+  },
+  "6365:5438": {
+   "root": 0,
+   "Bar": 1,
+   "Bar/Product": 2,
+   "Bar/Launches": 3,
+   "Agents": 4,
+   "Agents/Tile": 5,
+   "Agents/Tile/INSTANCE": 6,
+   "Bar/2 suggestions": 2,
+   "Bar/$1.00": 3,
+   "Bar/Button": 7,
+   "Page": 9,
+   "Title": 27,
+   "Paragraph": 11,
+   "Image row": 12,
+   "Image": 28,
+   "Image/INSTANCE": 14,
+   "Rollout": 19,
+   "Code": 20,
+   "Code/Line": 21,
+   "Code/Line/TEXT": 22,
+   "Card": 29,
+   "Card/Body": 30,
+   "Card/Who": 31,
+   "Card/Tile": 32,
+   "Card/Writer": 19,
+   "Card/Body/TEXT#2": 2,
+   "Card/Actions": 33,
+   "Card/Button": 34,
+   "Card/Button#1": 35
+  },
+  "6365:5646": {
+   "root": 36,
+   "Bar": 37,
+   "Bar/Product": 2,
+   "Bar/Launches": 3,
+   "Agents": 4,
+   "Agents/Tile": 5,
+   "Agents/Tile/INSTANCE": 6,
+   "Bar/1 comment": 2,
+   "Bar/$0.40": 3,
+   "Page": 9,
+   "Title": 38,
+   "Paragraph": 11,
+   "Image row": 12,
+   "Image": 28,
+   "Image/INSTANCE": 14,
+   "Rollout": 19,
+   "Code": 39,
+   "Code/Line": 21,
+   "Code/Line/TEXT": 22,
+   "Card": 40,
+   "Card/Body": 41,
+   "Card/Who": 42,
+   "Card/Tile": 32,
+   "Card/Coder": 19,
+   "Card/Badge": 43,
+   "Card/Body/TEXT#2": 44,
+   "Card/Actions": 45,
+   "Card/Button": 46,
+   "Card/Button#1": 47
+  },
+  "6365:5845": {
+   "root": 36,
+   "Bar": 37,
+   "Bar/Product": 2,
+   "Bar/Launches": 3,
+   "Agents": 4,
+   "Agents/Tile": 5,
+   "Agents/Tile/INSTANCE": 6,
+   "Bar/Agents left · all suggestions accepted": 48,
+   "Page": 9,
+   "Title": 38,
+   "Paragraph": 11,
+   "Image row": 12,
+   "Image": 28,
+   "Image/INSTANCE": 14,
+   "Rollout": 19,
+   "Code": 20,
+   "Code/Line": 21,
+   "Code/Line/TEXT": 22
+  }
+ }
+}
