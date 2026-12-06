@@ -1,0 +1,105 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Inbox (6318:4181): the Card of the Board, Waiting task opened, Failed task opened, List and Empty frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-inbox.tsx renders them.",
+ "component": "agent-inbox",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6318:4181",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "board",
+   "nodeId": "6318:4336",
+   "props": {
+    "State": "Board"
+   },
+   "target": "#target .ds-agent-inbox",
+   "nodeW": 628,
+   "nodeH": 349,
+   "viewport": {
+    "width": 708,
+    "height": 429
+   }
+  },
+  {
+   "slug": "waiting",
+   "nodeId": "6318:4563",
+   "props": {
+    "State": "Waiting"
+   },
+   "target": "#target .ds-agent-inbox",
+   "nodeW": 628,
+   "nodeH": 505,
+   "viewport": {
+    "width": 708,
+    "height": 585
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6318:4780",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-inbox",
+   "nodeW": 628,
+   "nodeH": 505,
+   "viewport": {
+    "width": 708,
+    "height": 585
+   },
+   "sizeOverride": {
+    "w": 628,
+    "h": 485
+   },
+   "specOverride": {
+    "root": {
+     "h": 485
+    },
+    "Board": {
+     "h": 432
+    },
+    "Column Needs you": {
+     "h": 412
+    },
+    "Task Clean up CRM contacts": {
+     "h": 250
+    }
+   },
+   "pixels": false,
+   "$why": "Figma wraps the opened summary (“Matched 1,312 likely duplicates, then the merge hit the API rate limit.”) on four lines in 163 px, Chromium's Inter on three; everything under it moves up 16 px, so the pixels are not gated here and the heights are the code's. The same card closed is checked in the Board, its steps and Retry in the spec."
+  },
+  {
+   "slug": "list",
+   "nodeId": "6318:4940",
+   "props": {
+    "State": "List"
+   },
+   "target": "#target .ds-agent-inbox",
+   "nodeW": 628,
+   "nodeH": 359,
+   "viewport": {
+    "width": 708,
+    "height": 439
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "6318:4983",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-agent-inbox",
+   "nodeW": 628,
+   "nodeH": 205,
+   "viewport": {
+    "width": 708,
+    "height": 285
+   }
+  }
+ ]
+}

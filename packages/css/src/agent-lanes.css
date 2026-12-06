@@ -1,0 +1,426 @@
+/*
+ * Agent Lanes — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6377:5631): several agents side by side on one
+ * time axis, a lane per agent with its blocks of work, linked by dashed hand-offs.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-lanes" aria-labelledby="t">
+ *     <header class="ds-agent-lanes__header">…columns icon (svg)…<h3 class="ds-agent-lanes__title" id="t">Agents</h3>
+ *       <p class="ds-agent-lanes__summary">[<span class="ds-agent-lanes__running">2 running</span>][<span class="ds-agent-lanes__needs">1 needs you</span>]
+ *         [<span class="ds-agent-lanes__failed">1 failed</span>] or <span>All idle</span></p><span class="ds-badge …">Last 30m</span></header>
+ *     <div class="ds-agent-lanes__body">
+ *       <div class="ds-agent-lanes__scale" aria-hidden="true"><span class="ds-agent-lanes__tick" style="left: 16.667%">-25m</span>…
+ *         <span class="ds-badge … ds-agent-lanes__now">now</span></div>
+ *       <div class="ds-agent-lanes__grid" aria-hidden="true"><span class="ds-agent-lanes__line" style="left: 16.667%"></span>…
+ *         <span class="ds-agent-lanes__line ds-agent-lanes__line--now"></span>[<svg class="ds-agent-lanes__handoffs" viewBox="0 0 440 160"
+ *         preserveAspectRatio="none"><path d="…"/>…</svg>]</div>
+ *       <ol class="ds-agent-lanes__lanes">
+ *         <li class="ds-agent-lanes__lane ds-agent-lanes__lane--running|needs-you|failed|idle" data-lane="ops" tabindex="-1">
+ *           <div class="ds-agent-lanes__agent"><span class="ds-agent-lanes__tile" aria-hidden="true">…logo…</span>
+ *             <span class="ds-agent-lanes__who"><span class="ds-agent-lanes__top"><span class="ds-agent-lanes__name">Ops</span>
+ *               [<span class="ds-agent-lanes__status ds-agent-lanes__status--needs-you">Needs you</span>]</span>
+ *               [<span class="ds-agent-lanes__model">Gemini 3.8 Flash</span>]</span></div>
+ *           <ul class="ds-agent-lanes__track" aria-label="Ops’s work">
+ *             <li class="ds-agent-lanes__block ds-agent-lanes__block--done|running|needs-you|failed [--opened]" style="left: 0%; width: 23.333%">
+ *               [<span class="ds-agent-lanes__tools" role="img" aria-label="CRM"><span class="ds-agent-lanes__tool">…icon…</span></span>]
+ *               <span class="ds-agent-lanes__label">Sync CRM</span> (a button when it opens a question)
+ *               [<span class="ds-badge … ds-agent-lanes__ask">Needs you</span>] [<span class="ds-agent-lanes__edge" role="img" aria-label="Running"></span>]
+ *               [<button class="ds-button … ds-agent-lanes__retry">Retry</button>]
+ *               [<div class="ds-agent-lanes__question" role="group"><p class="ds-agent-lanes__question-title">…</p>
+ *                 <p class="ds-agent-lanes__question-text">…</p><div class="ds-agent-lanes__actions">…Approve, Reject…</div></div>]</li></ul></li></ol>
+ *     </div>
+ *   </section>
+ * The axis is the track column: a block's left and width are percent of it; blocks keep a pixel apart (a transparent
+ * inline border). The hand-off box draws the axis 440 units wide and 40 per lane, stretched to the track.
+ */
+@layer ds.components {
+  .ds-agent-lanes {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-lanes :where(h3, p, ol, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-lanes :where(ol, ul) {
+    list-style: none;
+  }
+
+  /* A line between the header and the lanes. */
+  .ds-agent-lanes > :not(:first-child) {
+    margin-top: var(--ds-stroke-width-1);
+    box-shadow: 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  /* Agents, what runs, needs you and failed; the window. */
+  .ds-agent-lanes__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-agent-lanes__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-lanes__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-lanes__summary {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-lanes__running {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-lanes__needs {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-lanes__failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* Figma's Secondary badge: the fill-2 wash and the foreground words. */
+  .ds-agent-lanes__header > .ds-badge {
+    --badge-bg: var(--ds-fill-2);
+    --badge-fg: var(--ds-foreground);
+    flex: none;
+  }
+
+  /* The agents' column, then the time axis: ticks on top, the lanes under them. */
+  .ds-agent-lanes__body {
+    position: relative;
+    padding: var(--ds-spacing-3) 34px var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-agent-lanes__scale {
+    position: relative;
+    height: 24px;
+    margin-left: 150px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-lanes__tick {
+    position: absolute;
+    top: var(--ds-spacing-0-5);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .ds-agent-lanes__now {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  /* Every tick's dashed line, now, and the hand-offs, behind the blocks. */
+  .ds-agent-lanes__grid {
+    position: absolute;
+    top: calc(var(--ds-spacing-3) + 24px);
+    right: 34px;
+    bottom: var(--ds-spacing-3);
+    left: calc(var(--ds-spacing-4) + 150px);
+    pointer-events: none;
+  }
+
+  .ds-agent-lanes__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--ds-stroke-width-1);
+    background-image: linear-gradient(to bottom, var(--ds-border) 50%, transparent 50%);
+    background-size: 100% 6px;
+  }
+
+  .ds-agent-lanes__line--now {
+    right: -0.5px;
+    width: 1.5px;
+    background-color: var(--ds-palette-blue-tint-strong);
+    background-image: none;
+  }
+
+  .ds-agent-lanes__handoffs {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ds-muted-foreground);
+    stroke-dasharray: 3 3;
+    stroke-width: 1.5;
+  }
+
+  .ds-agent-lanes__handoffs path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* A lane: its agent, then its blocks on the axis. */
+  .ds-agent-lanes__lane {
+    position: relative;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    height: 40px;
+  }
+
+  .ds-agent-lanes__lane:focus {
+    outline: none;
+  }
+
+  .ds-agent-lanes__agent {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-agent-lanes__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-lanes__tile > svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-agent-lanes__who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-agent-lanes__top {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .ds-agent-lanes__name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-lanes__status {
+    flex: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-lanes__status--needs-you {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-lanes__status--failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-lanes__model {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-lanes__track {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* A line between two lanes, under the axis only. */
+  .ds-agent-lanes__lane + .ds-agent-lanes__lane > .ds-agent-lanes__track::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+    opacity: 0.6;
+  }
+
+  /* A block of work: its tools, what it is, and how it stands. */
+  .ds-agent-lanes__block {
+    position: absolute;
+    top: 7px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    height: 26px;
+    padding: 0 var(--ds-spacing-1) 0 var(--ds-spacing-2);
+    border-inline: var(--ds-stroke-width-1) solid transparent;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    background-clip: padding-box;
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+  }
+
+  .ds-agent-lanes__block--running {
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-lanes__block--needs-you {
+    background-color: var(--ds-palette-amber-tint);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-lanes__block--failed {
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-lanes__block--opened {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-amber-solid);
+  }
+
+  .ds-agent-lanes__block:has(.ds-agent-lanes__label:focus-visible) {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-agent-lanes__tools {
+    display: inline-flex;
+    flex: none;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-agent-lanes__tools svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-agent-lanes__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button.ds-agent-lanes__label {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button.ds-agent-lanes__label:focus-visible {
+    outline: none;
+  }
+
+  /* The label's hit area covers its block. */
+  button.ds-agent-lanes__label::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .ds-agent-lanes__ask {
+    flex: none;
+  }
+
+  /* A running block reaching now: a solid edge. */
+  .ds-agent-lanes__edge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-lanes__retry {
+    position: absolute;
+    top: calc(-1 * var(--ds-stroke-width-1));
+    left: calc(100% + 11px);
+  }
+
+  /* The question a block that needs you asks, under it, with Approve and Reject. */
+  .ds-agent-lanes__question {
+    position: absolute;
+    top: calc(100% + var(--ds-spacing-1));
+    right: calc(-1 * var(--ds-stroke-width-1));
+    z-index: 1;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    width: 280px;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-normal);
+    white-space: normal;
+    cursor: auto;
+  }
+
+  .ds-agent-lanes__question-title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-lanes__actions {
+    display: flex;
+    align-self: flex-start;
+    gap: 6px;
+  }
+}

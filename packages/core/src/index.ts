@@ -24,3 +24,9 @@ export { formatClock, formatGap, planAxis, planTimeline } from './plan-vs-actual
 export type { PlanRow, PlanStepStatus, PlanStepTimes, PlanTimeline } from './plan-vs-actual.ts';
 export { checkpointLines, currentCheckpoint } from './checkpoints.ts';
 export type { CheckpointLine, CheckpointNode, CheckpointStatus, CheckpointTone } from './checkpoints.ts';
+export { fleetPaths, fleetRollup, measureFleetLinks, sameFleetLinks } from './fleet.ts';
+export type { FleetLinks, FleetRollupLabels, FleetStatus } from './fleet.ts';
+export { bumpPath, queueDepthChart } from './queue.ts';
+export type { QueueDepthChart } from './queue.ts';
+export { laneBlockPlace, laneHandoffs, lanesSummary, laneStatus } from './lanes.ts';
+export type { LaneBlockPlace, LaneBlockStatus, LaneBlockTimes, LaneStatus } from './lanes.ts';

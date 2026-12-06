@@ -1,0 +1,454 @@
+/*
+ * Agent Inbox — the Sort UI 2.0 pattern "Agent Inbox" (node 6318:4181 on the Patterns page 6084:1290 in file
+ * 4JnqgEbdlnKgiFrfmiwEZw): all your background agent tasks in one calm board. Columns for Needs you, Running and Done
+ * with their counts; each task shows a two-line summary, how long it waited or ran, and how many sources and tool calls
+ * it used. A task opens in place to its last steps with one next step: Approve or Reject, Retry, or Open. Board or List.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-inbox" aria-labelledby="t">
+ *     <header class="ds-agent-inbox__header">
+ *       <h3 class="ds-agent-inbox__heading"><span class="ds-agent-inbox__parent">Agents</span>
+ *         <span class="ds-agent-inbox__slash" aria-hidden="true">/</span><span class="ds-agent-inbox__name" id="t">Agent inbox</span></h3>
+ *       [<span class="ds-agent-inbox__summary">2 need you · 2 running</span>]
+ *       <div class="ds-toggle-group" role="group">…Board, List…</div></header>
+ *     Board:
+ *     <div class="ds-agent-inbox__board">
+ *       <div class="ds-agent-inbox__column ds-agent-inbox__column--needs|running|done">
+ *         <h4 class="ds-agent-inbox__group"><span>Needs you</span><span class="ds-badge …">2</span></h4>
+ *         <ul class="ds-agent-inbox__tasks">
+ *           <li class="ds-agent-inbox__task ds-agent-inbox__task--needs-you|failed|running|done [ds-agent-inbox__task--open]">
+ *             <div class="ds-agent-inbox__head"><span class="ds-agent-inbox__mark ds-agent-inbox__mark--needs-you" role="img" aria-label="Needs you"></span>
+ *               (running: <span class="ds-spinner ds-agent-inbox__spinner" …>…</span>)
+ *               <button class="ds-agent-inbox__title" aria-expanded="false">Send renewal emails</button></div>
+ *             [<p class="ds-agent-inbox__text">Drafted 48 emails…</p>]
+ *             (open: <div class="ds-agent-inbox__details"><ol class="ds-agent-inbox__steps">
+ *                <li class="ds-agent-inbox__step ds-agent-inbox__step--done">…mark…<span class="ds-agent-inbox__label">Drafted 48 emails</span>
+ *                  <span class="ds-agent-inbox__ago">6m</span></li></ol></div>)
+ *             <div class="ds-agent-inbox__footer"><span class="ds-agent-inbox__time">Waiting 4m</span>
+ *               <span class="ds-agent-inbox__meta">…search icon…<span aria-hidden="true">3</span><span class="ds-agent-inbox__hidden">3 sources</span></span>
+ *               <span class="ds-agent-inbox__meta">…tools icon…</span></div>
+ *             (open: <div class="ds-agent-inbox__actions">…sm buttons…</div>)
+ *           </li></ul></div></div>
+ *     List:
+ *     <div class="ds-agent-inbox__list"><div class="ds-agent-inbox__section ds-agent-inbox__section--needs">
+ *       <h4 class="ds-agent-inbox__group">…</h4>
+ *       <ul class="ds-agent-inbox__rows"><li class="ds-agent-inbox__row ds-agent-inbox__row--needs-you [ds-agent-inbox__row--open]">
+ *         <div class="ds-agent-inbox__line">…mark, title button, <span class="ds-agent-inbox__text">, metas, time…</div>
+ *         (open: <div class="ds-agent-inbox__details">…steps, actions…</div>)</li></ul></div></div>
+ *     Empty: <div class="ds-agent-inbox__empty">…robot icon…<p class="ds-agent-inbox__empty-title">No agent tasks yet</p><p>…</p></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-inbox {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-inbox :where(h3, h4, p, ol, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-inbox :where(ol, ul) {
+    list-style: none;
+  }
+
+  /* Agents / Agent inbox, the counts and Board · List; a line under it. */
+  .ds-agent-inbox__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    box-shadow: 0 var(--ds-stroke-width-1) 0 var(--ds-border);
+  }
+
+  .ds-agent-inbox__heading {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-inbox__name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-inbox__summary {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-inbox__header > .ds-toggle-group {
+    flex: none;
+  }
+
+  /* Board: three equal columns on the muted fill. */
+  .ds-agent-inbox__board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--ds-spacing-2);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-agent-inbox__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-inbox__group {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-inbox__column > .ds-agent-inbox__group {
+    justify-content: space-between;
+    padding: var(--ds-spacing-1) 0 0 var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-inbox__tasks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* A task: a small card; the whole card opens it (its title is the button). */
+  .ds-agent-inbox__task {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-inbox__task--open {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-input);
+  }
+
+  .ds-agent-inbox__task:hover {
+    background-image: linear-gradient(var(--ds-accent), var(--ds-accent));
+  }
+
+  .ds-agent-inbox__task:has(.ds-agent-inbox__title:focus-visible),
+  .ds-agent-inbox__row:has(> .ds-agent-inbox__line > .ds-agent-inbox__title:focus-visible) {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 1px;
+  }
+
+  .ds-agent-inbox__head,
+  .ds-agent-inbox__line {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-agent-inbox__title {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-agent-inbox__title:focus-visible {
+    outline: none;
+  }
+
+  /* The title's hit area covers its card or row. */
+  .ds-agent-inbox__title::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .ds-agent-inbox__task > .ds-agent-inbox__text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ds-agent-inbox__task--open > .ds-agent-inbox__text {
+    display: block;
+  }
+
+  /* 14 px statuses: a dashed amber ring (needs you), red with a cross, green with a check; running is the Spinner. */
+  .ds-agent-inbox__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-agent-inbox__mark > svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+  }
+
+  .ds-agent-inbox__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-inbox__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-inbox__mark--needs-you {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-inbox__spinner {
+    flex: none;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  /* How long it waited or ran, then the sources and tool calls on the right. */
+  .ds-agent-inbox__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-inbox__time,
+  .ds-agent-inbox__meta,
+  .ds-agent-inbox__ago {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-inbox__footer > .ds-agent-inbox__time {
+    margin-right: auto;
+  }
+
+  .ds-agent-inbox__footer > .ds-agent-inbox__meta:first-child {
+    margin-left: auto;
+  }
+
+  .ds-agent-inbox__task--needs-you .ds-agent-inbox__time,
+  .ds-agent-inbox__row--needs-you .ds-agent-inbox__time {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-inbox__task--failed .ds-agent-inbox__time,
+  .ds-agent-inbox__row--failed .ds-agent-inbox__time {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-inbox__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-agent-inbox__meta > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  /* Opened: the last steps, each with its 12 px status and how long ago. */
+  .ds-agent-inbox__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding-top: var(--ds-spacing-1);
+  }
+
+  .ds-agent-inbox__step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-inbox__step > .ds-agent-inbox__mark {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-agent-inbox__step > .ds-agent-inbox__mark > svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .ds-agent-inbox__label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-inbox__step--failed > .ds-agent-inbox__label {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* The one next step; above the card's hit area. */
+  .ds-agent-inbox__actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding-top: var(--ds-spacing-1);
+  }
+
+  /* List: a group per state, a 32 px row per task. */
+  .ds-agent-inbox__list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-1) 0 var(--ds-spacing-2);
+  }
+
+  .ds-agent-inbox__section > .ds-agent-inbox__group {
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-1);
+  }
+
+  .ds-agent-inbox__row {
+    position: relative;
+  }
+
+  .ds-agent-inbox__line {
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-4);
+  }
+
+  .ds-agent-inbox__row:hover {
+    background-image: linear-gradient(var(--ds-accent), var(--ds-accent));
+  }
+
+  .ds-agent-inbox__line > .ds-agent-inbox__title {
+    flex: 0 1 auto;
+  }
+
+  .ds-agent-inbox__line > .ds-agent-inbox__text {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* An opened row: its steps and next step, under its title. */
+  .ds-agent-inbox__row > .ds-agent-inbox__details {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-4) var(--ds-spacing-2) calc(var(--ds-spacing-4) + 14px + var(--ds-spacing-2-5));
+  }
+
+  .ds-agent-inbox__row > .ds-agent-inbox__details > .ds-agent-inbox__steps {
+    padding-top: 0;
+  }
+
+  /* Nothing yet. */
+  .ds-agent-inbox__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-10) 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-align: center;
+  }
+
+  .ds-agent-inbox__empty > svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .ds-agent-inbox__empty-title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-inbox__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

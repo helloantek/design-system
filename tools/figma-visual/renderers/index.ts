@@ -55,6 +55,10 @@ import { renderCarousel } from './carousel';
 import { renderChart } from './chart';
 import { renderParallelAttempts } from './parallel-attempts';
 import { renderAgentHandoff } from './agent-handoff';
+import { renderAgentInbox } from './agent-inbox';
+import { renderAgentFleet } from './agent-fleet';
+import { renderAgentQueue } from './agent-queue';
+import { renderAgentLanes } from './agent-lanes';
 import { renderRunningNow } from './running-now';
 import { renderSmartRecommendation } from './smart-recommendation';
 import { renderUsageBar } from './usage-bar';
@@ -184,6 +188,10 @@ export const renderers: Record<string, Renderer> = {
   select: renderSelect,
   'parallel-attempts': renderParallelAttempts,
   'agent-handoff': renderAgentHandoff,
+  'agent-inbox': renderAgentInbox,
+  'agent-fleet': renderAgentFleet,
+  'agent-queue': renderAgentQueue,
+  'agent-lanes': renderAgentLanes,
   'running-now': renderRunningNow,
   'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,

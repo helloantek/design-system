@@ -1,0 +1,127 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-fleet; agents by data-agent, sub-agents by data-sub-agent.",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-fleet__header"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-agent-fleet__title"
+    },
+    "Header/TEXT#1": {
+      "selector": ".ds-agent-fleet__summary > span:first-child"
+    },
+    "Header/TEXT#2": {
+      "selector": ".ds-agent-fleet__running"
+    },
+    "Header/TEXT#3": {
+      "selector": ".ds-agent-fleet__needs"
+    },
+    "Header/TEXT#4": {
+      "selector": ".ds-agent-fleet__total"
+    },
+    "Agents": {
+      "selector": ".ds-agent-fleet:not(.ds-agent-fleet--opened) .ds-agent-fleet__body, .ds-agent-fleet--opened .ds-agent-fleet__agents",
+      "skip": [
+        "g"
+      ],
+      "$why": "Closed, Figma's Agents frame is the body: it wraps the cards with a 12 px gap, which the code puts on the list inside it. Opened, it is the column of agents."
+    },
+    "Body": {
+      "selector": ".ds-agent-fleet--opened .ds-agent-fleet__body"
+    },
+    "Links": {
+      "selector": ".ds-agent-fleet__links"
+    },
+    "Sub-agents": {
+      "selector": ".ds-agent-fleet__subs"
+    },
+    "Agent Launch lead": {
+      "selector": "[data-agent='launch']",
+      "stroke": "inset-shadow"
+    },
+    "Agent Launch lead/Head": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__head"
+    },
+    "Agent Launch lead/Tile": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__tile",
+      "stroke": "inset-shadow"
+    },
+    "Agent Launch lead/Name/TEXT": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__name"
+    },
+    "Agent Launch lead/Name/TEXT#1": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__model"
+    },
+    "Agent Launch lead/Status": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__status",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs the Spinner (16 px in code; Figma's instance is scaled to 17.3) and its label."
+    },
+    "Agent Launch lead/Status/TEXT": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__status"
+    },
+    "Agent Launch lead/Task": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__task"
+    },
+    "Agent Launch lead/Task/TEXT": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__label"
+    },
+    "Agent Launch lead/Footer": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__footer",
+      "skip": [
+        "g"
+      ],
+      "$why": "Figma pushes the cost right with a spacer; the code with an auto margin."
+    },
+    "Agent Launch lead/Footer/TEXT": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__note"
+    },
+    "Agent Launch lead/Footer/TEXT#1": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__cost"
+    },
+    "Agent Launch lead/Footer/TEXT#2": {
+      "selector": "[data-agent='launch'] .ds-agent-fleet__time"
+    },
+    "Agent Market analyst/Status/TEXT": {
+      "selector": "[data-agent='market'] .ds-agent-fleet__status"
+    },
+    "Agent Release manager/Footer/TEXT": {
+      "selector": "[data-agent='release'] .ds-agent-fleet__note"
+    },
+    "Agent iOS build": {
+      "selector": "[data-sub-agent='ios']",
+      "stroke": "inset-shadow"
+    },
+    "Agent iOS build/Footer/TEXT": {
+      "selector": "[data-sub-agent='ios'] .ds-agent-fleet__note"
+    },
+    "Agent iOS build/Actions": {
+      "selector": "[data-sub-agent='ios'] .ds-agent-fleet__actions",
+      "skip": [
+        "w"
+      ],
+      "$why": "Figma's row is the card's width; the code's flex row too, measured on its button."
+    },
+    "Agent Coder/Actions": {
+      "selector": "[data-sub-agent='coder'] .ds-agent-fleet__actions",
+      "skip": [
+        "w"
+      ],
+      "$why": "See Agent iOS build/Actions."
+    },
+    "Empty": {
+      "selector": ".ds-agent-fleet__empty"
+    },
+    "Empty/TEXT": {
+      "selector": ".ds-agent-fleet__empty-title"
+    },
+    "Empty/TEXT#1": {
+      "selector": ".ds-agent-fleet__empty > p:last-child"
+    }
+  }
+}

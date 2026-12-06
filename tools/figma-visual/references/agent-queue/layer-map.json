@@ -1,0 +1,172 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-queue; workers by data-worker.",
+  "layers": {
+    "root": {
+      "stroke": "inset-shadow"
+    },
+    "Header": {
+      "selector": ".ds-agent-queue__header"
+    },
+    "Header/TEXT": {
+      "selector": ".ds-agent-queue__title"
+    },
+    "Header/TEXT#1": {
+      "selector": ".ds-agent-queue__name"
+    },
+    "Worker count": {
+      "selector": ".ds-agent-queue__size",
+      "skip": [
+        "w"
+      ],
+      "$why": "The width follows the rendered font of the count."
+    },
+    "Worker count/TEXT": {
+      "selector": ".ds-agent-queue__size > span:first-child"
+    },
+    "Worker count/TEXT#1": {
+      "selector": ".ds-agent-queue__count"
+    },
+    "Banner": {
+      "selector": ".ds-agent-queue__notice"
+    },
+    "Banner/TEXT": {
+      "selector": ".ds-agent-queue__notice"
+    },
+    "Stats": {
+      "selector": ".ds-agent-queue__stats"
+    },
+    "Waiting": {
+      "selector": ".ds-agent-queue__stat--waiting"
+    },
+    "Waiting/TEXT": {
+      "selector": ".ds-agent-queue__stat--waiting > dt"
+    },
+    "Waiting/Value/TEXT": {
+      "selector": ".ds-agent-queue__stat--waiting .ds-agent-queue__value"
+    },
+    "Running/Value": {
+      "selector": ".ds-agent-queue__stat:nth-child(2) > dd",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its digits, whose width follows the font."
+    },
+    "Running/Value/TEXT#1": {
+      "selector": ".ds-agent-queue__stat:nth-child(2) .ds-agent-queue__unit"
+    },
+    "Middle": {
+      "selector": ".ds-agent-queue__middle"
+    },
+    "Queue/Title": {
+      "selector": ".ds-agent-queue__next > .ds-agent-queue__heading",
+      "skip": [
+        "g"
+      ],
+      "$why": "Figma pushes waiting right with a spacer; the code with space-between."
+    },
+    "Queue/Title/TEXT": {
+      "selector": ".ds-agent-queue__next > .ds-agent-queue__heading > span:first-child"
+    },
+    "Queue/Title/TEXT#1": {
+      "selector": ".ds-agent-queue__next .ds-agent-queue__aside"
+    },
+    "Job": {
+      "selector": ".ds-agent-queue__job",
+      "stroke": "inset-shadow"
+    },
+    "Job/TEXT": {
+      "selector": ".ds-agent-queue__job .ds-agent-queue__label"
+    },
+    "Job/TEXT#1": {
+      "selector": ".ds-agent-queue__job .ds-agent-queue__wait"
+    },
+    "Queue/TEXT#3": {
+      "selector": ".ds-agent-queue__more"
+    },
+    "Empty": {
+      "selector": ".ds-agent-queue__nothing"
+    },
+    "Empty/TEXT": {
+      "selector": ".ds-agent-queue__nothing"
+    },
+    "Worker Sonnet 5.5": {
+      "selector": "[data-worker='sonnet']"
+    },
+    "Worker Sonnet 5.5/Tile": {
+      "selector": "[data-worker='sonnet'] .ds-agent-queue__tile",
+      "stroke": "inset-shadow"
+    },
+    "Worker Sonnet 5.5/TEXT": {
+      "selector": "[data-worker='sonnet'] .ds-agent-queue__model"
+    },
+    "Worker Sonnet 5.5/Slot": {
+      "selector": "[data-worker='sonnet'] :is(.ds-agent-queue__slot, .ds-badge)",
+      "stroke": "inset-shadow",
+      "skip": [
+        "w",
+        "p",
+        "g"
+      ],
+      "$why": "Busy, the slot fills the row; idle or paused, it is the design-system Badge (checked on its own), which hugs its label with its own padding and gap."
+    },
+    "Worker Sonnet 5.5/Slot/TEXT": {
+      "selector": "[data-worker='sonnet'] :is(.ds-agent-queue__label, .ds-badge)"
+    },
+    "Worker Sonnet 5.5/Slot/TEXT#1": {
+      "selector": "[data-worker='sonnet'] .ds-agent-queue__time"
+    },
+    "Worker Gemini 3.8 Flash": {
+      "selector": "[data-worker='gemini']"
+    },
+    "Results": {
+      "selector": ".ds-agent-queue__finished"
+    },
+    "Done": {
+      "selector": ".ds-agent-queue__total--done"
+    },
+    "Done/Top": {
+      "selector": ".ds-agent-queue__total--done > .ds-agent-queue__kind",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its label, whose width follows the font."
+    },
+    "Done/TEXT#1": {
+      "selector": ".ds-agent-queue__total--done > .ds-agent-queue__value"
+    },
+    "Failed": {
+      "selector": ".ds-agent-queue__total--failed"
+    },
+    "Failed/TEXT#1": {
+      "selector": ".ds-agent-queue__total--failed > .ds-agent-queue__value"
+    },
+    "Latest failure": {
+      "selector": ".ds-agent-queue__failure"
+    },
+    "Latest failure/Text": {
+      "selector": ".ds-agent-queue__failure-text",
+      "skip": [
+        "w"
+      ],
+      "$why": "The text fills the row; its width follows the rendered font."
+    },
+    "Latest failure/Text/TEXT": {
+      "selector": ".ds-agent-queue__failure-job"
+    },
+    "Latest failure/Text/TEXT#1": {
+      "selector": ".ds-agent-queue__failure-detail"
+    },
+    "Queue depth": {
+      "selector": ".ds-agent-queue__depth"
+    },
+    "Queue depth/Top": {
+      "selector": ".ds-agent-queue__depth-top"
+    },
+    "Queue depth/Top/TEXT": {
+      "selector": ".ds-agent-queue__depth-top > .ds-agent-queue__heading"
+    },
+    "Paused legend/TEXT": {
+      "selector": ".ds-agent-queue__legend"
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Fleet (6321:4407): the Card of the Fleet, Failed sub-agent opened, Needs-you sub-agent opened and Empty frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-fleet.tsx renders them.",
+ "component": "agent-fleet",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6321:4407",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "fleet",
+   "nodeId": "6321:4410",
+   "props": {
+    "State": "Fleet"
+   },
+   "target": "#target .ds-agent-fleet",
+   "nodeW": 600,
+   "nodeH": 301,
+   "viewport": {
+    "width": 680,
+    "height": 381
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6321:4538",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-fleet",
+   "nodeW": 640,
+   "nodeH": 539,
+   "viewport": {
+    "width": 720,
+    "height": 619
+   },
+   "specOverride": {
+    "Agent Launch lead": {
+     "opacity": 1
+    },
+    "Agent Launch lead/Name/TEXT": {
+     "color": "#626262"
+    },
+    "Agent Launch lead/Task/TEXT": {
+     "color": "#626262"
+    },
+    "Agent Launch lead/Footer/TEXT#1": {
+     "color": "#626262"
+    }
+   },
+   "$why": "Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast; the code turns that text muted (it keeps its contrast) and fades only logos, tools and marks. Figma also draws Release manager's connector 12 px below its middle; the code links middles. Both stay within the pixel thresholds."
+  },
+  {
+   "slug": "needs",
+   "nodeId": "6321:4761",
+   "props": {
+    "State": "Needs you"
+   },
+   "target": "#target .ds-agent-fleet",
+   "nodeW": 640,
+   "nodeH": 539,
+   "viewport": {
+    "width": 720,
+    "height": 619
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "6321:4978",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-agent-fleet",
+   "nodeW": 600,
+   "nodeH": 193,
+   "viewport": {
+    "width": 680,
+    "height": 273
+   }
+  }
+ ]
+}
