@@ -32,3 +32,4 @@ export { laneBlockPlace, laneHandoffs, lanesSummary, laneStatus } from './lanes.
 export type { LaneBlockPlace, LaneBlockStatus, LaneBlockTimes, LaneStatus } from './lanes.ts';
 export { fanoutCounts, fanoutKeyTarget, fanoutTipPlace } from './fanout.ts';
 export type { FanoutCounts, FanoutGridSize, FanoutStatus, FanoutTipOptions } from './fanout.ts';
+export { delegateBusyUntil, delegateKeyTarget } from './delegate.ts';

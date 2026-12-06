@@ -1211,6 +1211,60 @@ export const sharedTests = {
     await settles(legend, ['131done', '14running', '3retrying', '92waiting'], 'the failed task retries');
     assert.equal(await fanout.getByRole('button', { name: 'Retry failed' }).count(), 0);
   },
+  'delegate board: Enter picks a task up and focuses the first agent; the arrow keys choose one, which previews its new busy until; Escape puts the task back; Enter hands it over; the Auto switch changes the hint': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-delegate-board--playground&viewMode=story`);
+    const board = page.getByRole('region', { name: 'Delegate' });
+    await board.waitFor();
+    const count = () => board.locator('.ds-delegate-board__count').textContent();
+    const focused = () => page.evaluate(() => document.activeElement?.dataset.agent ?? document.activeElement?.textContent?.trim());
+    const live = board.locator('[aria-live="polite"]');
+    assert.equal(await count(), '3');
+    assert.equal(await board.getByRole('list', { name: 'Unassigned' }).getByRole('button').count(), 3);
+    assert.equal(await board.getByRole('list', { name: 'Writer’s queue' }).getByRole('listitem').count(), 2);
+
+    // Enter picks Reply to 12 tickets up: focus goes to the first agent.
+    await board.getByRole('button', { name: 'Reply to 12 tickets' }).focus();
+    await page.keyboard.press('Enter');
+    await settles(focused, 'researcher', 'the first agent is focused');
+    await settles(count, '2', 'the task leaves the unassigned column');
+    assert.match(await live.textContent(), /^Reply to 12 tickets picked up\./);
+    const researcher = board.locator('[data-agent="researcher"]');
+    assert.equal(await researcher.getAttribute('class'), 'ds-delegate-board__agent ds-delegate-board__agent--over');
+    assert.deepEqual(await researcher.locator('.ds-delegate-board__busy').evaluate((el) => [...el.children].map((c) => c.textContent.trim())), ['Busy until', '13:08', '13:20']);
+
+    // ArrowDown: Writer previews 13:17 + 12 minutes.
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'writer', 'down to Writer');
+    const writer = board.locator('[data-agent="writer"]');
+    await settles(() => writer.locator('.ds-delegate-board__busy .ds-badge__label').textContent(), '13:29', 'Writer previews its new busy until');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets to Writer, busy until 13:29');
+    assert.equal(await researcher.locator('.ds-delegate-board__busy').count(), 0);
+
+    // Escape puts it back.
+    await page.keyboard.press('Escape');
+    await settles(focused, 'Reply to 12 tickets', 'focus goes back to the task');
+    assert.equal(await count(), '3');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets put back.');
+
+    // Enter, ArrowDown, Enter: Writer takes it; focus moves on to the next task.
+    await page.keyboard.press('Enter');
+    await settles(focused, 'researcher', 'picked up again');
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'writer', 'over Writer');
+    await page.keyboard.press('Enter');
+    await settles(() => board.getByRole('list', { name: 'Writer’s queue' }).locator('.ds-delegate-board__label').allTextContents(), ['Write release notes', 'Clean up CRM duplicates', 'Reply to 12 tickets'], 'Writer queues it');
+    await settles(() => writer.locator('.ds-delegate-board__until').textContent(), 'Busy until 13:29', 'Writer is busy longer');
+    assert.equal(await count(), '2');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets handed to Writer.');
+    await settles(focused, 'Draft pricing FAQ', 'focus moves to the next task');
+
+    // Auto: the hint says new tasks go to whoever is free first.
+    const hint = () => board.locator('.ds-delegate-board__hint').textContent();
+    assert.equal(await hint(), 'Drag a task onto an agent');
+    await board.getByRole('switch', { name: 'Auto' }).click();
+    await settles(hint, 'New tasks go to whoever is free first', 'Auto changes the hint');
+    assert.equal(await board.getByRole('switch', { name: 'Auto' }).isChecked(), true);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

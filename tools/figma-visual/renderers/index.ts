@@ -60,6 +60,7 @@ import { renderAgentFleet } from './agent-fleet';
 import { renderAgentQueue } from './agent-queue';
 import { renderAgentLanes } from './agent-lanes';
 import { renderFanoutGrid } from './fanout-grid';
+import { renderDelegateBoard } from './delegate-board';
 import { renderRunningNow } from './running-now';
 import { renderSmartRecommendation } from './smart-recommendation';
 import { renderUsageBar } from './usage-bar';
@@ -194,6 +195,7 @@ export const renderers: Record<string, Renderer> = {
   'agent-queue': renderAgentQueue,
   'agent-lanes': renderAgentLanes,
   'fanout-grid': renderFanoutGrid,
+  'delegate-board': renderDelegateBoard,
   'running-now': renderRunningNow,
   'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,

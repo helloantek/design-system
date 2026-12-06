@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Delegate Board (6358:4818): the Card of the Manual, Dragging onto Writer, Auto on and A task no agent can take frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/delegate-board.tsx renders them; Dragging onto Writer is the task picked up with the keyboard over Writer.",
+ "component": "delegate-board",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6358:4818",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "manual",
+   "nodeId": "6358:4927",
+   "props": {
+    "State": "Manual"
+   },
+   "target": "#target .ds-delegate-board",
+   "nodeW": 640,
+   "nodeH": 477,
+   "viewport": {
+    "width": 720,
+    "height": 557
+   }
+  },
+  {
+   "slug": "dragging",
+   "nodeId": "6358:5087",
+   "props": {
+    "State": "Dragging"
+   },
+   "target": "#target .ds-delegate-board",
+   "nodeW": 640,
+   "nodeH": 511,
+   "viewport": {
+    "width": 720,
+    "height": 591
+   }
+  },
+  {
+   "slug": "auto",
+   "nodeId": "6358:5246",
+   "props": {
+    "State": "Auto"
+   },
+   "target": "#target .ds-delegate-board",
+   "nodeW": 640,
+   "nodeH": 511,
+   "viewport": {
+    "width": 720,
+    "height": 591
+   }
+  },
+  {
+   "slug": "blocked",
+   "nodeId": "6358:5391",
+   "props": {
+    "State": "Blocked"
+   },
+   "target": "#target .ds-delegate-board",
+   "nodeW": 640,
+   "nodeH": 511,
+   "viewport": {
+    "width": 720,
+    "height": 591
+   }
+  }
+ ]
+}

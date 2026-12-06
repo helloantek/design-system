@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (35):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (36):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1064,6 +1064,33 @@ A pattern from the Sort UI 2.0 **Patterns** page: one agent hands a big job to m
 | Hovering a failed task | Hovering or focusing a cell outlines it and opens its card under it (`opened` / `defaultOpened` / `onOpenedChange`, Angular `[(opened)]`; `fanoutTipPlace`), which describes the cell: its status, `label`, `detail` and `meta`. Escape closes it; leaving the grid closes it | `--open` · `__tip` · `__tip-title` · `__mark` · `__tip-label` · `__tip-text` · `__meta` |
 | Legend | A count per status that has any (`fanoutCounts`), then Retry failed while tasks still run, Retry N failed once the rest are done (`onRetry` with the failed ids), or Open results when all are done (`onOpenResults`) | `__legend` · `__counts` · `__count` · `__swatch` · `__action` |
 | — | `labels`, for other languages | |
+
+## Delegate Board
+
+A pattern from the Sort UI 2.0 **Patterns** page: hand work to your agents by dragging it onto them (**Delegate Board**, node `6358:4818`).
+
+```tsx
+<DelegateBoard
+  tasks={[{ id: 'tickets', label: 'Reply to 12 tickets', icon: <RiMailLine />, minutes: 12 }]}
+  agents={[{ id: 'writer', name: 'Writer', model: 'Sonnet 5.5', rate: '$0.03/min', icon: <RiClaudeFill />, busyUntil: '13:17', queue: [{ id: 'notes', label: 'Write release notes', running: true }] }]}
+  queuedCost="$4.80"
+  onAssign={(task, agent) => assign(task, agent)}
+/>
+```
+
+```html
+<section dsDelegateBoard [tasks]="tasks" [agents]="agents" queuedCost="$4.80" [(auto)]="auto" (assign)="assign($event.task, $event.agent)">
+  <ng-template dsDelegateBoardIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The team icon, Delegate (the region is named by it), a hint (drag a task onto an agent, or with Auto on, new tasks go to whoever is free first) and the Auto switch (`auto` / `defaultAuto` / `onAutoChange`, Angular `[(auto)]`) | `ds-delegate-board` · `__header` · `__title` · `__hint` · `__auto` |
+| Unassigned | The `tasks` no agent has, with their count: each a button with a grip, its tool icon and label, which can be dragged. Once all are handed out, Everything is handed out. A task no agent can take (`blocked`) is dashed, locked and says why | `__unassigned` · `__column-title` · `__heading` · `__count` · `__tasks` · `__task` · `__task-button` · `--blocked` · `__why` · `__empty` |
+| Agents | What all queues cost (`queuedCost`), then each agent: its logo, name, model and rate, when it is free (`busyUntil`, or Free) and its `queue`, the running task first with a spinner | `__agents` · `__cost` · `__agent-list` · `__agent` · `__head` · `__tile` · `__who` · `__name` · `__meta` · `__until` · `__queue` · `__chip` · `--running` |
+| Dragging onto Writer | While a task is over an agent, the agent is outlined, its old "busy until" struck through next to the new one (the task's `minutes` later, `delegateBusyUntil` in `@helloantek/ds-core`), and a ghost of the task ends its queue. A drop calls `onAssign(task, agent)` (Angular `(assign)` with `{ task, agent }`). With the keyboard, Enter picks a task up (the lifted card rides over the ghost), the arrow keys, Home and End choose an agent (`delegateKeyTarget`), Enter or Space hands it over and Escape puts it back; each step is announced. `defaultPicked` starts with a task picked up | `--over` · `__busy` · `__slot` · `--ghost` · `__lifted` · `--moving` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsDelegateBoardIcon>`s | |
 
 ## Agent Handoff
 
@@ -2924,6 +2951,7 @@ These come from the Figma files, not the code:
 - Agent Queue (2.0): Figma draws Idle and Paused workers as an Outline badge (control fill, the card's line), a style the Badge does not have; the pattern sets it on a bordered Badge. Figma's Drained frame shows Failed 0 in the foreground and the other frames in red, so the code turns it red only when something failed. Figma draws the chart on a fixed 0–40 scale; the code keeps it and raises it to a round number when the queue grows past 40.
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
+- Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

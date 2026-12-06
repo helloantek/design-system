@@ -59,6 +59,7 @@
 @import './agent-queue.css';
 @import './agent-lanes.css';
 @import './fanout-grid.css';
+@import './delegate-board.css';
 @import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';
