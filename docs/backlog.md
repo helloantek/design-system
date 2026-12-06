@@ -18,22 +18,22 @@ What is left after the Sort UI 2.0 component pages (all implemented, see [migrat
 2. **Figma.** Claude drafts it on the Sort UI 2.0 file's **Patterns** page (`6084:1290`). The draft uses instances of our components, our variables and text styles, and Remix icons ([icons.md](icons.md)). Tomek approves it or edits it in place, and his edits set the rules for the next drafts.
 3. **Code.** Each approved pattern becomes a `Patterns/*` story in React and Angular. Its Figma frames are the references for the visual check, and the interaction tests cover its keyboard and states.
 
-All patterns are drawn first, stage by stage, and coded afterwards in the same stages. A pattern is done when [definition-of-done.md](definition-of-done.md) holds.
+All patterns are drawn first, stage by stage, and coded afterwards in the same stages. The Coded column counts the patterns that are `Patterns/*` stories in React and Angular and pass the visual check. A pattern is done when [definition-of-done.md](definition-of-done.md) holds.
 
 **We have it already (12):** Button, Checkbox, Combobox, Command Menu (Command), OTP Input (Input OTP), Select, Switch, Text Area (Textarea), Text Field (Input), Toaster (Sonner), Chat Composer (AI Chat Composer), Segmented Control (Toggle Group, Tabs).
 
 **The other 78, in 8 stages:**
 
-| Stage | Patterns | Drawn |
-|---|---|---|
-| 1. Decisions and permissions (8) | Approval Card, Tool Call Card, Permission Request, Decision Card, Approval Gates, Decision Inbox, Autonomy Dial, Review Center | 8 / 8 (accepted) |
-| 2. Answers and thinking (12) | AI Answer, Cited Answer, Thinking State, Thinking Loader, Message Actions, Model Picker, Context Window, Inline Diff, Writing Assistant, Email Draft, Prompt Library, Memory Panel | 12 / 12 (accepted) |
-| 3. One agent at work (10) | Agent Trail, Agent Monitor, Agent Plan, Agent Steering, Running Now, Plan vs Actual, Agent Checkpoints, Parallel Attempts, Agent Handoff, Smart Recommendation | 10 / 10 (accepted) |
-| 4. Many agents (13) | Agent Inbox, Agent Fleet, Agent Tree, Agent Lanes, Agent Queue, Fan-out Grid, Delegate Board, Collaboration Stream, Agent Cursors, Conflict Radar, Agent Findings, Agent Graph, Tool Access Map | 13 / 13 (accepted) |
-| 5. Runs, costs and causes (11) | Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain, Judge Bracket, Root Cause Tree, Decision Tree, Agent Ledger, Agent Recap, Away Summary, Scheduled Runs | 11 / 11 (accepted) |
-| 6. Data and SaaS (9) | KPI Chart, Breakdown Chart, Compact Breakdown, Change Summary, Usage Meter, Experiment Card, Data Table, Billing Schedule, Project Card | 9 / 9 (accepted) |
-| 7. Forms and onboarding (10) | Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings | 10 / 10 (accepted) |
-| 8. People and messages (5) | Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu | 5 / 5 (accepted) |
+| Stage | Patterns | Drawn | Coded |
+|---|---|---|---|
+| 1. Decisions and permissions (8) | Approval Card, Tool Call Card, Permission Request, Decision Card, Approval Gates, Decision Inbox, Autonomy Dial, Review Center | 8 / 8 (accepted) | 8 / 8 |
+| 2. Answers and thinking (12) | AI Answer, Cited Answer, Thinking State, Thinking Loader, Message Actions, Model Picker, Context Window, Inline Diff, Writing Assistant, Email Draft, Prompt Library, Memory Panel | 12 / 12 (accepted) | 12 / 12 |
+| 3. One agent at work (10) | Agent Trail, Agent Monitor, Agent Plan, Agent Steering, Running Now, Plan vs Actual, Agent Checkpoints, Parallel Attempts, Agent Handoff, Smart Recommendation | 10 / 10 (accepted) | 10 / 10 |
+| 4. Many agents (13) | Agent Inbox, Agent Fleet, Agent Tree, Agent Lanes, Agent Queue, Fan-out Grid, Delegate Board, Collaboration Stream, Agent Cursors, Conflict Radar, Agent Findings, Agent Graph, Tool Access Map | 13 / 13 (accepted) | 0 / 13 |
+| 5. Runs, costs and causes (11) | Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain, Judge Bracket, Root Cause Tree, Decision Tree, Agent Ledger, Agent Recap, Away Summary, Scheduled Runs | 11 / 11 (accepted) | 0 / 11 |
+| 6. Data and SaaS (9) | KPI Chart, Breakdown Chart, Compact Breakdown, Change Summary, Usage Meter, Experiment Card, Data Table, Billing Schedule, Project Card | 9 / 9 (accepted) | 0 / 9 |
+| 7. Forms and onboarding (10) | Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings | 10 / 10 (accepted) | 0 / 10 |
+| 8. People and messages (5) | Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu | 5 / 5 (accepted) | 0 / 5 |
 
 **Drafting rules so far** (from Tomek's reviews):
 - Remix icons (the "Remix Icon Set v4.91" library), not the Sort UI / lucide set. A running step shows the Spinner (default size, 17 px, the size of the icons).
