@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (34):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (39):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1034,6 +1034,157 @@ A pattern from the Sort UI 2.0 **Patterns** page: several agents side by side on
 | Hand-off | A dashed curve from the end of the block named in `from` to the start of the block that took over (`laneHandoffs`) | `__handoffs` |
 | Opened | A block that needs you with a `question` is a button: it opens the question under it (`opened` / `defaultOpened` / `onOpenedChange`, Angular `[(opened)]`) with Approve and Reject (`onApprove`, `onReject`). Escape closes it and focus goes back to the block; when the answer takes the block's button away, focus goes to its lane | `--opened` · `__question` · `__question-title` · `__question-text` · `__actions` |
 | — | `labels`, for other languages | |
+
+## Fan-out Grid
+
+A pattern from the Sort UI 2.0 **Patterns** page: one agent hands a big job to many workers, and every task is a cell on a live grid that fills in as they get through it (**Fan-out Grid**, node `6355:4789`).
+
+```tsx
+<FanoutGrid
+  job="Enrich 240 leads"
+  tasks={[
+    { id: 'lead-1', status: 'done', label: 'Lead #1 · Globex' },
+    { id: 'lead-58', status: 'failed', label: 'Lead #58 · Initech', detail: 'No company website found after 2 tries.', meta: ['Haiku 5.5', '$0.01', '4.2s'] },
+    { id: 'lead-149', status: 'waiting' },
+  ]}
+  cost="$1.77"
+  left="~8.6s left"
+  onRetry={(ids) => retry(ids)}
+/>
+```
+
+```html
+<section dsFanoutGrid job="Enrich 240 leads" [tasks]="tasks" cost="$1.77" left="~8.6s left" [(opened)]="opened" (retry)="retry($event)" (openResults)="open()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The fork icon, Fan-out (the region is named by it), the `job`, how many tasks are done of all, the `cost`, and the time `left` while tasks wait, run or retry; once over, how many failed in red or Done in `duration` in green | `ds-fanout-grid` · `__header` · `__title` · `__job` · `__progress` · `__value` · `__status` · `--failed` · `--done` |
+| Grid | A cell per task, `columns` to a row (40 in Figma): waiting grey, running blue, retrying amber, done green, failed red. It is a grid with one tab stop: the arrow keys, Home and End (Ctrl for the first and last cell) move through it (`fanoutKeyTarget` in `@helloantek/ds-core`) | `__body` · `__field` · `__grid` · `__row` · `__cell` · `--waiting` · `--running` · `--retrying` · `--done` · `--failed` |
+| Hovering a failed task | Hovering or focusing a cell outlines it and opens its card under it (`opened` / `defaultOpened` / `onOpenedChange`, Angular `[(opened)]`; `fanoutTipPlace`), which describes the cell: its status, `label`, `detail` and `meta`. Escape closes it; leaving the grid closes it | `--open` · `__tip` · `__tip-title` · `__mark` · `__tip-label` · `__tip-text` · `__meta` |
+| Legend | A count per status that has any (`fanoutCounts`), then Retry failed while tasks still run, Retry N failed once the rest are done (`onRetry` with the failed ids), or Open results when all are done (`onOpenResults`) | `__legend` · `__counts` · `__count` · `__swatch` · `__action` |
+| — | `labels`, for other languages | |
+
+## Delegate Board
+
+A pattern from the Sort UI 2.0 **Patterns** page: hand work to your agents by dragging it onto them (**Delegate Board**, node `6358:4818`).
+
+```tsx
+<DelegateBoard
+  tasks={[{ id: 'tickets', label: 'Reply to 12 tickets', icon: <RiMailLine />, minutes: 12 }]}
+  agents={[{ id: 'writer', name: 'Writer', model: 'Sonnet 5.5', rate: '$0.03/min', icon: <RiClaudeFill />, busyUntil: '13:17', queue: [{ id: 'notes', label: 'Write release notes', running: true }] }]}
+  queuedCost="$4.80"
+  onAssign={(task, agent) => assign(task, agent)}
+/>
+```
+
+```html
+<section dsDelegateBoard [tasks]="tasks" [agents]="agents" queuedCost="$4.80" [(auto)]="auto" (assign)="assign($event.task, $event.agent)">
+  <ng-template dsDelegateBoardIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The team icon, Delegate (the region is named by it), a hint (drag a task onto an agent, or with Auto on, new tasks go to whoever is free first) and the Auto switch (`auto` / `defaultAuto` / `onAutoChange`, Angular `[(auto)]`) | `ds-delegate-board` · `__header` · `__title` · `__hint` · `__auto` |
+| Unassigned | The `tasks` no agent has, with their count: each a button with a grip, its tool icon and label, which can be dragged. Once all are handed out, Everything is handed out. A task no agent can take (`blocked`) is dashed, locked and says why | `__unassigned` · `__column-title` · `__heading` · `__count` · `__tasks` · `__task` · `__task-button` · `--blocked` · `__why` · `__empty` |
+| Agents | What all queues cost (`queuedCost`), then each agent: its logo, name, model and rate, when it is free (`busyUntil`, or Free) and its `queue`, the running task first with a spinner | `__agents` · `__cost` · `__agent-list` · `__agent` · `__head` · `__tile` · `__who` · `__name` · `__meta` · `__until` · `__queue` · `__chip` · `--running` |
+| Dragging onto Writer | While a task is over an agent, the agent is outlined, its old "busy until" struck through next to the new one (the task's `minutes` later, `delegateBusyUntil` in `@helloantek/ds-core`), and a ghost of the task ends its queue. A drop calls `onAssign(task, agent)` (Angular `(assign)` with `{ task, agent }`). With the keyboard, Enter picks a task up (the lifted card rides over the ghost), the arrow keys, Home and End choose an agent (`delegateKeyTarget`), Enter or Space hands it over and Escape puts it back; each step is announced. `defaultPicked` starts with a task picked up | `--over` · `__busy` · `__slot` · `--ghost` · `__lifted` · `--moving` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsDelegateBoardIcon>`s | |
+
+## Collaboration Stream
+
+A pattern from the Sort UI 2.0 **Patterns** page: what agents actually say to each other (**Collaboration Stream**, node `6362:4986`).
+
+```tsx
+<CollaborationStream
+  agents={[{ id: 'coder', name: 'Coder', icon: <RiOpenaiFill /> }]}
+  items={[{ id: 'q', from: 'coder', to: 'you', time: '14:11', text: 'Which one do I ship?', question: { answers: ['$12', '$15'] } }]}
+  live
+  onAnswer={(message, answer) => send(answer)}
+  composer={<AIChatComposer placeholder="Message the agents, @ to name one" />}
+/>
+```
+
+```html
+<section dsCollaborationStream [agents]="agents" [items]="items" live [(filter)]="filter" [(answering)]="answering" (answer)="send($event.value)">
+  <ng-template dsCollaborationStreamIcon="openai"><svg …></svg></ng-template>
+  <div dsAIChatComposer dsCollaborationStreamComposer placeholder="Message the agents, @ to name one"></div>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Filters | Everyone, You and each of the `agents` (small Toggles in a group, one always on): a filter shows the messages from or to that participant and no events (`filter` / `defaultFilter` / `onFilterChange`, Angular `[(filter)]`; `streamShows` in `@helloantek/ds-core`), then Live (`live`) | `ds-collaboration-stream` · `__filters` · `__filter-group` · `__live` · `__dot` |
+| Message | Each of the `items`: the sender's logo, name, who it is for (an agent's logo named for screen readers, "to you" or "to everyone"), Handoff (`handoff`) or Needs you (`question`) and the time; the `text`, or a spinner and Writing… (`writing`) | `__stream` · `__message` · `__tile` · `__content` · `__head` · `__from` · `__to` · `__to-icon` · `__time` · `__text` · `__writing` |
+| Event | A line between the messages: "Orchestrator started Researcher and Writer" (`{ kind: 'event' }`) | `__event` · `__event-icon` |
+| Files | Chips that open a preview (`files`, `onOpenFile`; Angular `(openFile)`) | `__files` · `__file` |
+| A question for you | Tinted amber, with its answers (`onAnswer`, Angular `(answer)`) and Reply, which answers it in the composer: "Answering Coder:" quotes it and the composer writes to Coder (`answering` / `defaultAnswering` / `onAnsweringChange`, Angular `[(answering)]`); Stop answering ends it | `--question` · `__actions` · `__answering` · `__quote` · `__stop` |
+| Message details open | Details opens the message's rows (`details`: model, tokens, cost, tools, how long it took; `openDetails` / `defaultOpenDetails` / `onOpenDetailsChange`, Angular `[(openDetails)]`); open, its toggle sits in the panel's corner | `__details` · `--open` · `__details-toggle` · `__rows` · `__row` |
+| Composer | The `composer` (usually an AI Chat Composer; Angular content marked `dsCollaborationStreamComposer`), then who it writes to: the agent you answer, else the agent filtered to, else everyone (`streamTarget`) | `__composer` · `__target` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsCollaborationStreamIcon>`s | |
+
+## Agent Cursors
+
+A pattern from the Sort UI 2.0 **Patterns** page: agents that work in a document like multiplayer teammates (**Agent Cursors**, node `6365:5231`).
+
+```tsx
+<AgentCursors
+  path={['Product', 'Launches']}
+  agents={[{ id: 'writer', name: 'Writer', icon: <RiClaudeFill />, color: 'violet' }]}
+  blocks={[{ kind: 'title', id: 'title', text: ['Pulse 2.0 launch ', { kind: 'suggestion', id: 'plan', agent: 'writer', remove: 'brief', add: 'plan', cost: '$0.02' }] }]}
+  cursors={[{ agent: 'writer', x: 246, y: 24 }]}
+  cost="$1.00"
+  onAccept={accept}
+  onReject={reject}
+  onAcceptAll={acceptAll}
+/>
+```
+
+```html
+<section dsAgentCursors [path]="path" [agents]="agents" [blocks]="blocks" [cursors]="cursors" cost="$1.00" (accept)="accept($event)" (reject)="reject($event)" (acceptAll)="acceptAll()">
+  <ng-template dsAgentCursorsIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Bar | The `path` (the last step is the document), the `agents` in it as overlapping logo tiles named for screen readers, what waits ("2 suggestions · 1 comment"; `docPending` in `@helloantek/ds-core`), what it cost (`cost`) and Accept all while there are suggestions (`onAcceptAll`, Angular `(acceptAll)`); `done`: "Agents left · all suggestions accepted", in green | `ds-agent-cursors` · `__bar` · `__path` · `__agents` · `__agent` · `__pending` · `__cost` · `__done` |
+| Page | The `blocks`, top to bottom: a `title`, `paragraph`s, `heading`s, an `image` (`width` × `height` px) with text beside it, and `code` lines | `__page` · `__block` · `__title` · `__paragraph` · `__heading` · `__figure` · `__image` · `__code` · `__line` |
+| Suggestion | In a block's text or a code line (`{ kind: 'suggestion' }`): struck words in red (`remove`) and new ones in green (`add`), named for screen readers ("removed brief added plan, suggested by Writer"); one still being typed letter by letter (`typing`) cannot be opened yet (`docSuggestions` in ds-core finds them in reading order) | `__suggestion` · `--typing` · `__suggestion-toggle` |
+| Suggestion opened | The suggestion's card under it: who, what it cost, why (`reason`), Accept and Reject (`openSuggestion` / `defaultOpenSuggestion` / `onOpenSuggestionChange`, Angular `[(openSuggestion)]`; `onAccept`, `onReject`, Angular `(accept)`, `(reject)`); Escape closes it and focus goes back to the suggestion | `__popover` · `__who` · `__tile` · `__name` · `__muted` · `__reason` · `__actions` |
+| Resizing | An image an agent resizes (`resizing`): its selection, four handles and the size, in the agent's colour | `__selection` · `__handle` · `--nw` · `--ne` · `--sw` · `--se` · `__size` · `__tone--<color>` |
+| Cursors | Each agent's pointer and name tag in its `color` (a palette name), at `x`, `y` px on the page (`cursors`); decoration, hidden from screen readers | `__cursors` · `__cursor` · `__cursor-name` |
+| Comment beside the page | A note next to its `block`, hanging past the card's edge (`comments`): who, Needs you (the block is outlined until you answer), the text, its `answers` and Reply (`onAnswer`, `onReply`; Angular `(answer)` with `{ comment, value }`, `(reply)`) | `__comment` · `__comment-text` · `__block--commented` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentCursorsIcon>`s | |
+
+## Agent Findings
+
+A pattern from the Sort UI 2.0 **Patterns** page: a swarm of agents checking something at once, with what they found graded by severity (**Agent Findings**, node `6368:5354`).
+
+```tsx
+<AgentFindings
+  agents={[{ id: 'auditor', name: 'Auditor', icon: <RiClaudeFill />, task: 'Checking access control on mint', checked: 11, checks: 24, critical: 1, warnings: 1 }]}
+  findings={[{ id: 'mint', severity: 'warning', title: 'Owner can mint without a cap', agent: 'auditor', place: 'Token.sol:31', time: 'now', text: '…' }]}
+  onOpen={openInEditor}
+  onDismiss={dismiss}
+/>
+```
+
+```html
+<section dsAgentFindings [agents]="agents" [findings]="findings" [(openFinding)]="open" (open)="openInEditor($event)" (dismiss)="dismiss($event)">
+  <ng-template dsAgentFindingsIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Verification", the checks done of all ("32 of 64 checks") and the critical issues and warnings, summed over the agents (`findingTotals` in `@helloantek/ds-core`); "No findings" in green when there are none | `ds-agent-findings` · `__header` · `__title` · `__checks` · `__totals` · `__critical` · `__warnings` · `__clean` |
+| Agent | One row per agent (`agents`): its logo, name and what it checks now or how long it took (`task`), a progress pie in eighths (`findingProgressStep`) or a green check when all its checks ran, "11/24" (`checked` of `checks`) and its critical issues and warnings, grey at zero | `__agents` · `__agent` · `--done` · `__tile` · `__name` · `__agent-name` · `__task` · `__progress` · `__status` · `__count` · `__tally` · `--critical` · `--warning` · `--zero` · `__dot` |
+| Finding | The `findings`, newest on top ("Latest findings"); once every agent is done, all of them, most severe first ("All findings"; `findingsOrder`). Each is a button: its severity (Critical, Warning, Note), title, when, the agent and the place | `__findings` · `__findings-title` · `__feed` · `__finding` · `__toggle` · `__top` · `__finding-title` · `__time` · `__where` · `__place` |
+| Finding opened | One finding at a time opens to its `text` with Open in editor and Dismiss (`openFinding` / `defaultOpenFinding` / `onOpenFindingChange`, Angular `[(openFinding)]`; `onOpen`, `onDismiss`, Angular `(open)`, `(dismiss)`) | `--open` · `__detail` · `__text` · `__actions` |
+| Clean | No findings once all checks ran: "No findings. All 64 checks passed." | `__empty` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentFindingsIcon>`s | |
 
 ## Agent Handoff
 
@@ -2893,6 +3044,11 @@ These come from the Figma files, not the code:
 - Agent Fleet (2.0): Figma's header says 14 sub-agents, but its agents add up to 13 (3 + 4 from "2 of 4 running" + 3 + 3); the code counts them, and the running count (7) holds only when leads and sub-agents are counted together, so it does. Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast: the code turns that text muted and fades only logos, tools and marks. Figma draws Release manager's connector 12 px below its middle; the code links the middles. Figma draws no sub-agents for Support lead and Market analyst; the fixtures give them the ones their footers count.
 - Agent Queue (2.0): Figma draws Idle and Paused workers as an Outline badge (control fill, the card's line), a style the Badge does not have; the pattern sets it on a bordered Badge. Figma's Drained frame shows Failed 0 in the foreground and the other frames in red, so the code turns it red only when something failed. Figma draws the chart on a fixed 0–40 scale; the code keeps it and raises it to a round number when the queue grows past 40.
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
+- Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
+- Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
+- Agent Findings (2.0): the header adds up the agents’ own counts (Done with findings: 3 critical, 2 warnings), not the feed, which shows the latest findings only and lists notes too; the code does the same. In Finding opened the agents have run 12 + 10 + 6 + 8 = 36 checks but the header says 34; the code adds them up (36). Clean is titled "Latest findings" and the done list "All findings"; the code says "All findings" only when the done list has findings. Figma’s Separators are drawn as the header’s and the agent list’s bottom borders.
+- Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
+- Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

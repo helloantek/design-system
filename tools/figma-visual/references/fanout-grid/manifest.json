@@ -1,0 +1,86 @@
+{
+ "$comment": "Sort UI 2.0 pattern Fan-out Grid (6355:4789): the Card of the Running, Hovering a failed task, Finished with failures and All done frames (1x PNG, get_screenshot, cropped to the card without its shadow margin; Hovering down to the bottom of the task's card that hangs 6 px below). renderers/fanout-grid.tsx renders them.",
+ "component": "fanout-grid",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6355:4789",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "running",
+   "nodeId": "6355:4802",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-fanout-grid",
+   "nodeW": 600,
+   "nodeH": 194,
+   "viewport": {
+    "width": 680,
+    "height": 274
+   }
+  },
+  {
+   "slug": "hover",
+   "nodeId": "6355:5092",
+   "props": {
+    "State": "Hovering"
+   },
+   "target": "#target .fanout-frame",
+   "nodeW": 600,
+   "nodeH": 200,
+   "viewport": {
+    "width": 680,
+    "height": 280
+   },
+   "specOverride": {
+    "root": {
+     "h": 200,
+     "r": 0,
+     "p": [
+      0,
+      0,
+      6,
+      0
+     ],
+     "fill": null,
+     "stroke": null
+    }
+   },
+   "$why": "The frame checked here reaches down to the bottom of the task's card that hangs 6 px below the card, so its root is the 600 \u00d7 200 box around the card, not the card itself (checked in the other three states)."
+  },
+  {
+   "slug": "failures",
+   "nodeId": "6355:5393",
+   "props": {
+    "State": "Finished"
+   },
+   "target": "#target .ds-fanout-grid",
+   "nodeW": 600,
+   "nodeH": 194,
+   "viewport": {
+    "width": 680,
+    "height": 274
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6355:5669",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-fanout-grid",
+   "nodeW": 600,
+   "nodeH": 194,
+   "viewport": {
+    "width": 680,
+    "height": 274
+   }
+  }
+ ]
+}

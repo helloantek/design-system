@@ -1170,6 +1170,255 @@ export const sharedTests = {
     await settles(() => summary(), '3 running', 'the block runs again');
     assert.equal(await ops.getByRole('button', { name: 'Retry' }).count(), 0);
   },
+  'fanout grid: the header and legend count the tasks; hovering a cell opens its card; the arrow keys move through the grid and open each cell’s card, Escape closes it; Retry failed sends the failed ones again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-fan-out-grid--playground&viewMode=story`);
+    const fanout = page.getByRole('region', { name: 'Fan-out' });
+    await fanout.waitFor();
+    const progress = () => fanout.locator('.ds-fanout-grid__progress').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await progress(), '131 | / 240 | $1.77 | ~8.6s left');
+    const legend = () => fanout.locator('.ds-fanout-grid__count').allTextContents();
+    assert.deepEqual(await legend(), ['131done', '14running', '2retrying', '1failed', '92waiting']);
+    const grid = fanout.getByRole('grid', { name: 'Tasks' });
+    assert.equal(await grid.getByRole('row').count(), 6);
+    assert.equal(await grid.getByRole('gridcell').count(), 240);
+    assert.equal(await grid.locator('[tabindex="0"]').count(), 1, 'one cell in the tab order');
+
+    // Hover: the cell's card, which describes it; leaving the grid closes it.
+    const tip = fanout.getByRole('tooltip');
+    await grid.locator('[data-task="lead-58"]').hover();
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #58 · Initech', 'the card opens');
+    assert.equal(await tip.getByRole('img', { name: 'failed' }).count(), 1);
+    assert.equal(await grid.getByRole('gridcell', { name: 'Lead #58 · Initech: failed' }).getAttribute('aria-describedby'), await tip.getAttribute('id'));
+    await page.mouse.move(0, 0);
+    await settles(() => tip.count(), 0, 'leaving the grid closes it');
+
+    // Keyboard: arrows and End move through the grid and open each cell's card; Escape closes it.
+    await grid.locator('[tabindex="0"]').focus();
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #1 · Globex', 'focus opens the card');
+    const focused = () => page.evaluate(() => document.activeElement?.dataset.task);
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'lead-41', 'down a row');
+    await page.keyboard.press('End');
+    await settles(focused, 'lead-80', 'to the end of the row');
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #80 · Acme', 'its card opens');
+    assert.equal(await grid.locator('[tabindex="0"]').getAttribute('data-task'), 'lead-80');
+    await page.keyboard.press('Escape');
+    await settles(() => tip.count(), 0, 'Escape closes the card');
+    assert.equal(await focused(), 'lead-80', 'focus stays on the cell');
+
+    // Retry failed: the failed task retries.
+    await fanout.getByRole('button', { name: 'Retry failed' }).click();
+    await settles(legend, ['131done', '14running', '3retrying', '92waiting'], 'the failed task retries');
+    assert.equal(await fanout.getByRole('button', { name: 'Retry failed' }).count(), 0);
+  },
+  'delegate board: Enter picks a task up and focuses the first agent; the arrow keys choose one, which previews its new busy until; Escape puts the task back; Enter hands it over; the Auto switch changes the hint': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-delegate-board--playground&viewMode=story`);
+    const board = page.getByRole('region', { name: 'Delegate' });
+    await board.waitFor();
+    const count = () => board.locator('.ds-delegate-board__count').textContent();
+    const focused = () => page.evaluate(() => document.activeElement?.dataset.agent ?? document.activeElement?.textContent?.trim());
+    const live = board.locator('[aria-live="polite"]');
+    assert.equal(await count(), '3');
+    assert.equal(await board.getByRole('list', { name: 'Unassigned' }).getByRole('button').count(), 3);
+    assert.equal(await board.getByRole('list', { name: 'Writer’s queue' }).getByRole('listitem').count(), 2);
+
+    // Enter picks Reply to 12 tickets up: focus goes to the first agent.
+    await board.getByRole('button', { name: 'Reply to 12 tickets' }).focus();
+    await page.keyboard.press('Enter');
+    await settles(focused, 'researcher', 'the first agent is focused');
+    await settles(count, '2', 'the task leaves the unassigned column');
+    assert.match(await live.textContent(), /^Reply to 12 tickets picked up\./);
+    const researcher = board.locator('[data-agent="researcher"]');
+    assert.equal(await researcher.getAttribute('class'), 'ds-delegate-board__agent ds-delegate-board__agent--over');
+    assert.deepEqual(await researcher.locator('.ds-delegate-board__busy').evaluate((el) => [...el.children].map((c) => c.textContent.trim())), ['Busy until', '13:08', '13:20']);
+
+    // ArrowDown: Writer previews 13:17 + 12 minutes.
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'writer', 'down to Writer');
+    const writer = board.locator('[data-agent="writer"]');
+    await settles(() => writer.locator('.ds-delegate-board__busy .ds-badge__label').textContent(), '13:29', 'Writer previews its new busy until');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets to Writer, busy until 13:29');
+    assert.equal(await researcher.locator('.ds-delegate-board__busy').count(), 0);
+
+    // Escape puts it back.
+    await page.keyboard.press('Escape');
+    await settles(focused, 'Reply to 12 tickets', 'focus goes back to the task');
+    assert.equal(await count(), '3');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets put back.');
+
+    // Enter, ArrowDown, Enter: Writer takes it; focus moves on to the next task.
+    await page.keyboard.press('Enter');
+    await settles(focused, 'researcher', 'picked up again');
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'writer', 'over Writer');
+    await page.keyboard.press('Enter');
+    await settles(() => board.getByRole('list', { name: 'Writer’s queue' }).locator('.ds-delegate-board__label').allTextContents(), ['Write release notes', 'Clean up CRM duplicates', 'Reply to 12 tickets'], 'Writer queues it');
+    await settles(() => writer.locator('.ds-delegate-board__until').textContent(), 'Busy until 13:29', 'Writer is busy longer');
+    assert.equal(await count(), '2');
+    assert.equal(await live.textContent(), 'Reply to 12 tickets handed to Writer.');
+    await settles(focused, 'Draft pricing FAQ', 'focus moves to the next task');
+
+    // Auto: the hint says new tasks go to whoever is free first.
+    const hint = () => board.locator('.ds-delegate-board__hint').textContent();
+    assert.equal(await hint(), 'Drag a task onto an agent');
+    await board.getByRole('switch', { name: 'Auto' }).click();
+    await settles(hint, 'New tasks go to whoever is free first', 'Auto changes the hint');
+    assert.equal(await board.getByRole('switch', { name: 'Auto' }).isChecked(), true);
+  },
+  'collaboration stream: each message names who it is from and for; a filter shows one agent’s messages and the composer writes to it; Details opens a message’s rows; Reply answers a question in the composer and an answer goes to the asker': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-collaboration-stream--playground&viewMode=story`);
+    const stream = page.getByRole('region', { name: 'Agent conversation' });
+    await stream.waitFor();
+    const messages = stream.getByRole('list', { name: 'Messages' });
+    const shown = () => messages.locator(':scope > li').evaluateAll((els) => els.map((el) => el.dataset.item));
+    const target = () => stream.locator('.ds-collaboration-stream__target').textContent();
+    const filters = stream.getByRole('group', { name: 'Show messages of' });
+    assert.deepEqual(await shown(), ['brief', 'started', 'copy', 'prices', 'too-long', 'cut', 'which-price', 'writing']);
+    assert.equal(await filters.getByRole('button', { name: 'Everyone' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await target(), 'to everyone');
+    const head = (item) => item.locator('.ds-collaboration-stream__head').evaluate((el) => [...el.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+    assert.equal(await head(messages.locator('[data-item="prices"]')), 'Researcher | to Orchestrator | Handoff | 14:06');
+    assert.equal(await head(messages.locator('[data-item="which-price"]')), 'Coder | to you | Needs you | 14:11');
+
+    // Filter to Writer: what Writer sent or got, no events; the composer writes to Writer. Pressing it again keeps it.
+    await filters.getByRole('button', { name: 'Writer' }).click();
+    await settles(shown, ['copy', 'too-long', 'cut'], 'Writer’s messages');
+    await filters.getByRole('button', { name: 'Writer' }).click();
+    await settles(() => filters.getByRole('button', { name: 'Writer' }).getAttribute('aria-pressed'), 'true', 'the filter stays on');
+    assert.equal(await target(), 'to Writer');
+    await filters.getByRole('button', { name: 'Everyone' }).click();
+    await settles(() => shown().then((ids) => ids.length), 8, 'everyone again');
+
+    // Details: the toggle opens the message’s rows.
+    const toggle = messages.locator('[data-item="prices"]').getByRole('button', { name: 'Details' });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'true', 'Details opens');
+    const rows = page.locator(`#${await toggle.getAttribute('aria-controls')}`);
+    assert.deepEqual(await rows.locator('dt').allTextContents(), ['Model', 'Tokens', 'Cost', 'Tools', 'Took']);
+    assert.equal(await rows.locator('dd').first().textContent(), 'Sonnet 5.5');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false', 'and closes');
+
+    // Reply: the composer answers Coder, quoting the question; Stop answering ends it.
+    const question = messages.locator('[data-item="which-price"]');
+    await question.getByRole('button', { name: 'Reply' }).click();
+    const answering = stream.locator('.ds-collaboration-stream__answering');
+    await settles(() => answering.evaluate((el) => [...el.children].map((c) => c.textContent.trim()).filter(Boolean).join(' | ')), 'Answering Coder: | Which one do I ship?', 'the composer answers Coder');
+    assert.equal(await target(), 'to Coder');
+    await settles(() => page.evaluate(() => document.activeElement?.tagName), 'TEXTAREA', 'the composer has focus');
+    await stream.getByRole('button', { name: 'Stop answering' }).click();
+    await settles(() => answering.count(), 0, 'Stop answering');
+    assert.equal(await target(), 'to everyone');
+
+    // An answer goes to the agent that asked.
+    await question.getByRole('button', { name: '$12' }).click();
+    await settles(() => shown().then((ids) => ids.length), 9, 'the answer is sent');
+    const last = messages.locator(':scope > li').last();
+    assert.equal(await last.locator('.ds-collaboration-stream__text').textContent(), '$12');
+    assert.equal(await head(last), 'You | to Coder | 14:13');
+  },
+  'agent cursors: the bar names the document, the agents in it and what waits; a suggestion opens its card (Escape closes it), Accept and Reject settle it and the count follows; answering a comment clears it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-cursors--playground&viewMode=story`);
+    const doc = page.getByRole('region', { name: 'Shared document' });
+    await doc.waitFor();
+    const path = doc.getByRole('navigation', { name: 'Document' });
+    assert.deepEqual(await path.getByRole('listitem').allTextContents(), ['Product', 'Launches']);
+    assert.equal(await path.getByRole('listitem').last().getAttribute('aria-current'), 'page');
+    assert.deepEqual(await doc.getByRole('list', { name: 'In this document' }).getByRole('listitem').allTextContents(), ['Writer', 'Designer', 'Coder']);
+    const pending = () => doc.locator('.ds-agent-cursors__pending').evaluateAll((els) => els.map((el) => el.textContent).join(''));
+    assert.equal(await pending(), '2 suggestions · 1 comment');
+    assert.equal(await doc.locator('.ds-agent-cursors__cost').textContent(), '$1.00');
+
+    // Writer’s suggestion: its card says who, what it cost and why; Escape closes it and focus goes back.
+    const plan = doc.getByRole('button', { name: /^removed brief added plan\s*, suggested by Writer$/ });
+    assert.equal(await plan.getAttribute('aria-expanded'), 'false');
+    await plan.click();
+    await settles(() => plan.getAttribute('aria-expanded'), 'true', 'the suggestion opens');
+    const card = page.locator(`#${await plan.getAttribute('aria-controls')}`);
+    assert.equal(await card.getAttribute('role'), 'group');
+    assert.equal(await card.getAttribute('aria-label'), 'Writer’s suggestion');
+    assert.equal(await card.locator('.ds-agent-cursors__who').evaluate((el) => [...el.children].map((c) => c.textContent).filter(Boolean).join(' | ')), 'Writer | $0.02');
+    assert.equal(await card.locator('.ds-agent-cursors__reason').textContent(), '“plan” fits the page: it covers dates and owners, not only the pitch.');
+    await card.getByRole('button', { name: 'Accept' }).focus();
+    await page.keyboard.press('Escape');
+    await settles(() => plan.getAttribute('aria-expanded'), 'false', 'Escape closes it');
+    await settles(() => plan.evaluate((el) => el === document.activeElement), true, 'focus goes back to the suggestion');
+
+    // Accept keeps “plan”; the count follows.
+    await plan.click();
+    await doc.getByRole('group', { name: 'Writer’s suggestion' }).getByRole('button', { name: 'Accept' }).click();
+    const title = doc.locator('.ds-agent-cursors__title');
+    await settles(() => title.textContent(), 'Pulse 2.0 launch plan', 'Accept keeps the new word');
+    await settles(pending, '1 suggestion · 1 comment', 'one suggestion left');
+
+    // Reject keeps the old date; with no suggestion left Accept all goes.
+    await doc.getByRole('button', { name: /^removed second week of November added Nov 10\s*, suggested by Coder$/ }).click();
+    await doc.getByRole('group', { name: 'Coder’s suggestion' }).getByRole('button', { name: 'Reject' }).click();
+    await settles(() => doc.locator('.ds-agent-cursors__line').nth(2).textContent(), '  everyone: "second week of November",', 'Reject keeps the old words');
+    await settles(pending, '1 comment', 'no suggestion left');
+    assert.equal(await doc.getByRole('button', { name: 'Accept all' }).count(), 0);
+
+    // Coder’s comment outlines its block until it is answered.
+    const comment = doc.getByRole('note', { name: 'Comment from Coder' });
+    assert.equal(await comment.locator('.ds-badge').textContent(), 'Needs you');
+    assert.match(await doc.locator('[data-block="rollout"]').getAttribute('class'), /ds-agent-cursors__block--commented/);
+    await comment.getByRole('button', { name: 'Use Nov 11' }).click();
+    await settles(() => comment.count(), 0, 'the answered comment goes');
+    await settles(pending, '', 'nothing waits');
+    assert.doesNotMatch(await doc.locator('[data-block="rollout"]').getAttribute('class'), /--commented/);
+  },
+  'agent findings: the header adds up the agents’ checks, critical issues and warnings; each agent shows its progress and counts; a finding opens to its detail and Dismiss removes it; when all are done the feed is most severe first; a clean run says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Verification' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-agent-findings__checks').textContent(), '32 of 64 checks');
+    assert.equal(await card.locator('.ds-agent-findings__totals').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | ')), '2 critical | 2 warnings');
+    const agents = card.getByRole('list', { name: 'Agents' }).getByRole('listitem');
+    assert.deepEqual(await agents.locator('.ds-agent-findings__agent-name').allTextContents(), ['Auditor', 'Fuzzer', 'Prover', 'Gas review']);
+    const auditor = agents.first();
+    assert.equal(await auditor.locator('.ds-agent-findings__task').textContent(), 'Checking access control on mint');
+    assert.equal(await auditor.locator('.ds-agent-findings__count').textContent(), '11/24 checks');
+    assert.deepEqual(await auditor.locator('.ds-agent-findings__tally').allTextContents(), ['1 critical', '1 warning']);
+    assert.equal(await auditor.locator('.ds-agent-findings__progress svg').count(), 1);
+    assert.match(await agents.nth(1).locator('.ds-agent-findings__tally--critical').getAttribute('class'), /--zero/);
+
+    // The feed: newest first, each with its severity, agent and place.
+    const feed = card.getByRole('list', { name: 'Latest findings' });
+    const titles = () => feed.locator('.ds-agent-findings__finding-title').allTextContents();
+    assert.deepEqual(await titles(), ['totalSupply can differ from the sum of balances', 'Owner can mint without a cap', 'Loop reads storage on every pass', 'Return value of transfer is not checked']);
+    assert.deepEqual(await feed.locator('.ds-badge').allTextContents(), ['Critical', 'Warning', 'Note', 'Warning']);
+    const supply = feed.getByRole('button', { name: /^Critical totalSupply can differ from the sum of balances now Prover Token\.sol:204$/ });
+    assert.equal(await supply.getAttribute('aria-expanded'), 'false');
+
+    // It opens to its detail; another one closes it; Dismiss removes it.
+    await supply.click();
+    await settles(() => supply.getAttribute('aria-expanded'), 'true', 'the finding opens');
+    const detail = page.locator(`#${await supply.getAttribute('aria-controls')}`);
+    assert.match(await detail.locator('.ds-agent-findings__text').textContent(), /^Burn lowers a balance/);
+    assert.equal(await detail.getByRole('button', { name: 'Open in editor' }).count(), 1);
+    const mint = feed.getByRole('button', { name: /^Warning Owner can mint without a cap/ });
+    await mint.click();
+    await settles(() => supply.getAttribute('aria-expanded'), 'false', 'opening another closes it');
+    await settles(() => mint.getAttribute('aria-expanded'), 'true', 'the other opens');
+    await feed.getByRole('button', { name: 'Dismiss' }).click();
+    await settles(titles, ['totalSupply can differ from the sum of balances', 'Loop reads storage on every pass', 'Return value of transfer is not checked'], 'Dismiss removes it');
+
+    // Done: every finding, most severe first; each agent shows a check.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--done-with-findings&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Verification' });
+    await done.waitFor();
+    assert.equal(await done.locator('.ds-agent-findings__checks').textContent(), '64 of 64 checks');
+    assert.equal(await done.locator('.ds-agent-findings__status').count(), 4);
+    assert.deepEqual(await done.getByRole('list', { name: 'All findings' }).locator('.ds-badge').allTextContents(), ['Critical', 'Critical', 'Warning', 'Warning', 'Note']);
+
+    // Clean: nothing found.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--clean&viewMode=story`);
+    const clean = page.getByRole('region', { name: 'Verification' });
+    await clean.waitFor();
+    assert.equal(await clean.locator('.ds-agent-findings__totals').textContent(), 'No findings');
+    assert.equal((await clean.locator('.ds-agent-findings__empty').textContent()).trim(), 'No findings. All 64 checks passed.');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

@@ -1,0 +1,203 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-collaboration-stream; messages and events by data-item.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Filters": {
+   "selector": ".ds-collaboration-stream__filters",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the filters as a separate 1 px Separator; the code draws it as their bottom border, so they are 1 px taller (the card's size is compared)."
+  },
+  "Filters/Toggle": {
+   "selector": ".ds-collaboration-stream__filter-group > .ds-toggle:first-child",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Filters/Toggle/TEXT": {
+   "selector": ".ds-collaboration-stream__filter-group > .ds-toggle:first-child .ds-toggle__label"
+  },
+  "Filters/Toggle#1": {
+   "selector": ".ds-collaboration-stream__filter-group > .ds-toggle:nth-child(2)"
+  },
+  "Live": {
+   "selector": ".ds-collaboration-stream__live"
+  },
+  "Live/ELLIPSE": {
+   "selector": ".ds-collaboration-stream__dot"
+  },
+  "Live/TEXT": {
+   "selector": ".ds-collaboration-stream__live"
+  },
+  "Stream": {
+   "selector": ".ds-collaboration-stream__stream"
+  },
+  "Message You": {
+   "selector": "[data-item='brief']"
+  },
+  "Message You/Tile": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__tile",
+   "stroke": "inset-shadow"
+  },
+  "Message You/Content": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__content"
+  },
+  "Message You/Head": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__head"
+  },
+  "Message You/You": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__from"
+  },
+  "Message You/To Orchestrator": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__to",
+   "skip": [
+    "g",
+    "p",
+    "w"
+   ],
+   "$why": "Figma's secondary badge pads 6 px and its label 2 px more, 2 px from the icon; the code pads the chip 8 px (6 px before an icon) with a 4 px gap: the same text and icon positions (width checked). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Message You/To Orchestrator/TEXT": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__to"
+  },
+  "Message You/14:02": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__time"
+  },
+  "Message You/Launch the new pricing page by Friday: per-seat plans, keep a free tier.": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__text"
+  },
+  "Message You/Details link": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__details-toggle",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma stretches the link across the message; the code's toggle is only as wide as Details and its chevron (its row is the full width)."
+  },
+  "Message You/Details link/TEXT": {
+   "selector": "[data-item='brief'] .ds-collaboration-stream__details-toggle"
+  },
+  "Event": {
+   "selector": "[data-item='started']"
+  },
+  "Event/TEXT": {
+   "selector": "[data-item='started'] > span:last-child"
+  },
+  "Message Researcher": {
+   "selector": "[data-item='prices']"
+  },
+  "Message Researcher/Badge": {
+   "selector": "[data-item='prices'] .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The design system's Badge pads its label 2 px inside a 4 px badge where Figma pads the badge 6 px and its label 2 px: the same 8 px to the text. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Message Researcher/Badge/TEXT": {
+   "selector": "[data-item='prices'] .ds-badge__label"
+  },
+  "Message Researcher/Files": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__files"
+  },
+  "Message Researcher/File notes.md": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__files > li:nth-child(2) > button",
+   "stroke": "inset-shadow"
+  },
+  "Message Researcher/File notes.md/TEXT": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__files > li:nth-child(2) > button"
+  },
+  "Message Researcher/Details": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__details--open",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma spaces the rows 4 px in the panel; the code's panel holds the toggle and the list, which spaces its rows 4 px (checked as Details/Model's height and the panel's)."
+  },
+  "Message Researcher/Details/Model": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__row"
+  },
+  "Message Researcher/Details/Model/TEXT": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__row > dt"
+  },
+  "Message Researcher/Details/Model/TEXT#1": {
+   "selector": "[data-item='prices'] .ds-collaboration-stream__row > dd"
+  },
+  "Message Orchestrator/To Everyone": {
+   "selector": "[data-item='writing'] .ds-collaboration-stream__to",
+   "skip": [
+    "p",
+    "w"
+   ],
+   "$why": "Figma's secondary badge pads 6 px and its label 2 px more, 2 px from the icon; the code pads the chip 8 px (6 px before an icon) with a 4 px gap: the same text and icon positions (width checked). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Message Orchestrator/To Everyone/TEXT": {
+   "selector": "[data-item='writing'] .ds-collaboration-stream__to"
+  },
+  "Message Orchestrator/Writing": {
+   "selector": "[data-item='writing'] .ds-collaboration-stream__writing"
+  },
+  "Message Orchestrator/Writing/TEXT": {
+   "selector": "[data-item='writing'] .ds-collaboration-stream__writing"
+  },
+  "Message Coder#1": {
+   "selector": "[data-item='which-price']"
+  },
+  "Message Coder#1/Tile": {
+   "selector": "[data-item='which-price'] .ds-collaboration-stream__tile",
+   "stroke": "inset-shadow"
+  },
+  "Message Coder#1/Content": {
+   "selector": "[data-item='which-price'] .ds-collaboration-stream__content"
+  },
+  "Message Coder#1/Badge": {
+   "selector": "[data-item='which-price'] .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The design system's Badge pads its label 2 px inside a 4 px badge where Figma pads the badge 6 px and its label 2 px: the same 8 px to the text. Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Message Coder#1/Badge/TEXT": {
+   "selector": "[data-item='which-price'] .ds-badge__label"
+  },
+  "Message Coder#1/To You": {
+   "selector": "[data-item='which-price'] .ds-collaboration-stream__to",
+   "skip": [
+    "p",
+    "w"
+   ],
+   "$why": "Figma's secondary badge pads 6 px and its label 2 px more, 2 px from the icon; the code pads the chip 8 px (6 px before an icon) with a 4 px gap: the same text and icon positions (width checked). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12\u201314 px)."
+  },
+  "Message Coder#1/Actions": {
+   "selector": "[data-item='which-price'] .ds-collaboration-stream__actions"
+  },
+  "Composer": {
+   "selector": ".ds-collaboration-stream__composer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above the composer as a separate 1 px Separator; the code draws it as its top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Composer/Replying to": {
+   "selector": ".ds-collaboration-stream__answering"
+  },
+  "Composer/Replying to/TEXT": {
+   "selector": ".ds-collaboration-stream__answering > span"
+  },
+  "Composer/Replying to/TEXT#1": {
+   "selector": ".ds-collaboration-stream__quote"
+  },
+  "Composer/Meta": {
+   "selector": ".ds-collaboration-stream__target"
+  },
+  "Composer/Meta/TEXT": {
+   "selector": ".ds-collaboration-stream__target"
+  }
+ }
+}

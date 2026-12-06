@@ -1,0 +1,154 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-delegate-board; agents by data-agent, tasks by data-task.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-delegate-board__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-delegate-board__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-delegate-board__hint"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-delegate-board__auto > span:first-child"
+  },
+  "Body": {
+   "selector": ".ds-delegate-board__body"
+  },
+  "Unassigned": {
+   "selector": ".ds-delegate-board__unassigned"
+  },
+  "Unassigned/Title": {
+   "selector": ".ds-delegate-board__unassigned > .ds-delegate-board__column-title",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma spaces the title and its count 6 px apart; the code does the same with a gap (checked), its title row has no other children."
+  },
+  "Unassigned/Title/TEXT": {
+   "selector": ".ds-delegate-board__unassigned .ds-delegate-board__heading"
+  },
+  "Task Draft pricing FAQ": {
+   "selector": "[data-task='faq'] .ds-delegate-board__task-button",
+   "stroke": "inset-shadow"
+  },
+  "Task Draft pricing FAQ/TEXT": {
+   "selector": "[data-task='faq'] .ds-delegate-board__label"
+  },
+  "Task Audit Figma components": {
+   "selector": "[data-task='audit'] .ds-delegate-board__task-button",
+   "stroke": "inset-shadow"
+  },
+  "Task Audit Figma components/TEXT": {
+   "selector": "[data-task='audit'] .ds-delegate-board__label"
+  },
+  "Empty": {
+   "selector": ".ds-delegate-board__empty"
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-delegate-board__empty > p"
+  },
+  "Agents": {
+   "selector": ".ds-delegate-board__agents"
+  },
+  "Agents/Title": {
+   "selector": ".ds-delegate-board__agents > .ds-delegate-board__column-title"
+  },
+  "Agents/Title/TEXT": {
+   "selector": ".ds-delegate-board__agents .ds-delegate-board__heading"
+  },
+  "Agents/Title/TEXT#1": {
+   "selector": ".ds-delegate-board__cost"
+  },
+  "Agent Researcher": {
+   "selector": "[data-agent='researcher']"
+  },
+  "Agent Researcher/Head": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__head"
+  },
+  "Agent Researcher/Tile": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__tile",
+   "stroke": "inset-shadow"
+  },
+  "Agent Researcher/Name": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__who",
+   "skip": [
+    "w"
+   ],
+   "$why": "Fills what the busy badge leaves, whose width follows its text."
+  },
+  "Agent Researcher/Name/TEXT": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__name"
+  },
+  "Agent Researcher/Meta": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__meta",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its text, whose width follows the text rasterisation."
+  },
+  "Agent Researcher/Meta/TEXT": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__meta > span:first-child"
+  },
+  "Agent Researcher/Queue": {
+   "selector": "[data-agent='researcher'] .ds-delegate-board__queue"
+  },
+  "Task Competitor scan": {
+   "selector": "[data-task='scan']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its text, whose width follows the text rasterisation."
+  },
+  "Task Competitor scan/TEXT": {
+   "selector": "[data-task='scan'] .ds-delegate-board__label"
+  },
+  "Task Summarize churn calls": {
+   "selector": "[data-task='churn']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its text, whose width follows the text rasterisation."
+  },
+  "Task Summarize churn calls/TEXT": {
+   "selector": "[data-task='churn'] .ds-delegate-board__label"
+  },
+  "Agent Writer": {
+   "selector": "[data-agent='writer']",
+   "stroke": "outline"
+  },
+  "Agent Writer/Busy until": {
+   "selector": "[data-agent='writer'] .ds-delegate-board__busy",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its text, whose width follows the text rasterisation."
+  },
+  "Agent Writer/Busy until/TEXT": {
+   "selector": "[data-agent='writer'] .ds-delegate-board__busy > span:first-child"
+  },
+  "Agent Writer/Busy until/TEXT#1": {
+   "selector": "[data-agent='writer'] .ds-delegate-board__busy > s"
+  },
+  "Agent Writer/Task Reply to 12 tickets": {
+   "selector": "[data-agent='writer'] .ds-delegate-board__chip--ghost",
+   "stroke": "border",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its text, whose width follows the text rasterisation."
+  },
+  "Blocked Task Audit Figma components": {
+   "selector": "[data-task='audit'] .ds-delegate-board__task-button--blocked"
+  },
+  "Blocked Task Audit Figma components/TEXT": {
+   "selector": "[data-task='audit'] .ds-delegate-board__label"
+  }
+ }
+}
