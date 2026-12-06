@@ -1,5 +1,21 @@
 # @helloantek/ds-react
 
+## 2.65.0
+
+### Minor Changes
+
+- 6f11899: Agent Fleet (Patterns/Agent Fleet): several lead agents side by side, each with its model, status, tools, task, cost and time, and a footer that sums up its sub-agents (what needs you, failed, runs or is all done). Open an agent to see its sub-agents beside it, linked to it, while the others step back; a failed sub-agent offers Resolve, one that needs you Review; Escape closes it. React `AgentFleet`, Angular `<section dsAgentFleet>`; `fleetRollup`, `fleetPaths` and `measureFleetLinks` in ds-core.
+- 6f11899: Agent Inbox (Patterns/Agent Inbox): all your background agent tasks in one calm board. Columns for Needs you (waiting or failed), Running and Done with their counts; each task shows a two-line summary, how long it waited or ran, and how many sources and tool calls it used. A task opens in place to its last steps with one next step: Approve or Reject, Retry, or Open; once answered it moves and focus follows. Board or List. React `AgentInbox`, Angular `<section dsAgentInbox>`.
+- 6f11899: Agent Lanes (Patterns/Agent Lanes): several agents side by side on one time axis. Each lane is an agent with its blocks of work over the last minutes (done, running up to now, needing you, failed), linked by dashed hand-offs; the header counts what runs, needs you and failed. A block that needs you opens its question with Approve and Reject (Escape closes it); a failed block offers Retry. React `AgentLanes`, Angular `<section dsAgentLanes>`; `laneBlockPlace`, `laneHandoffs`, `laneStatus` and `lanesSummary` in ds-core.
+- 6f11899: Agent Queue (Patterns/Agent Queue): a job queue that feeds a fixed number of agent workers. The header pauses or resumes it and adds or removes a worker; the stats show what waits, what runs, the throughput and the 95th percentile wait; below, the next jobs, what each worker runs and how far it got, what finished and failed, the latest failure with Retry, and the queue depth over the last 2 minutes, amber while paused. React `AgentQueue`, Angular `<section dsAgentQueue>`; `queueDepthChart` and `bumpPath` in ds-core.
+
+### Patch Changes
+
+- Updated dependencies [6f11899]
+- Updated dependencies [6f11899]
+- Updated dependencies [6f11899]
+  - @helloantek/ds-core@2.65.0
+
 ## 2.64.0
 
 ### Minor Changes
