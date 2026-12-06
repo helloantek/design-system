@@ -5,6 +5,7 @@ export * from './AgentPlan';
 export * from './ParallelAttempts';
 export * from './AgentHandoff';
 export * from './AgentInbox';
+export * from './AgentLanes';
 export * from './AgentFleet';
 export * from './AgentQueue';
 export * from './RunningNow';

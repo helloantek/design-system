@@ -1,0 +1,86 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Lanes (6377:5631): the Card of the Live, Waiting block opened, A block failed and All idle frames (1x PNG, get_screenshot, cropped to the card without its shadow margin; Waiting block opened down to the bottom of the question that hangs below the card). renderers/agent-lanes.tsx renders them.",
+ "component": "agent-lanes",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6377:5631",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "live",
+   "nodeId": "6377:5634",
+   "props": {
+    "State": "Live"
+   },
+   "target": "#target .ds-agent-lanes",
+   "nodeW": 640,
+   "nodeH": 249,
+   "viewport": {
+    "width": 720,
+    "height": 329
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6377:5757",
+   "props": {
+    "State": "Opened"
+   },
+   "target": "#target .lanes-frame",
+   "nodeW": 640,
+   "nodeH": 302,
+   "viewport": {
+    "width": 720,
+    "height": 382
+   },
+   "specOverride": {
+    "root": {
+     "h": 302,
+     "r": 0,
+     "p": [
+      0,
+      0,
+      53,
+      0
+     ],
+     "fill": null,
+     "stroke": null
+    }
+   },
+   "$why": "The frame checked here reaches down to the bottom of the question that hangs below the card, so its root is the 640 \u00d7 302 box around the card, not the card itself (checked in the other three states)."
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6377:5897",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-lanes",
+   "nodeW": 640,
+   "nodeH": 249,
+   "viewport": {
+    "width": 720,
+    "height": 329
+   }
+  },
+  {
+   "slug": "idle",
+   "nodeId": "6377:6017",
+   "props": {
+    "State": "Idle"
+   },
+   "target": "#target .ds-agent-lanes",
+   "nodeW": 640,
+   "nodeH": 249,
+   "viewport": {
+    "width": 720,
+    "height": 329
+   }
+  }
+ ]
+}

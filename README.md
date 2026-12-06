@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (33):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (34):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -994,6 +994,45 @@ A pattern from the Sort UI 2.0 **Patterns** page: a job queue that feeds a fixed
 | Finished | `done` and `failed`; failed turns red when there are any | `__finished` · `__total` · `--done` · `--failed` · `--some` · `--alert` · `__kind` · `__mark` |
 | Latest failure | The `failure`'s job and why, with Retry (`onRetry`) | `__failure` · `__failure-text` · `__failure-job` · `__failure-detail` |
 | Queue depth | The `depth` over the last 2 minutes as a line on a 0–40 scale (higher when the data needs it; `queueDepthChart` in `@helloantek/ds-core`), the value now on its last point, and from `pausedFrom` an amber stretch while paused. Screen readers hear the depth now | `__depth` · `__depth-top` · `__legend` · `__chart` · `__y` · `__plot` · `__band` · `__grid` · `__area` · `__line` · `__dot` · `__now` · `__x` |
+| — | `labels`, for other languages | |
+
+## Agent Lanes
+
+A pattern from the Sort UI 2.0 **Patterns** page: several agents side by side on one time axis, with the hand-offs between them (**Agent Lanes**, node `6377:5631`).
+
+```tsx
+<AgentLanes
+  lanes={[
+    { id: 'researcher', name: 'Researcher', model: 'Opus 5.5', icon: <RiClaudeFill />, blocks: [
+      { id: 'competitor', label: 'Competitor pricing', status: 'done', start: 30, end: 20, tools: [{ label: 'Web', icon: <RiGlobalLine /> }] },
+    ] },
+    { id: 'ops', name: 'Ops', model: 'Gemini 3.8 Flash', icon: <RiGeminiFill />, blocks: [
+      { id: 'rotate', label: 'Rotate API keys', status: 'needs-you', start: 16, question: { title: 'Rotate 3 production API keys?', text: '…' } },
+    ] },
+    { id: 'writer', name: 'Writer', model: 'Sonnet 5.5', icon: <RiClaudeFill />, blocks: [
+      { id: 'draft', label: 'Draft pricing page', status: 'running', start: 19, from: 'competitor' },
+    ] },
+  ]}
+  onApprove={(block, lane) => approve(block)}
+  onReject={(block, lane) => reject(block)}
+  onRetry={(block, lane) => retry(block)}
+/>
+```
+
+```html
+<section dsAgentLanes [lanes]="lanes" [(opened)]="opened" (approve)="approve($event.block)" (reject)="reject($event.block)" (retry)="retry($event.block)">
+  <ng-template dsAgentLanesIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The columns icon, Agents (the region is named by it), how many lanes run, need you and failed, or All idle (`lanesSummary` in `@helloantek/ds-core`), and the window (Last 30m, `span`) | `ds-agent-lanes` · `__header` · `__title` · `__summary` · `__running` · `__needs` · `__failed` |
+| Time axis | A tick every `step` minutes, now at the end with its line; the dashed tick lines run down the lanes | `__body` · `__scale` · `__tick` · `__now` · `__grid` · `__line` · `--now` |
+| Lane | Per agent its logo in a tile, `name` and `model`, and how it stands (`laneStatus`: Needs you, Failed, Idle; running says nothing). Each lane's blocks are a list named after the agent | `__lanes` · `__lane` · `--running` · `--needs-you` · `--failed` · `--idle` · `__agent` · `__tile` · `__who` · `__top` · `__name` · `__status` · `__model` · `__track` |
+| Block | From `start` to `end` in minutes ago (`laneBlockPlace`; without `end` it reaches now), its `tools` (read out by name) and `label`: done in grey, running in blue with an edge at now, needs you in amber with a Needs you badge, failed in red with Retry (`onRetry`) | `__block` · `--done` · `--running` · `--needs-you` · `--failed` · `__tools` · `__tool` · `__label` · `__ask` · `__edge` · `__retry` |
+| Hand-off | A dashed curve from the end of the block named in `from` to the start of the block that took over (`laneHandoffs`) | `__handoffs` |
+| Opened | A block that needs you with a `question` is a button: it opens the question under it (`opened` / `defaultOpened` / `onOpenedChange`, Angular `[(opened)]`) with Approve and Reject (`onApprove`, `onReject`). Escape closes it and focus goes back to the block; when the answer takes the block's button away, focus goes to its lane | `--opened` · `__question` · `__question-title` · `__question-text` · `__actions` |
 | — | `labels`, for other languages | |
 
 ## Agent Handoff
@@ -2853,6 +2892,7 @@ These come from the Figma files, not the code:
 - Agent Inbox (2.0): the opened card's stroke is `input`, the others `border` (the same colour). Figma wraps the failed task's opened summary on four lines in 163 px, Chromium on three, so that frame is checked in its spec, not its pixels. No List frame shows an opened row: the code opens it under itself, indented to the title, with the same steps and next step as the board.
 - Agent Fleet (2.0): Figma's header says 14 sub-agents, but its agents add up to 13 (3 + 4 from "2 of 4 running" + 3 + 3); the code counts them, and the running count (7) holds only when leads and sub-agents are counted together, so it does. Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast: the code turns that text muted and fades only logos, tools and marks. Figma draws Release manager's connector 12 px below its middle; the code links the middles. Figma draws no sub-agents for Support lead and Market analyst; the fixtures give them the ones their footers count.
 - Agent Queue (2.0): Figma draws Idle and Paused workers as an Outline badge (control fill, the card's line), a style the Badge does not have; the pattern sets it on a bordered Badge. Figma's Drained frame shows Failed 0 in the foreground and the other frames in red, so the code turns it red only when something failed. Figma draws the chart on a fixed 0–40 scale; the code keeps it and raises it to a round number when the queue grows past 40.
+- Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

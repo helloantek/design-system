@@ -28,3 +28,5 @@ export { fleetPaths, fleetRollup, measureFleetLinks, sameFleetLinks } from './fl
 export type { FleetLinks, FleetRollupLabels, FleetStatus } from './fleet.ts';
 export { bumpPath, queueDepthChart } from './queue.ts';
 export type { QueueDepthChart } from './queue.ts';
+export { laneBlockPlace, laneHandoffs, lanesSummary, laneStatus } from './lanes.ts';
+export type { LaneBlockPlace, LaneBlockStatus, LaneBlockTimes, LaneStatus } from './lanes.ts';

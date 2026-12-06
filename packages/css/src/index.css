@@ -57,6 +57,7 @@
 @import './agent-inbox.css';
 @import './agent-fleet.css';
 @import './agent-queue.css';
+@import './agent-lanes.css';
 @import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';

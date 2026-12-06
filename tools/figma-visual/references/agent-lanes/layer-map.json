@@ -1,0 +1,153 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-lanes; lanes by data-lane, blocks by data-block.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-lanes__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-agent-lanes__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-agent-lanes__summary > span:first-child"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-agent-lanes__summary > span:nth-child(2)"
+  },
+  "Header/Badge": {
+   "selector": ".ds-agent-lanes__header > .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The design-system Badge (checked on its own), which hugs its label with its own padding and gap."
+  },
+  "Body": {
+   "selector": ".ds-agent-lanes__body",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma leaves 18 px after the 440 px axis inside the 16 px padding; the code puts both in the right padding (34 px) so the axis fills the rest."
+  },
+  "Lane Researcher": {
+   "selector": "[data-lane='researcher'] .ds-agent-lanes__agent"
+  },
+  "Lane Researcher/Tile": {
+   "selector": "[data-lane='researcher'] .ds-agent-lanes__tile",
+   "stroke": "inset-shadow"
+  },
+  "Lane Researcher/Name/TEXT": {
+   "selector": "[data-lane='researcher'] .ds-agent-lanes__name"
+  },
+  "Lane Ops/Name/TEXT#1": {
+   "selector": "[data-lane='ops'] .ds-agent-lanes__status"
+  },
+  "Lane Ops/Name/TEXT#2": {
+   "selector": "[data-lane='ops'] .ds-agent-lanes__model"
+  },
+  "Lane Writer/Name/TEXT#1": {
+   "selector": "[data-lane='writer'] .ds-agent-lanes__status"
+  },
+  "Timeline/TEXT": {
+   "selector": ".ds-agent-lanes__tick"
+  },
+  "Timeline/Badge": {
+   "selector": ".ds-agent-lanes__now",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The design-system Badge (checked on its own)."
+  },
+  "Block Competitor pricing": {
+   "selector": "[data-block='competitor']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A block spans its whole slot on the axis and keeps a pixel apart with a transparent border on each side, so its box is 2 px wider than Figma's."
+  },
+  "Block Competitor pricing/TEXT": {
+   "selector": "[data-block='competitor'] .ds-agent-lanes__label"
+  },
+  "Block Customer interviews": {
+   "selector": "[data-block='interviews']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A block spans its whole slot on the axis and keeps a pixel apart with a transparent border on each side, so its box is 2 px wider than Figma's."
+  },
+  "Block Customer interviews/TEXT": {
+   "selector": "[data-block='interviews'] .ds-agent-lanes__label"
+  },
+  "Block Rotate API keys": {
+   "selector": "[data-block='rotate']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A block spans its whole slot on the axis and keeps a pixel apart with a transparent border on each side, so its box is 2 px wider than Figma's."
+  },
+  "Block Rotate API keys/TEXT": {
+   "selector": "[data-block='rotate'] .ds-agent-lanes__label"
+  },
+  "Block Review copy": {
+   "selector": "[data-block='review']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A block spans its whole slot on the axis and keeps a pixel apart with a transparent border on each side, so its box is 2 px wider than Figma's."
+  },
+  "Block Review copy/TEXT": {
+   "selector": "[data-block='review'] .ds-agent-lanes__label"
+  },
+  "Block Rotate keys": {
+   "selector": "[data-block='rotate']",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A block spans its whole slot on the axis and keeps a pixel apart with a transparent border on each side, so its box is 2 px wider than Figma's."
+  },
+  "Block Rotate keys/TEXT": {
+   "selector": "[data-block='rotate'] .ds-agent-lanes__label"
+  },
+  "Block Rotate API keys/Badge": {
+   "selector": "[data-block='rotate'] .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The design-system Badge (checked on its own)."
+  },
+  "Card": {
+   "selector": ".ds-agent-lanes__question",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads an inner Body frame; the code pads the question itself (the same 12 16 and 8)."
+  },
+  "Card/Body/TEXT": {
+   "selector": ".ds-agent-lanes__question-title"
+  },
+  "Card/Body/TEXT#1": {
+   "selector": ".ds-agent-lanes__question-text"
+  },
+  "Card/Actions": {
+   "selector": ".ds-agent-lanes__actions",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs the two buttons, whose width follows the rendered font."
+  }
+ }
+}

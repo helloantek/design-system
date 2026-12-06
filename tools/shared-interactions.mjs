@@ -1127,6 +1127,49 @@ export const sharedTests = {
     assert.equal((await stats())[0], 'Waiting 10');
     assert.equal(await queue.locator('.ds-agent-queue__total--alert').count(), 0);
   },
+  'agent lanes: the header counts what runs and needs you; blocks sit on the time axis with their hand-offs; a block that needs you opens its question, Escape closes it and focus goes back; Reject fails it and Retry runs it again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-lanes--playground&viewMode=story`);
+    const lanes = page.getByRole('region', { name: 'Agents' });
+    await lanes.waitFor();
+    const summary = () => lanes.locator('.ds-agent-lanes__summary').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await summary(), '2 running | 1 needs you');
+    const status = (lane) => lanes.locator(`[data-lane="${lane}"] .ds-agent-lanes__status`).allTextContents();
+    assert.deepEqual(await Promise.all(['researcher', 'ops', 'writer', 'reviewer'].map(status)), [[], ['Needs you'], ['Idle'], []]);
+    const ops = lanes.getByRole('list', { name: 'Ops’s work' });
+    assert.deepEqual(await ops.getByRole('listitem').allTextContents(), ['Sync CRM', 'Rotate API keysNeeds you']);
+    assert.equal(await lanes.getByRole('img', { name: 'Notion, Slack' }).count(), 1, 'the tools are read out by name');
+    assert.equal(await lanes.getByRole('img', { name: 'Running' }).count(), 2, 'two blocks run up to now');
+    assert.equal(await lanes.locator('.ds-agent-lanes__handoffs path').count(), 2);
+    // Competitor pricing: the first 10 of 30 minutes; it ends where Draft pricing page's hand-off starts.
+    const [axis, block] = await Promise.all([
+      lanes.locator('[data-lane="researcher"] .ds-agent-lanes__track').evaluate((el) => el.getBoundingClientRect().width),
+      lanes.locator('[data-block="competitor"]').evaluate((el) => el.getBoundingClientRect().width),
+    ]);
+    assert.ok(Math.abs(block - axis / 3) <= 0.5, `a third of the axis (${block} of ${axis})`);
+
+    // A click on the block opens its question; Escape closes it and puts focus back on the block.
+    const rotate = ops.getByRole('button', { name: 'Rotate API keys' });
+    assert.equal(await rotate.getAttribute('aria-expanded'), 'false');
+    await lanes.locator('[data-block="rotate"]').click({ position: { x: 200, y: 13 } });
+    await settles(() => rotate.getAttribute('aria-expanded'), 'true', 'the question opens');
+    const question = lanes.getByRole('group', { name: 'Rotate 3 production API keys?' });
+    assert.equal(await question.getAttribute('id'), await rotate.getAttribute('aria-controls'));
+    await question.getByRole('button', { name: 'Reject' }).focus();
+    await page.keyboard.press('Escape');
+    await settles(() => question.count(), 0, 'Escape closes it');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Rotate API keys', 'focus goes back to the block');
+
+    // Reject fails the block: Retry runs it again. Focus lands on the lane when the block's button goes.
+    await page.keyboard.press('Enter');
+    await question.getByRole('button', { name: 'Reject' }).click();
+    await settles(() => summary(), '2 running | 1 failed', 'the block failed');
+    await settles(() => page.evaluate(() => document.activeElement?.dataset.lane), 'ops', 'focus goes to the lane');
+    assert.deepEqual(await status('ops'), ['Failed']);
+    assert.equal(await lanes.getByRole('img', { name: 'Failed' }).count(), 1);
+    await ops.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => summary(), '3 running', 'the block runs again');
+    assert.equal(await ops.getByRole('button', { name: 'Retry' }).count(), 0);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');
