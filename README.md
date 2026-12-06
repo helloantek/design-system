@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (32):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (33):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -955,6 +955,45 @@ A pattern from the Sort UI 2.0 **Patterns** page: all your background agent task
 | Opened | `opened` / `defaultOpened` / `onOpenedChange` (Angular `[(opened)]`), one at a time: the whole summary, the last `steps` with their time, and one next step (sm buttons): Approve and Reject, Retry, or Open (`onApprove`, `onReject`, `onRetry`, `onOpen`). A task answered moves to its new column and focus follows its title | `--open` · `__details` · `__steps` · `__step` · `__label` · `__ago` · `__actions` |
 | List | A group per state that has tasks, a 32 px row per task: status, title, summary on one line, sources, tool calls and time. A row opens under itself to the same steps and next step | `__list` · `__section` · `__rows` · `__row` · `__line` |
 | Empty | The robot, "No agent tasks yet" and what shows up here | `__empty` · `__empty-title` |
+| — | `labels`, for other languages | |
+
+## Agent Queue
+
+A pattern from the Sort UI 2.0 **Patterns** page: a job queue that feeds a fixed number of agent workers (**Agent Queue**, node `6379:5635`).
+
+```tsx
+<AgentQueue
+  name="agent-jobs"
+  workers={[{ id: 'sonnet', name: 'Sonnet 5.5', icon: <RiClaudeFill />, job: { label: 'Score lead: Tailspin', time: '3.1s', progress: 0.8 } }]}
+  onWorkersChange={(count) => resize(count)}
+  waiting={16}
+  next={[{ id: '2215', label: 'Extract invoice fields #2215', icon: <RiFileTextLine />, wait: '15s' }]}
+  throughput={64}
+  waitP95="15s"
+  done={138}
+  failed={3}
+  failure={{ id: 'initech', job: 'Enrich lead: Initech', detail: ['GPT-6 Sol', 'timed out after 30s', '12s ago'] }}
+  onRetry={(id) => retry(id)}
+  depth={depth}
+/>
+```
+
+```html
+<section dsAgentQueue name="agent-jobs" [workers]="workers" [waiting]="16" [next]="next" [depth]="depth" [(paused)]="paused" (workersChange)="resize($event)" (retry)="retry($event)">
+  <ng-template dsAgentQueueIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The list icon, Queue (the region is named by it), the queue's `name`, Live or Paused, Pause / Resume (`paused` / `defaultPaused` / `onPausedChange`, Angular `[(paused)]`; focus stays on it), and the Workers stepper: − and + ask for one worker fewer or more (`onWorkersChange`) between `minWorkers` and `maxWorkers` | `ds-agent-queue` · `--paused` · `__header` · `__title` · `__name` · `__toggle` · `__size` · `__count` |
+| Paused banner | Paused, the `notice` that says why | `__notice` |
+| Stats | `waiting`, how many workers run, the `throughput` per minute (0 while paused) and the 95th percentile wait (`waitP95`); paused, Waiting and Wait p95 turn amber | `__stats` · `__stat` · `--waiting` · `--wait` · `__value` · `__unit` |
+| Next up | The `next` jobs, each with its icon and how long it waited, "+N more" for the rest of `waiting`, or "Nothing waiting" | `__middle` · `__next` · `__heading` · `__aside` · `__jobs` · `__job` · `__more` · `__nothing` |
+| Workers | Per worker its logo, model and the job it runs, filled as far as it got (`job.progress`) with its time; idle, an Idle badge; paused, a Paused badge. The heading says how many are busy | `__pool` · `__workers` · `__worker` · `__tile` · `__model` · `__slot` · `__bar` · `__label` · `__time` · `__state` |
+| Finished | `done` and `failed`; failed turns red when there are any | `__finished` · `__total` · `--done` · `--failed` · `--some` · `--alert` · `__kind` · `__mark` |
+| Latest failure | The `failure`'s job and why, with Retry (`onRetry`) | `__failure` · `__failure-text` · `__failure-job` · `__failure-detail` |
+| Queue depth | The `depth` over the last 2 minutes as a line on a 0–40 scale (higher when the data needs it; `queueDepthChart` in `@helloantek/ds-core`), the value now on its last point, and from `pausedFrom` an amber stretch while paused. Screen readers hear the depth now | `__depth` · `__depth-top` · `__legend` · `__chart` · `__y` · `__plot` · `__band` · `__grid` · `__area` · `__line` · `__dot` · `__now` · `__x` |
 | — | `labels`, for other languages | |
 
 ## Agent Handoff
@@ -2813,6 +2852,7 @@ These come from the Figma files, not the code:
 - Agent Handoff (2.0): a past handoff card is faded whole to 35%, under 4.5:1 contrast; the code greys its task and fades only its icon and status mark. The wires and dots between the agents and the columns are loose vectors placed by hand, so the code draws them per column (an SVG of the same paths); the Relay frames are 12 to 14 px taller than what they hold. The opened card's stroke is 1.5 px of `input`, the others 1 px of `border` (the same colour). In Dragging, the Writer to Checker column has lost its Refund reply macro card although only the writer's copy is dragged. Narrow shortens the pricing card's summary.
 - Agent Inbox (2.0): the opened card's stroke is `input`, the others `border` (the same colour). Figma wraps the failed task's opened summary on four lines in 163 px, Chromium on three, so that frame is checked in its spec, not its pixels. No List frame shows an opened row: the code opens it under itself, indented to the title, with the same steps and next step as the board.
 - Agent Fleet (2.0): Figma's header says 14 sub-agents, but its agents add up to 13 (3 + 4 from "2 of 4 running" + 3 + 3); the code counts them, and the running count (7) holds only when leads and sub-agents are counted together, so it does. Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast: the code turns that text muted and fades only logos, tools and marks. Figma draws Release manager's connector 12 px below its middle; the code links the middles. Figma draws no sub-agents for Support lead and Market analyst; the fixtures give them the ones their footers count.
+- Agent Queue (2.0): Figma draws Idle and Paused workers as an Outline badge (control fill, the card's line), a style the Badge does not have; the pattern sets it on a bordered Badge. Figma's Drained frame shows Failed 0 in the foreground and the other frames in red, so the code turns it red only when something failed. Figma draws the chart on a fixed 0–40 scale; the code keeps it and raises it to a round number when the queue grows past 40.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Queue (6379:5635): the Card of the Live, Paused by a rate limit, A job failed and Drained frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-queue.tsx renders them.",
+ "component": "agent-queue",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6379:5635",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "live",
+   "nodeId": "6379:5638",
+   "props": {
+    "State": "Live"
+   },
+   "target": "#target .ds-agent-queue",
+   "nodeW": 640,
+   "nodeH": 479,
+   "viewport": {
+    "width": 720,
+    "height": 559
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "6379:5835",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target .ds-agent-queue",
+   "nodeW": 640,
+   "nodeH": 510,
+   "viewport": {
+    "width": 720,
+    "height": 590
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6379:6034",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-queue",
+   "nodeW": 640,
+   "nodeH": 524,
+   "viewport": {
+    "width": 720,
+    "height": 604
+   }
+  },
+  {
+   "slug": "drained",
+   "nodeId": "6379:6243",
+   "props": {
+    "State": "Drained"
+   },
+   "target": "#target .ds-agent-queue",
+   "nodeW": 640,
+   "nodeH": 473,
+   "viewport": {
+    "width": 720,
+    "height": 553
+   }
+  }
+ ]
+}

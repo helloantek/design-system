@@ -6,6 +6,7 @@ export * from './ParallelAttempts';
 export * from './AgentHandoff';
 export * from './AgentInbox';
 export * from './AgentFleet';
+export * from './AgentQueue';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

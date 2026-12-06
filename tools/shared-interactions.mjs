@@ -1087,6 +1087,46 @@ export const sharedTests = {
     await settles(() => fleet.locator('.ds-agent-fleet__subs').count(), 0, 'Escape closes it');
     await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Launch lead', 'focus goes back to the agent');
   },
+  'agent queue: the stats count what waits and runs; Pause keeps focus and parks every worker; − and + ask for a worker less or more within the limits; Retry clears the failure; the chart names the depth now': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-queue--playground&viewMode=story`);
+    const queue = page.getByRole('region', { name: 'Queue' });
+    await queue.waitFor();
+    const stats = () => queue.locator('.ds-agent-queue__stat').evaluateAll((els) => els.map((el) => `${el.querySelector('dt').textContent} ${el.querySelector('dd').textContent}`));
+    assert.deepEqual(await stats(), ['Waiting 9', 'Running 4/4', 'Throughput 72/min', 'Wait p95 7s']);
+    assert.equal(await queue.locator('.ds-agent-queue__pool .ds-agent-queue__aside').textContent(), '4 of 4 busy');
+    assert.equal(await queue.getByRole('img', { name: 'Queue depth over the last 2 minutes: 9 jobs waiting now' }).count(), 1);
+    assert.equal(await queue.getByRole('listitem').filter({ hasText: 'Extract invoice fields #2215' }).count(), 1);
+    assert.equal(await queue.locator('.ds-agent-queue__more').textContent(), '+7 more');
+
+    // Pause: every worker parks, nothing runs, and focus stays on the toggle, now Resume.
+    await queue.getByRole('button', { name: 'Pause' }).click();
+    await settles(() => queue.locator('.ds-agent-queue__header .ds-badge').textContent(), 'Paused', 'the badge says paused');
+    assert.deepEqual(await stats(), ['Waiting 9', 'Running 0/4', 'Throughput 0/min', 'Wait p95 7s']);
+    assert.equal(await queue.locator('.ds-agent-queue__state').count(), 4, 'every worker shows Paused');
+    assert.equal(await queue.locator('.ds-agent-queue__slot').count(), 0);
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Resume', 'focus stays on the toggle');
+    await page.keyboard.press('Enter');
+    await settles(() => queue.locator('.ds-agent-queue__slot').count(), 4, 'Resume puts the workers back to work');
+
+    // − and +: one worker more or fewer, within 1 and 8.
+    const count = () => queue.locator('.ds-agent-queue__count').textContent();
+    await queue.getByRole('button', { name: 'More workers' }).click();
+    await settles(count, '5', 'a worker more');
+    assert.equal(await queue.locator('[data-worker="worker-5"]').count(), 1);
+    const fewer = queue.getByRole('button', { name: 'Fewer workers' });
+    for (const n of ['4', '3', '2', '1']) {
+      await fewer.click();
+      await settles(count, n, `down to ${n}`);
+    }
+    assert.equal(await fewer.isDisabled(), true, 'no fewer than one worker');
+
+    // Retry: the failure goes, the job queues again.
+    assert.equal(await queue.locator('.ds-agent-queue__total--alert').count(), 1);
+    await queue.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => queue.locator('.ds-agent-queue__failure').count(), 0, 'the failure goes');
+    assert.equal((await stats())[0], 'Waiting 10');
+    assert.equal(await queue.locator('.ds-agent-queue__total--alert').count(), 0);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

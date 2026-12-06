@@ -1,0 +1,609 @@
+/*
+ * Agent Queue — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6379:5635): a job queue that feeds a fixed
+ * number of agent workers, with its numbers, its workers, what finished and the queue depth over time.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-queue [ds-agent-queue--paused]" aria-labelledby="t">
+ *     <header class="ds-agent-queue__header">…list icon (svg)…<h3 class="ds-agent-queue__title" id="t">Queue</h3>
+ *       [<span class="ds-agent-queue__name">agent-jobs</span>] <span class="ds-badge …">Live</span>
+ *       <button class="ds-button … ds-agent-queue__toggle">Pause</button>
+ *       <div class="ds-agent-queue__size" role="group"><span>Workers</span>…− button…<span class="ds-agent-queue__count">4</span>…+ button…</div></header>
+ *     [<p class="ds-agent-queue__notice">…time icon…Rate limit on the model API…</p>] (paused)
+ *     <dl class="ds-agent-queue__stats"><div class="ds-agent-queue__stat [--waiting|--wait]"><dt>Waiting</dt>
+ *       <dd><span class="ds-agent-queue__value">16</span>[<span class="ds-agent-queue__unit">/4</span>]</dd></div>…</dl>
+ *     <div class="ds-agent-queue__middle">
+ *       <div class="ds-agent-queue__next"><h4 class="ds-agent-queue__heading"><span>Next up</span><span class="ds-agent-queue__aside">waiting</span></h4>
+ *         <ol class="ds-agent-queue__jobs"><li class="ds-agent-queue__job"><span class="ds-agent-queue__icon">…</span>
+ *           <span class="ds-agent-queue__label">…</span><span class="ds-agent-queue__wait">15s</span></li></ol>
+ *         [<p class="ds-agent-queue__more">+13 more</p>]  or  <p class="ds-agent-queue__nothing">Nothing waiting</p></div>
+ *       <div class="ds-agent-queue__pool"><h4 class="ds-agent-queue__heading">…</h4><ul class="ds-agent-queue__workers">
+ *         <li class="ds-agent-queue__worker"><span class="ds-agent-queue__tile">…logo…</span><span class="ds-agent-queue__model">Sonnet 5.5</span>
+ *           <span class="ds-agent-queue__slot"><span class="ds-agent-queue__bar" style="width: 80%"></span>…sparkle…
+ *             <span class="ds-agent-queue__label">Score lead</span><span class="ds-agent-queue__time">3.1s</span></span>
+ *           or <span class="ds-badge ds-badge--border … ds-agent-queue__state">Idle</span></li></ul></div>
+ *       <div class="ds-agent-queue__finished"><h4 class="ds-agent-queue__heading">…</h4>
+ *         <p class="ds-agent-queue__total ds-agent-queue__total--done|failed [--some] [--alert]"><span class="ds-agent-queue__kind">…mark…Done</span>
+ *           <span class="ds-agent-queue__value">138</span></p>…</div></div>
+ *     [<div class="ds-agent-queue__failure">…mark…<p class="ds-agent-queue__failure-text"><span class="ds-agent-queue__failure-job">…</span>
+ *       <span class="ds-agent-queue__failure-detail">…</span></p>…Retry…</div>]
+ *     <div class="ds-agent-queue__depth"><div class="ds-agent-queue__depth-top"><h4 class="ds-agent-queue__heading">Queue depth</h4>
+ *       [<span class="ds-agent-queue__legend">Paused by the rate limit</span><span>·</span>]<span>jobs waiting, last 2 min</span></div>
+ *       <div class="ds-agent-queue__chart" role="img"><div class="ds-agent-queue__y">…</div>
+ *         <div class="ds-agent-queue__plot"><svg viewBox="0 0 572 80" preserveAspectRatio="none">[band] grid, area, line, [paused area, line]</svg>
+ *           <span class="ds-agent-queue__dot"></span><span class="ds-agent-queue__now [--below]">16</span></div>
+ *         <div class="ds-agent-queue__x">…</div></div></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-queue {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-queue :where(h3, h4, p, ol, ul, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-queue :where(ol, ul) {
+    list-style: none;
+  }
+
+  /* A line between the blocks. */
+  .ds-agent-queue > :not(:first-child) {
+    margin-top: var(--ds-stroke-width-1);
+    box-shadow: 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  /* Queue, its name and state; Pause or Resume and the number of workers. */
+  .ds-agent-queue__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-agent-queue__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-queue__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-queue__name {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__header > .ds-badge {
+    flex: none;
+  }
+
+  .ds-agent-queue__toggle {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-agent-queue__size {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue__count {
+    min-width: 10px;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  /* Paused: why, on amber. */
+  .ds-agent-queue__notice {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    background-color: var(--ds-palette-amber-tint);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-queue__notice > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  /* Waiting, Running, Throughput, Wait p95. */
+  .ds-agent-queue__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ds-agent-queue__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) 0 var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-agent-queue__stat > dt {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue__stat > dd {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-queue__value {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-base);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-base--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-queue__unit {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue--paused :is(.ds-agent-queue__stat--waiting, .ds-agent-queue__stat--wait) .ds-agent-queue__value {
+    color: var(--ds-palette-amber-text);
+  }
+
+  /* Next up, the workers and what finished, side by side. */
+  .ds-agent-queue__middle {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr) 84px;
+    align-items: start;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-agent-queue__heading {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__aside {
+    font-weight: var(--ds-font-weight-normal);
+  }
+
+  .ds-agent-queue__next,
+  .ds-agent-queue__pool,
+  .ds-agent-queue__jobs,
+  .ds-agent-queue__workers {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-agent-queue__job {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-queue__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue__icon > svg,
+  .ds-agent-queue__tile > svg,
+  .ds-agent-queue__slot > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-agent-queue__label {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__wait,
+  .ds-agent-queue__time {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__more,
+  .ds-agent-queue__nothing {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue__nothing {
+    padding: var(--ds-spacing-2) 0;
+  }
+
+  .ds-agent-queue__worker {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-queue__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-queue__model {
+    flex: none;
+    width: 96px;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  /* The job a worker runs, filled as far as it got. */
+  .ds-agent-queue__slot {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    height: 24px;
+    padding: 0 var(--ds-spacing-2);
+    overflow: hidden;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-queue__bar {
+    position: absolute;
+    inset: var(--ds-stroke-width-1) auto var(--ds-stroke-width-1) var(--ds-stroke-width-1);
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-agent-queue__slot > :not(.ds-agent-queue__bar) {
+    position: relative;
+  }
+
+  .ds-agent-queue__slot > svg {
+    flex: none;
+    fill: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-queue__slot > .ds-agent-queue__time {
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* Idle or Paused: Figma's Outline badge, the control fill and the card's line. */
+  .ds-badge.ds-agent-queue__state {
+    --badge-bg: var(--ds-control);
+    --badge-fg: var(--ds-foreground);
+    --badge-stroke: var(--ds-border);
+
+    flex: none;
+  }
+
+  .ds-agent-queue__finished {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-queue__total {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-queue__total--some > .ds-agent-queue__value {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-queue__total--alert {
+    background-color: var(--ds-palette-red-tint);
+  }
+
+  .ds-agent-queue__kind {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-queue__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-agent-queue__mark > svg {
+    width: 9px;
+    height: 9px;
+    fill: currentColor;
+  }
+
+  .ds-agent-queue__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-queue__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  /* The latest failure and Retry. */
+  .ds-agent-queue__failure {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-agent-queue__failure > .ds-agent-queue__mark {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-queue__failure > .ds-agent-queue__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-agent-queue__failure-text {
+    display: flex;
+    flex: 1 1 0;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__failure-job {
+    flex: none;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-queue__failure-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-queue__failure > .ds-button {
+    flex: none;
+  }
+
+  /* Queue depth: how many jobs waited over the last minutes. */
+  .ds-agent-queue__depth {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-3);
+  }
+
+  .ds-agent-queue__depth-top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-queue__depth-top > .ds-agent-queue__heading {
+    margin-right: auto;
+  }
+
+  .ds-agent-queue__legend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-queue__legend::before {
+    width: 10px;
+    height: 10px;
+    border-radius: calc(var(--ds-radius-xs) / 2);
+    background-color: var(--ds-palette-amber-tint-strong);
+    content: '';
+  }
+
+  .ds-agent-queue__chart {
+    position: relative;
+    height: 98px;
+    padding: 0 6px 0 30px;
+  }
+
+  .ds-agent-queue__plot {
+    position: relative;
+    height: 80px;
+  }
+
+  .ds-agent-queue__plot > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ds-agent-queue__plot path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ds-agent-queue__grid {
+    fill: none;
+    stroke: var(--ds-alpha-foreground-5);
+    stroke-width: 1;
+  }
+
+  .ds-agent-queue__band {
+    fill: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-queue__area {
+    fill: var(--ds-palette-blue-tint);
+  }
+
+  /* Figma paints the paused area at 22 % over the band. */
+  .ds-agent-queue__area--paused {
+    fill: var(--ds-palette-amber-tint-strong);
+    fill-opacity: 0.22;
+  }
+
+  .ds-agent-queue__line {
+    fill: none;
+    stroke: var(--ds-palette-blue-solid);
+    stroke-width: 1.75;
+  }
+
+  .ds-agent-queue__line--paused {
+    stroke: var(--ds-palette-amber-solid);
+  }
+
+  .ds-agent-queue__dot {
+    position: absolute;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-blue-solid);
+    box-shadow: 0 0 0 1px var(--ds-card);
+    transform: translate(-50%, -50%);
+  }
+
+  .ds-agent-queue__now {
+    position: absolute;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transform: translate(calc(-100% - 8px), calc(-100% - 4px));
+  }
+
+  .ds-agent-queue__now--below {
+    transform: translate(-8px, 3px);
+  }
+
+  .ds-agent-queue--paused .ds-agent-queue__dot {
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-agent-queue--paused .ds-agent-queue__now {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-queue__y,
+  .ds-agent-queue__x {
+    position: absolute;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-queue__y {
+    top: 0;
+    left: 0;
+    width: 11px;
+    height: 80px;
+  }
+
+  .ds-agent-queue__y > span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .ds-agent-queue__y > span:nth-child(2) {
+    top: 50%;
+  }
+
+  .ds-agent-queue__y > span:last-child {
+    top: 100%;
+  }
+
+  .ds-agent-queue__x {
+    top: 92px;
+    right: 6px;
+    left: 30px;
+    display: flex;
+    justify-content: space-between;
+  }
+}
