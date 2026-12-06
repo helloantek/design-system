@@ -1,5 +1,29 @@
 # @helloantek/ds-angular
 
+## 2.64.0
+
+### Minor Changes
+
+- d69f5be: Agent Checkpoints (Patterns/Agent Checkpoints): an agent's run as a line of checkpoints, like git for agents. Each has the tool's logo, what it did, the files it changed and when; the way to the current checkpoint is blue. Pointed at or focused, Rewind takes the place of a checkpoint's files and time; after a rewind the new attempt branches out and the checkpoints it left stay, faded. React `AgentCheckpoints`, Angular `<section dsAgentCheckpoints>` (logos through `<ng-template dsAgentCheckpointsIcon>`); the line is `checkpointLines` in ds-core.
+- 97ca8df: Agent Handoff (Patterns/Agent Handoff): agents that hand work on to each other, in relay order. Each agent shows its model, cost, whether it works and what it does next; between two agents a column lists what was handed on, latest on top. An opened handoff shows the items that went along; a lost one says why and can be added back. A handoff can be dragged (or moved with Alt+→) only further down the relay, onto the agent that takes it. A narrow layout stacks an agent, its handoffs and the next agent. React `AgentHandoff`, Angular `<section dsAgentHandoff>` with `dsAgentHandoffIcon` templates; ds-core `handoffColumns`, `handoffTargets` and `giveHandoff`.
+- bb1d0a1: Agent Monitor (Patterns/Agent Monitor): one agent at work, as a compact card. Who it is, the bill so far and a status badge; a well with the step it is on and its clock (or the outcome, or why it failed); a time strip; the last finished steps with the logo of each tool, each opening its details in a popover; Pause, Resume, Cancel, Retry or Run again and the log in the footer. When it needs your OK it shows the exact command with Decline (Esc) and Allow (Enter); it folds into a one-line bar. React `AgentMonitor`, Angular `<section dsAgentMonitor>`.
+- bb1d0a1: Agent Plan (Patterns/Agent Plan): the steps an agent means to take, to review before it starts and to follow while it runs. In review a step is renamed (double-click or Enter), moved (drag its grip, or ArrowUp / ArrowDown on it), removed or added, and Run plan (⌘↵) starts it; running, each step is done, running or still to do with its time; failed, the step that stopped it says why with Retry from here; done, one line per step. React `AgentPlan`, Angular `<section dsAgentPlan>`.
+- d69f5be: Agent Steering (Patterns/Agent Steering): steer an agent while it works. Write a note and queue it for the next step (Enter) or interrupt now (Ctrl+Enter); a queued note waits under the step it will join, with Now and Remove, and once picked up becomes part of that step. Pause and Resume sit in the header; done, the notes it used stay with their steps. React `AgentSteering`, Angular `<section dsAgentSteering>`.
+- bb1d0a1: Agent Trail (Patterns/Agent Trail): the steps of one agent run as a quiet trail. Done steps green with their time, the step at work with its sub-steps and a live timer, a step that needs you in amber with Decline (Esc) and its default button (Enter), a failure in red with Retry step and Skip; long runs fold their earlier done steps and the steps far ahead, and a finished run folds into one line that opens back. React `AgentTrail`, Angular `<section dsAgentTrail>`.
+- 97ca8df: Parallel Attempts (Patterns/Parallel Attempts): an agent tries the same task several ways at once and the best one wins. Every attempt is a row with its model, approach, the step it is on and a live bar; when it finishes it gets a score. Once all have finished they are ranked: the best is marked and picked, a failed one says why, Use this one picks another, with Undo back to the best and Open the change. React `ParallelAttempts`, Angular `<section dsParallelAttempts>`; ds-core `bestAttempt`, `rankAttempts`, `attemptsSettled` and `attemptsFinished`.
+- d69f5be: Plan vs Actual (Patterns/Plan vs Actual): a run's steps on a timeline, each step's plan as a dashed bar, what it took in blue and the time over plan in amber, with lines for now, the planned finish and the ETA; the header compares time and cost with the plan and says how far behind or ahead the run is. React `PlanVsActual`, Angular `<section dsPlanVsActual>`; the layout is `planTimeline` in ds-core (with `planAxis`, `formatClock` and `formatGap`).
+- bb1d0a1: Running Now (Patterns/Running Now): the work agents do in the background, from the app header. A pill says what runs and what waits for you ("3 running · 2 need you", "5 paused", "No tasks running") and opens the Background tasks panel: each task with its progress in eighths, its step and its count, and Pause, Resume, Retry or Open; Open Tasks leads to all of them. React `RunningNow`, Angular `<div dsRunningNow>`.
+- 97ca8df: Smart Recommendation (Patterns/Smart Recommendation): a suggestion card with a confidence signal, alternatives to switch to and Accept with Undo. The reason names the option it recommends; the signal is written out in words next to its bars; Alternatives opens a menu of radio items, each with its own signal and the recommended one with a badge; Accept turns into a confirmation with Undo; the heading folds the card. React `SmartRecommendation`, Angular `<section dsSmartRecommendation>`; ds-core `markTerm` and `signalBars`.
+
+### Patch Changes
+
+- Updated dependencies [d69f5be]
+- Updated dependencies [97ca8df]
+- Updated dependencies [97ca8df]
+- Updated dependencies [d69f5be]
+- Updated dependencies [97ca8df]
+  - @helloantek/ds-core@2.64.0
+
 ## 2.63.0
 
 ### Minor Changes

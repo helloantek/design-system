@@ -1,5 +1,15 @@
 # @helloantek/ds-core
 
+## 2.64.0
+
+### Minor Changes
+
+- d69f5be: Agent Checkpoints (Patterns/Agent Checkpoints): an agent's run as a line of checkpoints, like git for agents. Each has the tool's logo, what it did, the files it changed and when; the way to the current checkpoint is blue. Pointed at or focused, Rewind takes the place of a checkpoint's files and time; after a rewind the new attempt branches out and the checkpoints it left stay, faded. React `AgentCheckpoints`, Angular `<section dsAgentCheckpoints>` (logos through `<ng-template dsAgentCheckpointsIcon>`); the line is `checkpointLines` in ds-core.
+- 97ca8df: Agent Handoff (Patterns/Agent Handoff): agents that hand work on to each other, in relay order. Each agent shows its model, cost, whether it works and what it does next; between two agents a column lists what was handed on, latest on top. An opened handoff shows the items that went along; a lost one says why and can be added back. A handoff can be dragged (or moved with Alt+→) only further down the relay, onto the agent that takes it. A narrow layout stacks an agent, its handoffs and the next agent. React `AgentHandoff`, Angular `<section dsAgentHandoff>` with `dsAgentHandoffIcon` templates; ds-core `handoffColumns`, `handoffTargets` and `giveHandoff`.
+- 97ca8df: Parallel Attempts (Patterns/Parallel Attempts): an agent tries the same task several ways at once and the best one wins. Every attempt is a row with its model, approach, the step it is on and a live bar; when it finishes it gets a score. Once all have finished they are ranked: the best is marked and picked, a failed one says why, Use this one picks another, with Undo back to the best and Open the change. React `ParallelAttempts`, Angular `<section dsParallelAttempts>`; ds-core `bestAttempt`, `rankAttempts`, `attemptsSettled` and `attemptsFinished`.
+- d69f5be: Plan vs Actual (Patterns/Plan vs Actual): a run's steps on a timeline, each step's plan as a dashed bar, what it took in blue and the time over plan in amber, with lines for now, the planned finish and the ETA; the header compares time and cost with the plan and says how far behind or ahead the run is. React `PlanVsActual`, Angular `<section dsPlanVsActual>`; the layout is `planTimeline` in ds-core (with `planAxis`, `formatClock` and `formatGap`).
+- 97ca8df: Smart Recommendation (Patterns/Smart Recommendation): a suggestion card with a confidence signal, alternatives to switch to and Accept with Undo. The reason names the option it recommends; the signal is written out in words next to its bars; Alternatives opens a menu of radio items, each with its own signal and the recommended one with a badge; Accept turns into a confirmation with Undo; the heading folds the card. React `SmartRecommendation`, Angular `<section dsSmartRecommendation>`; ds-core `markTerm` and `signalBars`.
+
 ## 2.63.0
 
 ### Minor Changes
