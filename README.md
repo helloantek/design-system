@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (36):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (37):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1091,6 +1091,38 @@ A pattern from the Sort UI 2.0 **Patterns** page: hand work to your agents by dr
 | Agents | What all queues cost (`queuedCost`), then each agent: its logo, name, model and rate, when it is free (`busyUntil`, or Free) and its `queue`, the running task first with a spinner | `__agents` · `__cost` · `__agent-list` · `__agent` · `__head` · `__tile` · `__who` · `__name` · `__meta` · `__until` · `__queue` · `__chip` · `--running` |
 | Dragging onto Writer | While a task is over an agent, the agent is outlined, its old "busy until" struck through next to the new one (the task's `minutes` later, `delegateBusyUntil` in `@helloantek/ds-core`), and a ghost of the task ends its queue. A drop calls `onAssign(task, agent)` (Angular `(assign)` with `{ task, agent }`). With the keyboard, Enter picks a task up (the lifted card rides over the ghost), the arrow keys, Home and End choose an agent (`delegateKeyTarget`), Enter or Space hands it over and Escape puts it back; each step is announced. `defaultPicked` starts with a task picked up | `--over` · `__busy` · `__slot` · `--ghost` · `__lifted` · `--moving` |
 | — | `labels`, for other languages; Angular icons are named `<ng-template dsDelegateBoardIcon>`s | |
+
+## Collaboration Stream
+
+A pattern from the Sort UI 2.0 **Patterns** page: what agents actually say to each other (**Collaboration Stream**, node `6362:4986`).
+
+```tsx
+<CollaborationStream
+  agents={[{ id: 'coder', name: 'Coder', icon: <RiOpenaiFill /> }]}
+  items={[{ id: 'q', from: 'coder', to: 'you', time: '14:11', text: 'Which one do I ship?', question: { answers: ['$12', '$15'] } }]}
+  live
+  onAnswer={(message, answer) => send(answer)}
+  composer={<AIChatComposer placeholder="Message the agents, @ to name one" />}
+/>
+```
+
+```html
+<section dsCollaborationStream [agents]="agents" [items]="items" live [(filter)]="filter" [(answering)]="answering" (answer)="send($event.value)">
+  <ng-template dsCollaborationStreamIcon="openai"><svg …></svg></ng-template>
+  <div dsAIChatComposer dsCollaborationStreamComposer placeholder="Message the agents, @ to name one"></div>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Filters | Everyone, You and each of the `agents` (small Toggles in a group, one always on): a filter shows the messages from or to that participant and no events (`filter` / `defaultFilter` / `onFilterChange`, Angular `[(filter)]`; `streamShows` in `@helloantek/ds-core`), then Live (`live`) | `ds-collaboration-stream` · `__filters` · `__filter-group` · `__live` · `__dot` |
+| Message | Each of the `items`: the sender's logo, name, who it is for (an agent's logo named for screen readers, "to you" or "to everyone"), Handoff (`handoff`) or Needs you (`question`) and the time; the `text`, or a spinner and Writing… (`writing`) | `__stream` · `__message` · `__tile` · `__content` · `__head` · `__from` · `__to` · `__to-icon` · `__time` · `__text` · `__writing` |
+| Event | A line between the messages: "Orchestrator started Researcher and Writer" (`{ kind: 'event' }`) | `__event` · `__event-icon` |
+| Files | Chips that open a preview (`files`, `onOpenFile`; Angular `(openFile)`) | `__files` · `__file` |
+| A question for you | Tinted amber, with its answers (`onAnswer`, Angular `(answer)`) and Reply, which answers it in the composer: "Answering Coder:" quotes it and the composer writes to Coder (`answering` / `defaultAnswering` / `onAnsweringChange`, Angular `[(answering)]`); Stop answering ends it | `--question` · `__actions` · `__answering` · `__quote` · `__stop` |
+| Message details open | Details opens the message's rows (`details`: model, tokens, cost, tools, how long it took; `openDetails` / `defaultOpenDetails` / `onOpenDetailsChange`, Angular `[(openDetails)]`); open, its toggle sits in the panel's corner | `__details` · `--open` · `__details-toggle` · `__rows` · `__row` |
+| Composer | The `composer` (usually an AI Chat Composer; Angular content marked `dsCollaborationStreamComposer`), then who it writes to: the agent you answer, else the agent filtered to, else everyone (`streamTarget`) | `__composer` · `__target` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsCollaborationStreamIcon>`s | |
 
 ## Agent Handoff
 
@@ -2952,6 +2984,7 @@ These come from the Figma files, not the code:
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
 - Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
+- Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

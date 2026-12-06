@@ -104,6 +104,7 @@ export { DsAgentQueue, DsAgentQueueIcon, type AgentQueueFailure, type AgentQueue
 export { DsAgentLanes, DsAgentLanesIcon, type AgentLane, type AgentLaneBlock, type AgentLaneBlockStatus, type AgentLanesAnswer, type AgentLanesLabels, type AgentLaneStatus, type AgentLaneTool } from './lib/agent-lanes/agent-lanes';
 export { DsFanoutGrid, type FanoutGridLabels, type FanoutTask, type FanoutTaskStatus } from './lib/fanout-grid/fanout-grid';
 export { DsDelegateBoard, DsDelegateBoardIcon, type DelegateAgent, type DelegateAssign, type DelegateBoardLabels, type DelegatePicked, type DelegateTask } from './lib/delegate-board/delegate-board';
+export { DsCollaborationStream, DsCollaborationStreamComposer, DsCollaborationStreamIcon, type CollaborationStreamLabels, type StreamAgent, type StreamEvent, type StreamItem, type StreamMessage, type StreamMessageEvent } from './lib/collaboration-stream/collaboration-stream';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
 export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';

@@ -10,6 +10,7 @@ export * from './AgentFleet';
 export * from './AgentQueue';
 export * from './FanoutGrid';
 export * from './DelegateBoard';
+export * from './CollaborationStream';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

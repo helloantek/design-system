@@ -1265,6 +1265,59 @@ export const sharedTests = {
     await settles(hint, 'New tasks go to whoever is free first', 'Auto changes the hint');
     assert.equal(await board.getByRole('switch', { name: 'Auto' }).isChecked(), true);
   },
+  'collaboration stream: each message names who it is from and for; a filter shows one agent’s messages and the composer writes to it; Details opens a message’s rows; Reply answers a question in the composer and an answer goes to the asker': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-collaboration-stream--playground&viewMode=story`);
+    const stream = page.getByRole('region', { name: 'Agent conversation' });
+    await stream.waitFor();
+    const messages = stream.getByRole('list', { name: 'Messages' });
+    const shown = () => messages.locator(':scope > li').evaluateAll((els) => els.map((el) => el.dataset.item));
+    const target = () => stream.locator('.ds-collaboration-stream__target').textContent();
+    const filters = stream.getByRole('group', { name: 'Show messages of' });
+    assert.deepEqual(await shown(), ['brief', 'started', 'copy', 'prices', 'too-long', 'cut', 'which-price', 'writing']);
+    assert.equal(await filters.getByRole('button', { name: 'Everyone' }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await target(), 'to everyone');
+    const head = (item) => item.locator('.ds-collaboration-stream__head').evaluate((el) => [...el.children].map((c) => c.textContent.replace(/\s+/g, ' ').trim()).join(' | '));
+    assert.equal(await head(messages.locator('[data-item="prices"]')), 'Researcher | to Orchestrator | Handoff | 14:06');
+    assert.equal(await head(messages.locator('[data-item="which-price"]')), 'Coder | to you | Needs you | 14:11');
+
+    // Filter to Writer: what Writer sent or got, no events; the composer writes to Writer. Pressing it again keeps it.
+    await filters.getByRole('button', { name: 'Writer' }).click();
+    await settles(shown, ['copy', 'too-long', 'cut'], 'Writer’s messages');
+    await filters.getByRole('button', { name: 'Writer' }).click();
+    await settles(() => filters.getByRole('button', { name: 'Writer' }).getAttribute('aria-pressed'), 'true', 'the filter stays on');
+    assert.equal(await target(), 'to Writer');
+    await filters.getByRole('button', { name: 'Everyone' }).click();
+    await settles(() => shown().then((ids) => ids.length), 8, 'everyone again');
+
+    // Details: the toggle opens the message’s rows.
+    const toggle = messages.locator('[data-item="prices"]').getByRole('button', { name: 'Details' });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'true', 'Details opens');
+    const rows = page.locator(`#${await toggle.getAttribute('aria-controls')}`);
+    assert.deepEqual(await rows.locator('dt').allTextContents(), ['Model', 'Tokens', 'Cost', 'Tools', 'Took']);
+    assert.equal(await rows.locator('dd').first().textContent(), 'Sonnet 5.5');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false', 'and closes');
+
+    // Reply: the composer answers Coder, quoting the question; Stop answering ends it.
+    const question = messages.locator('[data-item="which-price"]');
+    await question.getByRole('button', { name: 'Reply' }).click();
+    const answering = stream.locator('.ds-collaboration-stream__answering');
+    await settles(() => answering.evaluate((el) => [...el.children].map((c) => c.textContent.trim()).filter(Boolean).join(' | ')), 'Answering Coder: | Which one do I ship?', 'the composer answers Coder');
+    assert.equal(await target(), 'to Coder');
+    await settles(() => page.evaluate(() => document.activeElement?.tagName), 'TEXTAREA', 'the composer has focus');
+    await stream.getByRole('button', { name: 'Stop answering' }).click();
+    await settles(() => answering.count(), 0, 'Stop answering');
+    assert.equal(await target(), 'to everyone');
+
+    // An answer goes to the agent that asked.
+    await question.getByRole('button', { name: '$12' }).click();
+    await settles(() => shown().then((ids) => ids.length), 9, 'the answer is sent');
+    const last = messages.locator(':scope > li').last();
+    assert.equal(await last.locator('.ds-collaboration-stream__text').textContent(), '$12');
+    assert.equal(await head(last), 'You | to Coder | 14:13');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

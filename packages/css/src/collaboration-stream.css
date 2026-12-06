@@ -1,0 +1,439 @@
+/*
+ * Collaboration Stream — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6362:4986): what agents say to each
+ * other, filtered by agent, with a composer at the bottom.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-collaboration-stream" aria-label="Agent conversation">
+ *     <div class="ds-collaboration-stream__filters">
+ *       <div class="ds-collaboration-stream__filter-group" role="group" aria-label="Show messages of">…sm Toggles…</div>
+ *       [<span class="ds-collaboration-stream__live"><span class="ds-collaboration-stream__dot"></span>Live</span>]</div>
+ *     <ol class="ds-collaboration-stream__stream" aria-label="Messages">
+ *       <li class="ds-collaboration-stream__event">[<span class="ds-collaboration-stream__event-icon">…</span>]<span>…</span></li>
+ *       <li class="ds-collaboration-stream__message [--question]">
+ *         <span class="ds-collaboration-stream__tile">…logo…</span>
+ *         <div class="ds-collaboration-stream__content">
+ *           <div class="ds-collaboration-stream__head"><span class="ds-collaboration-stream__from">Researcher</span>
+ *             <span class="ds-collaboration-stream__to">to<span class="ds-collaboration-stream__sr"> Orchestrator</span>
+ *               <span class="ds-collaboration-stream__to-icon">…logo…</span></span> (or "to you", "to everyone")
+ *             [<span class="ds-badge ds-badge--tint ds-badge--violet">Handoff</span>]<time class="ds-collaboration-stream__time">14:06</time></div>
+ *           <p class="ds-collaboration-stream__text">…</p> or <p class="ds-collaboration-stream__writing">…spinner…Writing…</p>
+ *           [<ul class="ds-collaboration-stream__files"><li><button class="ds-collaboration-stream__file">…file icon…notes.md</button></li></ul>]
+ *           [<div class="ds-collaboration-stream__actions">…sm buttons…</div>]
+ *           [<div class="ds-collaboration-stream__details [--open]"><button class="ds-collaboration-stream__details-toggle"
+ *             aria-expanded="true">Details…chevron…</button>[<dl class="ds-collaboration-stream__rows">
+ *             <div class="ds-collaboration-stream__row"><dt>Model</dt><dd>Sonnet 5.5</dd></div>…</dl>]</div>]</div></li></ol>
+ *     [<div class="ds-collaboration-stream__composer">
+ *       [<div class="ds-collaboration-stream__answering">…icon…<span>Answering Coder:</span><q class="ds-collaboration-stream__quote">…</q>
+ *         <button class="ds-collaboration-stream__stop" aria-label="Stop answering">…</button></div>]
+ *       …AI Chat Composer…<p class="ds-collaboration-stream__target">…@…to everyone</p></div>]
+ *   </section>
+ */
+@layer ds.components {
+  .ds-collaboration-stream {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-collaboration-stream :where(p, ol, ul, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-collaboration-stream :where(ol, ul) {
+    list-style: none;
+  }
+
+  .ds-collaboration-stream svg:not(.ds-spinner *, .ds-ai-composer *) {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Everyone, You and each agent; Live. */
+  .ds-collaboration-stream__filters {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-4) var(--ds-spacing-2) var(--ds-spacing-2);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-collaboration-stream__filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  /* Figma rounds the chosen filter 6 px (the others 8 px, as a small Toggle). */
+  .ds-collaboration-stream__filter-group > .ds-toggle[aria-pressed='true'] {
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-collaboration-stream__live {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .ds-collaboration-stream__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+  }
+
+  /* The messages. */
+  .ds-collaboration-stream__stream {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-1);
+  }
+
+  .ds-collaboration-stream__event {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-0-5) 0 var(--ds-spacing-0-5) var(--ds-spacing-11);
+  }
+
+  .ds-collaboration-stream__event-icon {
+    display: inline-flex;
+  }
+
+  .ds-collaboration-stream__event-icon > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xl);
+  }
+
+  /* A question for you: tinted amber. */
+  .ds-collaboration-stream__message--question {
+    margin: 0 var(--ds-spacing-1);
+    padding-left: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  /* On the amber tint, muted text is a step darker so it keeps 4.5:1 in dark mode too. */
+  .ds-collaboration-stream__message--question :is(.ds-collaboration-stream__time, .ds-collaboration-stream__details-toggle) {
+    color: color-mix(in srgb, var(--ds-muted-foreground) 75%, var(--ds-foreground));
+  }
+
+  .ds-collaboration-stream__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-collaboration-stream__tile > svg {
+    width: 13.2px;
+    height: 13.2px;
+  }
+
+  .ds-collaboration-stream__content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  .ds-collaboration-stream__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .ds-collaboration-stream__from {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  /* Who it is for: a secondary badge, "to" and the recipient's logo. */
+  .ds-collaboration-stream__to {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-spacing-1);
+    min-width: 20px;
+    height: 20px;
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-fill-2);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-2xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-2xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-collaboration-stream__to:has(.ds-collaboration-stream__to-icon) {
+    padding-right: var(--ds-spacing-1-5);
+  }
+
+  .ds-collaboration-stream__to-icon {
+    display: inline-flex;
+  }
+
+  .ds-collaboration-stream__to-icon > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__time {
+    margin-left: auto;
+    padding-left: var(--ds-spacing-1-5);
+    white-space: nowrap;
+  }
+
+  .ds-collaboration-stream__text {
+    align-self: stretch;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-collaboration-stream__writing {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  /* Files: chips that open a preview. */
+  .ds-collaboration-stream__files {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-collaboration-stream__file {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    margin: 0;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-2) var(--ds-spacing-0-5) var(--ds-spacing-1-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-collaboration-stream__file > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__file:hover {
+    background-color: var(--ds-accent);
+  }
+
+  /* A question's answers and Reply. */
+  .ds-collaboration-stream__actions {
+    align-self: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding-top: var(--ds-spacing-1);
+  }
+
+  /* Details: a link that opens the message's model, tokens, cost, tools and time. */
+  .ds-collaboration-stream__details {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .ds-collaboration-stream__details--open {
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-collaboration-stream__details-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-collaboration-stream__details-toggle > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__details-toggle:hover {
+    color: var(--ds-foreground);
+  }
+
+  /* Open: the toggle moves to the panel's corner and its chevron points up. */
+  .ds-collaboration-stream__details--open > .ds-collaboration-stream__details-toggle {
+    position: absolute;
+    top: var(--ds-spacing-2);
+    right: var(--ds-spacing-2-5);
+  }
+
+  .ds-collaboration-stream__details--open > .ds-collaboration-stream__details-toggle > svg {
+    transform: rotate(180deg);
+  }
+
+  .ds-collaboration-stream__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-collaboration-stream__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-collaboration-stream__row > dt {
+    flex: none;
+    width: 80px;
+  }
+
+  .ds-collaboration-stream__row > dd {
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  /* The composer, whom it answers and whom it writes to. */
+  .ds-collaboration-stream__composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-collaboration-stream__answering,
+  .ds-collaboration-stream__target {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-collaboration-stream__answering > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__target > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-collaboration-stream__quote {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    quotes: '"' '"';
+  }
+
+  .ds-collaboration-stream__stop {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin: -4px -4px -4px auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    cursor: pointer;
+  }
+
+  .ds-collaboration-stream__stop > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-collaboration-stream__stop:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-collaboration-stream__file:focus-visible,
+  .ds-collaboration-stream__details-toggle:focus-visible,
+  .ds-collaboration-stream__stop:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-collaboration-stream__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

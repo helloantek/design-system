@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Collaboration Stream (6362:4986): the Card of the Live, A question for you, Filtered to Writer and Message details open frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/collaboration-stream.tsx renders them.",
+ "component": "collaboration-stream",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6362:4986",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "live",
+   "nodeId": "6362:4989",
+   "props": {
+    "State": "Live"
+   },
+   "target": "#target .ds-collaboration-stream",
+   "nodeW": 600,
+   "nodeH": 638,
+   "viewport": {
+    "width": 680,
+    "height": 718
+   }
+  },
+  {
+   "slug": "question",
+   "nodeId": "6362:5173",
+   "props": {
+    "State": "Question"
+   },
+   "target": "#target .ds-collaboration-stream",
+   "nodeW": 600,
+   "nodeH": 558,
+   "viewport": {
+    "width": 680,
+    "height": 638
+   }
+  },
+  {
+   "slug": "filtered",
+   "nodeId": "6362:5353",
+   "props": {
+    "State": "Filtered"
+   },
+   "target": "#target .ds-collaboration-stream",
+   "nodeW": 600,
+   "nodeH": 410,
+   "viewport": {
+    "width": 680,
+    "height": 490
+   }
+  },
+  {
+   "slug": "details",
+   "nodeId": "6362:5473",
+   "props": {
+    "State": "Details"
+   },
+   "target": "#target .ds-collaboration-stream",
+   "nodeW": 600,
+   "nodeH": 570,
+   "viewport": {
+    "width": 680,
+    "height": 650
+   }
+  }
+ ]
+}
