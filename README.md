@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (38):** Agent Checkpoints, Agent Cursors, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (39):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1157,6 +1157,34 @@ A pattern from the Sort UI 2.0 **Patterns** page: agents that work in a document
 | Cursors | Each agent's pointer and name tag in its `color` (a palette name), at `x`, `y` px on the page (`cursors`); decoration, hidden from screen readers | `__cursors` · `__cursor` · `__cursor-name` |
 | Comment beside the page | A note next to its `block`, hanging past the card's edge (`comments`): who, Needs you (the block is outlined until you answer), the text, its `answers` and Reply (`onAnswer`, `onReply`; Angular `(answer)` with `{ comment, value }`, `(reply)`) | `__comment` · `__comment-text` · `__block--commented` |
 | — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentCursorsIcon>`s | |
+
+## Agent Findings
+
+A pattern from the Sort UI 2.0 **Patterns** page: a swarm of agents checking something at once, with what they found graded by severity (**Agent Findings**, node `6368:5354`).
+
+```tsx
+<AgentFindings
+  agents={[{ id: 'auditor', name: 'Auditor', icon: <RiClaudeFill />, task: 'Checking access control on mint', checked: 11, checks: 24, critical: 1, warnings: 1 }]}
+  findings={[{ id: 'mint', severity: 'warning', title: 'Owner can mint without a cap', agent: 'auditor', place: 'Token.sol:31', time: 'now', text: '…' }]}
+  onOpen={openInEditor}
+  onDismiss={dismiss}
+/>
+```
+
+```html
+<section dsAgentFindings [agents]="agents" [findings]="findings" [(openFinding)]="open" (open)="openInEditor($event)" (dismiss)="dismiss($event)">
+  <ng-template dsAgentFindingsIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Verification", the checks done of all ("32 of 64 checks") and the critical issues and warnings, summed over the agents (`findingTotals` in `@helloantek/ds-core`); "No findings" in green when there are none | `ds-agent-findings` · `__header` · `__title` · `__checks` · `__totals` · `__critical` · `__warnings` · `__clean` |
+| Agent | One row per agent (`agents`): its logo, name and what it checks now or how long it took (`task`), a progress pie in eighths (`findingProgressStep`) or a green check when all its checks ran, "11/24" (`checked` of `checks`) and its critical issues and warnings, grey at zero | `__agents` · `__agent` · `--done` · `__tile` · `__name` · `__agent-name` · `__task` · `__progress` · `__status` · `__count` · `__tally` · `--critical` · `--warning` · `--zero` · `__dot` |
+| Finding | The `findings`, newest on top ("Latest findings"); once every agent is done, all of them, most severe first ("All findings"; `findingsOrder`). Each is a button: its severity (Critical, Warning, Note), title, when, the agent and the place | `__findings` · `__findings-title` · `__feed` · `__finding` · `__toggle` · `__top` · `__finding-title` · `__time` · `__where` · `__place` |
+| Finding opened | One finding at a time opens to its `text` with Open in editor and Dismiss (`openFinding` / `defaultOpenFinding` / `onOpenFindingChange`, Angular `[(openFinding)]`; `onOpen`, `onDismiss`, Angular `(open)`, `(dismiss)`) | `--open` · `__detail` · `__text` · `__actions` |
+| Clean | No findings once all checks ran: "No findings. All 64 checks passed." | `__empty` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentFindingsIcon>`s | |
 
 ## Agent Handoff
 
@@ -3018,6 +3046,7 @@ These come from the Figma files, not the code:
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
 - Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
+- Agent Findings (2.0): the header adds up the agents’ own counts (Done with findings: 3 critical, 2 warnings), not the feed, which shows the latest findings only and lists notes too; the code does the same. In Finding opened the agents have run 12 + 10 + 6 + 8 = 36 checks but the header says 34; the code adds them up (36). Clean is titled "Latest findings" and the done list "All findings"; the code says "All findings" only when the done list has findings. Figma’s Separators are drawn as the header’s and the agent list’s bottom borders.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

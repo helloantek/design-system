@@ -62,6 +62,7 @@
 @import './delegate-board.css';
 @import './collaboration-stream.css';
 @import './agent-cursors.css';
+@import './agent-findings.css';
 @import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';

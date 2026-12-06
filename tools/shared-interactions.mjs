@@ -1368,6 +1368,57 @@ export const sharedTests = {
     await settles(pending, '', 'nothing waits');
     assert.doesNotMatch(await doc.locator('[data-block="rollout"]').getAttribute('class'), /--commented/);
   },
+  'agent findings: the header adds up the agents’ checks, critical issues and warnings; each agent shows its progress and counts; a finding opens to its detail and Dismiss removes it; when all are done the feed is most severe first; a clean run says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Verification' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-agent-findings__checks').textContent(), '32 of 64 checks');
+    assert.equal(await card.locator('.ds-agent-findings__totals').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | ')), '2 critical | 2 warnings');
+    const agents = card.getByRole('list', { name: 'Agents' }).getByRole('listitem');
+    assert.deepEqual(await agents.locator('.ds-agent-findings__agent-name').allTextContents(), ['Auditor', 'Fuzzer', 'Prover', 'Gas review']);
+    const auditor = agents.first();
+    assert.equal(await auditor.locator('.ds-agent-findings__task').textContent(), 'Checking access control on mint');
+    assert.equal(await auditor.locator('.ds-agent-findings__count').textContent(), '11/24 checks');
+    assert.deepEqual(await auditor.locator('.ds-agent-findings__tally').allTextContents(), ['1 critical', '1 warning']);
+    assert.equal(await auditor.locator('.ds-agent-findings__progress svg').count(), 1);
+    assert.match(await agents.nth(1).locator('.ds-agent-findings__tally--critical').getAttribute('class'), /--zero/);
+
+    // The feed: newest first, each with its severity, agent and place.
+    const feed = card.getByRole('list', { name: 'Latest findings' });
+    const titles = () => feed.locator('.ds-agent-findings__finding-title').allTextContents();
+    assert.deepEqual(await titles(), ['totalSupply can differ from the sum of balances', 'Owner can mint without a cap', 'Loop reads storage on every pass', 'Return value of transfer is not checked']);
+    assert.deepEqual(await feed.locator('.ds-badge').allTextContents(), ['Critical', 'Warning', 'Note', 'Warning']);
+    const supply = feed.getByRole('button', { name: /^Critical totalSupply can differ from the sum of balances now Prover Token\.sol:204$/ });
+    assert.equal(await supply.getAttribute('aria-expanded'), 'false');
+
+    // It opens to its detail; another one closes it; Dismiss removes it.
+    await supply.click();
+    await settles(() => supply.getAttribute('aria-expanded'), 'true', 'the finding opens');
+    const detail = page.locator(`#${await supply.getAttribute('aria-controls')}`);
+    assert.match(await detail.locator('.ds-agent-findings__text').textContent(), /^Burn lowers a balance/);
+    assert.equal(await detail.getByRole('button', { name: 'Open in editor' }).count(), 1);
+    const mint = feed.getByRole('button', { name: /^Warning Owner can mint without a cap/ });
+    await mint.click();
+    await settles(() => supply.getAttribute('aria-expanded'), 'false', 'opening another closes it');
+    await settles(() => mint.getAttribute('aria-expanded'), 'true', 'the other opens');
+    await feed.getByRole('button', { name: 'Dismiss' }).click();
+    await settles(titles, ['totalSupply can differ from the sum of balances', 'Loop reads storage on every pass', 'Return value of transfer is not checked'], 'Dismiss removes it');
+
+    // Done: every finding, most severe first; each agent shows a check.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--done-with-findings&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Verification' });
+    await done.waitFor();
+    assert.equal(await done.locator('.ds-agent-findings__checks').textContent(), '64 of 64 checks');
+    assert.equal(await done.locator('.ds-agent-findings__status').count(), 4);
+    assert.deepEqual(await done.getByRole('list', { name: 'All findings' }).locator('.ds-badge').allTextContents(), ['Critical', 'Critical', 'Warning', 'Warning', 'Note']);
+
+    // Clean: nothing found.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-findings--clean&viewMode=story`);
+    const clean = page.getByRole('region', { name: 'Verification' });
+    await clean.waitFor();
+    assert.equal(await clean.locator('.ds-agent-findings__totals').textContent(), 'No findings');
+    assert.equal((await clean.locator('.ds-agent-findings__empty').textContent()).trim(), 'No findings. All 64 checks passed.');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

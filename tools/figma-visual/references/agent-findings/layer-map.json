@@ -1,0 +1,156 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-findings; the Auditor row by data-agent, the first finding by :first-child.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-findings__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/INSTANCE": {
+   "selector": ".ds-agent-findings__header > svg"
+  },
+  "Header/Verification": {
+   "selector": ".ds-agent-findings__title"
+  },
+  "Header/32 of 64 checks": {
+   "selector": ".ds-agent-findings__checks"
+  },
+  "Header/34 of 64 checks": {
+   "selector": ".ds-agent-findings__checks"
+  },
+  "Header/64 of 64 checks": {
+   "selector": ".ds-agent-findings__checks"
+  },
+  "Header/2 critical": {
+   "selector": ".ds-agent-findings__critical"
+  },
+  "Header/3 critical": {
+   "selector": ".ds-agent-findings__critical"
+  },
+  "Header/2 warnings": {
+   "selector": ".ds-agent-findings__warnings"
+  },
+  "Header/No findings": {
+   "selector": ".ds-agent-findings__clean"
+  },
+  "Agents": {
+   "selector": ".ds-agent-findings__agents",
+   "skip": [
+    "h"
+   ],
+   "$why": "As the header: the rule under the agents is the list's bottom border, 1 px Figma draws as a Separator."
+  },
+  "Agent Auditor": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"]"
+  },
+  "Tile": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tile",
+   "stroke": "inset-shadow"
+  },
+  "Tile/INSTANCE": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tile > svg"
+  },
+  "Name": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__name"
+  },
+  "Name/TEXT": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__agent-name"
+  },
+  "Name/TEXT#1": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__task"
+  },
+  "Count": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tally--critical"
+  },
+  "Count/Ellipse": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tally--critical .ds-agent-findings__dot"
+  },
+  "Count/TEXT": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tally--critical"
+  },
+  "Count#1/Ellipse": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tally--warning .ds-agent-findings__dot"
+  },
+  "Count#1/TEXT": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__tally--warning"
+  },
+  "Status done": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__status",
+   "skip": [
+    "fill"
+   ],
+   "$why": "Figma's Status done frame holds a green Ellipse; the code fills the frame itself (compared as Status done/Ellipse)."
+  },
+  "Status done/Ellipse": {
+   "selector": ".ds-agent-findings__agent[data-agent=\"auditor\"] .ds-agent-findings__status"
+  },
+  "Findings": {
+   "selector": ".ds-agent-findings__findings"
+  },
+  "Title": {
+   "selector": ".ds-agent-findings__findings-title"
+  },
+  "Title/TEXT": {
+   "selector": ".ds-agent-findings__findings-title"
+  },
+  "Top": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__top"
+  },
+  "Badge": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Top/TEXT#1": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__finding-title"
+  },
+  "Top/TEXT#2": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__time"
+  },
+  "Where": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__where"
+  },
+  "Where/TEXT": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__where > span:first-child"
+  },
+  "Where/TEXT#2": {
+   "selector": ".ds-agent-findings__finding:first-child .ds-agent-findings__place"
+  },
+  "Actions": {
+   "selector": ".ds-agent-findings__actions"
+  },
+  "Button": {
+   "selector": ".ds-agent-findings__actions > .ds-button:first-child",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Button#1": {
+   "selector": ".ds-agent-findings__actions > .ds-button:nth-child(2)",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Empty": {
+   "selector": ".ds-agent-findings__empty"
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-agent-findings__empty"
+  }
+ }
+}

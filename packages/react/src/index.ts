@@ -12,6 +12,7 @@ export * from './FanoutGrid';
 export * from './DelegateBoard';
 export * from './CollaborationStream';
 export * from './AgentCursors';
+export * from './AgentFindings';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Findings (6368:5354): the Card of the Checking, Finding opened, Done with findings and Clean frames (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-findings.tsx renders them.",
+ "component": "agent-findings",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6368:5354",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "checking",
+   "nodeId": "6368:5357",
+   "props": {
+    "State": "Checking"
+   },
+   "target": "#target .ds-agent-findings",
+   "nodeW": 600,
+   "nodeH": 536,
+   "viewport": {
+    "width": 616,
+    "height": 552
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6368:5508",
+   "props": {
+    "State": "Opened"
+   },
+   "target": "#target .ds-agent-findings",
+   "nodeW": 600,
+   "nodeH": 558,
+   "viewport": {
+    "width": 616,
+    "height": 574
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6368:5655",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-agent-findings",
+   "nodeW": 600,
+   "nodeH": 594,
+   "viewport": {
+    "width": 616,
+    "height": 610
+   }
+  },
+  {
+   "slug": "clean",
+   "nodeId": "6368:5819",
+   "props": {
+    "State": "Clean"
+   },
+   "target": "#target .ds-agent-findings",
+   "nodeW": 600,
+   "nodeH": 376,
+   "viewport": {
+    "width": 616,
+    "height": 392
+   }
+  }
+ ]
+}

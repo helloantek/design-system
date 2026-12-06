@@ -1,0 +1,467 @@
+{
+ "$comment": "Exported from Figma with use_figma (Agent Findings, 6368:5354): exact layer values of the Checking, Finding opened, Done with findings and Clean cards. The Separators are left out: the code draws them as the header's and the agent list's bottom borders (see layer-map.json).",
+ "layers": [
+  {
+   "w": 600,
+   "h": 536,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 40,
+   "p": [
+    10,
+    16,
+    10,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 16,
+   "h": 16
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#bb4d00",
+   "lh": 20
+  },
+  {
+   "w": 600,
+   "h": 220,
+   "p": [
+    6,
+    0,
+    6,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 600,
+   "h": 52,
+   "p": [
+    6,
+    16,
+    6,
+    8
+   ],
+   "g": 10
+  },
+  {
+   "w": 28,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 386,
+   "h": 40,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 28,
+   "h": 16,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 4
+  },
+  {
+   "w": 7,
+   "h": 7,
+   "fill": "#fb2c36"
+  },
+  {
+   "w": 7,
+   "h": 7,
+   "fill": "#fe9a00"
+  },
+  {
+   "w": 600,
+   "h": 274,
+   "p": [
+    10,
+    0,
+    8,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 600,
+   "h": 24,
+   "p": [
+    0,
+    16,
+    4,
+    16
+   ],
+   "g": 0
+  },
+  {
+   "fs": 13,
+   "fw": 500,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 568,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 57,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    6,
+    0,
+    6
+   ],
+   "g": 2,
+   "fill": "#fef2f2"
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "w": 568,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 16
+  },
+  {
+   "w": 600,
+   "h": 558,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 296,
+   "p": [
+    10,
+    0,
+    8,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 568,
+   "h": 28,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 128,
+   "h": 28,
+   "r": 6,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 68,
+   "h": 28,
+   "r": 8,
+   "p": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "g": 4
+  },
+  {
+   "w": 600,
+   "h": 594,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 16,
+   "h": 16,
+   "fill": "#008236"
+  },
+  {
+   "w": 600,
+   "h": 332,
+   "p": [
+    10,
+    0,
+    8,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 600,
+   "h": 376,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#008236",
+   "lh": 20
+  },
+  {
+   "w": 7,
+   "h": 7,
+   "fill": "#0a0a0a1a"
+  },
+  {
+   "w": 600,
+   "h": 114,
+   "p": [
+    10,
+    0,
+    8,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 600,
+   "h": 72,
+   "p": [
+    16,
+    0,
+    16,
+    0
+   ],
+   "g": 4
+  }
+ ],
+ "variants": {
+  "6368:5357": {
+   "root": 0,
+   "Header": 1,
+   "Header/INSTANCE": 2,
+   "Header/Verification": 3,
+   "Header/32 of 64 checks": 4,
+   "Header/2 critical": 5,
+   "Header/2 warnings": 6,
+   "Agents": 7,
+   "Agent Auditor": 8,
+   "Tile": 9,
+   "Tile/INSTANCE": 2,
+   "Name": 10,
+   "Name/TEXT": 3,
+   "Name/TEXT#1": 4,
+   "Count": 11,
+   "Count/Ellipse": 12,
+   "Count/TEXT": 5,
+   "Count#1/Ellipse": 13,
+   "Count#1/TEXT": 6,
+   "Findings": 14,
+   "Title": 15,
+   "Title/TEXT": 16,
+   "Top": 17,
+   "Badge": 18,
+   "Top/TEXT#1": 19,
+   "Top/TEXT#2": 4,
+   "Where": 20,
+   "Where/TEXT": 4,
+   "Where/TEXT#2": 21
+  },
+  "6368:5508": {
+   "root": 22,
+   "Header": 1,
+   "Header/INSTANCE": 2,
+   "Header/Verification": 3,
+   "Header/34 of 64 checks": 4,
+   "Header/2 critical": 5,
+   "Header/2 warnings": 6,
+   "Agents": 7,
+   "Agent Auditor": 8,
+   "Tile": 9,
+   "Tile/INSTANCE": 2,
+   "Name": 10,
+   "Name/TEXT": 3,
+   "Name/TEXT#1": 4,
+   "Count": 11,
+   "Count/Ellipse": 12,
+   "Count/TEXT": 5,
+   "Count#1/Ellipse": 13,
+   "Count#1/TEXT": 6,
+   "Findings": 23,
+   "Title": 15,
+   "Title/TEXT": 16,
+   "Top": 17,
+   "Badge": 18,
+   "Top/TEXT#1": 19,
+   "Top/TEXT#2": 4,
+   "Where": 20,
+   "Where/TEXT": 4,
+   "Where/TEXT#2": 21,
+   "Actions": 24,
+   "Button": 25,
+   "Button#1": 26
+  },
+  "6368:5655": {
+   "root": 27,
+   "Header": 1,
+   "Header/INSTANCE": 2,
+   "Header/Verification": 3,
+   "Header/64 of 64 checks": 4,
+   "Header/3 critical": 5,
+   "Header/2 warnings": 6,
+   "Agents": 7,
+   "Agent Auditor": 8,
+   "Tile": 9,
+   "Tile/INSTANCE": 2,
+   "Name": 10,
+   "Name/TEXT": 3,
+   "Name/TEXT#1": 4,
+   "Count": 11,
+   "Count/Ellipse": 12,
+   "Count/TEXT": 5,
+   "Count#1/Ellipse": 13,
+   "Count#1/TEXT": 6,
+   "Status done": 2,
+   "Status done/Ellipse": 28,
+   "Findings": 29,
+   "Title": 15,
+   "Title/TEXT": 16,
+   "Top": 17,
+   "Badge": 18,
+   "Top/TEXT#1": 19,
+   "Top/TEXT#2": 4,
+   "Where": 20,
+   "Where/TEXT": 4,
+   "Where/TEXT#2": 21
+  },
+  "6368:5819": {
+   "root": 30,
+   "Header": 1,
+   "Header/INSTANCE": 2,
+   "Header/Verification": 3,
+   "Header/64 of 64 checks": 4,
+   "Header/No findings": 31,
+   "Agents": 7,
+   "Agent Auditor": 8,
+   "Tile": 9,
+   "Tile/INSTANCE": 2,
+   "Name": 10,
+   "Name/TEXT": 3,
+   "Name/TEXT#1": 4,
+   "Count": 11,
+   "Count/Ellipse": 32,
+   "Count/TEXT": 4,
+   "Count#1/Ellipse": 32,
+   "Count#1/TEXT": 4,
+   "Status done": 2,
+   "Status done/Ellipse": 28,
+   "Findings": 33,
+   "Title": 15,
+   "Title/TEXT": 16,
+   "Empty": 34,
+   "Empty/TEXT": 4
+  }
+ }
+}

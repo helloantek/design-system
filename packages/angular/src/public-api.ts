@@ -106,6 +106,7 @@ export { DsFanoutGrid, type FanoutGridLabels, type FanoutTask, type FanoutTaskSt
 export { DsDelegateBoard, DsDelegateBoardIcon, type DelegateAgent, type DelegateAssign, type DelegateBoardLabels, type DelegatePicked, type DelegateTask } from './lib/delegate-board/delegate-board';
 export { DsCollaborationStream, DsCollaborationStreamComposer, DsCollaborationStreamIcon, type CollaborationStreamLabels, type StreamAgent, type StreamEvent, type StreamItem, type StreamMessage, type StreamMessageEvent } from './lib/collaboration-stream/collaboration-stream';
 export { DsAgentCursors, DsAgentCursorsIcon, type AgentCursorColor, type AgentCursorsLabels, type CursorAgent, type CursorCommentEvent, type DocBlock, type DocComment, type DocCursor, type DocRun, type DocSuggestion } from './lib/agent-cursors/agent-cursors';
+export { DsAgentFindings, DsAgentFindingsIcon, type AgentFindingsLabels, type Finding, type FindingAgent, type FindingSeverity } from './lib/agent-findings/agent-findings';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
 export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';

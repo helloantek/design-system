@@ -35,5 +35,7 @@ export type { FanoutCounts, FanoutGridSize, FanoutStatus, FanoutTipOptions } fro
 export { delegateBusyUntil, delegateKeyTarget } from './delegate.ts';
 export { docPending, docSuggestions } from './cursors.ts';
 export type { DocBlockLike, DocSuggestionLike } from './cursors.ts';
+export { agentDone, findingProgressStep, findingsOrder, findingTotals } from './findings.ts';
+export type { FindingAgentLike, FindingLike } from './findings.ts';
 export { streamShows, streamTarget } from './stream.ts';
 export type { StreamAddressed } from './stream.ts';
