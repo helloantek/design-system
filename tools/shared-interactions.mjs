@@ -1170,6 +1170,47 @@ export const sharedTests = {
     await settles(() => summary(), '3 running', 'the block runs again');
     assert.equal(await ops.getByRole('button', { name: 'Retry' }).count(), 0);
   },
+  'fanout grid: the header and legend count the tasks; hovering a cell opens its card; the arrow keys move through the grid and open each cell’s card, Escape closes it; Retry failed sends the failed ones again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-fan-out-grid--playground&viewMode=story`);
+    const fanout = page.getByRole('region', { name: 'Fan-out' });
+    await fanout.waitFor();
+    const progress = () => fanout.locator('.ds-fanout-grid__progress').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await progress(), '131 | / 240 | $1.77 | ~8.6s left');
+    const legend = () => fanout.locator('.ds-fanout-grid__count').allTextContents();
+    assert.deepEqual(await legend(), ['131done', '14running', '2retrying', '1failed', '92waiting']);
+    const grid = fanout.getByRole('grid', { name: 'Tasks' });
+    assert.equal(await grid.getByRole('row').count(), 6);
+    assert.equal(await grid.getByRole('gridcell').count(), 240);
+    assert.equal(await grid.locator('[tabindex="0"]').count(), 1, 'one cell in the tab order');
+
+    // Hover: the cell's card, which describes it; leaving the grid closes it.
+    const tip = fanout.getByRole('tooltip');
+    await grid.locator('[data-task="lead-58"]').hover();
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #58 · Initech', 'the card opens');
+    assert.equal(await tip.getByRole('img', { name: 'failed' }).count(), 1);
+    assert.equal(await grid.getByRole('gridcell', { name: 'Lead #58 · Initech: failed' }).getAttribute('aria-describedby'), await tip.getAttribute('id'));
+    await page.mouse.move(0, 0);
+    await settles(() => tip.count(), 0, 'leaving the grid closes it');
+
+    // Keyboard: arrows and End move through the grid and open each cell's card; Escape closes it.
+    await grid.locator('[tabindex="0"]').focus();
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #1 · Globex', 'focus opens the card');
+    const focused = () => page.evaluate(() => document.activeElement?.dataset.task);
+    await page.keyboard.press('ArrowDown');
+    await settles(focused, 'lead-41', 'down a row');
+    await page.keyboard.press('End');
+    await settles(focused, 'lead-80', 'to the end of the row');
+    await settles(() => tip.locator('.ds-fanout-grid__tip-label').textContent(), 'Lead #80 · Acme', 'its card opens');
+    assert.equal(await grid.locator('[tabindex="0"]').getAttribute('data-task'), 'lead-80');
+    await page.keyboard.press('Escape');
+    await settles(() => tip.count(), 0, 'Escape closes the card');
+    assert.equal(await focused(), 'lead-80', 'focus stays on the cell');
+
+    // Retry failed: the failed task retries.
+    await fanout.getByRole('button', { name: 'Retry failed' }).click();
+    await settles(legend, ['131done', '14running', '3retrying', '92waiting'], 'the failed task retries');
+    assert.equal(await fanout.getByRole('button', { name: 'Retry failed' }).count(), 0);
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

@@ -102,6 +102,7 @@ export { DsAgentInbox, agentInboxColumn, type AgentInboxLabels, type AgentInboxS
 export { DsAgentFleet, DsAgentFleetIcon, agentFleetRollup, type AgentFleetAgent, type AgentFleetLabels, type AgentFleetLinks, type AgentFleetStatus, type AgentFleetSubAgent, type AgentFleetTool } from './lib/agent-fleet/agent-fleet';
 export { DsAgentQueue, DsAgentQueueIcon, type AgentQueueFailure, type AgentQueueJob, type AgentQueueLabels, type AgentQueueWorker } from './lib/agent-queue/agent-queue';
 export { DsAgentLanes, DsAgentLanesIcon, type AgentLane, type AgentLaneBlock, type AgentLaneBlockStatus, type AgentLanesAnswer, type AgentLanesLabels, type AgentLaneStatus, type AgentLaneTool } from './lib/agent-lanes/agent-lanes';
+export { DsFanoutGrid, type FanoutGridLabels, type FanoutTask, type FanoutTaskStatus } from './lib/fanout-grid/fanout-grid';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
 export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';

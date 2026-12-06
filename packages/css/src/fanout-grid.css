@@ -1,0 +1,288 @@
+/*
+ * Fan-out Grid — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6355:4789): one agent hands a big job to many
+ * workers; every task is a cell on a live grid that fills in as they get through it.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-fanout-grid" aria-labelledby="t">
+ *     <header class="ds-fanout-grid__header">…git-fork icon (svg)…<h3 class="ds-fanout-grid__title" id="t">Fan-out</h3>
+ *       [<span class="ds-fanout-grid__job">Enrich 240 leads</span>]
+ *       <p class="ds-fanout-grid__progress"><span class="ds-fanout-grid__value">134</span><span>/ 240</span>
+ *         [<span class="ds-fanout-grid__value">$1.77</span>] [<span class="ds-fanout-grid__status [--failed|--done]">~8.6s left</span>]</p></header>
+ *     <div class="ds-fanout-grid__body">
+ *       <div class="ds-fanout-grid__field"><div class="ds-fanout-grid__grid" role="grid" aria-label="Tasks">
+ *         <div class="ds-fanout-grid__row" role="row"><span class="ds-fanout-grid__cell ds-fanout-grid__cell--done|running|retrying|failed|waiting
+ *           [ds-fanout-grid__cell--open]" role="gridcell" tabindex="0|-1" aria-label="Lead #58 · Initech: failed"></span>…</div>…</div>
+ *         [<div class="ds-fanout-grid__tip" role="tooltip" style="left: …px; top: …px">
+ *           <p class="ds-fanout-grid__tip-title"><span class="ds-fanout-grid__mark ds-fanout-grid__mark--failed" role="img">…icon…</span>
+ *             <span class="ds-fanout-grid__tip-label">Lead #58 · Initech</span></p>
+ *           [<p class="ds-fanout-grid__tip-text">…</p>] [<p class="ds-fanout-grid__meta"><span>Haiku 5.5</span>…</p>]</div>]</div>
+ *       <div class="ds-fanout-grid__legend"><ul class="ds-fanout-grid__counts">
+ *         <li class="ds-fanout-grid__count"><span class="ds-fanout-grid__swatch ds-fanout-grid__cell--done"></span>
+ *           <span class="ds-fanout-grid__value">134</span><span>done</span></li>…</ul>
+ *         [<button class="ds-button … ds-fanout-grid__action">Retry failed</button>]</div></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-fanout-grid {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-fanout-grid :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-fanout-grid :where(ul) {
+    list-style: none;
+  }
+
+  /* Fan-out, the job, and its progress, cost and time. */
+  .ds-fanout-grid__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-fanout-grid__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-palette-blue-solid);
+  }
+
+  .ds-fanout-grid__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-fanout-grid__job {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-fanout-grid__progress {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .ds-fanout-grid__value {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-fanout-grid__status--failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-fanout-grid__status--done {
+    color: var(--ds-palette-green-text);
+  }
+
+  /* The grid and its legend, under a line. */
+  .ds-fanout-grid__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3-5);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-4) var(--ds-spacing-4) var(--ds-spacing-3-5);
+    box-shadow: 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  /* The grid, and the card that opens over it. */
+  .ds-fanout-grid__field {
+    position: relative;
+    align-self: flex-start;
+  }
+
+  .ds-fanout-grid__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-fanout-grid__grid:focus-visible {
+    outline: none;
+  }
+
+  .ds-fanout-grid__row {
+    display: flex;
+    gap: 3px;
+  }
+
+  .ds-fanout-grid__cell,
+  .ds-fanout-grid__swatch {
+    box-sizing: border-box;
+    flex: none;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background-color: var(--ds-muted);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--cell-stroke, transparent);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .ds-fanout-grid__cell:focus {
+    outline: none;
+  }
+
+  .ds-fanout-grid__cell--done {
+    --cell-stroke: var(--ds-palette-green-tint-strong);
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-fanout-grid__cell--running {
+    --cell-stroke: var(--ds-palette-blue-solid);
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-fanout-grid__cell--retrying {
+    --cell-stroke: var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-fanout-grid__cell--failed {
+    --cell-stroke: var(--ds-palette-red-solid);
+    background-color: var(--ds-palette-red-tint);
+  }
+
+  /* The cell whose card is open (hovered or focused). */
+  .ds-fanout-grid__cell--open {
+    box-shadow: inset 0 0 0 1.5px var(--ds-foreground);
+  }
+
+  /* A cell's card, under it. */
+  .ds-fanout-grid__tip {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    width: 232px;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    pointer-events: none;
+  }
+
+  .ds-fanout-grid__tip-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-fanout-grid__tip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-fanout-grid__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ds-muted-foreground);
+    color: var(--ds-background);
+  }
+
+  .ds-fanout-grid__mark > svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+  }
+
+  .ds-fanout-grid__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-fanout-grid__mark--running {
+    background-color: var(--ds-palette-blue-text);
+  }
+
+  .ds-fanout-grid__mark--retrying {
+    background-color: var(--ds-palette-amber-text);
+  }
+
+  .ds-fanout-grid__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-fanout-grid__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ds-spacing-2);
+  }
+
+  /* What each status counts, and Retry failed or Open results. */
+  .ds-fanout-grid__legend {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-height: 28px;
+  }
+
+  .ds-fanout-grid__counts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--ds-spacing-2-5);
+    min-width: 0;
+  }
+
+  .ds-fanout-grid__count {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-fanout-grid__count > .ds-fanout-grid__swatch {
+    width: 10px;
+    height: 10px;
+    transition: none;
+  }
+
+  .ds-fanout-grid__action {
+    flex: none;
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,135 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-fanout-grid; cells by data-task, legend entries by data-status.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-fanout-grid__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-fanout-grid__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-fanout-grid__job"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-fanout-grid__progress > span:nth-child(1)"
+  },
+  "Header/TEXT#3": {
+   "selector": ".ds-fanout-grid__progress > span:nth-child(2)"
+  },
+  "Header/TEXT#4": {
+   "selector": ".ds-fanout-grid__progress > span:nth-child(3)"
+  },
+  "Header/TEXT#5": {
+   "selector": ".ds-fanout-grid__status"
+  },
+  "Body": {
+   "selector": ".ds-fanout-grid__body"
+  },
+  "Grid": {
+   "selector": ".ds-fanout-grid__grid"
+  },
+  "Grid/Task 1 done": {
+   "selector": "[data-task='lead-1']",
+   "stroke": "inset-shadow"
+  },
+  "Grid/Task 58 fail": {
+   "selector": "[data-task='lead-58']",
+   "stroke": "inset-shadow"
+  },
+  "Grid/Task 106 retry": {
+   "selector": "[data-task='lead-106']",
+   "stroke": "inset-shadow"
+  },
+  "Grid/Task 135 run": {
+   "selector": "[data-task='lead-135']",
+   "stroke": "inset-shadow"
+  },
+  "Grid/Task 149 wait": {
+   "selector": "[data-task='lead-149']",
+   "stroke": "inset-shadow"
+  },
+  "Legend": {
+   "selector": ".ds-fanout-grid__legend"
+  },
+  "Legend/done": {
+   "selector": "[data-status='done']",
+   "skip": [
+    "w"
+   ],
+   "$why": "Hugs its count and word, whose width follows the text rasterisation."
+  },
+  "Legend/done/Rectangle": {
+   "selector": "[data-status='done'] .ds-fanout-grid__swatch",
+   "stroke": "inset-shadow"
+  },
+  "Legend/running/Rectangle": {
+   "selector": "[data-status='running'] .ds-fanout-grid__swatch",
+   "stroke": "inset-shadow"
+  },
+  "Legend/retrying/Rectangle": {
+   "selector": "[data-status='retrying'] .ds-fanout-grid__swatch",
+   "stroke": "inset-shadow"
+  },
+  "Legend/failed/Rectangle": {
+   "selector": "[data-status='failed'] .ds-fanout-grid__swatch",
+   "stroke": "inset-shadow"
+  },
+  "Legend/waiting/Rectangle": {
+   "selector": "[data-status='waiting'] .ds-fanout-grid__swatch",
+   "stroke": "inset-shadow"
+  },
+  "Legend/done/TEXT": {
+   "selector": "[data-status='done'] .ds-fanout-grid__value"
+  },
+  "Legend/done/TEXT#1": {
+   "selector": "[data-status='done'] > span:last-child"
+  },
+  "Card": {
+   "selector": ".ds-fanout-grid__tip",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads an inner Body frame; the code pads the card itself (the same 10 16 and 6, checked as Card/Body)."
+  },
+  "Card/Body": {
+   "selector": ".ds-fanout-grid__tip",
+   "skip": [
+    "fill",
+    "stroke",
+    "r"
+   ],
+   "$why": "The card itself, whose padding and gap Figma puts on this inner frame."
+  },
+  "Card/Body/Title": {
+   "selector": ".ds-fanout-grid__tip-title",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma hugs the title; the code lets it fill the card so a long label ends in an ellipsis."
+  },
+  "Card/Body/TEXT": {
+   "selector": ".ds-fanout-grid__tip-label"
+  },
+  "Card/Body/TEXT#1": {
+   "selector": ".ds-fanout-grid__tip-text"
+  },
+  "Card/Body/Meta": {
+   "selector": ".ds-fanout-grid__meta",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma hugs the model, cost and time; the code lets them wrap across the card."
+  },
+  "Card/Body/Meta/TEXT": {
+   "selector": ".ds-fanout-grid__meta > span:first-child"
+  },
+  "Card/Body/Status fail/ELLIPSE": {
+   "selector": ".ds-fanout-grid__mark"
+  }
+ }
+}

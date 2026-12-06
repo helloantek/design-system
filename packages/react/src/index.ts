@@ -8,6 +8,7 @@ export * from './AgentInbox';
 export * from './AgentLanes';
 export * from './AgentFleet';
 export * from './AgentQueue';
+export * from './FanoutGrid';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

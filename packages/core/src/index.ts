@@ -30,3 +30,5 @@ export { bumpPath, queueDepthChart } from './queue.ts';
 export type { QueueDepthChart } from './queue.ts';
 export { laneBlockPlace, laneHandoffs, lanesSummary, laneStatus } from './lanes.ts';
 export type { LaneBlockPlace, LaneBlockStatus, LaneBlockTimes, LaneStatus } from './lanes.ts';
+export { fanoutCounts, fanoutKeyTarget, fanoutTipPlace } from './fanout.ts';
+export type { FanoutCounts, FanoutGridSize, FanoutStatus, FanoutTipOptions } from './fanout.ts';
