@@ -1,0 +1,243 @@
+/*
+ * Smart Recommendation — the Sort UI 2.0 pattern "Smart Recommendation" (node 6157:3968 on the Patterns page 6084:1290
+ * in file 4JnqgEbdlnKgiFrfmiwEZw): a suggestion card. The reason names the option it recommends; the signal is written
+ * out in words next to its bars; Alternatives opens a menu of radio items (dropdown-menu.css), each with its own
+ * signal; Accept turns into a confirmation with Undo; the heading folds the card. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-smart-recommendation [ds-smart-recommendation--folded]" aria-labelledby="t">
+ *     <h3 class="ds-smart-recommendation__heading" id="t">
+ *       <button class="ds-smart-recommendation__toggle" type="button" aria-expanded="true" aria-controls="b">…sparkle…Smart recommendation</button></h3>
+ *     <div class="ds-smart-recommendation__body" id="b" [hidden]>
+ *       <p class="ds-smart-recommendation__reason">Acme used … moving to <strong>Team plan</strong> saves about €96 a year.</p>
+ *       <div class="ds-smart-recommendation__separator"></div>
+ *       <div class="ds-smart-recommendation__footer">
+ *         <span class="ds-smart-recommendation__signal">
+ *           <span class="ds-signal ds-signal--strong|fair|weak" aria-hidden="true"><span class="ds-signal__bar"></span>×3</span>Strong signal</span>
+ *         <div class="ds-dropdown">…Alternatives (outline sm)… <div class="ds-dropdown__content ds-smart-recommendation__menu" role="menu">
+ *           <div class="ds-dropdown__item ds-dropdown__item--checkbox" role="menuitemradio" aria-checked="true">…check…
+ *             <span class="ds-dropdown__text"><span class="ds-smart-recommendation__option">Team plan</span>[…Recommended badge…]
+ *               <span class="ds-signal ds-signal--strong ds-signal--toned" aria-hidden="true">…</span><span class="ds-smart-recommendation__hidden">Strong signal</span></span>
+ *           </div> …</div></div>
+ *         …Accept Team plan (default sm)…   or, accepted:
+ *         <span class="ds-smart-recommendation__accepted" role="status">…check…Team plan accepted</span> …Undo (outline sm)…
+ *       </div>
+ *     </div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-smart-recommendation {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-smart-recommendation :where(h3, p) {
+    margin: 0;
+  }
+
+  /* Figma "Header": the sparkle and the heading, which folds the card. Folded, it keeps 12 px under it as well. */
+  .ds-smart-recommendation__heading {
+    display: flex;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-1);
+    font: inherit;
+  }
+
+  .ds-smart-recommendation--folded .ds-smart-recommendation__heading {
+    padding-bottom: var(--ds-spacing-3);
+  }
+
+  .ds-smart-recommendation__toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    min-height: var(--ds-spacing-6);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-smart-recommendation__toggle:focus-visible {
+    box-shadow: 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  .ds-smart-recommendation__toggle > svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-smart-recommendation__body[hidden] {
+    display: none;
+  }
+
+  /* Figma "Reason": muted, with the option it recommends in the foreground colour. */
+  .ds-smart-recommendation__reason {
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) var(--ds-spacing-3);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-smart-recommendation__reason strong {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  /* Figma "Separator" and "Footer": the signal on the left, the buttons on the right. */
+  .ds-smart-recommendation__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-smart-recommendation__separator {
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  .ds-smart-recommendation__signal {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-smart-recommendation__footer > :is(.ds-dropdown, .ds-button, .ds-smart-recommendation__accepted) {
+    flex: none;
+  }
+
+  /* Figma "Accepted": a green chip in place of the buttons. */
+  .ds-smart-recommendation__accepted {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+  }
+
+  .ds-smart-recommendation__accepted > svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  /* Figma "Signal bars": three 3 px bars, 5, 8 and 11 px tall, 2 px apart; the lit ones muted, the rest the border colour. */
+  .ds-signal {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: var(--ds-spacing-0-5);
+    height: 11px;
+  }
+
+  .ds-signal__bar {
+    width: 3px;
+    border-radius: 1px;
+    background-color: var(--ds-border);
+  }
+
+  .ds-signal__bar:nth-child(1) {
+    height: 5px;
+  }
+
+  .ds-signal__bar:nth-child(2) {
+    height: var(--ds-spacing-2);
+  }
+
+  .ds-signal__bar:nth-child(3) {
+    height: 11px;
+  }
+
+  .ds-signal--strong .ds-signal__bar,
+  .ds-signal--fair .ds-signal__bar:nth-child(-n + 2),
+  .ds-signal--weak .ds-signal__bar:nth-child(1) {
+    background-color: var(--ds-muted-foreground);
+  }
+
+  /* In the menu each signal takes a tone: strong green, fair muted, weak amber. */
+  .ds-signal--toned.ds-signal--strong .ds-signal__bar {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-signal--toned.ds-signal--weak .ds-signal__bar:nth-child(1) {
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  /* Figma "Alternatives menu": 260 px, 12 px radius, under the card's border; items with no check column. */
+  .ds-dropdown > .ds-smart-recommendation__menu {
+    top: calc(100% + var(--ds-spacing-2) - var(--ds-stroke-width-1));
+    width: 260px;
+    border-radius: var(--ds-radius-xl);
+  }
+
+  .ds-dropdown > .ds-smart-recommendation__menu.ds-dropdown__content--top {
+    top: auto;
+    bottom: calc(100% + var(--ds-spacing-2) - var(--ds-stroke-width-1));
+  }
+
+  .ds-smart-recommendation__menu .ds-dropdown__item {
+    padding-right: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-smart-recommendation__menu .ds-dropdown__check {
+    display: none;
+  }
+
+  .ds-smart-recommendation__menu .ds-dropdown__text {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-smart-recommendation__option {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-smart-recommendation__menu .ds-badge {
+    flex: none;
+  }
+
+  .ds-smart-recommendation__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

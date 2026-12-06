@@ -95,6 +95,9 @@ export { DsPromptLibrary, estimateTokens, fillPrompt, promptGaps, promptParts, t
 export { DsAgentTrail, type AgentStep, type AgentStepStatus, type AgentSubstep, type AgentTrailLabels } from './lib/agent-trail/agent-trail';
 export { DsAgentMonitor, DsAgentMonitorIcon, type AgentMonitorAsk, type AgentMonitorLabels, type AgentMonitorNow, type AgentMonitorStatus, type AgentMonitorStep } from './lib/agent-monitor/agent-monitor';
 export { DsAgentPlan, type AgentPlanLabels, type AgentPlanStatus, type AgentPlanStep, type AgentPlanStepStatus } from './lib/agent-plan/agent-plan';
+export { DsSmartRecommendation, type SignalLevel, type SmartRecommendationLabels, type SmartRecommendationOption } from './lib/smart-recommendation/smart-recommendation';
+export { DsParallelAttempts, type AttemptStatus, type ParallelAttempt, type ParallelAttemptsLabels } from './lib/parallel-attempts/parallel-attempts';
+export { DsAgentHandoff, DsAgentHandoffIcon, type AgentHandoffLabels, type Handoff, type HandoffAgent, type HandoffAgentTask, type HandoffItem } from './lib/agent-handoff/agent-handoff';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
 export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';

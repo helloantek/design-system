@@ -847,6 +847,156 @@ export const sharedTests = {
     assert.equal(await page.getByRole('status').count(), 0);
     assert.equal((await page.locator('[data-step="faq"] .ds-agent-steering__used').textContent()).trim(), 'With your note: 2026 prices');
   },
+  'smart recommendation: Alternatives opens a menu of radio items; picking one brings its reason, signal and Accept; Accept turns into a confirmation with Undo; the heading folds the card': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-smart-recommendation--playground&viewMode=story`);
+    const card = page.locator('.ds-smart-recommendation');
+    await card.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const text = (locator) => locator.evaluate((el) => el.textContent).then(clean);
+    assert.equal(await text(card.locator('.ds-smart-recommendation__reason strong')), 'Team plan', 'the reason names the option');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__signal')), 'Strong signal');
+
+    // Alternatives: a menu of radio items, the shown one checked; picking one closes it and focus goes back.
+    const alternatives = card.getByRole('button', { name: 'Alternatives' });
+    await alternatives.click();
+    const menu = page.getByRole('menu');
+    await settles(() => menu.isVisible(), true, 'Alternatives opens the menu');
+    const items = menu.getByRole('menuitemradio');
+    assert.equal(await items.count(), 3);
+    assert.equal(await items.nth(0).getAttribute('aria-checked'), 'true');
+    assert.equal(await text(items.nth(0)), 'Team planRecommendedStrong signal', 'the name, the badge and the signal in words');
+    assert.equal(await text(items.nth(2)), 'Stay on BusinessWeak signal');
+    await items.nth(1).click();
+    await settles(() => menu.isVisible(), false, 'picking closes the menu');
+    await settles(() => alternatives.evaluate((el) => document.activeElement === el), true, 'focus goes back to Alternatives');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__reason strong')), 'Team, billed yearly', 'the reason follows the pick');
+    assert.equal(await text(card.locator('.ds-smart-recommendation__signal')), 'Fair signal');
+
+    // By keyboard: the menu opens on its first item.
+    await page.keyboard.press('Enter');
+    await settles(() => menu.isVisible(), true, 'Enter opens the menu');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await settles(() => text(card.locator('.ds-smart-recommendation__reason strong')), 'Stay on Business', 'Enter picks the item');
+
+    // Accept turns into a confirmation with Undo, and back.
+    await card.getByRole('button', { name: 'Accept Stay on Business' }).click();
+    const status = card.getByRole('status');
+    await settles(() => status.count(), 1, 'Accept shows the confirmation');
+    assert.equal(await text(status), 'Stay on Business accepted');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => document.activeElement === el), true, 'focus goes to Undo');
+    assert.equal(await alternatives.count(), 0, 'no Alternatives once accepted');
+    await undo.click();
+    const accept = card.getByRole('button', { name: 'Accept Stay on Business' });
+    await settles(() => accept.count(), 1, 'Undo brings Accept back');
+    await settles(() => accept.evaluate((el) => document.activeElement === el), true, 'focus goes back to Accept');
+
+    // The heading folds the card and opens it again.
+    const toggle = card.getByRole('button', { name: 'Smart recommendation' });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await toggle.click();
+    await settles(() => toggle.getAttribute('aria-expanded'), 'false', 'the heading folds the card');
+    assert.equal(await card.locator('.ds-smart-recommendation__reason').isVisible(), false);
+    await toggle.click();
+    await settles(() => card.locator('.ds-smart-recommendation__reason').isVisible(), true, 'and opens it again');
+  },
+  'parallel attempts: once all have finished the best leads and is picked; Use this one picks another, which leads as Your pick with Undo back to the best; focus moves to the footer': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-parallel-attempts--playground&viewMode=story`);
+    const card = page.locator('section.ds-parallel-attempts');
+    const list = page.getByRole('list', { name: 'Attempts' });
+    await list.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const order = () => list.locator('li').evaluateAll((els) => els.map((el) => el.dataset.attempt).join(''));
+    const note = card.getByRole('status');
+    assert.equal(await page.getByRole('region', { name: 'Best of 3 Speed up the search page' }).count(), 1, 'the card is named by its heading and task');
+    assert.equal(clean(await card.locator('.ds-parallel-attempts__progress').textContent()), '3 of 3 done$0.54');
+    assert.equal(await order(), 'acb', 'ranked by score, failed last');
+    assert.equal(clean(await list.locator('[data-attempt="a"] .ds-badge').textContent()), 'Best');
+    assert.equal(clean(await note.textContent()), 'Picked A: the fastest page with every test passing');
+    assert.equal(await card.getByRole('button', { name: 'Undo' }).count(), 0, 'no Undo while the best is picked');
+    assert.equal(await list.locator('[data-attempt="b"] button').count(), 0, 'a failed one cannot be picked');
+
+    // Use this one: C leads as Your pick, A keeps Best score; focus moves to Undo.
+    const use = list.locator('[data-attempt="c"]').getByRole('button', { name: 'Use this one' });
+    assert.equal(clean(await page.locator(`[id="${await use.getAttribute('aria-describedby')}"]`).textContent()), 'Haiku·Load results in pages', 'Use this one is described by its attempt');
+    await use.click();
+    await settles(order, 'cab', 'your pick leads');
+    assert.equal(clean(await list.locator('[data-attempt="c"] .ds-badge').textContent()), 'Your pick');
+    assert.equal(clean(await list.locator('[data-attempt="a"] .ds-badge').textContent()), 'Best score');
+    assert.equal(clean(await note.textContent()), 'You picked C instead of the best score');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => document.activeElement === el), true, 'focus goes to Undo');
+
+    // Undo goes back to the best; focus moves to Open the change.
+    await page.keyboard.press('Enter');
+    await settles(order, 'acb', 'Undo goes back to the best');
+    assert.equal(await undo.count(), 0);
+    const open = card.getByRole('button', { name: 'Open the change' });
+    await settles(() => open.evaluate((el) => document.activeElement === el), true, 'focus goes to Open the change');
+  },
+  'agent handoff: agents in relay order with the handoffs between them; a handoff opens to its items and a lost one is added back; a handoff is dragged, or moved with Alt+→, only further down the relay': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-handoff--playground&viewMode=story`);
+    const relay = page.getByRole('region', { name: 'Agent handoff' });
+    await relay.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const agents = () => relay.locator('article').evaluateAll((els) => els.map((el) => el.dataset.agent).join(' '));
+    const column = (name) => relay.getByRole('region', { name });
+    const cards = (name) => column(name).locator('li[data-handoff]').evaluateAll((els) => els.map((el) => el.dataset.handoff).join(' '));
+    assert.equal(await agents(), 'researcher writer checker');
+    assert.equal(await relay.getByRole('heading', { level: 3 }).count(), 3);
+    assert.equal(await cards('Researcher to Writer'), 'pricing refund changelog-brief', 'latest on top');
+    assert.equal(clean(await column('Researcher to Writer').locator('.ds-agent-handoff__count').textContent()), '3');
+    assert.equal(clean(await relay.locator('[data-agent="writer"] .ds-badge').textContent()), 'Working');
+    assert.equal(await relay.locator('[data-handoff="changelog-brief"] button').isDisabled(), true, 'a past handoff cannot be opened');
+
+    // Open: the items; the lost one says why; Add back keeps focus on the card.
+    const refund = column('Researcher to Writer').getByRole('button', { name: 'Refund reply macro' });
+    assert.equal(await refund.getAttribute('aria-expanded'), 'false');
+    await refund.click();
+    await settles(() => refund.getAttribute('aria-expanded'), 'true', 'the card opens');
+    const card = relay.locator('[data-handoff="refund"]');
+    assert.deepEqual(await card.locator('.ds-agent-handoff__item .ds-agent-handoff__label').allTextContents(), ['refund-policy.md', '50 good replies from #support', 'Tone notes']);
+    assert.equal(clean(await card.locator('.ds-agent-handoff__why').textContent()), 'Over the writer’s context budget');
+    await card.getByRole('button', { name: 'Add back' }).click();
+    await settles(() => card.locator('.ds-agent-handoff__item--lost').count(), 0, 'the item is back');
+    await settles(() => refund.evaluate((el) => document.activeElement === el), true, 'focus stays on the card');
+    await page.keyboard.press('Enter');
+    await settles(() => refund.getAttribute('aria-expanded'), 'false', 'Enter closes it');
+    assert.equal(clean(await card.locator('.ds-agent-handoff__status').textContent()), 'Looks good');
+
+    // Drag: not back up the relay; onto the checker, which shows it takes it.
+    const box = async (locator) => locator.boundingBox();
+    const from = await box(card);
+    const researcher = await box(relay.locator('[data-agent="researcher"]'));
+    const checker = await box(relay.locator('[data-agent="checker"]'));
+    await page.mouse.move(from.x + 40, from.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 60, from.y + 10, { steps: 3 });
+    await settles(() => relay.locator('.ds-agent-handoff__card--ghost').count(), 1, 'the card follows the pointer');
+    await page.mouse.move(researcher.x + 120, researcher.y + 80, { steps: 4 });
+    assert.equal(await relay.locator('.ds-agent-handoff__agent--drop').count(), 0, 'not back up the relay');
+    await page.mouse.move(checker.x + 120, checker.y + 80, { steps: 4 });
+    await settles(() => relay.locator('[data-agent="checker"] .ds-badge').textContent().then(clean), 'Drop to give', 'the checker takes it');
+    assert.equal(clean(await relay.locator('[data-agent="checker"] .ds-agent-handoff__task').textContent()), 'Give “Refund reply macro”');
+    await page.mouse.up();
+    await settles(() => cards('Writer to Checker'), 'refund macro changelog', 'it goes to the checker, on top');
+    assert.equal(await relay.locator('.ds-agent-handoff__card--ghost').count(), 0);
+    assert.equal(clean(await relay.locator('[data-agent="checker"] .ds-badge').textContent()), 'Idle');
+    assert.equal(await refund.count(), 0, 'and leaves the writer');
+
+    // Keyboard: Alt+→ gives the pricing copy on to the checker; the last agent takes nothing further.
+    const pricing = column('Researcher to Writer').getByRole('button', { name: 'Pricing page copy' });
+    assert.equal(await pricing.getAttribute('aria-keyshortcuts'), 'Alt+ArrowRight');
+    await pricing.focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await settles(() => cards('Writer to Checker'), 'pricing refund macro changelog', 'Alt+→ gives it on');
+    assert.equal(clean(await relay.locator('.ds-agent-handoff__hidden').textContent()), 'Pricing page copy given to Checker');
+    const moved = column('Writer to Checker').getByRole('button', { name: 'Pricing page copy' });
+    await settles(() => moved.evaluate((el) => document.activeElement === el), true, 'focus follows the card');
+    assert.equal(await moved.getAttribute('aria-keyshortcuts'), null, 'nothing after the checker');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

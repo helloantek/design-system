@@ -1,0 +1,302 @@
+{
+  "$comment": "Figma layer path (as in spec.json) -> element inside .ds-parallel-attempts; the attempts by data-attempt.",
+  "layers": {
+    "root": {
+      "stroke": "outer-shadow"
+    },
+    "Header": {
+      "selector": ".ds-parallel-attempts__header"
+    },
+    "Title": {
+      "selector": ".ds-parallel-attempts__task",
+      "skip": [
+        "w",
+        "h",
+        "p",
+        "g"
+      ],
+      "$why": "Figma groups the heading and the task in a Title frame that takes the room left; in code they are the header's children and the task takes the room. Checked by Title/TEXT and Title/TEXT#1."
+    },
+    "Title/TEXT": {
+      "selector": ".ds-parallel-attempts__title"
+    },
+    "Title/TEXT#1": {
+      "selector": ".ds-parallel-attempts__task"
+    },
+    "Progress": {
+      "selector": ".ds-parallel-attempts__progress",
+      "skip": [
+        "w"
+      ],
+      "$why": "It hugs its words, whose width follows the font."
+    },
+    "Progress/TEXT": {
+      "selector": ".ds-parallel-attempts__progress > span:first-child"
+    },
+    "Progress/TEXT#1": {
+      "selector": ".ds-parallel-attempts__cost"
+    },
+    "Separator": {
+      "selector": ".ds-parallel-attempts__list",
+      "skip": [
+        "w",
+        "h",
+        "fill"
+      ],
+      "$why": "The line under the header is the list's 1 px top border; the lines between rows and above the footer are 1 px ::before lines outside the boxes. Checked in the pixels."
+    },
+    "Footer": {
+      "selector": ".ds-parallel-attempts__footer"
+    },
+    "Footer/TEXT": {
+      "selector": ".ds-parallel-attempts__note"
+    },
+    "Footer/Button": {
+      "selector": ".ds-parallel-attempts__footer > .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r",
+        "stroke"
+      ],
+      "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+    },
+    "Footer/Button#1": {
+      "selector": ".ds-parallel-attempts__footer > .ds-button:last-child",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r",
+        "stroke"
+      ],
+      "$why": "See Footer/Button."
+    },
+    "Attempt A": {
+      "selector": "[data-attempt='a']"
+    },
+    "Attempt A/Mark": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__mark"
+    },
+    "Attempt A/Mark/TEXT": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__mark"
+    },
+    "Attempt A/Text": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__text"
+    },
+    "Attempt A/Who": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__who",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs the model, the approach and the badge, whose widths follow the font (Figma fills it when there is a badge)."
+    },
+    "Attempt A/Who/TEXT": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__model"
+    },
+    "Attempt A/Who/TEXT#1": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__dot"
+    },
+    "Attempt A/Who/TEXT#2": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__approach"
+    },
+    "Attempt A/Detail": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__detail"
+    },
+    "Attempt A/Bar": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__bar"
+    },
+    "Attempt A/Bar/Rectangle": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__fill"
+    },
+    "Attempt A/Numbers": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__numbers"
+    },
+    "Attempt A/Numbers/TEXT": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__figure"
+    },
+    "Attempt A/Numbers/TEXT#1": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__meta"
+    },
+    "Attempt A/Action": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__action",
+      "skip": [
+        "h"
+      ],
+      "$why": "Figma draws an empty Action 1 px high and one with a button 24 px; in code it is as high as the row's content."
+    },
+    "Attempt A/Action/Button": {
+      "selector": "[data-attempt='a'] .ds-parallel-attempts__action .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Attempt A/Badge": {
+      "selector": "[data-attempt='a'] .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code.",
+      "stroke": "inset-shadow"
+    },
+    "Attempt A/Badge/TEXT": {
+      "selector": "[data-attempt='a'] .ds-badge"
+    },
+    "Attempt B": {
+      "selector": "[data-attempt='b']"
+    },
+    "Attempt B/Mark": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__mark"
+    },
+    "Attempt B/Mark/TEXT": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__mark"
+    },
+    "Attempt B/Text": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__text"
+    },
+    "Attempt B/Who": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__who",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs the model, the approach and the badge, whose widths follow the font (Figma fills it when there is a badge)."
+    },
+    "Attempt B/Who/TEXT": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__model"
+    },
+    "Attempt B/Who/TEXT#1": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__dot"
+    },
+    "Attempt B/Who/TEXT#2": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__approach"
+    },
+    "Attempt B/Detail": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__detail"
+    },
+    "Attempt B/Bar": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__bar"
+    },
+    "Attempt B/Bar/Rectangle": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__fill"
+    },
+    "Attempt B/Numbers": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__numbers"
+    },
+    "Attempt B/Numbers/TEXT": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__figure"
+    },
+    "Attempt B/Numbers/TEXT#1": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__meta"
+    },
+    "Attempt B/Action": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__action",
+      "skip": [
+        "h"
+      ],
+      "$why": "Figma draws an empty Action 1 px high and one with a button 24 px; in code it is as high as the row's content."
+    },
+    "Attempt B/Action/Button": {
+      "selector": "[data-attempt='b'] .ds-parallel-attempts__action .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Attempt B/Badge": {
+      "selector": "[data-attempt='b'] .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code.",
+      "stroke": "inset-shadow"
+    },
+    "Attempt B/Badge/TEXT": {
+      "selector": "[data-attempt='b'] .ds-badge"
+    },
+    "Attempt C": {
+      "selector": "[data-attempt='c']"
+    },
+    "Attempt C/Mark": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__mark"
+    },
+    "Attempt C/Mark/TEXT": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__mark"
+    },
+    "Attempt C/Text": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__text"
+    },
+    "Attempt C/Who": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__who",
+      "skip": [
+        "w"
+      ],
+      "$why": "Hugs the model, the approach and the badge, whose widths follow the font (Figma fills it when there is a badge)."
+    },
+    "Attempt C/Who/TEXT": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__model"
+    },
+    "Attempt C/Who/TEXT#1": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__dot"
+    },
+    "Attempt C/Who/TEXT#2": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__approach"
+    },
+    "Attempt C/Detail": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__detail"
+    },
+    "Attempt C/Bar": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__bar"
+    },
+    "Attempt C/Bar/Rectangle": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__fill"
+    },
+    "Attempt C/Numbers": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__numbers"
+    },
+    "Attempt C/Numbers/TEXT": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__figure"
+    },
+    "Attempt C/Numbers/TEXT#1": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__meta"
+    },
+    "Attempt C/Action": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__action",
+      "skip": [
+        "h"
+      ],
+      "$why": "Figma draws an empty Action 1 px high and one with a button 24 px; in code it is as high as the row's content."
+    },
+    "Attempt C/Action/Button": {
+      "selector": "[data-attempt='c'] .ds-parallel-attempts__action .ds-button",
+      "skip": [
+        "w",
+        "p",
+        "g",
+        "r"
+      ],
+      "$why": "A design-system Button, checked on its own; its width follows its label."
+    },
+    "Attempt C/Badge": {
+      "selector": "[data-attempt='c'] .ds-badge",
+      "skip": [
+        "w",
+        "p"
+      ],
+      "$why": "It hugs its label, whose width follows the font. Figma's 6 px sides are the Badge's 2 px padding plus its label's 4 px in code.",
+      "stroke": "inset-shadow"
+    },
+    "Attempt C/Badge/TEXT": {
+      "selector": "[data-attempt='c'] .ds-badge"
+    }
+  }
+}

@@ -52,6 +52,9 @@
 @import './agent-monitor.css';
 @import './agent-plan.css';
 @import './running-now.css';
+@import './parallel-attempts.css';
+@import './agent-handoff.css';
+@import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';
 @import './agent-checkpoints.css';

@@ -1,0 +1,69 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Handoff (6157:3856): the Relay of the Overview, Opened and Narrow frames (1x PNG, get_screenshot, cropped to the agents and handoffs: without the cards' shadow margin and the frames' empty bottom). renderers/agent-handoff.tsx renders them. Dragging follows the pointer and is checked by the interaction test.",
+ "component": "agent-handoff",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6157:3856",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "overview",
+   "nodeId": "6192:4335",
+   "props": {
+    "State": "Overview"
+   },
+   "target": "#target .ds-agent-handoff",
+   "nodeW": 788,
+   "nodeH": 510,
+   "viewport": {
+    "width": 868,
+    "height": 590
+   },
+   "specOverride": {
+    "Handoffs · Researcher → Writer/Handoff card#2": {
+     "opacity": 1
+    }
+   },
+   "$why": "Figma fades the past handoff card to 35%, which puts its words under 4.5:1 contrast; the code fades its icon and status mark and greys the task."
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6192:4532",
+   "props": {
+    "State": "Opened"
+   },
+   "target": "#target .ds-agent-handoff",
+   "nodeW": 788,
+   "nodeH": 596,
+   "viewport": {
+    "width": 868,
+    "height": 676
+   },
+   "specOverride": {
+    "Handoffs · Researcher → Writer/Handoff card#2": {
+     "opacity": 1
+    }
+   },
+   "$why": "Figma fades the past handoff card to 35%, which puts its words under 4.5:1 contrast; the code fades its icon and status mark and greys the task."
+  },
+  {
+   "slug": "narrow",
+   "nodeId": "6192:4717",
+   "props": {
+    "State": "Narrow"
+   },
+   "target": "#target .ds-agent-handoff",
+   "nodeW": 252,
+   "nodeH": 552,
+   "viewport": {
+    "width": 332,
+    "height": 632
+   }
+  }
+ ]
+}
