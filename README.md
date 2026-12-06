@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (30):** Agent Checkpoints, Agent Handoff, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (31):** Agent Checkpoints, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -887,6 +887,37 @@ A pattern from the Sort UI 2.0 **Patterns** page: an agent tries the same task s
 | Bar and numbers | `progress` while running (blue), `score` once done (green for the best, grey otherwise), where it got to when it failed (red); the percentage, Score or Failed over `time` · `cost` | `__bar` · `__fill` · `__numbers` · `__figure` · `__meta` |
 | Finished and Switched | Once every attempt has finished, they are ranked (`rankAttempts` in ds-core): the picked one first and filled, then by score, failed last. The best is picked by default ("Best", green tint); Use this one (a Ghost xs Button described by its attempt) picks another (`picked` / `defaultPicked` / `onPickedChange`, Angular `[(picked)]`), which leads as "Your pick" (blue tint) while the best keeps "Best score" (Outline). A failed one fades its letter and bar | `--picked` · `--best` · `__action` |
 | Footer | What was picked and why (`summary`, `role="status"`), Undo back to the best (Ghost sm) and Open the change (Default sm, `onOpen` with the picked id; Angular `(open)`, `[openable]`). Focus moves to the footer when the button pressed goes away | `__footer` · `__note` |
+| — | `labels`, for other languages | |
+
+## Agent Inbox
+
+A pattern from the Sort UI 2.0 **Patterns** page: all your background agent tasks in one calm board, sorted by what needs you, what runs and what is done (**Agent Inbox**, node `6318:4181`).
+
+```tsx
+<AgentInbox
+  tasks={[
+    { id: 'renewals', title: 'Send renewal emails', summary: 'Drafted 48 emails to customers renewing in June. Sending needs your OK.', status: 'needs-you', time: '4m', sources: 3, tools: 9, steps: [{ label: 'Drafted 48 emails', status: 'done', time: '6m' }] },
+    { id: 'review', title: 'Review PR #482', summary: 'Billing webhooks: reading the diff and the test run.', status: 'running', time: '3m 50s', sources: 12, tools: 21 },
+  ]}
+  onApprove={send}
+  onReject={drop}
+  onRetry={retry}
+  onOpen={show}
+/>
+```
+
+```html
+<section dsAgentInbox [tasks]="tasks" (approve)="send($event)" (reject)="drop($event)" (retry)="retry($event)" (openTask)="show($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Agents / Agent inbox (the region is named by the title), how many need you and run, and a Toggle Group: Board or List (`view` / `defaultView` / `onViewChange`, Angular `[(view)]`) | `ds-agent-inbox` · `__header` · `__heading` · `__parent` · `__name` · `__summary` |
+| Board | Three equal columns on the muted fill: Needs you (a task that waits for you or failed, `agentInboxColumn`), Running and Done, each with its count (amber tint while something needs you) | `__board` · `__column` · `--needs` · `--running` · `--done` · `__group` · `__tasks` |
+| Task | Its status (a dashed amber ring, a red cross, the blue Spinner or a green check), its `title` (a button over the whole card), a two-line `summary`, and how long it waited ("Waiting 4m"), failed or ran, then how many `sources` and `tools` calls | `__task` · `--needs-you` · `--failed` · `--running` · `--done` · `__head` · `__mark` · `__title` · `__text` · `__footer` · `__time` · `__meta` |
+| Opened | `opened` / `defaultOpened` / `onOpenedChange` (Angular `[(opened)]`), one at a time: the whole summary, the last `steps` with their time, and one next step (sm buttons): Approve and Reject, Retry, or Open (`onApprove`, `onReject`, `onRetry`, `onOpen`). A task answered moves to its new column and focus follows its title | `--open` · `__details` · `__steps` · `__step` · `__label` · `__ago` · `__actions` |
+| List | A group per state that has tasks, a 32 px row per task: status, title, summary on one line, sources, tool calls and time. A row opens under itself to the same steps and next step | `__list` · `__section` · `__rows` · `__row` · `__line` |
+| Empty | The robot, "No agent tasks yet" and what shows up here | `__empty` · `__empty-title` |
 | — | `labels`, for other languages | |
 
 ## Agent Handoff
@@ -2743,6 +2774,7 @@ These come from the Figma files, not the code:
 - Smart Recommendation (2.0): the header's fold button is a Ghost xs icon Button whose chevron has no fill, so nothing shows; the code makes the heading itself the button that folds the card. The Alternatives menu is drawn without a check column; the code keeps the menu's radio items (`aria-checked`) without the check mark, so the reason, signal and Accept show which option is picked. Its items are rounded 6 px under the pointer and 8 px otherwise; the code uses 6.
 - Parallel Attempts (2.0): Finished and Switched fade the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only its letter and bar and greys the model name. "Best score" is an Outline Badge (white, the card's line, foreground words), which the Badge has no variant for; the pattern sets the soft neutral bordered Badge to it. The 72 px Numbers column wraps "3:52 · $0.09" onto two lines, so that row is 80 px tall; the code keeps the column and the wrap. An empty Action column is drawn 1 px high.
 - Agent Handoff (2.0): a past handoff card is faded whole to 35%, under 4.5:1 contrast; the code greys its task and fades only its icon and status mark. The wires and dots between the agents and the columns are loose vectors placed by hand, so the code draws them per column (an SVG of the same paths); the Relay frames are 12 to 14 px taller than what they hold. The opened card's stroke is 1.5 px of `input`, the others 1 px of `border` (the same colour). In Dragging, the Writer to Checker column has lost its Refund reply macro card although only the writer's copy is dragged. Narrow shortens the pricing card's summary.
+- Agent Inbox (2.0): the opened card's stroke is `input`, the others `border` (the same colour). Figma wraps the failed task's opened summary on four lines in 163 px, Chromium on three, so that frame is checked in its spec, not its pixels. No List frame shows an opened row: the code opens it under itself, indented to the title, with the same steps and next step as the board.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

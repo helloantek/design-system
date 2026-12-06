@@ -4,6 +4,7 @@ export * from './AgentMonitor';
 export * from './AgentPlan';
 export * from './ParallelAttempts';
 export * from './AgentHandoff';
+export * from './AgentInbox';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

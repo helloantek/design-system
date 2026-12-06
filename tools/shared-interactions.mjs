@@ -997,6 +997,50 @@ export const sharedTests = {
     await settles(() => moved.evaluate((el) => document.activeElement === el), true, 'focus follows the card');
     assert.equal(await moved.getAttribute('aria-keyshortcuts'), null, 'nothing after the checker');
   },
+  'agent inbox: columns count what needs you, runs and is done; a task opens in place to its last steps and one next step; answering it moves it and focus follows; List groups the same tasks': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-inbox--playground&viewMode=story`);
+    const inbox = page.getByRole('region', { name: 'Agent inbox' });
+    await inbox.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const column = (name) => inbox.locator(`.ds-agent-inbox__column--${name} li`).evaluateAll((els) => els.map((el) => el.dataset.task).join(' '));
+    assert.equal(clean(await inbox.locator('.ds-agent-inbox__summary').textContent()), '2 need you · 2 running');
+    assert.equal(await column('needs'), 'renewals crm', 'a waiting and a failed task need you');
+    assert.equal(await column('running'), 'review release');
+    assert.equal(await column('done'), 'migrate digest');
+    const renewals = inbox.locator('[data-task="renewals"]');
+    assert.equal(clean(await renewals.locator('.ds-agent-inbox__footer').textContent()), 'Waiting 4m33 sources99 tool calls');
+    assert.equal(await renewals.getByRole('img', { name: 'Needs you' }).count(), 1);
+
+    // A click anywhere on the card opens it: the last steps and Approve, Reject.
+    const title = renewals.getByRole('button', { name: 'Send renewal emails' });
+    assert.equal(await title.getAttribute('aria-expanded'), 'false');
+    await renewals.click({ position: { x: 40, y: 60 } });
+    await settles(() => title.getAttribute('aria-expanded'), 'true', 'the card opens');
+    assert.equal(clean(await renewals.getByRole('list', { name: 'Last steps' }).textContent()), 'Found 48 renewals in June9mDrafted 48 emails6mWaiting for your OK4m');
+    assert.equal(await page.locator(`[id="${await title.getAttribute('aria-controls')}"]`).count(), 1, 'the title controls the steps');
+
+    // Approve: it moves to Running, focus follows its title.
+    await renewals.getByRole('button', { name: 'Approve' }).click();
+    await settles(() => column('running'), 'renewals review release', 'approved, it runs');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Send renewal emails', 'focus follows the task');
+    assert.equal(clean(await inbox.locator('.ds-agent-inbox__summary').textContent()), '1 needs you · 3 running');
+
+    // Opening another closes the first; Retry by keyboard.
+    const crm = inbox.locator('[data-task="crm"]');
+    await crm.getByRole('button', { name: 'Clean up CRM contacts' }).focus();
+    await page.keyboard.press('Enter');
+    await settles(() => crm.getByRole('button', { name: 'Retry' }).count(), 1, 'the failed task offers Retry');
+    assert.equal(await inbox.getByRole('button', { name: 'Send renewal emails' }).getAttribute('aria-expanded'), 'false');
+    await crm.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => column('needs'), '', 'nothing needs you');
+    assert.equal(clean(await inbox.locator('.ds-agent-inbox__column--needs .ds-badge').textContent()), '0');
+
+    // List: a group per state, the same tasks.
+    await inbox.getByRole('button', { name: 'List' }).click();
+    await settles(() => inbox.locator('.ds-agent-inbox__group > span:first-child').evaluateAll((els) => els.map((el) => el.textContent).join(', ')), 'Running, Done', 'empty groups are left out');
+    assert.equal(await inbox.locator('.ds-agent-inbox__row').count(), 6);
+    assert.equal(await inbox.getByRole('button', { name: 'List' }).getAttribute('aria-pressed'), 'true');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');
