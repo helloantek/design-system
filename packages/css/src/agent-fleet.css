@@ -1,0 +1,438 @@
+/*
+ * Agent Fleet — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6321:4407): several lead agents side by side,
+ * each summing up its sub-agents; an opened agent shows its sub-agents beside it, linked to it.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-fleet [ds-agent-fleet--opened]" aria-labelledby="t">
+ *     <header class="ds-agent-fleet__header">…team icon (svg)…<h3 class="ds-agent-fleet__title" id="t">Fleet</h3>
+ *       <p class="ds-agent-fleet__summary"><span>4 agents · 13 sub-agents</span>[<span class="ds-agent-fleet__running">7 running</span>]
+ *         [<span class="ds-agent-fleet__needs">1 needs you</span>][<span class="ds-agent-fleet__total">$4.80</span>]</p></header>
+ *     <div class="ds-agent-fleet__body">
+ *       <ul class="ds-agent-fleet__agents">
+ *         <li class="ds-agent-fleet__agent ds-agent-fleet__agent--running [--open|--dimmed]" data-agent="launch">
+ *           <div class="ds-agent-fleet__head"><span class="ds-agent-fleet__tile" aria-hidden="true">…logo…</span>
+ *             <span class="ds-agent-fleet__who"><button class="ds-agent-fleet__name" aria-expanded="false">Launch lead</button>
+ *               <span class="ds-agent-fleet__model">Opus 5.5</span></span>
+ *             <span class="ds-agent-fleet__status ds-agent-fleet__status--running">…mark…Running</span></div>
+ *           <p class="ds-agent-fleet__task"><span class="ds-agent-fleet__tools" role="img" aria-label="Slack, Notion">
+ *             <span class="ds-agent-fleet__tool">…logo…</span>…</span><span class="ds-agent-fleet__label">Launch the…</span></p>
+ *           <p class="ds-agent-fleet__footer ds-agent-fleet__footer--needs-you">…small mark…<span class="ds-agent-fleet__note">1 needs you</span>
+ *             <span class="ds-agent-fleet__cost">$2.13</span><span class="ds-agent-fleet__time">· 14m 12s</span></p>
+ *           [<div class="ds-agent-fleet__actions">…sm button…</div>] (sub-agents)</li></ul>
+ *       Opened: <div class="ds-agent-fleet__links" aria-hidden="true"><svg>…paths, circle…</svg></div>
+ *       <ul class="ds-agent-fleet__subs" aria-label="Release manager’s sub-agents">…cards with data-sub-agent…</ul></div>
+ *     Empty: <div class="ds-agent-fleet__empty">…team icon…<p class="ds-agent-fleet__empty-title">No agents running</p><p>…</p></div>
+ *   </section>
+ * Marks: <span class="ds-agent-fleet__mark ds-agent-fleet__mark--done|failed|needs-you [--sm]">, or the Spinner with ds-agent-fleet__spinner.
+ */
+@layer ds.components {
+  .ds-agent-fleet {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-fleet :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-fleet :where(ul) {
+    list-style: none;
+  }
+
+  /* Fleet and its counts; a line under it. */
+  .ds-agent-fleet__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    box-shadow: 0 var(--ds-stroke-width-1) 0 var(--ds-border);
+  }
+
+  .ds-agent-fleet__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-fleet__title {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__summary {
+    display: flex;
+    flex: none;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__running {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-fleet__needs {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-fleet__total {
+    color: var(--ds-foreground);
+  }
+
+  /* The agents in a wrap of 278 px cards; opened, a column of agents, the links and a column of sub-agents. */
+  .ds-agent-fleet__body {
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-agent-fleet__agents {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 278px);
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-agent-fleet--opened .ds-agent-fleet__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ds-agent-fleet--opened .ds-agent-fleet__agents,
+  .ds-agent-fleet__subs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-agent-fleet__links {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .ds-agent-fleet__links > svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    stroke: var(--ds-border);
+    stroke-width: 1.5;
+  }
+
+  .ds-agent-fleet__links circle {
+    fill: var(--ds-card);
+  }
+
+  /* An agent card: logo, name and model, status; the task with its tools; the footer. */
+  .ds-agent-fleet__agent {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-fleet__agent:has(.ds-agent-fleet__name:focus-visible) {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-agent-fleet__agent:has(button.ds-agent-fleet__name):hover {
+    background-image: linear-gradient(var(--ds-accent), var(--ds-accent));
+  }
+
+  .ds-agent-fleet__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-height: 40px;
+  }
+
+  .ds-agent-fleet__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-fleet__tile > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-agent-fleet__who {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-fleet__name {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  button.ds-agent-fleet__name {
+    cursor: pointer;
+  }
+
+  button.ds-agent-fleet__name:focus-visible {
+    outline: none;
+  }
+
+  /* The name's hit area covers its card. */
+  button.ds-agent-fleet__name::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  .ds-agent-fleet__model,
+  .ds-agent-fleet__time {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    align-self: flex-start;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__status--running {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-fleet__status--done {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-fleet__status--failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-fleet__status--needs-you {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-fleet__task {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-fleet__tools {
+    display: inline-flex;
+    flex: none;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-agent-fleet__tool {
+    display: inline-flex;
+  }
+
+  .ds-agent-fleet__tool > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-agent-fleet__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-fleet__note {
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-fleet__footer--needs-you > .ds-agent-fleet__note {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-fleet__footer--failed > .ds-agent-fleet__note {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-fleet__cost {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-fleet__note + .ds-agent-fleet__cost {
+    margin-left: 0;
+  }
+
+  .ds-agent-fleet__time {
+    flex: none;
+  }
+
+  .ds-agent-fleet__actions {
+    display: flex;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* Status marks: a green check, a red cross, a dashed amber ring (14 px; 12 px in the footer), or the Spinner. */
+  .ds-agent-fleet__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-agent-fleet__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-agent-fleet__mark--sm {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-agent-fleet__mark--sm > svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .ds-agent-fleet__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-fleet__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-fleet__mark--needs-you {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-fleet__spinner {
+    flex: none;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  /* Opened: the other agents step back. Text turns muted (it keeps its contrast); logos, tools and marks fade. */
+  .ds-agent-fleet__agent--dimmed :is(.ds-agent-fleet__name, .ds-agent-fleet__task, .ds-agent-fleet__cost) {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-fleet__agent--dimmed :is(.ds-agent-fleet__tile, .ds-agent-fleet__tools, .ds-agent-fleet__mark, .ds-agent-fleet__spinner) {
+    opacity: 0.55;
+  }
+
+  /* Empty: the team icon, a title and a line. */
+  .ds-agent-fleet__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin-top: var(--ds-stroke-width-1);
+    padding: var(--ds-spacing-10) 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-sm--line-height);
+    text-align: center;
+  }
+
+  .ds-agent-fleet__empty > svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .ds-agent-fleet__empty-title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+  }
+}

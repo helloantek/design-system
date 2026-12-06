@@ -1041,6 +1041,52 @@ export const sharedTests = {
     assert.equal(await inbox.locator('.ds-agent-inbox__row').count(), 6);
     assert.equal(await inbox.getByRole('button', { name: 'List' }).getAttribute('aria-pressed'), 'true');
   },
+  'agent fleet: the header counts agents, what runs and needs you; a card sums up its sub-agents; a click opens an agent to its linked sub-agents and dims the rest; Resolve and Review answer a sub-agent; Escape closes and focus goes back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-fleet--playground&viewMode=story`);
+    const fleet = page.getByRole('region', { name: 'Fleet' });
+    await fleet.waitFor();
+    const clean = (s) => s.replace(/\s+/g, ' ').trim();
+    const summary = () => fleet.locator('.ds-agent-fleet__summary').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await summary(), '4 agents · 13 sub-agents | 7 running | 1 needs you | $4.80');
+    const note = (agent) => fleet.locator(`[data-agent="${agent}"] .ds-agent-fleet__note`).textContent();
+    assert.deepEqual(await Promise.all(['launch', 'support', 'release', 'market'].map(note)), ['1 needs you', '2 of 4 running', '1 failed', 'All 3 done']);
+    const release = fleet.locator('[data-agent="release"]');
+    assert.equal(clean(await release.locator('.ds-agent-fleet__footer').textContent()), '1 failed$0.64· 38m 12s');
+    assert.equal(await release.getByRole('img', { name: 'GitHub, Slack' }).count(), 1, 'the tools are read out by name');
+
+    // A click anywhere on the card opens the agent: its sub-agents, linked, and the other agents dimmed.
+    const name = release.getByRole('button', { name: 'Release manager' });
+    assert.equal(await name.getAttribute('aria-expanded'), 'false');
+    await release.click({ position: { x: 150, y: 90 } });
+    await settles(() => name.getAttribute('aria-expanded'), 'true', 'the agent opens');
+    const subs = fleet.getByRole('list', { name: 'Release manager’s sub-agents' });
+    assert.equal(await subs.getAttribute('id'), await name.getAttribute('aria-controls'));
+    assert.deepEqual(await subs.locator('li').evaluateAll((els) => els.map((el) => el.dataset.subAgent)), ['changelog', 'ios', 'screenshots']);
+    assert.equal(await fleet.locator('.ds-agent-fleet__agent--dimmed').count(), 3, 'the other agents step back');
+    await settles(() => fleet.locator('.ds-agent-fleet__links path').count(), 4, 'a stub and a connector per sub-agent');
+    const [cy, middle] = await Promise.all([
+      fleet.locator('.ds-agent-fleet__links circle').evaluate((el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2),
+      release.evaluate((el) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2),
+    ]);
+    assert.ok(Math.abs(cy - middle) <= 1, `the dot sits at the agent's middle (${cy} vs ${middle})`);
+
+    // Resolve answers the failed sub-agent; the lead's footer follows.
+    await subs.getByRole('button', { name: 'Resolve' }).click();
+    await settles(() => note('release'), '2 of 3 running', 'nothing failed any more');
+    assert.equal(await subs.getByRole('button', { name: 'Resolve' }).count(), 0);
+
+    // Opening another agent switches; Escape closes and focus goes back to it.
+    const launch = fleet.locator('[data-agent="launch"]');
+    await launch.getByRole('button', { name: 'Launch lead' }).focus();
+    await page.keyboard.press('Enter');
+    await settles(() => fleet.getByRole('list', { name: 'Launch lead’s sub-agents' }).count(), 1, 'Launch lead opens');
+    assert.equal(await name.getAttribute('aria-expanded'), 'false');
+    await fleet.getByRole('button', { name: 'Review' }).click();
+    await settles(() => summary(), '4 agents · 13 sub-agents | 9 running | $4.80', 'nothing needs you');
+    await page.keyboard.press('Escape');
+    await settles(() => fleet.locator('.ds-agent-fleet__subs').count(), 0, 'Escape closes it');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent), 'Launch lead', 'focus goes back to the agent');
+  },
   'agent plan: a named card with its steps; in review a step is renamed (Enter or a double-click), moved (arrows or a drag on its grip), removed and added; ⌘↵ runs it; running, failed and done mark each step': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-agent-plan--review&viewMode=story`);
     const card = page.locator('section.ds-agent-plan');

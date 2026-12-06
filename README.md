@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (31):** Agent Checkpoints, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (32):** Agent Checkpoints, Agent Fleet, Agent Handoff, Agent Inbox, Agent Monitor, Agent Plan, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Context Window, Decision Card, Decision Inbox, Email Draft, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -887,6 +887,43 @@ A pattern from the Sort UI 2.0 **Patterns** page: an agent tries the same task s
 | Bar and numbers | `progress` while running (blue), `score` once done (green for the best, grey otherwise), where it got to when it failed (red); the percentage, Score or Failed over `time` · `cost` | `__bar` · `__fill` · `__numbers` · `__figure` · `__meta` |
 | Finished and Switched | Once every attempt has finished, they are ranked (`rankAttempts` in ds-core): the picked one first and filled, then by score, failed last. The best is picked by default ("Best", green tint); Use this one (a Ghost xs Button described by its attempt) picks another (`picked` / `defaultPicked` / `onPickedChange`, Angular `[(picked)]`), which leads as "Your pick" (blue tint) while the best keeps "Best score" (Outline). A failed one fades its letter and bar | `--picked` · `--best` · `__action` |
 | Footer | What was picked and why (`summary`, `role="status"`), Undo back to the best (Ghost sm) and Open the change (Default sm, `onOpen` with the picked id; Angular `(open)`, `[openable]`). Focus moves to the footer when the button pressed goes away | `__footer` · `__note` |
+| — | `labels`, for other languages | |
+
+## Agent Fleet
+
+A pattern from the Sort UI 2.0 **Patterns** page: several lead agents side by side, each summing up its sub-agents, with a way to open one and see them (**Agent Fleet**, node `6321:4407`).
+
+```tsx
+<AgentFleet
+  agents={[
+    {
+      id: 'release', name: 'Release manager', model: 'GPT-6 Sol', icon: <RiOpenaiFill />, status: 'running',
+      tools: [{ label: 'GitHub', icon: <RiGithubFill /> }], task: 'Ship version 2.4 to the App Store', cost: '$0.64', time: '38m 12s',
+      subAgents: [
+        { id: 'ios', name: 'iOS build', model: 'GPT-6 Mini', icon: <RiOpenaiFill />, status: 'failed', task: 'Sign and upload the iOS build', note: 'Certificate expired', cost: '$0.06', time: '3m 00s' },
+      ],
+    },
+  ]}
+  cost="$4.80"
+  onResolve={(subAgent, agent) => resolve(subAgent)}
+  onReview={(subAgent, agent) => review(subAgent)}
+/>
+```
+
+```html
+<section dsAgentFleet [agents]="agents" cost="$4.80" (resolve)="resolve($event.subAgent)" (review)="review($event.subAgent)">
+  <ng-template dsAgentFleetIcon="openai"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The team icon, Fleet (the region is named by it), how many agents and sub-agents, how many run and need you (leads and sub-agents together), and the fleet's `cost` | `ds-agent-fleet` · `__header` · `__title` · `__summary` · `__running` · `__needs` · `__total` |
+| Fleet | The lead `agents` in a wrap of 278 px cards | `__body` · `__agents` |
+| Agent | Its logo in a tile, `name` (a button over the whole card when it has `subAgents`) and `model`, its status (Running with the Spinner, Done, Failed, Needs you), its `tools` (read out by name) and `task` on one line, then what its sub-agents need (`agentFleetRollup`: "1 needs you", else "1 failed", else "2 of 4 running", else "All 3 done"), its `cost` and `time` | `__agent` · `--running` · `--done` · `--failed` · `--needs-you` · `__head` · `__tile` · `__who` · `__name` · `__model` · `__status` · `__task` · `__tools` · `__label` · `__footer` · `__note` · `__cost` · `__time` · `__mark` |
+| Opened | `opened` / `defaultOpened` / `onOpenedChange` (Angular `[(opened)]`): the agents in a column, its sub-agents in another (a list named after it), linked by connectors from a dot on its edge (`fleetPaths`, `measureFleetLinks` in `@helloantek/ds-core`); the other agents step back. Escape closes it and focus goes back to the agent | `--opened` · `--open` · `--dimmed` · `__links` · `__subs` |
+| Sub-agent | The same card with its own `note`; a failed one offers Resolve (outline, `onResolve`), one that needs you Review (`onReview`). When the answer takes the button away, focus goes back to the opened agent | `__actions` |
+| Empty | "0 agents", the team icon, "No agents running" and what shows up here | `__empty` · `__empty-title` |
 | — | `labels`, for other languages | |
 
 ## Agent Inbox
@@ -2775,6 +2812,7 @@ These come from the Figma files, not the code:
 - Parallel Attempts (2.0): Finished and Switched fade the failed attempt's whole row to 55%, which puts its words under 4.5:1 contrast; the code fades only its letter and bar and greys the model name. "Best score" is an Outline Badge (white, the card's line, foreground words), which the Badge has no variant for; the pattern sets the soft neutral bordered Badge to it. The 72 px Numbers column wraps "3:52 · $0.09" onto two lines, so that row is 80 px tall; the code keeps the column and the wrap. An empty Action column is drawn 1 px high.
 - Agent Handoff (2.0): a past handoff card is faded whole to 35%, under 4.5:1 contrast; the code greys its task and fades only its icon and status mark. The wires and dots between the agents and the columns are loose vectors placed by hand, so the code draws them per column (an SVG of the same paths); the Relay frames are 12 to 14 px taller than what they hold. The opened card's stroke is 1.5 px of `input`, the others 1 px of `border` (the same colour). In Dragging, the Writer to Checker column has lost its Refund reply macro card although only the writer's copy is dragged. Narrow shortens the pricing card's summary.
 - Agent Inbox (2.0): the opened card's stroke is `input`, the others `border` (the same colour). Figma wraps the failed task's opened summary on four lines in 163 px, Chromium on three, so that frame is checked in its spec, not its pixels. No List frame shows an opened row: the code opens it under itself, indented to the title, with the same steps and next step as the board.
+- Agent Fleet (2.0): Figma's header says 14 sub-agents, but its agents add up to 13 (3 + 4 from "2 of 4 running" + 3 + 3); the code counts them, and the running count (7) holds only when leads and sub-agents are counted together, so it does. Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast: the code turns that text muted and fades only logos, tools and marks. Figma draws Release manager's connector 12 px below its middle; the code links the middles. Figma draws no sub-agents for Support lead and Market analyst; the fixtures give them the ones their footers count.
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.

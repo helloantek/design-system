@@ -55,6 +55,7 @@
 @import './parallel-attempts.css';
 @import './agent-handoff.css';
 @import './agent-inbox.css';
+@import './agent-fleet.css';
 @import './smart-recommendation.css';
 @import './agent-steering.css';
 @import './plan-vs-actual.css';
