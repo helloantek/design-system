@@ -71,6 +71,97 @@ All patterns are drawn first, stage by stage, and coded afterwards in the same s
 - Steps of a flow use the Stepper (Stepper, Stepper Item, Stepper Indicator on the Stepper page, ported from Sort UI 1.3 to 2.0 tokens: Upcoming, Current, Complete, Error; Style=Indicator, Horizontal or Vertical, or Style=Bar: a thin bar on top with the number and the label in small capitals, as in Stepper Form), never a drawn step bar. A component whose content lives in slots (Collapsible, Accordion Item) is used only where its slots keep their size; Figma does not lay out a slot's children again, so a row that must fill or align goes in a plain frame. Use the library components wherever one exists, never a drawn copy: Badge for chips, labels and counts (cursor labels too), Select for pickers, Usage Bar for split bars, Table Row and Table Cell for tables, Input, Input Group and Select for fields (a date field is an Input Group with the calendar icon), a ghost Button with a chevron for an inline picker, AI Chat Composer for every composer, Select Content and Select Item for menus, and Chart Grid, Chart Axis, Chart Bar, Swatch and Chart Tooltip for charts (only the data lines themselves are drawn).
 - Text never overlaps its neighbour or leaves its card or tooltip: a long label wraps, or ends in an ellipsis inside a box of fixed width. A highlighted span on a chart (a pause, a limit) starts exactly where the line changes.
 
+## Patterns: what UI Stacks adds (2026-12-07)
+
+[UI Stacks](https://uistacks.dev/components) lists 467 components in 15 groups: AI agents, AI chat, Feedback, Actions, Text entry, Choice, Navigation, Overlays, Data display, Charts, Collaboration, Commerce, Finance, Marketing and Effects. It also sells Pro items, blocks and templates. We follow the affectUI approach here too. We take only the job each component does, from its public description. We copy no code and no look. Each item goes through the same three steps above: behaviour spec, Figma draft on the Patterns page, code. Each item also follows the drafting rules: Sort UI 2.0 variables and components, Remix icons, the compact scale, Badge status colours, radius and spacing by role, and AA contrast.
+
+About 200 of the 467 already have a counterpart in our library or in stages 1 to 8 (see "Already covered" below). About 160 are out of scope (see "Not taking"). That leaves 79 worth adding, in stages 9 to 16. These stages start only after stages 4 to 8 are coded. Stage 14 has the plain building blocks that Sort UI 2.0 lacks; it may come earlier if a pattern needs one of them.
+
+| Stage | Items | Drawn | Coded |
+|---|---|---|---|
+| 9. Safety and control (8) | Trust Levels (ask first / only when risky / just do it, per action), Preflight Checks, Policy Block (a rule stopped the action), Guardrail Hits, Injection Warning, Change Preview (dry run: before → after), Agent Terminal (each command waits behind Run or Deny), Changeset Review (every changed file, a decision per hunk) | 0 / 8 | 0 / 8 |
+| 10. Runs and LLM ops (9) | Run Logs (streaming console with level filters), Session Replay (scrub a finished run), Retry Timeline, Cost Estimate (before the run), Token Budget (by agent or team), Eval Scorecard, Eval Compare, Prompt Versions, Prompt Playground (`{variables}` as fields) | 0 / 9 | 0 / 9 |
+| 11. Setting up agents (7) | Agent Card, Agent Gallery, Agent Builder (with a test chat beside it), Tool Catalog (tools in groups, each with a switch), MCP Servers (connected, needs sign-in, error), Automation Card (When / Then), Workflow Canvas (after the graph logic moves to `packages/core`, with batch 3) | 0 / 7 | 0 / 7 |
+| 12. Agents inside work tools (7) | Extracted Fields (a form filled from a document, with confidence), AI Column (a table column the AI fills row by row), Browser Frame (an agent driving a page), Research Progress (deep research and web search: plan, queries, sources), Agent Dock (background agents in a corner, with the Live Pill), Bulk Generation, NL Filter (a sentence becomes filter chips) | 0 / 7 | 0 / 7 |
+| 13. Chat (12) | Conversation List, Branch Switcher (‹ 2 / 3 › with Message Edit), Welcome Screen (greeting and starter cards), Mention Menu (@ for people, agents and files, / for commands), Voice Input, Artifact Panel (versions, Copy, Download), Source Viewer (opens on the cited passage), Response Variants, Answer Feedback Form, Share Chat, Pinned Context, Redacted Text | 0 / 12 | 0 / 12 |
+| 14. Building blocks Sort UI 2.0 lacks (16) | Number Input (see "Not in Sort UI 2.0"), Password Input (strength and rules), Phone Input, Time Input, Copy Field, Split Button, Skeleton, Tree View, Checkbox Tree, Rating, Color Picker, Rich Text Toolbar, Code Block, JSON Viewer, Key Value List, Timeline | 0 / 16 | 0 / 16 |
+| 15. Data and teamwork (12) | Sparkline Table, Donut Chart, Activity Heatmap, Threshold Gauge, Funnel Chart, Uptime Bars (and a status block), Activity Feed, Version History, Property Panel, Presence Bar, Settings Row, Invoice List | 0 / 12 | 0 / 12 |
+| 16. Overlays and navigation (8) | Coachmark (a tour step), Shortcuts Dialog, Confirm Delete (type the name to confirm), Display Options (List / Board, grouping, sort), Lightbox, Page Header, Tabs Overflow (tabs that don't fit go into More), Table of Contents (follows the scroll) | 0 / 8 | 0 / 8 |
+
+The building blocks in stage 14 are library components, not patterns. Each one gets a component page next to the others in Figma. It is then built with the figma-to-component skill and [playbook.md](playbook.md).
+
+**Already covered** (UI Stacks → ours):
+- Agents:
+  - Plan card → Agent Plan
+  - Agent map, Subagent tree, Agent run tree → Agent Tree
+  - Trace waterfall → Trace Waterfall
+  - Live runs, Agent status board, Agent roster → Running Now, Agent Fleet
+  - Spend breakdown → Cost Waterfall
+  - Approval request, Human checkpoint, Clarifying question, Interview card → Approval Card, Decision Card
+  - Tool call → Tool Call Card
+  - Agent permissions, Connect apps → Permission Request, Integration Picker
+  - Model fallback → Fallback Chain
+  - Attention queue, Agent inbox → Decision Inbox, Agent Inbox
+  - Run schedule, Scheduled task → Scheduled Runs
+  - Restore points → Agent Checkpoints
+  - Agent handoff → Agent Handoff
+  - Task queue, Agent board → Agent Queue, Delegate Board
+  - Attempt compare → Parallel Attempts
+  - Relay timeline → Collaboration Stream
+  - Agents at work, Live cursors → Agent Cursors
+- Chat:
+  - Memory list, Memory toast → Memory Panel
+  - Model picker, Model card, Assistant picker → Model Picker
+  - Context meter, Usage limit → Context Window
+  - Thinking state, Typing indicator → Thinking State, Thinking Loader
+  - Citation, Citation row, Citations panel → Cited Answer
+  - Diff block, Apply patch, Suggested edits → Inline Diff, Writing Assistant
+  - Email draft → Email Draft
+  - Prompt library, Prompt template → Prompt Library
+  - Feedback → Message Actions
+  - Prompt input, Docked composer, Prompt with attachments, Attachment → AI Chat Composer, Attachment
+  - Jump to latest → Message Scroller
+- Stages 6 to 8:
+  - Usage meter → Usage Meter
+  - Data table → Data Table
+  - Project card → Project Card
+  - Billing plan card, Subscription manager → Billing Schedule
+  - Stat card, Metric strip → KPI Chart
+  - Date range picker → Date Range Picker
+  - File upload, Upload queue → Dropzone
+  - Chip input, Label picker → Tag Input
+  - Filter bar, Filter chips → Filter Menu
+  - Form wizard → Stepper Form
+  - Onboarding checklist → Setup Guide
+  - Comment thread → Comment Thread
+  - Reaction bar → Reaction Bar
+  - Notification center, Toast stack → Notification Stack, Toaster
+- Library:
+  - Button, Icon button
+  - Input, Textarea, Select, Combobox, Checkbox, Radio group, Switch, Slider
+  - Segmented control, Toggle group, Tabs, Accordion
+  - Tooltip, Dialog, Dropdown menu, Command palette, Popover, Hover card, Context menu
+  - Side sheet → Sheet
+  - Bottom sheet → Drawer
+  - Avatar, Badge, Progress, Kbd
+  - Empty state → Empty
+  - Alert banner → Alert
+  - Toast → Sonner
+  - Breadcrumbs, Pagination
+  - Sidebar nav → Sidebar
+  - Carousel
+  - Date picker → Calendar, Date Picker
+  - OTP input
+  - Vertical stepper → Stepper
+
+**Not taking**, unless a product asks for them:
+- **Effects.** ASCII art, Confetti, Tilt, Spotlight and Magnetic cards and buttons, Border beam, Shiny and Typewriter text, Dot field and similar. They are decoration, and our components stay calm. Motion that has a job, such as Rolling Number or Morph Button, belongs in the interactive previews, not as separate components.
+- **Media generation.** Image, video, music, 3D, voice clone, dubbing, inpaint, upscale, sketch-to-image, storyboard and slide generation. No product of ours makes media.
+- **Shop and money screens.** Product card, cart, shipping, variant picker, receipt, refund, swap, stock ticker, candlestick, portfolio, wallet, loan and currency calculators, expense split and similar. Also domain screens: dose list, medication effect, shift schedule, price calendar.
+- **Mobile-only.** Bottom tab bar, action sheet, keypad, swipe row, swipe deck, wheel picker and dock. Wait for a mobile product.
+- **Marketing.** Announcement pill, testimonials, FAQ, changelog entry, stats band, feature grid and tabs, CTA, waitlist and sticky signup. They are covered by "Marketing sections" in Next, which should look at these when it is scoped.
+- **The rest.** Exotic charts (Sankey, bar race, stream graph, radar, box plot, waffle, dot map and globe), more people pickers (time zone, country, emoji, icon), and narrow variants of what is above.
+
 ## Code debt
 
 Found in the code, not missing from Figma.
