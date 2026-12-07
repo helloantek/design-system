@@ -29,11 +29,13 @@ All patterns are drawn first, stage by stage, and coded afterwards in the same s
 | 1. Decisions and permissions (8) | Approval Card, Tool Call Card, Permission Request, Decision Card, Approval Gates, Decision Inbox, Autonomy Dial, Review Center | 8 / 8 (accepted) | 8 / 8 |
 | 2. Answers and thinking (12) | AI Answer, Cited Answer, Thinking State, Thinking Loader, Message Actions, Model Picker, Context Window, Inline Diff, Writing Assistant, Email Draft, Prompt Library, Memory Panel | 12 / 12 (accepted) | 12 / 12 |
 | 3. One agent at work (10) | Agent Trail, Agent Monitor, Agent Plan, Agent Steering, Running Now, Plan vs Actual, Agent Checkpoints, Parallel Attempts, Agent Handoff, Smart Recommendation | 10 / 10 (accepted) | 10 / 10 |
-| 4. Many agents (13) | Agent Inbox, Agent Fleet, Agent Tree, Agent Lanes, Agent Queue, Fan-out Grid, Delegate Board, Collaboration Stream, Agent Cursors, Conflict Radar, Agent Findings, Agent Graph, Tool Access Map | 13 / 13 (accepted) | 4 / 13 |
+| 4. Many agents (13) | Agent Inbox, Agent Fleet, Agent Tree, Agent Lanes, Agent Queue, Fan-out Grid, Delegate Board, Collaboration Stream, Agent Cursors, Conflict Radar, Agent Findings, Agent Graph, Tool Access Map | 13 / 13 (accepted) | 9 / 13 |
 | 5. Runs, costs and causes (11) | Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain, Judge Bracket, Root Cause Tree, Decision Tree, Agent Ledger, Agent Recap, Away Summary, Scheduled Runs | 11 / 11 (accepted) | 0 / 11 |
 | 6. Data and SaaS (9) | KPI Chart, Breakdown Chart, Compact Breakdown, Change Summary, Usage Meter, Experiment Card, Data Table, Billing Schedule, Project Card | 9 / 9 (accepted) | 0 / 9 |
 | 7. Forms and onboarding (10) | Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings | 10 / 10 (accepted) | 0 / 10 |
 | 8. People and messages (5) | Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu | 5 / 5 (accepted) | 0 / 5 |
+
+**After every pattern is coded:** interactive previews. Each component gets a Preview story at the top of its page: one instance that walks through the whole flow (every action does something, the data moves on, Reset starts over), as on affectUI. The Figma states stay below it for the visual check. Each page also gets Keyboard, Accessibility and Responsive sections, and definition-of-done.md asks for both.
 
 **Drafting rules so far** (from Tomek's reviews):
 - Remix icons (the "Remix Icon Set v4.91" library), not the Sort UI / lucide set. A running step shows the Spinner (default size, 17 px, the size of the icons).
