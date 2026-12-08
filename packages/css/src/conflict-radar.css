@@ -1,0 +1,413 @@
+/*
+ * Conflict Radar — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6366:5290): agents working on their own
+ * branches at once, and where they get in each other's way. A row per file and a column per agent: a mark where the
+ * agent changed the file, an amber line between agents that changed the same lines. Opening a conflict shows each
+ * agent's way in one sentence; pick one and the file is kept. Merge unlocks once every conflict is settled.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-conflict-radar" aria-label="Parallel work">
+ *     <div class="ds-conflict-radar__header">…merge-cells icon…<span class="ds-conflict-radar__title">Parallel work</span>
+ *       <span class="ds-conflict-radar__branches">3 branches</span>
+ *       <span class="ds-badge ds-badge--tint ds-badge--amber">2 conflicts to settle</span>…Merge (default sm)…</div>
+ *     <table class="ds-conflict-radar__table">
+ *       <thead><tr><td class="ds-conflict-radar__legend"><span class="ds-conflict-radar__key">
+ *         <span class="ds-conflict-radar__mark ds-conflict-radar__mark--changed"></span>Changed</span>…</td>
+ *         <th class="ds-conflict-radar__agent"><span class="ds-conflict-radar__tile">…logo…</span>Checkout</th>…</tr></thead>
+ *       <tbody><tr class="ds-conflict-radar__row [--open] [--conflict]">
+ *         <th class="ds-conflict-radar__file"><span class="ds-conflict-radar__dot"></span>
+ *           (or, for a conflict, <button class="ds-conflict-radar__open" aria-expanded="true">…dot…path…</button>)
+ *           <span class="ds-conflict-radar__dir">src/checkout/</span><span class="ds-conflict-radar__name">payment.ts</span></th>
+ *         <td class="ds-conflict-radar__cell">[<span class="ds-conflict-radar__line" style="--ds-conflict-radar-span: 2"></span>]
+ *           <span class="ds-conflict-radar__mark ds-conflict-radar__mark--conflict|changed|kept"></span>
+ *           (or <span class="ds-conflict-radar__none"></span>)</td>…<td></td></tr></tbody></table>
+ *     <div class="ds-conflict-radar__pick" aria-label="Pick a way">
+ *       <p class="ds-conflict-radar__pick-title">Pick a way <span>payment.ts · lines 40–80</span></p>
+ *       <div class="ds-conflict-radar__ways" >
+ *         <button class="ds-conflict-radar__way" aria-pressed="false">
+ *           <span class="ds-conflict-radar__way-head"><span class="ds-conflict-radar__tile">…</span>Checkout
+ *             [<span class="ds-conflict-radar__check">…</span>]</span>
+ *           <span class="ds-conflict-radar__way-text">Waits for the charge…</span></button>…</div></div>
+ *     (or <p class="ds-conflict-radar__footer"><span class="ds-conflict-radar__check">…</span>2 conflicts settled…</p>)
+ *   </section>
+ */
+@layer ds.components {
+  .ds-conflict-radar {
+    --ds-conflict-radar-column: 104px;
+
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-conflict-radar :where(p) {
+    margin: 0;
+  }
+
+  .ds-conflict-radar svg:not(.ds-button *, .ds-badge *) {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Parallel work · 3 branches · the badge and Merge. */
+  .ds-conflict-radar__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-conflict-radar__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-conflict-radar__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-conflict-radar__header > .ds-badge {
+    margin-left: auto;
+  }
+
+  /* A row per file, a column per agent; the file column takes what is left. */
+  .ds-conflict-radar__table {
+    width: 100%;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .ds-conflict-radar__table :is(th, td) {
+    box-sizing: border-box;
+    padding: 0;
+    font-weight: inherit;
+    text-align: start;
+  }
+
+  .ds-conflict-radar__table col.ds-conflict-radar__col-agent {
+    width: var(--ds-conflict-radar-column);
+  }
+
+  .ds-conflict-radar__table col.ds-conflict-radar__col-end {
+    width: var(--ds-spacing-7);
+  }
+
+  .ds-conflict-radar__table thead :is(th, td) {
+    height: 37px;
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-conflict-radar__table .ds-conflict-radar__legend {
+    padding-left: var(--ds-spacing-4);
+  }
+
+  .ds-conflict-radar__legend-items {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-conflict-radar__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-conflict-radar__key > .ds-conflict-radar__mark {
+    width: 16px;
+  }
+
+  .ds-conflict-radar__agent {
+    box-shadow: inset var(--ds-stroke-width-1) 0 0 var(--ds-border);
+  }
+
+  .ds-conflict-radar__agent-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-conflict-radar__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--ds-radius-lg);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-conflict-radar__tile > svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ds-conflict-radar__row > :is(th, td) {
+    height: 33px;
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-conflict-radar__row--open > :is(th, td) {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-conflict-radar__file {
+    position: relative;
+  }
+
+  .ds-conflict-radar__path {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding-left: var(--ds-spacing-4);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-conflict-radar__open {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-conflict-radar__open:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: calc(-1 * var(--ds-stroke-width-2));
+  }
+
+  .ds-conflict-radar__row:has(.ds-conflict-radar__open):not(.ds-conflict-radar__row--open):hover > :is(th, td) {
+    background-color: var(--ds-accent);
+  }
+
+  .ds-conflict-radar__file-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-conflict-radar__name {
+    color: var(--ds-foreground);
+  }
+
+  .ds-conflict-radar__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--ds-border);
+  }
+
+  .ds-conflict-radar__row--conflict .ds-conflict-radar__dot {
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-conflict-radar__table .ds-conflict-radar__cell {
+    position: relative;
+    text-align: center;
+  }
+
+  .ds-conflict-radar__cell > span {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
+  /* Marks: 36 × 8 pills; a 4 px dot where the agent left the file alone. */
+  .ds-conflict-radar__mark {
+    box-sizing: border-box;
+    width: 36px;
+    height: 8px;
+    border-radius: var(--ds-radius-xs);
+  }
+
+  .ds-conflict-radar__mark--changed {
+    background-color: var(--ds-palette-violet-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-violet-solid);
+  }
+
+  .ds-conflict-radar__mark--conflict {
+    background-color: var(--ds-palette-amber-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-amber-tint-strong);
+  }
+
+  .ds-conflict-radar__mark--kept {
+    background-color: var(--ds-palette-green-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-green-tint-strong);
+  }
+
+  .ds-conflict-radar__none {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--ds-border);
+  }
+
+  /* The amber line from the first agent that changed the same lines to the last, under the marks between. */
+  .ds-conflict-radar__line {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 18px);
+    width: calc(var(--ds-conflict-radar-span) * var(--ds-conflict-radar-column) - 36px);
+    height: 1.3px;
+    margin-top: -0.65px;
+    z-index: 1;
+    background-color: var(--ds-palette-amber-tint-strong);
+    pointer-events: none;
+  }
+
+  .ds-conflict-radar__cell > .ds-conflict-radar__mark,
+  .ds-conflict-radar__cell > .ds-conflict-radar__none {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Pick a way: one card per agent that changed the lines. */
+  .ds-conflict-radar__pick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-3-5);
+  }
+
+  .ds-conflict-radar__pick-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-conflict-radar__pick-title > span {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-conflict-radar__ways {
+    display: flex;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-conflict-radar__way {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    margin: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-conflict-radar__way:hover {
+    background-image: linear-gradient(var(--ds-accent), var(--ds-accent));
+  }
+
+  .ds-conflict-radar__way:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-conflict-radar__way[aria-pressed='true'] {
+    background-color: var(--ds-card);
+    background-image: none;
+    box-shadow: inset 0 0 0 1.5px var(--ds-input);
+  }
+
+  .ds-conflict-radar__way-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-conflict-radar__way-head > .ds-conflict-radar__check {
+    margin-left: auto;
+  }
+
+  /* The green check of a kept way and of the footer. */
+  .ds-conflict-radar__check {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-conflict-radar__check > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-conflict-radar__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    color: var(--ds-foreground);
+  }
+
+  .ds-conflict-radar__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

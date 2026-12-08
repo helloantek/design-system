@@ -39,3 +39,13 @@ export { agentDone, findingProgressStep, findingsOrder, findingTotals } from './
 export type { FindingAgentLike, FindingLike } from './findings.ts';
 export { streamShows, streamTarget } from './stream.ts';
 export type { StreamAddressed } from './stream.ts';
+export { busPaths, graphKeyTarget, graphRoutes, LINK_RADIUS, LINK_SPREAD, measureAnchors, pulseDash, roundedPath, routeLength, samePoints, simplifyRoute } from './graph.ts';
+export type { AnchorSide, BusOptions, BusPaths, BusTap, GraphKey, GraphLinkLike, PlacedNode, Point, RouteKind } from './graph.ts';
+export { measureTreeLinks, sameTreeLinks, TREE_BUS, TREE_RAIL, treeAgents, treeAncestors, treeBelow, treeCost, treeFailed, treeRootFailure, treeTotals } from './agent-tree.ts';
+export type { TreeAgentLike, TreeLinks, TreeStatus } from './agent-tree.ts';
+export { GRAPH_DETAIL_GAP, graphDetailPlace, graphLabelRoom, graphTileHalf, graphTotals } from './agent-graph.ts';
+export type { GraphNodeKind, GraphNodeLike, GraphNodeStatus } from './agent-graph.ts';
+export { conflictOpen, conflictRow, conflictTotals, openConflictFile } from './conflicts.ts';
+export type { ConflictFileLike, ConflictMark } from './conflicts.ts';
+export { measureToolAccessLinks, sameToolAccessLinks, TOOL_ACCESS_TRUNK, toolAccessSides, toolAccessTotals } from './tool-access.ts';
+export type { ToolAccess, ToolAccessLike, ToolAccessLinks } from './tool-access.ts';

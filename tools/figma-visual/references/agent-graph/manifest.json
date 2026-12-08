@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Graph (6501:7853): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-graph.tsx renders them.",
+ "component": "agent-graph",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6501:7853",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "live",
+   "nodeId": "6501:7856",
+   "props": {
+    "State": "Live"
+   },
+   "target": "#target .ds-agent-graph",
+   "nodeW": 672,
+   "nodeH": 567,
+   "viewport": {
+    "width": 688,
+    "height": 583
+   }
+  },
+  {
+   "slug": "selected",
+   "nodeId": "6501:7980",
+   "props": {
+    "State": "Selected"
+   },
+   "target": "#target .ds-agent-graph",
+   "nodeW": 672,
+   "nodeH": 567,
+   "viewport": {
+    "width": 688,
+    "height": 583
+   }
+  },
+  {
+   "slug": "needs-you",
+   "nodeId": "6501:8130",
+   "props": {
+    "State": "Needs you"
+   },
+   "target": "#target .ds-agent-graph",
+   "nodeW": 672,
+   "nodeH": 567,
+   "viewport": {
+    "width": 688,
+    "height": 583
+   }
+  },
+  {
+   "slug": "quiet",
+   "nodeId": "6501:8250",
+   "props": {
+    "State": "Quiet"
+   },
+   "target": "#target .ds-agent-graph",
+   "nodeW": 672,
+   "nodeH": 567,
+   "viewport": {
+    "width": 688,
+    "height": 583
+   }
+  }
+ ]
+}

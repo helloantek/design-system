@@ -1,0 +1,168 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-graph; nodes by their place in the fixtures (You 1, Slack 3, Writer 4, Orchestrator 7, Coder 9, GitHub 12).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-graph__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/INSTANCE": {
+   "selector": ".ds-agent-graph__header > svg"
+  },
+  "Header/Agent graph": {
+   "selector": ".ds-agent-graph__title"
+  },
+  "Header/5 agents": {
+   "selector": ".ds-agent-graph__counts > span:first-child"
+  },
+  "Header/7 tools": {
+   "selector": ".ds-agent-graph__counts > span:nth-child(2)"
+  },
+  "Header/$0.29": {
+   "selector": ".ds-agent-graph__total"
+  },
+  "Header/$0.31": {
+   "selector": ".ds-agent-graph__total"
+  },
+  "Header/$0.35": {
+   "selector": ".ds-agent-graph__total"
+  },
+  "Header/1 needs you": {
+   "selector": ".ds-agent-graph__needs-you"
+  },
+  "Header/1 failed": {
+   "selector": ".ds-agent-graph__failed"
+  },
+  "Graph": {
+   "selector": ".ds-agent-graph__graph"
+  },
+  "Node You/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(1) > .ds-agent-graph__node > .ds-agent-graph__tile"
+  },
+  "Node You/You": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(1) > .ds-agent-graph__node > .ds-agent-graph__name"
+  },
+  "Node Writer": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node",
+   "skip": [
+    "w"
+   ],
+   "$why": "A node is as wide as its longest label, which Chromium sets up to 1 px narrower than Figma (Inter at 13 px)."
+  },
+  "Node Writer/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node > .ds-agent-graph__tile",
+   "stroke": "inset-shadow"
+  },
+  "Node Writer/Writer": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node > .ds-agent-graph__name"
+  },
+  "Node Writer/Sonnet 5.5": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node > .ds-agent-graph__model"
+  },
+  "Node Orchestrator/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(7) > .ds-agent-graph__node > .ds-agent-graph__tile",
+   "stroke": "inset-shadow"
+  },
+  "Node Coder/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(9) > .ds-agent-graph__node > .ds-agent-graph__tile",
+   "stroke": "inset-shadow",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "Needs you draws the tile's amber ring as a dashed border (an inset shadow cannot be dashed); Live and Quiet compare the grey stroke through the Writer's and Orchestrator's tiles."
+  },
+  "Node GitHub/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(12) > .ds-agent-graph__node > .ds-agent-graph__tile",
+   "stroke": "inset-shadow"
+  },
+  "Node Slack/Tile": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(3) > .ds-agent-graph__node > .ds-agent-graph__tile",
+   "stroke": "inset-shadow"
+  },
+  "Node Slack/Slack": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(3) > .ds-agent-graph__node > .ds-agent-graph__name"
+  },
+  "Status done": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node .ds-agent-graph__mark",
+   "skip": [
+    "fill"
+   ],
+   "$why": "Figma's Status done frame holds a green Ellipse; the code fills the frame itself (compared as Status done/Ellipse)."
+  },
+  "Status done/Ellipse": {
+   "selector": ".ds-agent-graph__nodes > .ds-agent-graph__item:nth-child(4) > .ds-agent-graph__node .ds-agent-graph__mark"
+  },
+  "Legend": {
+   "selector": ".ds-agent-graph__legend"
+  },
+  "Legend/Call": {
+   "selector": ".ds-agent-graph__legend > li:first-child",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1 px narrower than Figma."
+  },
+  "Legend/Call/Rectangle": {
+   "selector": ".ds-agent-graph__swatch--call"
+  },
+  "Legend/Call/Call": {
+   "selector": ".ds-agent-graph__legend > li:first-child"
+  },
+  "Legend/Answer/Rectangle": {
+   "selector": ".ds-agent-graph__swatch--answer"
+  },
+  "Legend/Needs you/Rectangle": {
+   "selector": ".ds-agent-graph__swatch--needs-you"
+  },
+  "Legend/Failed/Rectangle": {
+   "selector": ".ds-agent-graph__swatch--failed"
+  },
+  "Card": {
+   "selector": ".ds-agent-graph__detail",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads an inner Body frame; the code pads the card itself (compared as Card/Body)."
+  },
+  "Card/Body": {
+   "selector": ".ds-agent-graph__detail",
+   "skip": [
+    "fill",
+    "stroke",
+    "r"
+   ],
+   "$why": "The card and its Body are one element in the code."
+  },
+  "Card/Body/Head": {
+   "selector": ".ds-agent-graph__detail-head"
+  },
+  "Card/Body/Head/Coder": {
+   "selector": ".ds-agent-graph__detail-name"
+  },
+  "Card/Body/Head/GPT-6 Sol": {
+   "selector": ".ds-agent-graph__detail-head > .ds-agent-graph__model"
+  },
+  "Card/Body/GitHub": {
+   "selector": ".ds-agent-graph__detail > .ds-agent-graph__row:nth-child(2)"
+  },
+  "Card/Body/GitHub/GitHub": {
+   "selector": ".ds-agent-graph__detail > .ds-agent-graph__row:nth-child(2) > .ds-agent-graph__row-name"
+  },
+  "Card/Body/GitHub/3 calls": {
+   "selector": ".ds-agent-graph__detail > .ds-agent-graph__row:nth-child(2) > :last-child"
+  },
+  "Card/Body/Cost/Last minute": {
+   "selector": ".ds-agent-graph__detail > .ds-agent-graph__row:last-child > :first-child"
+  },
+  "Card/Body/Cost/$0.08": {
+   "selector": ".ds-agent-graph__cost"
+  }
+ }
+}

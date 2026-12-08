@@ -1,0 +1,80 @@
+{
+ "$comment": "Sort UI 2.0 pattern Conflict Radar (6366:5290): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/conflict-radar.tsx renders them.",
+ "component": "conflict-radar",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6366:5290",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "two",
+   "nodeId": "6366:5302",
+   "props": {
+    "State": "Two"
+   },
+   "target": "#target .ds-conflict-radar",
+   "nodeW": 640,
+   "nodeH": 446,
+   "viewport": {
+    "width": 656,
+    "height": 462
+   }
+  },
+  {
+   "slug": "picked",
+   "nodeId": "6366:5453",
+   "props": {
+    "State": "Picked"
+   },
+   "target": "#target .ds-conflict-radar",
+   "nodeW": 640,
+   "nodeH": 429,
+   "viewport": {
+    "width": 656,
+    "height": 445
+   },
+   "sizeOverride": {
+    "h": 426
+   },
+   "specOverride": {
+    "root": {
+     "h": 426
+    }
+   },
+   "$why": "Figma lays out the picked way with its 1.5 px stroke outside, so the ways grow 3 px when one is picked; the code draws the stroke inside, so picking a way never moves the panel (Known design findings)."
+  },
+  {
+   "slug": "settled",
+   "nodeId": "6366:5601",
+   "props": {
+    "State": "Settled"
+   },
+   "target": "#target .ds-conflict-radar",
+   "nodeW": 640,
+   "nodeH": 324,
+   "viewport": {
+    "width": 656,
+    "height": 340
+   }
+  },
+  {
+   "slug": "clean",
+   "nodeId": "6366:5728",
+   "props": {
+    "State": "Clean"
+   },
+   "target": "#target .ds-conflict-radar",
+   "nodeW": 640,
+   "nodeH": 225,
+   "viewport": {
+    "width": 656,
+    "height": 241
+   }
+  }
+ ]
+}

@@ -1,0 +1,486 @@
+/*
+ * Tool Access Map — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6371:5521): one agent in the middle with
+ * every tool it can reach around it. Tools it was given sit on the left with their call count and last call, the one
+ * it calls right now pulses; tools it may use but has not, and tools it has no access to, sit on the right, the last
+ * behind dashed links. Opening a tool lists its calls, and the last call can be replayed. Switch agents at the top.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. The links are SVG paths
+ * measured from the cards (busPaths and measureAnchors in @helloantek/ds-core).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-tool-access-map" aria-label="Tool access">
+ *     <div class="ds-tool-access-map__header">…tools icon…<span class="ds-tool-access-map__title">Tool access</span>
+ *       <span class="ds-tool-access-map__counts"><span>6 of 8 tools</span><span>8 calls</span>
+ *         [<span class="ds-tool-access-map__calling">1 calling now</span>] [<span class="ds-tool-access-map__failed">1 failed</span>]</span></div>
+ *     <div class="ds-tool-access-map__agents">…Toggle Group (sm), one Toggle per agent…</div>
+ *     <div class="ds-tool-access-map__map">
+ *       <ul class="ds-tool-access-map__used">
+ *         <li class="ds-tool-access-map__tool [--calling|--failed] [--open]" data-tool="github">
+ *           <button class="ds-tool-access-map__toggle" aria-expanded="false">
+ *             <span class="ds-tool-access-map__head">…icon…<span class="ds-tool-access-map__name">GitHub</span>
+ *               <span class="ds-tool-access-map__count">3×</span> (or the Spinner, sm)</span>
+ *             <span class="ds-tool-access-map__note">Last call 5.2s</span></button>
+ *           [<div class="ds-tool-access-map__detail"><ol class="ds-tool-access-map__calls">
+ *             <li class="ds-tool-access-map__call">…mark…<code>commit 4 files</code><span>3.8s</span></li>…</ol>
+ *             <div class="ds-tool-access-map__replay">…Replay last call (outline sm)…</div></div>]</li></ul>
+ *       <div class="ds-tool-access-map__links" data-side="used"><svg>…</svg></div>
+ *       <div class="ds-tool-access-map__agent">…tile, name, model, status…<p class="ds-tool-access-map__task">…</p></div>
+ *       <div class="ds-tool-access-map__links" data-side="unused"><svg>…</svg></div>
+ *       <ul class="ds-tool-access-map__unused"><li class="ds-tool-access-map__tool [--denied]">…lock icon…No access</li></ul>
+ *     </div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-tool-access-map {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-tool-access-map :where(p, ol, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-tool-access-map :where(ol, ul) {
+    list-style: none;
+  }
+
+  .ds-tool-access-map svg:not(.ds-button *, .ds-spinner *, .ds-toggle *, .ds-tool-access-map__links *) {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Tool access · 6 of 8 tools · 8 calls · 1 calling now. */
+  .ds-tool-access-map__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-tool-access-map__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-tool-access-map__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-tool-access-map__counts {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin-left: auto;
+    padding-left: var(--ds-spacing-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-tool-access-map__calling {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-tool-access-map__failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-tool-access-map__agents {
+    padding: 0 var(--ds-spacing-4) var(--ds-spacing-2-5);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  /* The tools it was given, the links, the agent, the links, the other tools. */
+  .ds-tool-access-map__map {
+    display: grid;
+    grid-template-columns: max-content 44px 196px 44px 140px;
+    align-items: center;
+    padding: var(--ds-spacing-4);
+    overflow-x: auto;
+  }
+
+  .ds-tool-access-map__used,
+  .ds-tool-access-map__unused {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-tool-access-map__links {
+    position: relative;
+    align-self: stretch;
+  }
+
+  .ds-tool-access-map__links > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .ds-tool-access-map__links[data-side='used'] > svg {
+    stroke: var(--ds-muted-foreground);
+  }
+
+  .ds-tool-access-map__links[data-side='unused'] > svg {
+    stroke: var(--ds-border);
+  }
+
+  .ds-tool-access-map__links .ds-tool-access-map__dashed {
+    stroke-dasharray: 3 3;
+    stroke-width: 1;
+  }
+
+  .ds-tool-access-map__links .ds-tool-access-map__live {
+    stroke: var(--ds-palette-blue-solid);
+    stroke-width: 2;
+  }
+
+  .ds-tool-access-map__links circle {
+    fill: var(--ds-palette-blue-solid);
+    stroke: none;
+  }
+
+  .ds-tool-access-map__links .ds-tool-access-map__broken {
+    stroke: var(--ds-palette-red-solid);
+    stroke-width: 2;
+  }
+
+  /* The agent in the middle. */
+  .ds-tool-access-map__agent {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+  }
+
+  .ds-tool-access-map__agent-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: 40px;
+  }
+
+  .ds-tool-access-map__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-tool-access-map__tile > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-tool-access-map__who {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-tool-access-map__agent-name {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-tool-access-map__task {
+    color: var(--ds-foreground);
+  }
+
+  /* A tool: its icon, name and count; what it last did. */
+  .ds-tool-access-map__tool {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-tool-access-map__toggle,
+  .ds-tool-access-map__static {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  .ds-tool-access-map__toggle {
+    cursor: pointer;
+  }
+
+  .ds-tool-access-map__toggle:hover {
+    background-color: var(--ds-accent);
+  }
+
+  .ds-tool-access-map__toggle:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-tool-access-map__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-tool-access-map__head > svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ds-foreground);
+  }
+
+  .ds-tool-access-map__name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+  }
+
+  .ds-tool-access-map__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-tool-access-map__head > .ds-spinner {
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-tool-access-map__note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Called right now: a soft pulse around the card (rings 2 and 4 px out). */
+  .ds-tool-access-map__tool--calling::before,
+  .ds-tool-access-map__tool--calling::after {
+    position: absolute;
+    z-index: -1;
+    content: '';
+    animation: ds-tool-access-map-breathe 2.4s ease-in-out infinite;
+  }
+
+  .ds-tool-access-map__used {
+    isolation: isolate;
+  }
+
+  .ds-tool-access-map__tool--calling::before {
+    inset: -2px;
+    border-radius: var(--ds-radius-md);
+    background-color: color-mix(in srgb, var(--ds-palette-blue-solid) 12%, transparent);
+  }
+
+  .ds-tool-access-map__tool--calling::after {
+    inset: -4px;
+    border-radius: var(--ds-radius-lg);
+    background-color: color-mix(in srgb, var(--ds-palette-blue-solid) 6%, transparent);
+  }
+
+  @keyframes ds-tool-access-map-breathe {
+    50% {
+      opacity: 0.45;
+    }
+  }
+
+  .ds-tool-access-map__tool--failed {
+    background-color: var(--ds-palette-red-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-solid);
+  }
+
+  .ds-tool-access-map__tool--failed .ds-tool-access-map__note {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-tool-access-map__tool--denied {
+    border: var(--ds-stroke-width-1) dashed var(--ds-border);
+    background-color: var(--ds-muted);
+    box-shadow: none;
+  }
+
+  .ds-tool-access-map__tool--denied .ds-tool-access-map__static {
+    padding: calc(var(--ds-spacing-1-5) - var(--ds-stroke-width-1)) calc(var(--ds-spacing-2-5) - var(--ds-stroke-width-1));
+  }
+
+  .ds-tool-access-map__tool--denied :is(.ds-tool-access-map__name, .ds-tool-access-map__head > svg) {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* An opened tool: its calls, and Replay last call. */
+  .ds-tool-access-map__detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: 2px var(--ds-spacing-2-5) var(--ds-spacing-1-5);
+  }
+
+  .ds-tool-access-map__calls {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+  }
+
+  /* The tools it was given are 156 px; an opened one is 172 px, for room for its calls. */
+  .ds-tool-access-map__used {
+    align-items: flex-start;
+  }
+
+  .ds-tool-access-map__used > .ds-tool-access-map__tool {
+    width: 156px;
+  }
+
+  .ds-tool-access-map__used > .ds-tool-access-map__tool--open {
+    width: 172px;
+  }
+
+  .ds-tool-access-map__call {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-tool-access-map__call > code {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+  }
+
+  .ds-tool-access-map__call > :last-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-tool-access-map__replay {
+    padding-top: 2px;
+  }
+
+  .ds-tool-access-map__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-tool-access-map__mark > svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .ds-tool-access-map__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-tool-access-map__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  /* The agent's status: a green check, a red cross, an empty ring (14 px), or the Spinner. */
+  .ds-tool-access-map__status {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-tool-access-map__status > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-tool-access-map__status--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-tool-access-map__status--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-tool-access-map__status--idle {
+    border: 1.5px solid var(--ds-border);
+  }
+
+  .ds-tool-access-map__agent-head > .ds-spinner {
+    flex: none;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-tool-access-map__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-tool-access-map__tool--calling::before,
+    .ds-tool-access-map__tool--calling::after {
+      animation: none;
+    }
+  }
+}

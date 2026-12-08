@@ -4147,4 +4147,163 @@ export const sharedTests = {
     await press('Enter');
     assert.equal(await page.locator('.ds-select__main > :first-child').first().getAttribute('class'), 'ds-select__icon');
   },
+
+  'agent tree: the header counts agents, who runs, needs you and failed, and the total cost; a card shows its branch cost; a branch folds to one line with what it hides and opens again; a failed sub-agent opens its branch and Retry runs it again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-tree--playground&viewMode=story`);
+    const tree = page.getByRole('region', { name: 'Agents' });
+    await tree.waitFor();
+    const counts = () => tree.locator('.ds-agent-tree__counts').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await counts(), '8 agents | 1 running | 1 failed | $2.12');
+    const card = (id) => tree.locator(`[data-agent="${id}"]`);
+    assert.equal(await card('orchestrator').locator('.ds-agent-tree__cost').textContent(), '$2.12');
+    assert.equal(await card('coder').locator('.ds-agent-tree__cost').textContent(), '$0.56');
+
+    // The Coder's branch is open: its Tester failed and offers Retry (the Coder failed because of it: no Retry).
+    const coderToggle = card('coder').getByRole('button', { name: '2 sub-agents' });
+    assert.equal(await coderToggle.getAttribute('aria-expanded'), 'true');
+    const subs = page.locator(`#${await coderToggle.getAttribute('aria-controls')}`);
+    assert.equal(await subs.locator('[data-agent]').count(), 2);
+    assert.equal(await card('coder').getByRole('button', { name: 'Retry' }).count(), 0);
+
+    // The Researcher's branch is folded: one line with what it hides.
+    const researcherToggle = card('researcher').getByRole('button', { name: '2 sub-agents' });
+    assert.equal(await researcherToggle.getAttribute('aria-expanded'), 'false');
+    const more = tree.locator('[data-agent="researcher"] + .ds-agent-tree__more');
+    assert.equal((await more.textContent()).trim(), '2 agents · $0.04');
+    await more.click();
+    await settles(() => researcherToggle.getAttribute('aria-expanded'), 'true', 'the folded line opens the branch');
+    await settles(() => tree.locator('[data-agent="scout-1"]').count(), 1, 'its sub-agents show');
+    await researcherToggle.click();
+    await settles(() => tree.locator('[data-agent="scout-1"]').count(), 0, 'the toggle folds it again');
+
+    // Folding the Coder hides its sub-agents; Retry runs the Tester again.
+    await coderToggle.click();
+    await settles(() => tree.locator('[data-agent="tester"]').count(), 0, 'the Coder folds');
+    await coderToggle.click();
+    await settles(() => tree.locator('[data-agent="tester"]').count(), 1, 'and opens');
+    await card('tester').getByRole('button', { name: 'Retry' }).click();
+    await settles(counts, '8 agents | 3 running | $2.12', 'Retry runs it again');
+    assert.equal(await card('tester').locator('.ds-agent-tree__task').textContent(), 'Run the checkout tests again');
+    assert.equal(await tree.locator('.ds-agent-tree__links path').count(), 1);
+    assert.equal(await tree.locator('.ds-agent-tree__rail path').count(), 1);
+
+    // Done: all done.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-tree--done&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Agents' });
+    await done.waitFor();
+    assert.equal(await done.locator('.ds-agent-tree__counts').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | ')), '8 agents | All done | $2.31');
+  },
+
+  'agent graph: the header counts agents, tools, calls and cost; calls and answers run along their links; clicking an agent opens what it did in the last minute; arrow keys move between agents and Escape closes; alerts replace the counts': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-graph--playground&viewMode=story`);
+    const graph = page.getByRole('region', { name: 'Agent graph' });
+    await graph.waitFor();
+    assert.equal(await graph.locator('.ds-agent-graph__counts').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | ')), '5 agents | 7 tools | 34 calls/min | $0.29');
+    assert.equal(await graph.locator('.ds-agent-graph__link').count(), 12);
+    assert.equal(await graph.locator('.ds-agent-graph__pulse--call').count(), 3);
+    assert.equal(await graph.locator('.ds-agent-graph__pulse--answer').count(), 3);
+    assert.equal(await graph.locator('.ds-agent-graph__node--running').count(), 3);
+    assert.deepEqual(await graph.getByRole('list', { name: 'Links' }).getByRole('listitem').first().textContent(), 'You to Orchestrator');
+
+    // Only agents are buttons; the Coder opens its detail.
+    assert.equal(await graph.locator('button.ds-agent-graph__node').count(), 5);
+    const coder = graph.locator('[data-node="coder"]');
+    assert.equal(await coder.getAttribute('aria-expanded'), 'false');
+    await coder.click();
+    await settles(() => coder.getAttribute('aria-expanded'), 'true', 'the Coder opens');
+    const detail = page.locator(`#${await coder.getAttribute('aria-controls')}`);
+    assert.deepEqual(await detail.locator('.ds-agent-graph__row').allTextContents(), ['GitHub3 calls', 'Stripe1 call', 'Last minute$0.08']);
+
+    // Arrow keys move between agents; Escape closes the detail and keeps focus on the Coder.
+    await coder.focus();
+    await page.keyboard.press('ArrowUp');
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('data-node')), 'writer', 'ArrowUp moves to the Writer');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('data-node')), 'researcher', 'ArrowRight moves to the Researcher');
+    await page.keyboard.press('Escape');
+    await settles(() => coder.getAttribute('aria-expanded'), 'false', 'Escape closes the detail');
+    await settles(() => page.evaluate(() => document.activeElement?.getAttribute('data-node')), 'coder', 'focus goes back to the Coder');
+
+    // Needs you and a failed call: alerts replace the tools and calls.
+    await page.goto(`${base}/iframe.html?id=patterns-agent-graph--needs-you&viewMode=story`);
+    const alert = page.getByRole('region', { name: 'Agent graph' });
+    await alert.waitFor();
+    assert.equal(await alert.locator('.ds-agent-graph__counts').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | ')), '5 agents | 1 needs you | 1 failed | $0.31');
+    assert.equal(await alert.locator('.ds-agent-graph__link--needs-you').count(), 1);
+    assert.equal(await alert.locator('.ds-agent-graph__link--failed').count(), 1);
+  },
+
+  'conflict radar: a row per file, a column per agent with changed, conflict and kept marks; the panel shows the first conflict to settle; picking a way keeps it (the story applies it at once), the kept file turns green, the panel moves on; Merge unlocks once all are settled': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-conflict-radar--playground&viewMode=story`);
+    const radar = page.getByRole('region', { name: 'Parallel work' });
+    await radar.waitFor();
+    const badge = () => radar.locator('.ds-conflict-radar__header .ds-badge').textContent();
+    const merge = radar.getByRole('button', { name: 'Merge' });
+    assert.equal(await badge(), '2 conflicts to settle');
+    assert.equal(await merge.isDisabled(), true);
+    const table = radar.getByRole('table', { name: 'Files' });
+    assert.deepEqual(await table.getByRole('columnheader').allTextContents(), ['Checkout', 'Stripe v2', 'Retries']);
+    const row = (file) => table.locator(`[data-file="${file}"]`);
+    assert.deepEqual(await row('payment').locator('.ds-conflict-radar__sr').allTextContents(), ['Conflict', 'Conflict', 'Conflict']);
+    assert.deepEqual(await row('receipt').locator('.ds-conflict-radar__sr').allTextContents(), ['Changed', 'Changed']);
+    assert.equal(await row('payment').locator('.ds-conflict-radar__line').count(), 1);
+
+    // The first conflict is open; picking Stripe v2 marks it, and once applied the file is kept and the next opens.
+    const payment = row('payment').getByRole('button');
+    assert.equal(await payment.getAttribute('aria-expanded'), 'true');
+    const panel = page.locator(`#${await payment.getAttribute('aria-controls')}`);
+    assert.equal(await panel.getAttribute('aria-label'), 'Pick a way: payment.ts');
+    assert.deepEqual(await panel.getByRole('button').evaluateAll((ways) => ways.map((way) => way.getAttribute('aria-pressed'))), ['false', 'false', 'false']);
+    await panel.getByRole('button', { name: /^Stripe v2/ }).click();
+    await settles(() => row('payment').locator('.ds-conflict-radar__sr').allTextContents(), ['Kept'], 'the app applies it: the file is kept');
+    await settles(badge, '1 conflict to settle');
+    await settles(() => row('spec').getByRole('button').getAttribute('aria-expanded'), 'true', 'the next conflict opens');
+
+    // The last one: all settled, the footer says so and Merge unlocks.
+    await page.locator('.ds-conflict-radar__pick').getByRole('button', { name: /^Checkout/ }).click();
+    await settles(badge, 'All settled');
+    await settles(() => merge.isDisabled(), false, 'Merge unlocks');
+    assert.equal((await radar.getByRole('status').textContent()).trim(), '2 conflicts settled. Merge brings the 3 branches into main.');
+
+    await page.goto(`${base}/iframe.html?id=patterns-conflict-radar--no-conflicts&viewMode=story`);
+    const clean = page.getByRole('region', { name: 'Parallel work' });
+    await clean.waitFor();
+    assert.equal(await clean.locator('.ds-conflict-radar__header .ds-badge').textContent(), 'No conflicts');
+    assert.equal(await clean.getByRole('button', { name: 'Merge' }).isDisabled(), false);
+  },
+
+  'tool access map: the header counts the tools it can reach, calls and live states; tools it was given sit left, the others right (denied ones dashed); a tool opens to its calls and Replay last call; the switch shows another agent': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-tool-access-map--running&viewMode=story`);
+    const map = page.getByRole('region', { name: 'Tool access' });
+    await map.waitFor();
+    const counts = () => map.locator('.ds-tool-access-map__counts').evaluate((el) => [...el.children].map((c) => c.textContent).join(' | '));
+    assert.equal(await counts(), '6 of 8 tools | 8 calls | 1 calling now');
+    assert.deepEqual(await map.getByRole('list', { name: 'Tools it was given' }).locator('.ds-tool-access-map__name').allTextContents(), ['GitHub', 'Terminal', 'Stripe', 'Figma', 'Database']);
+    assert.deepEqual(await map.getByRole('list', { name: 'Other tools' }).locator('.ds-tool-access-map__note').allTextContents(), ['Not used yet', 'No access', 'No access']);
+    assert.equal(await map.locator('.ds-tool-access-map__tool--calling').count(), 1);
+    await settles(() => map.locator('.ds-tool-access-map__links circle').count(), 1, 'the live call has its dot');
+    await settles(() => map.locator('.ds-tool-access-map__dashed').count(), 1, 'denied tools get dashed links');
+
+    await page.goto(`${base}/iframe.html?id=patterns-tool-access-map--playground&viewMode=story`);
+    const play = page.getByRole('region', { name: 'Tool access' });
+    await play.waitFor();
+    const github = play.getByRole('button', { name: /^GitHub/ });
+    assert.equal(await github.getAttribute('aria-expanded'), 'false');
+    await github.click();
+    await settles(() => github.getAttribute('aria-expanded'), 'true', 'GitHub opens');
+    const calls = page.locator(`#${await github.getAttribute('aria-controls')}`);
+    assert.deepEqual(await calls.locator('code').allTextContents(), ['create_branch pricing-page', 'commit 4 files', 'open_pr "Pricing page"']);
+    assert.equal(await calls.getByRole('button', { name: 'Replay last call' }).count(), 1);
+    await github.click();
+    await settles(() => github.getAttribute('aria-expanded'), 'false', 'and closes');
+
+    // The switch shows another agent.
+    const agents = play.getByRole('group', { name: 'Agents' });
+    assert.equal(await agents.getByRole('button', { name: 'Coder' }).getAttribute('aria-pressed'), 'true');
+    await agents.getByRole('button', { name: 'Analyst' }).click();
+    await settles(() => play.locator('.ds-tool-access-map__agent-name').textContent(), 'Analyst', 'the Analyst shows');
+    await settles(counts, '2 of 2 tools | 6 calls | 1 calling now');
+    await agents.getByRole('button', { name: 'Analyst' }).click();
+    await settles(() => play.locator('.ds-tool-access-map__agent-name').textContent(), 'Analyst', 'pressing it again keeps it');
+  },
 };
