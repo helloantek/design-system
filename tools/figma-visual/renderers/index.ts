@@ -64,6 +64,10 @@ import { renderDelegateBoard } from './delegate-board';
 import { renderCollaborationStream } from './collaboration-stream';
 import { renderAgentCursors } from './agent-cursors';
 import { renderAgentFindings } from './agent-findings';
+import { renderAgentTree } from './agent-tree';
+import { renderAgentGraph } from './agent-graph';
+import { renderConflictRadar } from './conflict-radar';
+import { renderToolAccessMap } from './tool-access-map';
 import { renderRunningNow } from './running-now';
 import { renderSmartRecommendation } from './smart-recommendation';
 import { renderUsageBar } from './usage-bar';
@@ -202,6 +206,10 @@ export const renderers: Record<string, Renderer> = {
   'collaboration-stream': renderCollaborationStream,
   'agent-cursors': renderAgentCursors,
   'agent-findings': renderAgentFindings,
+  'agent-tree': renderAgentTree,
+  'agent-graph': renderAgentGraph,
+  'conflict-radar': renderConflictRadar,
+  'tool-access-map': renderToolAccessMap,
   'running-now': renderRunningNow,
   'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,

@@ -1,0 +1,120 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-tree; cards by data-agent.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-tree__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/INSTANCE": {
+   "selector": ".ds-agent-tree__header > svg"
+  },
+  "Header/Agents": {
+   "selector": ".ds-agent-tree__title"
+  },
+  "Header/8 agents": {
+   "selector": ".ds-agent-tree__counts > span:first-child"
+  },
+  "Header/$2.12": {
+   "selector": ".ds-agent-tree__total"
+  },
+  "Header/$2.31": {
+   "selector": ".ds-agent-tree__total"
+  },
+  "Header/2 running": {
+   "selector": ".ds-agent-tree__running"
+  },
+  "Header/1 running": {
+   "selector": ".ds-agent-tree__running"
+  },
+  "Header/1 needs you": {
+   "selector": ".ds-agent-tree__needs-you"
+  },
+  "Header/1 failed": {
+   "selector": ".ds-agent-tree__failed"
+  },
+  "Header/All done": {
+   "selector": ".ds-agent-tree__done"
+  },
+  "Tree": {
+   "selector": ".ds-agent-tree__body",
+   "skip": [
+    "h",
+    "p"
+   ],
+   "$why": "The body pads 8 px 16 px and draws the connectors as part of its rows; Figma pads the tree by 8 px and insets the children 8 px more in their own frame. The card's size is compared."
+  },
+  "Agent Orchestrator": {
+   "selector": ".ds-agent-tree__agent--root",
+   "stroke": "inset-shadow"
+  },
+  "Agent Orchestrator/Head": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__head"
+  },
+  "Agent Orchestrator/Head/Tile": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__tile",
+   "stroke": "inset-shadow"
+  },
+  "Agent Orchestrator/Head/Name": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__who",
+   "skip": [
+    "w"
+   ],
+   "$why": "The name column fills the row up to the status mark; Figma's width follows the mark's size (a 17.3 px Spinner or a 14 px mark)."
+  },
+  "Agent Orchestrator/Head/Name/Orchestrator": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__name"
+  },
+  "Agent Orchestrator/Head/Name/Opus 5.5": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__model"
+  },
+  "Agent Orchestrator/Launch the new pricing page by Friday": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__task"
+  },
+  "Agent Orchestrator/Footer": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__footer"
+  },
+  "Agent Orchestrator/Footer/$2.12": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__cost"
+  },
+  "Agent Orchestrator/Footer/· 1m 38s": {
+   "selector": ".ds-agent-tree__agent--root .ds-agent-tree__time"
+  },
+  "Children": {
+   "selector": ".ds-agent-tree__children",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's Children frame also holds the folded line and stacked sub-agents at the same height as the code's list; its height differs by the 1 px rail Figma lets overhang. The card's size is compared."
+  },
+  "Agent Coder": {
+   "selector": "[data-agent=\"coder\"]",
+   "stroke": "inset-shadow"
+  },
+  "Agent Tester": {
+   "selector": "[data-agent=\"tester\"]",
+   "stroke": "inset-shadow"
+  },
+  "Agent Tester/Actions": {
+   "selector": "[data-agent=\"tester\"] .ds-agent-tree__actions"
+  },
+  "Sub-agents/List": {
+   "selector": ".ds-agent-tree__sublist"
+  },
+  "Folded branch": {
+   "selector": "[data-agent=\"coder\"] + .ds-agent-tree__more",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1 px narrower than Figma (Inter at 13 px)."
+  },
+  "Folded branch/TEXT": {
+   "selector": "[data-agent=\"coder\"] + .ds-agent-tree__more"
+  }
+ }
+}

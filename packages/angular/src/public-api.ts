@@ -107,6 +107,8 @@ export { DsDelegateBoard, DsDelegateBoardIcon, type DelegateAgent, type Delegate
 export { DsCollaborationStream, DsCollaborationStreamComposer, DsCollaborationStreamIcon, type CollaborationStreamLabels, type StreamAgent, type StreamEvent, type StreamItem, type StreamMessage, type StreamMessageEvent } from './lib/collaboration-stream/collaboration-stream';
 export { DsAgentCursors, DsAgentCursorsIcon, type AgentCursorColor, type AgentCursorsLabels, type CursorAgent, type CursorCommentEvent, type DocBlock, type DocComment, type DocCursor, type DocRun, type DocSuggestion } from './lib/agent-cursors/agent-cursors';
 export { DsAgentFindings, DsAgentFindingsIcon, type AgentFindingsLabels, type Finding, type FindingAgent, type FindingSeverity } from './lib/agent-findings/agent-findings';
+export { DsAgentGraph, DsAgentGraphIcon, type AgentGraphLabels, type AgentGraphLink, type AgentGraphNode, type AgentGraphNodeKind, type AgentGraphStatus } from './lib/agent-graph/agent-graph';
+export { DsAgentTree, DsAgentTreeIcon, type AgentTreeAgent, type AgentTreeLabels, type AgentTreeStatus } from './lib/agent-tree/agent-tree';
 export { DsRunningNow, runningNowProgressStep, type RunningNowLabels, type RunningNowStatus, type RunningNowTask } from './lib/running-now/running-now';
 export { DsAgentSteering, type AgentSteeringLabels, type AgentSteeringNote, type AgentSteeringStatus, type AgentSteeringStep, type AgentSteeringStepStatus } from './lib/agent-steering/agent-steering';
 export { DsPlanVsActual, type PlanVsActualLabels, type PlanVsActualStep, type PlanVsActualStepStatus } from './lib/plan-vs-actual/plan-vs-actual';
@@ -241,3 +243,5 @@ export { DsCarousel, DsCarouselSlide, type CarouselOrientation, type CarouselTon
 export { DsDatePicker, parseDate } from './lib/date-picker/date-picker';
 export { DsMessageScroller, DsMessageScrollerItem, type MessageScrollerAnimation, type MessageScrollerPosition, type MessageScrollerScrollOptions, type MessageScrollerState } from './lib/message-scroller/message-scroller';
 export { DsAreaChart, DsBarChart, DsChartAxis, DsChartGrid, DsChartLegend, DsChartSwatch, DsChartTooltip, DsLineChart, DsPieChart, DsRadialChart, chartColor, niceMax, type ChartDatum, type ChartLegendItem, type ChartReference, type ChartRow, type ChartSeries, type ChartSwatchVariant, type ChartTooltipItem, type ChartValueAxis } from './lib/chart/chart';
+export { DsConflictRadar, DsConflictRadarIcon, type ConflictRadarAgent, type ConflictRadarFile, type ConflictRadarLabels } from './lib/conflict-radar/conflict-radar';
+export { DsToolAccessMap, DsToolAccessMapIcon, type ToolAccessAgent, type ToolAccessAgentStatus, type ToolAccessCall, type ToolAccessKind, type ToolAccessMapLabels, type ToolAccessTool } from './lib/tool-access-map/tool-access-map';

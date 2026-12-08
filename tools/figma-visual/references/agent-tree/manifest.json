@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Tree (6348:4518): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-tree.tsx renders them.",
+ "component": "agent-tree",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6348:4518",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "running",
+   "nodeId": "6348:4521",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-agent-tree",
+   "nodeW": 640,
+   "nodeH": 625,
+   "viewport": {
+    "width": 656,
+    "height": 641
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6348:4660",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-tree",
+   "nodeW": 640,
+   "nodeH": 659,
+   "viewport": {
+    "width": 656,
+    "height": 675
+   }
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6348:4812",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target .ds-agent-tree",
+   "nodeW": 640,
+   "nodeH": 385,
+   "viewport": {
+    "width": 656,
+    "height": 401
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6348:4916",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-agent-tree",
+   "nodeW": 640,
+   "nodeH": 385,
+   "viewport": {
+    "width": 656,
+    "height": 401
+   }
+  }
+ ]
+}

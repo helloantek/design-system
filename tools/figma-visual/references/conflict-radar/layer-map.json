@@ -1,0 +1,225 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-conflict-radar; rows by data-file.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-conflict-radar__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border."
+  },
+  "Header/INSTANCE": {
+   "selector": ".ds-conflict-radar__header > svg"
+  },
+  "Header/Parallel work": {
+   "selector": ".ds-conflict-radar__title"
+  },
+  "Header/3 branches": {
+   "selector": ".ds-conflict-radar__branches"
+  },
+  "Header/Badge": {
+   "selector": ".ds-conflict-radar__header > .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference); its width follows its text."
+  },
+  "Header/Button": {
+   "selector": ".ds-conflict-radar__header > .ds-button",
+   "skip": [
+    "stroke",
+    "opacity",
+    "w",
+    "r",
+    "fill"
+   ],
+   "$why": "The Button component (default, sm) draws its own radius, border and disabled look, checked in the button reference; Figma fades this instance to 40% by hand. Its width follows its label."
+  },
+  "Table": {
+   "selector": ".ds-conflict-radar__table",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws each rule under a row as a separate 1 px Separator; the code draws it as the row's bottom border, so the rows are 33 px (the card's size is compared)."
+  },
+  "Head": {
+   "selector": ".ds-conflict-radar__table thead tr",
+   "skip": [
+    "h"
+   ],
+   "$why": "As the table: the rule under the head is its bottom border."
+  },
+  "Legend": {
+   "selector": ".ds-conflict-radar__legend",
+   "skip": [
+    "h",
+    "g"
+   ],
+   "$why": "The legend cell holds its keys in an inner row (gap compared on it as Legend/Changed's parent); its height takes the rule under the head."
+  },
+  "Legend/Changed": {
+   "selector": ".ds-conflict-radar__key:first-child",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1 px narrower than Figma."
+  },
+  "Legend/Changed/chg": {
+   "selector": ".ds-conflict-radar__key:first-child > .ds-conflict-radar__mark",
+   "stroke": "inset-shadow"
+  },
+  "Legend/Changed/Changed": {
+   "selector": ".ds-conflict-radar__key:first-child"
+  },
+  "Legend/Conflict/con": {
+   "selector": ".ds-conflict-radar__key:nth-child(2) > .ds-conflict-radar__mark",
+   "stroke": "inset-shadow"
+  },
+  "Legend/Kept/kept": {
+   "selector": ".ds-conflict-radar__key:nth-child(3) > .ds-conflict-radar__mark",
+   "stroke": "inset-shadow"
+  },
+  "Checkout": {
+   "selector": ".ds-conflict-radar__agent",
+   "stroke": "inset-shadow",
+   "skip": [
+    "h",
+    "p",
+    "g"
+   ],
+   "$why": "The header cell's content sits in an inner row (gap compared there); its height takes the rule under the head."
+  },
+  "Checkout/Tile": {
+   "selector": ".ds-conflict-radar__agent .ds-conflict-radar__tile",
+   "stroke": "inset-shadow"
+  },
+  "Checkout/Checkout": {
+   "selector": ".ds-conflict-radar__agent-inner"
+  },
+  "Row payment.ts": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] > th",
+   "skip": [
+    "w",
+    "h",
+    "p",
+    "g"
+   ],
+   "$why": "A row's fill is on its cells; the file cell is compared for it (size and padding as Row payment.ts/File)."
+  },
+  "Row payment.ts/File": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__path",
+   "skip": [
+    "h"
+   ],
+   "$why": "The row's rule is its cells' bottom border, so the file cell is 33 px."
+  },
+  "Row payment.ts/File/Ellipse": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__dot"
+  },
+  "Row payment.ts/File/Path/src/checkout/": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__dir"
+  },
+  "Row payment.ts/File/Path/payment.ts": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__name"
+  },
+  "Row checkout.spec.ts": {
+   "selector": ".ds-conflict-radar__row[data-file=\"spec\"] > th",
+   "skip": [
+    "w",
+    "h",
+    "p",
+    "g"
+   ],
+   "$why": "As Row payment.ts: the fill of an open row is on its cells."
+  },
+  "Row checkout.spec.ts/File/Ellipse": {
+   "selector": ".ds-conflict-radar__row[data-file=\"spec\"] .ds-conflict-radar__dot"
+  },
+  "Row receipt.tsx/Cells/chg": {
+   "selector": ".ds-conflict-radar__row[data-file=\"receipt\"] .ds-conflict-radar__mark",
+   "stroke": "inset-shadow"
+  },
+  "Row receipt.tsx/Cells/Ellipse": {
+   "selector": ".ds-conflict-radar__row[data-file=\"receipt\"] .ds-conflict-radar__none"
+  },
+  "Row payment.ts/Cells/con": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__mark",
+   "stroke": "inset-shadow"
+  },
+  "Row payment.ts/Cells/kept": {
+   "selector": ".ds-conflict-radar__row[data-file=\"payment\"] .ds-conflict-radar__mark--kept",
+   "stroke": "inset-shadow"
+  },
+  "Pick a way": {
+   "selector": ".ds-conflict-radar__pick",
+   "skip": [
+    "h"
+   ],
+   "$why": "Its height follows the ways' text, compared through the card's size."
+  },
+  "Pick a way/Title": {
+   "selector": ".ds-conflict-radar__pick-title"
+  },
+  "Pick a way/Title/Pick a way": {
+   "selector": ".ds-conflict-radar__pick-title"
+  },
+  "Pick a way/Title/TEXT#1": {
+   "selector": ".ds-conflict-radar__pick-title > span"
+  },
+  "Ways": {
+   "selector": ".ds-conflict-radar__ways",
+   "skip": [
+    "h"
+   ],
+   "$why": "Its height follows the ways' text, compared through the card's size."
+  },
+  "Way Checkout": {
+   "selector": ".ds-conflict-radar__way:first-child",
+   "skip": [
+    "w",
+    "h",
+    "stroke"
+   ],
+   "$why": "The ways share the row equally; Figma's picked card is 3 px wider for its 1.5 px stroke. Heights follow the text; the picked stroke is drawn as a 1.5 px inset shadow in the input colour."
+  },
+  "Way Checkout/Head": {
+   "selector": ".ds-conflict-radar__way:first-child .ds-conflict-radar__way-head",
+   "skip": [
+    "w"
+   ],
+   "$why": "As the way: the ways share the row equally."
+  },
+  "Way Checkout/Head/Tile": {
+   "selector": ".ds-conflict-radar__way:first-child .ds-conflict-radar__tile",
+   "stroke": "inset-shadow"
+  },
+  "Way Checkout/Head/Checkout": {
+   "selector": ".ds-conflict-radar__way:first-child .ds-conflict-radar__way-head"
+  },
+  "Way Checkout/TEXT#1": {
+   "selector": ".ds-conflict-radar__way:first-child .ds-conflict-radar__way-text"
+  },
+  "Way Retries": {
+   "selector": ".ds-conflict-radar__way:last-child",
+   "skip": [
+    "w",
+    "h"
+   ],
+   "$why": "As Way Checkout."
+  },
+  "Footer": {
+   "selector": ".ds-conflict-radar__footer"
+  },
+  "Footer/Status done/Ellipse": {
+   "selector": ".ds-conflict-radar__footer > .ds-conflict-radar__check"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-conflict-radar__footer"
+  }
+ }
+}

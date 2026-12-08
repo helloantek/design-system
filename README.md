@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (39):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Call Card, Writing Assistant.
+- **Patterns (43):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1185,6 +1185,122 @@ A pattern from the Sort UI 2.0 **Patterns** page: a swarm of agents checking som
 | Finding opened | One finding at a time opens to its `text` with Open in editor and Dismiss (`openFinding` / `defaultOpenFinding` / `onOpenFindingChange`, Angular `[(openFinding)]`; `onOpen`, `onDismiss`, Angular `(open)`, `(dismiss)`) | `--open` · `__detail` · `__text` · `__actions` |
 | Clean | No findings once all checks ran: "No findings. All 64 checks passed." | `__empty` |
 | — | `labels`, for other languages; Angular logos are named `<ng-template dsAgentFindingsIcon>`s | |
+
+## Agent Tree
+
+A pattern from the Sort UI 2.0 **Patterns** page: who started whom, an orchestrator and its sub-agents as a live tree with costs rolled up per branch (**Agent Tree**, node `6348:4518`).
+
+```tsx
+<AgentTree
+  root={{ id: 'orchestrator', name: 'Orchestrator', model: 'Opus 5.5', icon: <RiClaudeFill />, task: 'Launch the new pricing page by Friday', status: 'running', cost: 1.08, time: '1m 38s', children: [/* … */] }}
+  defaultFolded={['researcher']}
+  onRetry={retry}
+/>
+```
+
+```html
+<section dsAgentTree [root]="run" [(folded)]="folded" (retry)="retry($event)">
+  <ng-template dsAgentTreeIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Agents", how many agents in all, how many run, need you and failed (a failure caused by a sub-agent's failure is not counted twice), "All done" in green, and the total cost (`treeTotals` in `@helloantek/ds-core`) | `ds-agent-tree` · `__header` · `__title` · `__counts` · `__running` · `__needs-you` · `__failed` · `__done` · `__total` |
+| Agent | A card per agent (`root`, `children`): logo, name, model, status (Spinner, green check, red cross, dashed amber ring, empty ring), task, the cost of its branch (its own `cost` and everything under it, `treeCost`) and its `time` | `__agent` · `--root` · `--failed` · `__head` · `__tile` · `__who` · `__name` · `__model` · `__mark` · `--done` · `--failed` · `--needs-you` · `--idle` · `__spinner` · `__task` · `__footer` · `__cost` · `__time` |
+| Branch | The orchestrator's sub-agents hang in a row from a bus under it; deeper ones stack beside a rail. The connectors are measured from the cards (`measureTreeLinks`, drawn with `busPaths`) | `__body` · `__links` · `__children` · `__branch` · `__subs` · `__rail` · `__sublist` |
+| Branch folded | The count and chevron in a card's footer fold and open its branch; a folded branch shows one line with how many agents it hides and what they cost (`treeBelow`), which opens it again (`folded` / `defaultFolded` / `onFoldedChange`, Angular `[(folded)]`) | `__toggle` · `__more` |
+| A sub-agent failed | A failure opens every branch above it, when the tree shows and whenever an agent fails later (`treeAncestors`); the agent whose failure no sub-agent caused offers Retry (`onRetry`, Angular `(retry)`) | `__actions` |
+| — | `labels`, for other languages (the money format too); Angular logos are named `<ng-template dsAgentTreeIcon>`s | |
+
+## Agent Graph
+
+A pattern from the Sort UI 2.0 **Patterns** page: agents and the tools they call as a living network, routed like a circuit (**Agent Graph**, node `6501:7853`).
+
+```tsx
+<AgentGraph
+  nodes={[
+    { id: 'orchestrator', kind: 'agent', lead: true, name: 'Orchestrator', model: 'Opus 5.5', icon: <RiClaudeFill />, x: 325, y: 240, status: 'running' },
+    { id: 'github', kind: 'tool', name: 'GitHub', icon: <RiGithubFill />, x: 230, y: 420 },
+  ]}
+  links={[{ from: 'orchestrator', to: 'coder', activity: 'answer' }, { from: 'coder', to: 'github', alert: 'failed' }]}
+  callsPerMinute={34}
+  cost={0.29}
+/>
+```
+
+```html
+<section dsAgentGraph [nodes]="nodes" [links]="links" [callsPerMinute]="34" [cost]="0.29" [(selected)]="agent">
+  <ng-template dsAgentGraphIcon="github"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Agent graph", agents, tools, calls per minute (`callsPerMinute`) and cost (`cost`); when an agent needs you or a call failed, those replace tools and calls; with no calls, tools are left out (`graphTotals` in `@helloantek/ds-core`) | `ds-agent-graph` · `__header` · `__title` · `__counts` · `__needs-you` · `__failed` · `__total` |
+| Node | A person, agent or tool (`nodes`, `kind`) placed by its tile's centre (`x`, `y`) in a `width` × `height` graph (640 × 470 by default; a narrow card scrolls it). Tiles are 30 px (people, tools), 38 px (agents) and 44 px (`lead`); an agent's name and model sit under it. Agents are buttons | `__body` · `__scroll` · `__graph` · `__nodes` · `__item` · `__node` · `--person` · `--agent` · `--tool` · `--lead` · `__tile` · `__name` · `__model` |
+| Status | `status`: running (a soft pulse around the tile), done (green check), needs you (a dashed amber ring), failed (a red ring; a red cross on an agent) | `--running` · `--done` · `--needs-you` · `--failed` · `__mark` |
+| Link | `links` route themselves like a circuit with rounded corners: straight when nodes line up, else across, along and across (`route: 'corner'`: across, then into the node). Links that share a side of a node leave it side by side (`graphRoutes`). `alert` turns a link amber (needs you) or red (failed); a call (`activity: 'call'`) runs from `from` to `to` as a short blue stroke and its answer (`'answer'`) comes back green (`pulseDash`); screen readers get the links as a list | `__links` · `__link` · `--needs-you` · `--failed` · `__pulse` · `--call` · `--answer` · `__sr` |
+| Agent selected | Clicking an agent with a `detail` opens a card beside it (`graphDetailPlace`): name, model, its calls per tool and its cost in the last minute (`selected` / `defaultSelected` / `onSelectedChange`, Angular `[(selected)]`). Arrow keys move between agents (`graphKeyTarget`), Escape closes the card | `__detail` · `__detail-head` · `__detail-name` · `__row` · `__row-name` · `__cost` |
+| Legend | Call, Answer, Needs you and Failed, with the same strokes as the links | `__legend` · `__swatch` · `--call` · `--answer` · `--needs-you` · `--failed` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsAgentGraphIcon>`s | |
+
+## Conflict Radar
+
+A pattern from the Sort UI 2.0 **Patterns** page: agents working on their own branches at once, and where they get in each other's way (**Conflict Radar**, node `6366:5290`).
+
+```tsx
+<ConflictRadar
+  agents={[{ id: 'checkout', name: 'Checkout', icon: <RiClaudeFill /> }, { id: 'stripe', name: 'Stripe v2', icon: <RiOpenaiFill /> }]}
+  files={[{ id: 'payment', path: 'src/checkout/payment.ts', changes: ['checkout', 'stripe'], conflict: true, lines: '40–80', ways: { checkout: '…', stripe: '…' } }]}
+  onPick={(file, agent) => apply(file, agent) /* then set the file's kept */}
+  onMerge={merge}
+/>
+```
+
+```html
+<section dsConflictRadar [agents]="agents" [files]="files" (pick)="apply($event)" (merge)="merge()">
+  <ng-template dsConflictRadarIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Parallel work", how many branches (`agents`), a badge (conflicts to settle in amber, "All settled" or "No conflicts" in green; `conflictTotals` in `@helloantek/ds-core`) and Merge, disabled until every conflict is settled (`onMerge`, Angular `(merge)`) | `ds-conflict-radar` · `__header` · `__title` · `__branches` |
+| Table | A table: the legend and a column per agent, then a row per file (`files`): its folder muted, its name, and per agent a mark (`conflictRow`): violet where it changed the file, amber where agents changed the same lines (`conflict`), joined by an amber line, green for the way that was kept (`kept`), a dot where it left the file alone | `__table` · `__legend` · `__key` · `__agent` · `__tile` · `__row` · `--conflict` · `--open` · `__file` · `__path` · `__dot` · `__dir` · `__name` · `__cell` · `__mark` · `--changed` · `--conflict` · `--kept` · `__none` · `__line` |
+| Pick a way | The conflict opened (`open` / `defaultOpen` / `onOpenChange`, Angular `[(open)]`; a conflict row's file is its button), else the first one still to settle (`openConflictFile`): which lines, and each agent's way in one sentence (`ways`). Picking one marks it (`picked`, Angular `[(picked)]`) and calls `onPick` (Angular `(pick)`); the app applies it and sets the file's `kept`, and the panel moves to the next conflict | `__pick` · `__pick-title` · `__ways` · `__way` · `__way-head` · `__way-text` · `__check` |
+| All settled, No conflicts | Once nothing is left to settle, a line says so | `__footer` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsConflictRadarIcon>`s | |
+
+## Tool Access Map
+
+A pattern from the Sort UI 2.0 **Patterns** page: one agent in the middle with every tool it can reach around it (**Tool Access Map**, node `6371:5521`).
+
+```tsx
+<ToolAccessMap
+  agents={[{ id: 'coder', name: 'Coder', model: 'GPT-6 Sol', icon: <RiOpenaiFill />, task: 'Build the pricing page and wire up checkout', status: 'running', tools: [
+    { id: 'github', name: 'GitHub', icon: <RiGithubFill />, access: 'granted', calls: 3, lastCall: '5.2s', state: 'calling', log: [/* … */] },
+    { id: 'notion', name: 'Notion', icon: <RiNotionFill />, access: 'denied' },
+  ] }]}
+  onReplay={(agent, tool, call) => replay(agent, tool, call)}
+/>
+```
+
+```html
+<section dsToolAccessMap [agents]="agents" [(agent)]="agent" (replay)="replay($event)">
+  <ng-template dsToolAccessMapIcon="github"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Tool access", the tools the agent can reach of all its tools, its calls, and how many tools are being called now or failed (`toolAccessTotals` in `@helloantek/ds-core`) | `ds-tool-access-map` · `__header` · `__title` · `__counts` · `__calling` · `__failed` |
+| Agents | A Toggle Group (sm) to switch agents (`agent` / `defaultAgent` / `onAgentChange`, Angular `[(agent)]`) | `__agents` |
+| Agent | The agent in the middle: logo, name, model, status (Spinner, check, cross, empty ring) and task | `__agent` · `__agent-head` · `__tile` · `__who` · `__agent-name` · `__status` · `--done` · `--failed` · `--idle` · `__task` |
+| Tool | Tools it was given (`access: 'granted'`) on the left, with their call count and last call; tools it may use (`'available'`) and has no access to (`'denied'`, muted and dashed, with a lock) on the right (`toolAccessSides`). `state: 'calling'` pulses and shows a Spinner, `'failed'` turns the card red with its `error` | `__map` · `__used` · `__unused` · `__tool` · `--calling` · `--failed` · `--denied` · `__toggle` · `__static` · `__head` · `__name` · `__count` · `__note` |
+| Links | A bus joins each side to the agent (`measureToolAccessLinks`, drawn with `busPaths`): darker on the left, light on the right, dashed to denied tools; a blue stub and dot from the tool being called, a red one from a failed tool | `__links` · `__live` · `__broken` · `__dashed` |
+| Tool opened | A tool with a `log` opens to its calls (green check or red cross, the call as code, how long it took) and Replay last call (`openTool` / `defaultOpenTool` / `onOpenToolChange`, Angular `[(openTool)]`; `onReplay`, Angular `(replay)` with `{ agent, tool, call }`); its card widens to 172 px | `--open` · `__detail` · `__calls` · `__call` · `__mark` · `__replay` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsToolAccessMapIcon>`s | |
 
 ## Agent Handoff
 
@@ -3047,6 +3163,10 @@ These come from the Figma files, not the code:
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
 - Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
 - Agent Findings (2.0): the header adds up the agents’ own counts (Done with findings: 3 critical, 2 warnings), not the feed, which shows the latest findings only and lists notes too; the code does the same. In Finding opened the agents have run 12 + 10 + 6 + 8 = 36 checks but the header says 34; the code adds them up (36). Clean is titled "Latest findings" and the done list "All findings"; the code says "All findings" only when the done list has findings. Figma’s Separators are drawn as the header’s and the agent list’s bottom borders.
+- Agent Tree (2.0): the header counts do not match the cards (Running says 2 running while the Orchestrator, Coder and Tester all spin; A sub-agent failed says 1 failed while the Coder and its Tester both show a red cross); the code counts running agents and the failures no sub-agent caused (the ones that offer Retry), so Running reads 3 running. Researcher's folded branch shows no "2 agents · $0.04" line while the Coder's does; the code shows that line under every folded branch. A card's cost is its whole branch (Done: the Coder $0.75 with its two Testers at $0.08), as the description says. Figma's Separator is the header's bottom border.
+- Agent Graph (2.0): the elbow of a link turns 21 px after it leaves a node; the code turns halfway between the two nodes, and a link out of a node's bottom starts below its labels (Figma runs Notion's link through its name). The pulses sit at the middle of their link when still. The header leaves tools out in Quiet ("5 agents · 0 calls/min") and replaces tools and calls with the alerts in Needs you; the code does the same.
+- Conflict Radar (2.0): A way picked shows the picked way of a conflict that still counts as one to settle; the code reads it as picked but not yet applied (the app sets `kept` once it is), so the row turns green only then. Figma lays out the picked way with its 1.5 px stroke outside, so the ways grow 3 px when one is picked; the code draws it inside and the panel keeps its height. The disabled Merge is the Default button faded to 40% by hand; the code uses the Button's disabled look.
+- Tool Access Map (2.0): Not started says "0 of 8 tools" with six tools on the map, four of which it can reach; the code counts the tools on the map ("4 of 6 tools"). Running and A call failed fade the tools without access to 70%, which puts their muted words under 4.5:1 contrast; the code keeps them at full opacity, muted and dashed. Tool opened widens the left column to 172 px, which moves the agent 16 px to the right, and the code does the same.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

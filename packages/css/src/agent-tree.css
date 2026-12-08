@@ -1,0 +1,384 @@
+/*
+ * Agent Tree — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6348:4518): who started whom. An orchestrator
+ * and its sub-agents as a live tree, each card with its status, model, task, cost and time; a branch rolls up the cost
+ * of everything under it and folds to one line. A failed sub-agent opens its branch and offers Retry.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. The connectors are SVG
+ * paths measured from the cards (measureTreeLinks in @helloantek/ds-core).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-tree" aria-label="Agents">
+ *     <div class="ds-agent-tree__header">…node-tree icon…<span class="ds-agent-tree__title">Agents</span>
+ *       <span class="ds-agent-tree__counts"><span>8 agents</span>
+ *         [<span class="ds-agent-tree__running">2 running</span>] [<span class="ds-agent-tree__needs-you">1 needs you</span>]
+ *         [<span class="ds-agent-tree__failed">1 failed</span>] [<span class="ds-agent-tree__done">All done</span>]
+ *         <span class="ds-agent-tree__total">$2.12</span></span></div>
+ *     <div class="ds-agent-tree__body">
+ *       <div class="ds-agent-tree__agent ds-agent-tree__agent--root [--failed]" data-agent="orch">
+ *         <div class="ds-agent-tree__head"><span class="ds-agent-tree__tile">…logo…</span>
+ *           <span class="ds-agent-tree__who"><span class="ds-agent-tree__name">Orchestrator</span>
+ *             <span class="ds-agent-tree__model">Opus 5.5</span></span>
+ *           <span class="ds-agent-tree__mark ds-agent-tree__mark--done|failed|needs-you|idle">…</span>
+ *           (or the Spinner with ds-agent-tree__spinner)</div>
+ *         <p class="ds-agent-tree__task">Launch the new pricing page by Friday</p>
+ *         <div class="ds-agent-tree__footer"><span class="ds-agent-tree__cost">$2.12</span>
+ *           <span class="ds-agent-tree__time">· 1m 38s</span>
+ *           [<button class="ds-agent-tree__toggle" aria-expanded="true">3 …chevron…</button>]</div>
+ *         [<div class="ds-agent-tree__actions">…Retry (outline sm)…</div>]</div>
+ *       <div class="ds-agent-tree__links" data-links="orch"><svg>…</svg></div>
+ *       <ul class="ds-agent-tree__children">
+ *         <li class="ds-agent-tree__branch"><div class="ds-agent-tree__agent" data-agent="coder">…</div>
+ *           <div class="ds-agent-tree__subs"><div class="ds-agent-tree__rail" data-links="coder"><svg>…</svg></div>
+ *             <ul class="ds-agent-tree__sublist"><li class="ds-agent-tree__branch">…the same, nested…</li></ul></div>
+ *           (or, folded, <button class="ds-agent-tree__more">…chevron…2 agents · $0.08</button>)</li></ul></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-tree {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-tree :where(p, ul) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-agent-tree :where(ul) {
+    list-style: none;
+  }
+
+  .ds-agent-tree svg:not(.ds-button *, .ds-spinner *, .ds-agent-tree__links *, .ds-agent-tree__rail *) {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Agents · 8 agents · 2 running · 1 needs you · $2.12. */
+  .ds-agent-tree__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-agent-tree__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-tree__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-tree__counts {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin-left: auto;
+    padding-left: var(--ds-spacing-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-tree__running {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-tree__needs-you {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-tree__failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-tree__done {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-tree__total {
+    color: var(--ds-foreground);
+  }
+
+  /* The orchestrator on top, its sub-agents in a row under it, theirs stacked beside a rail. */
+  .ds-agent-tree__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-agent-tree__links {
+    position: relative;
+    align-self: stretch;
+    height: var(--ds-spacing-6);
+  }
+
+  .ds-agent-tree__links > svg,
+  .ds-agent-tree__rail > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: 1.5;
+  }
+
+  .ds-agent-tree__links circle {
+    fill: var(--ds-card);
+  }
+
+  .ds-agent-tree__children {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--ds-spacing-4);
+    align-items: start;
+    align-self: stretch;
+  }
+
+  .ds-agent-tree__branch {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-tree__subs {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ds-spacing-5) minmax(0, 1fr);
+    padding-top: var(--ds-spacing-2-5);
+  }
+
+  .ds-agent-tree__rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--ds-spacing-5);
+  }
+
+  .ds-agent-tree__sublist {
+    display: flex;
+    grid-column: 2;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  /* A card: logo, name and model, status; the task; cost, time and the fold toggle; Retry when it failed. */
+  .ds-agent-tree__agent {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-tree__agent--root {
+    width: 240px;
+    max-width: 100%;
+  }
+
+  .ds-agent-tree__agent--failed {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-input);
+  }
+
+  .ds-agent-tree__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: 40px;
+  }
+
+  .ds-agent-tree__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-tree__tile > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-tree__who {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-tree__name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-tree__model {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-tree__task {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-tree__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-agent-tree__cost {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-tree__toggle,
+  .ds-agent-tree__more {
+    display: inline-flex;
+    align-items: center;
+    border: 0;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-agent-tree__toggle {
+    gap: var(--ds-spacing-1);
+    margin: 0 0 0 auto;
+    padding: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+  }
+
+  .ds-agent-tree__toggle:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-tree__toggle > svg,
+  .ds-agent-tree__more > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-tree__toggle:focus-visible,
+  .ds-agent-tree__more:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  /* A folded branch: how many agents it hides and what they cost. */
+  .ds-agent-tree__more {
+    gap: var(--ds-spacing-1-5);
+    align-self: flex-start;
+    margin: var(--ds-spacing-2) 0 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    white-space: nowrap;
+  }
+
+  .ds-agent-tree__more:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-tree__body > .ds-agent-tree__more {
+    align-self: center;
+  }
+
+  .ds-agent-tree__actions {
+    display: flex;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* Status marks: a green check, a red cross, a dashed amber ring, an empty ring (14 px), or the Spinner. */
+  .ds-agent-tree__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-agent-tree__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-agent-tree__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-tree__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-tree__mark--needs-you {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-tree__mark--idle {
+    border: 1.5px solid var(--ds-border);
+  }
+
+  .ds-agent-tree__spinner {
+    flex: none;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-tree__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

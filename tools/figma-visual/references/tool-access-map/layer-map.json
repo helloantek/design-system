@@ -1,0 +1,165 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-tool-access-map; tools by data-tool.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-tool-access-map__header"
+  },
+  "Header/INSTANCE": {
+   "selector": ".ds-tool-access-map__header > svg"
+  },
+  "Header/Tool access": {
+   "selector": ".ds-tool-access-map__title"
+  },
+  "Header/6 of 8 tools": {
+   "selector": ".ds-tool-access-map__counts > span:first-child"
+  },
+  "Header/8 calls": {
+   "selector": ".ds-tool-access-map__counts > span:nth-child(2)"
+  },
+  "Header/1 calling now": {
+   "selector": ".ds-tool-access-map__calling"
+  },
+  "Header/1 failed": {
+   "selector": ".ds-tool-access-map__failed"
+  },
+  "Agents": {
+   "selector": ".ds-tool-access-map__agents",
+   "skip": [
+    "h",
+    "g"
+   ],
+   "$why": "Figma draws the rule under the agents as a separate 1 px Separator; the code draws it as the row's bottom border. The gap between toggles is the Toggle Group's own (spacing 1, compared in its reference)."
+  },
+  "Map": {
+   "selector": ".ds-tool-access-map__map",
+   "skip": [
+    "g"
+   ],
+   "$why": "The map is a grid of five columns (the links take Figma's place between them), not a row with a gap."
+  },
+  "Used": {
+   "selector": ".ds-tool-access-map__used"
+  },
+  "Tool GitHub": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The card's padding and gap are on its toggle button inside (compared as Tool GitHub/Head's parent)."
+  },
+  "Tool GitHub/Head": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__head"
+  },
+  "Tool GitHub/Head/GitHub": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__name"
+  },
+  "Tool GitHub/Head/3×": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__count"
+  },
+  "Tool GitHub/TEXT#2": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__note"
+  },
+  "Tool GitHub/Calls": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__detail",
+   "skip": [
+    "w",
+    "h",
+    "p",
+    "g"
+   ],
+   "$why": "The calls and Replay sit in a detail block that pads itself (2 px above, 10 px on the sides, 6 px below) where Figma pads the card and the Calls frame (6 px above); the card's height (164 px) is compared."
+  },
+  "Tool GitHub/Calls/Call": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__call"
+  },
+  "Tool GitHub/Calls/Call/TEXT": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__call > code"
+  },
+  "Tool GitHub/Calls/Call/TEXT#1": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__call > :last-child"
+  },
+  "Tool GitHub/Calls/Call/Status done/Ellipse": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"github\"] .ds-tool-access-map__mark"
+  },
+  "Tool Terminal": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"terminal\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "As Tool GitHub."
+  },
+  "Tool Terminal/Head/2×": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"terminal\"] .ds-tool-access-map__count"
+  },
+  "Tool Stripe": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"stripe\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "As Tool GitHub."
+  },
+  "Tool Stripe/TEXT#2": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"stripe\"] .ds-tool-access-map__note"
+  },
+  "Agent": {
+   "selector": ".ds-tool-access-map__agent",
+   "stroke": "inset-shadow"
+  },
+  "Agent/Head": {
+   "selector": ".ds-tool-access-map__agent-head"
+  },
+  "Agent/Head/Tile": {
+   "selector": ".ds-tool-access-map__agent .ds-tool-access-map__tile",
+   "stroke": "inset-shadow"
+  },
+  "Agent/Head/Name/Coder": {
+   "selector": ".ds-tool-access-map__agent-name"
+  },
+  "Agent/Head/Name/GPT-6 Sol": {
+   "selector": ".ds-tool-access-map__who > span:nth-child(2)"
+  },
+  "Agent/TEXT#2": {
+   "selector": ".ds-tool-access-map__task"
+  },
+  "Not used": {
+   "selector": ".ds-tool-access-map__unused"
+  },
+  "Tool Web search": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"web\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "As Tool GitHub."
+  },
+  "Tool Web search/Head/Web search": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"web\"] .ds-tool-access-map__name"
+  },
+  "Tool Notion": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"notion\"]",
+   "stroke": "border-top",
+   "skip": [
+    "p",
+    "g",
+    "opacity"
+   ],
+   "$why": "A tool without access keeps its text at full contrast (Figma fades the card to 70% in two of four frames, which drops the muted text below 4.5:1); the dashed stroke is a border."
+  },
+  "Tool Notion/Head/Notion": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"notion\"] .ds-tool-access-map__name"
+  },
+  "Tool Notion/TEXT#1": {
+   "selector": ".ds-tool-access-map__tool[data-tool=\"notion\"] .ds-tool-access-map__note"
+  }
+ }
+}
