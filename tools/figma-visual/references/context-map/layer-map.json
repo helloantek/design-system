@@ -1,0 +1,170 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-context-map; tiles by data-part.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-context-map__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/Context": {
+   "selector": ".ds-context-map__title"
+  },
+  "Header/Agent": {
+   "selector": ".ds-context-map__agent .ds-select__trigger",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g",
+    "r"
+   ],
+   "$why": "The library Select (sm) pads its trigger inside and rounds it by 8 px, checked in the select reference; this draft's instance draws 6 px (a known design finding)."
+  },
+  "Header/Badge": {
+   "selector": ".ds-context-map__header > .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Header/182k": {
+   "selector": ".ds-context-map__count"
+  },
+  "Header/194k": {
+   "selector": ".ds-context-map__count"
+  },
+  "Header/96k": {
+   "selector": ".ds-context-map__count"
+  },
+  "Header/Badge#1": {
+   "selector": ".ds-context-map__header > .ds-badge:last-child",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Banner": {
+   "selector": ".ds-context-map__banner",
+   "skip": [
+    "h"
+   ],
+   "$why": "The rule under the note is its bottom border, not a separate Separator: 1 px taller."
+  },
+  "Banner/TEXT": {
+   "selector": ".ds-context-map__banner > p"
+  },
+  "Banner/Button": {
+   "selector": ".ds-context-map__banner > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "r",
+    "fill",
+    "stroke"
+   ],
+   "$why": "A library Button (Outline or Ghost, sm), checked in the button reference; its width follows its label."
+  },
+  "Map": {
+   "selector": ".ds-context-map__map"
+  },
+  "Tile receipt.tsx": {
+   "selector": "[data-part=\"receipt\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The tile pads its content in a button that fills it, so it stays one focus target; Tile receipt.tsx/TEXT checks the text inside."
+  },
+  "Tile receipt.tsx/TEXT": {
+   "selector": "[data-part=\"receipt\"] .ds-context-map__name"
+  },
+  "Tile receipt.tsx/TEXT#1": {
+   "selector": "[data-part=\"receipt\"] .ds-context-map__value"
+  },
+  "Tile Memory": {
+   "selector": "[data-part=\"memory\"]",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "See Tile receipt.tsx."
+  },
+  "Tile System prompt": {
+   "selector": "[data-part=\"system\"]",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "See Tile receipt.tsx."
+  },
+  "Tile Chat/TEXT": {
+   "selector": "[data-part=\"chat\"] .ds-context-map__name"
+  },
+  "Tile Free": {
+   "selector": ".ds-context-map__tile--free",
+   "stroke": "outline"
+  },
+  "Tile Free/TEXT": {
+   "selector": ".ds-context-map__tile--free .ds-context-map__name"
+  },
+  "Legend": {
+   "selector": ".ds-context-map__legend",
+   "skip": [
+    "g"
+   ],
+   "$why": "The legend wraps on narrow cards, so its gap is set for rows (4 px) and columns (14 px); the computed column gap is compared by pixels."
+  },
+  "Legend/Files": {
+   "selector": ".ds-context-map__key:nth-child(3)"
+  },
+  "Legend/Swatch": {
+   "selector": ".ds-context-map__swatch"
+  },
+  "Legend/TEXT": {
+   "selector": ".ds-context-map__key"
+  },
+  "Compacts at 95%": {
+   "selector": ".ds-context-map__threshold"
+  },
+  "Card": {
+   "selector": ".ds-context-map__tooltip",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads the tooltip in an inner Body frame; the code pads the card itself (Card/Body maps to the same element)."
+  },
+  "Card/Body": {
+   "selector": ".ds-context-map__tooltip",
+   "skip": [
+    "fill",
+    "stroke"
+   ]
+  },
+  "Head": {
+   "selector": ".ds-context-map__tip-head"
+  },
+  "Head/TEXT": {
+   "selector": ".ds-context-map__tip-name"
+  },
+  "Tokens": {
+   "selector": ".ds-context-map__tip-rows > div"
+  },
+  "Tokens/TEXT": {
+   "selector": ".ds-context-map__tip-rows dt"
+  },
+  "Tokens/TEXT#1": {
+   "selector": ".ds-context-map__tip-rows dd"
+  }
+ }
+}

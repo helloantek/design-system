@@ -1,0 +1,194 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-fallback-chain; models by data-model.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-fallback-chain__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-fallback-chain__title"
+  },
+  "Outcome": {
+   "selector": ".ds-fallback-chain__outcome",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "The outcome keeps 8 px from the title when it is long (padding-left); Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Outcome/TEXT": {
+   "selector": ".ds-fallback-chain__outcome > span:last-child"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-fallback-chain__time"
+  },
+  "Header/TEXT#3": {
+   "selector": ".ds-fallback-chain__cost"
+  },
+  "Status done": {
+   "selector": ".ds-fallback-chain__mark"
+  },
+  "Status done/Ellipse": {
+   "selector": ".ds-fallback-chain__mark"
+  },
+  "Status fail/Ellipse": {
+   "selector": ".ds-fallback-chain__mark"
+  },
+  "Body": {
+   "selector": ".ds-fallback-chain__body"
+  },
+  "Request": {
+   "selector": ".ds-fallback-chain__request",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the monospaced route, which Chromium sets about 1 px narrower than Figma."
+  },
+  "Request/Tile": {
+   "selector": ".ds-fallback-chain__request .ds-fallback-chain__tile",
+   "stroke": "inset-shadow"
+  },
+  "Request/Text": {
+   "selector": ".ds-fallback-chain__request .ds-fallback-chain__text",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Request/TEXT": {
+   "selector": ".ds-fallback-chain__request .ds-fallback-chain__name"
+  },
+  "Request/TEXT#1": {
+   "selector": ".ds-fallback-chain__route"
+  },
+  "Model Claude Opus 5.5": {
+   "selector": "[data-model=\"claude\"]",
+   "stroke": "inset-shadow"
+  },
+  "Model Claude Opus 5.5/Text": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__text",
+   "skip": [
+    "w"
+   ],
+   "$why": "The text column fills what the numbers leave (flex 1); Figma hugs it."
+  },
+  "Model Claude Opus 5.5/Order": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__order",
+   "skip": [
+    "r",
+    "p",
+    "g"
+   ],
+   "$why": "A 14 px circle drawn with radius-full; Figma gives it 9999 px and lays its digit in auto layout."
+  },
+  "Model Claude Opus 5.5/Order/TEXT": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__order"
+  },
+  "Model Claude Opus 5.5/Text/TEXT": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__name"
+  },
+  "Model Claude Opus 5.5/Text/TEXT#1": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__provider"
+  },
+  "Model Claude Opus 5.5/Status/TEXT": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__status > span"
+  },
+  "Model Claude Opus 5.5/Numbers": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__numbers",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Model Claude Opus 5.5/Numbers/TEXT": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__seconds"
+  },
+  "Model Claude Opus 5.5/Numbers/TEXT#1": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__numbers > span:last-child"
+  },
+  "Model Claude Opus 5.5/Time": {
+   "selector": "[data-model=\"claude\"] .ds-fallback-chain__fill",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "The 24 marks are one bar cut by a repeating mask: its fill spans the filled marks, not one 7 px mark."
+  },
+  "Model Gemini 3.8 Pro": {
+   "selector": "[data-model=\"gemini\"]",
+   "stroke": "inset-shadow"
+  },
+  "Model Gemini 3.8 Pro/Order": {
+   "selector": "[data-model=\"gemini\"] .ds-fallback-chain__order",
+   "skip": [
+    "r",
+    "p",
+    "g"
+   ],
+   "$why": "See Model Claude Opus 5.5/Order."
+  },
+  "Model Gemini 3.8 Pro/Status": {
+   "selector": "[data-model=\"gemini\"] .ds-fallback-chain__status",
+   "skip": [
+    "w"
+   ],
+   "$why": "The status row fills the text column."
+  },
+  "Model Gemini 3.8 Pro/Status/TEXT": {
+   "selector": "[data-model=\"gemini\"] .ds-fallback-chain__status > span:last-child"
+  },
+  "Model Grok 4": {
+   "selector": "[data-model=\"grok\"]",
+   "stroke": "inset-shadow"
+  },
+  "Model Grok 4/Order": {
+   "selector": "[data-model=\"grok\"] .ds-fallback-chain__order",
+   "skip": [
+    "r",
+    "p",
+    "g"
+   ],
+   "$why": "See Model Claude Opus 5.5/Order."
+  },
+  "Response": {
+   "selector": ".ds-fallback-chain__response",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Response/Tile": {
+   "selector": ".ds-fallback-chain__response .ds-fallback-chain__tile",
+   "stroke": "inset-shadow"
+  },
+  "Response/TEXT#1": {
+   "selector": ".ds-fallback-chain__note"
+  },
+  "Footer": {
+   "selector": ".ds-fallback-chain__footer"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-fallback-chain__footer > p"
+  },
+  "Footer/Button": {
+   "selector": ".ds-fallback-chain__footer > .ds-button",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "r",
+    "fill",
+    "stroke"
+   ],
+   "$why": "A library Button (Outline, sm, with the refresh icon), checked in the button reference."
+  }
+ }
+}

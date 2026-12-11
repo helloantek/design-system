@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Trace Waterfall (6387:5645): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/trace-waterfall.tsx renders them.",
+ "component": "trace-waterfall",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6387:5645",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "live",
+   "nodeId": "6387:5648",
+   "props": {
+    "State": "Live"
+   },
+   "target": "#target .ds-trace-waterfall",
+   "nodeW": 640,
+   "nodeH": 455,
+   "viewport": {
+    "width": 656,
+    "height": 471
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "6387:5863",
+   "props": {
+    "State": "Failed call opened"
+   },
+   "target": "#target .ds-trace-waterfall",
+   "nodeW": 640,
+   "nodeH": 455,
+   "viewport": {
+    "width": 656,
+    "height": 471
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6387:6109",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-trace-waterfall",
+   "nodeW": 640,
+   "nodeH": 455,
+   "viewport": {
+    "width": 656,
+    "height": 471
+   }
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6387:6324",
+   "props": {
+    "State": "Branch folded"
+   },
+   "target": "#target .ds-trace-waterfall",
+   "nodeW": 640,
+   "nodeH": 287,
+   "viewport": {
+    "width": 656,
+    "height": 303
+   }
+  }
+ ]
+}

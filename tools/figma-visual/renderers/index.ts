@@ -68,6 +68,10 @@ import { renderAgentTree } from './agent-tree';
 import { renderAgentGraph } from './agent-graph';
 import { renderConflictRadar } from './conflict-radar';
 import { renderToolAccessMap } from './tool-access-map';
+import { renderTraceWaterfall } from './trace-waterfall';
+import { renderCostWaterfall } from './cost-waterfall';
+import { renderContextMap } from './context-map';
+import { renderFallbackChain } from './fallback-chain';
 import { renderRunningNow } from './running-now';
 import { renderSmartRecommendation } from './smart-recommendation';
 import { renderUsageBar } from './usage-bar';
@@ -210,6 +214,10 @@ export const renderers: Record<string, Renderer> = {
   'agent-graph': renderAgentGraph,
   'conflict-radar': renderConflictRadar,
   'tool-access-map': renderToolAccessMap,
+  'trace-waterfall': renderTraceWaterfall,
+  'cost-waterfall': renderCostWaterfall,
+  'context-map': renderContextMap,
+  'fallback-chain': renderFallbackChain,
   'running-now': renderRunningNow,
   'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,

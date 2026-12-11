@@ -4306,4 +4306,179 @@ export const sharedTests = {
     await agents.getByRole('button', { name: 'Analyst' }).click();
     await settles(() => play.locator('.ds-tool-access-map__agent-name').textContent(), 'Analyst', 'pressing it again keeps it');
   },
+
+  'trace waterfall: the header adds up the run; agents fold into segments with a count and open again (chevron, arrow keys); a span opens its details, a failed call its error and input; Escape closes them and gives focus back; a finished run marks its slowest call': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-trace-waterfall--playground&viewMode=story`);
+    const trace = page.getByRole('region', { name: 'Trace' });
+    await trace.waitFor();
+    const stats = () => trace.locator('.ds-trace-waterfall__stat').evaluateAll((els) => els.map((el) => el.textContent).join(' | '));
+    assert.equal(await stats(), 'Duration1m 02s | Cost$0.49 | Tokens99.7k | LLM calls9 | Tool calls8 | Errors1');
+    assert.equal((await trace.locator('.ds-trace-waterfall__state').textContent()).trim(), 'Live');
+    const row = (id) => trace.locator(`[data-span="${id}"]`);
+    assert.equal(await trace.locator('.ds-trace-waterfall__row').count(), 11);
+
+    // The Researcher is folded: segments and a count; its chevron opens it.
+    assert.equal((await row('researcher').locator('.ds-trace-waterfall__count').textContent()).trim(), '+5');
+    assert.equal(await row('researcher').locator('.ds-trace-waterfall__segment').count(), 5);
+    assert.equal(await row('researcher').locator('.ds-trace-waterfall__figure').textContent(), '18s · $0.09');
+    const fold = trace.getByRole('button', { name: 'Researcher: 5 spans' });
+    assert.equal(await fold.getAttribute('aria-expanded'), 'false');
+    await fold.click();
+    await settles(() => trace.locator('.ds-trace-waterfall__row').count(), 16, 'its spans show');
+    // Arrow keys: ← folds an open agent, → opens it, ↓ moves on.
+    const name = (id) => row(id).locator('.ds-trace-waterfall__name');
+    await name('researcher').focus();
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => trace.locator('.ds-trace-waterfall__row').count(), 11, '← folds it');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => trace.locator('.ds-trace-waterfall__row').count(), 16, '→ opens it');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement?.closest('[data-span]')?.getAttribute('data-span')), 'researcher-1', '↓ moves to the next span');
+
+    // A failed call opens to its error and input; Escape closes and gives focus back.
+    await name('tests').click();
+    const detail = trace.getByRole('dialog', { name: 'Run checkout tests' });
+    await detail.waitFor();
+    assert.equal(await name('tests').getAttribute('aria-expanded'), 'true');
+    assert.equal(await detail.locator('.ds-trace-waterfall__detail-kind').textContent(), 'Tool call · GitHub');
+    assert.equal(await detail.locator('dd').evaluateAll((els) => els.map((el) => el.textContent).join(' | ')), '8.4s | +43s | $0.00');
+    assert.match(await detail.locator('.ds-trace-waterfall__failure').textContent(), /coupon codes are not applied/);
+    assert.equal(await detail.locator('code').textContent(), 'pnpm test checkout');
+    await page.keyboard.press('Escape');
+    await settles(() => trace.getByRole('dialog').count(), 0, 'Escape closes the details');
+    await settles(() => page.evaluate(() => document.activeElement?.closest('[data-span]')?.getAttribute('data-span')), 'tests', 'and focus goes back to the span');
+    // Clicking a row's bar opens its details too; the close button closes them.
+    await row('page').locator('.ds-trace-waterfall__lane').click();
+    await trace.getByRole('dialog', { name: 'Write pricing page' }).waitFor();
+    await trace.getByRole('button', { name: 'Close' }).click();
+    await settles(() => trace.getByRole('dialog').count(), 0, 'Close closes them');
+
+    // Done: the slowest call is marked.
+    await page.goto(`${base}/iframe.html?id=patterns-trace-waterfall--done&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Trace' });
+    await done.waitFor();
+    assert.equal((await done.locator('.ds-trace-waterfall__state').textContent()).trim(), 'Done');
+    assert.equal(await done.locator('[data-span="page"] .ds-trace-waterfall__slowest').count(), 1);
+    assert.equal(await done.locator('.ds-trace-waterfall__now').count(), 0);
+  },
+
+  'cost waterfall: each step starts where the one before it ended and the run adds up; the switch shows tokens; the top step opens to its prompt and response; an agent folds its steps into one row': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-cost-waterfall--playground&viewMode=story`);
+    const run = page.getByRole('region', { name: 'Run cost' });
+    await run.waitFor();
+    const stats = () => run.locator('.ds-cost-waterfall__stat').evaluateAll((els) => els.map((el) => el.textContent).join(' | '));
+    assert.equal(await stats(), 'Total cost$0.46 | Total tokens125k115k in · 10.4k out | Most expensiveWrite the report$0.25');
+    const step = (id) => run.locator(`[data-step="${id}"]`);
+    const left = (id) => step(id).locator('.ds-cost-waterfall__bar').evaluate((el) => el.getBoundingClientRect().left);
+    const right = (id) => step(id).locator('.ds-cost-waterfall__bar').evaluate((el) => el.getBoundingClientRect().right);
+    assert.ok(Math.abs((await left('write')) - (await right('researcher'))) < 0.6, 'Write the report starts where the Researcher ended');
+    assert.ok(Math.abs((await left('check')) - (await left('reviewer'))) < 0.6, 'a sub-step starts with its parent');
+    assert.equal(await step('write').locator('.ds-cost-waterfall__top').count(), 1);
+    assert.deepEqual(await step('links').locator('.ds-cost-waterfall__number').allTextContents(), ['–', '–', '–', '1.1s']);
+
+    // The top step opens to its prompt and response.
+    const write = step('write').getByRole('button', { name: /Write the report/ });
+    assert.equal(await write.getAttribute('aria-expanded'), 'false');
+    await write.click();
+    await settles(() => write.getAttribute('aria-expanded'), 'true', 'it opens');
+    const panel = page.locator(`#${await write.getAttribute('aria-controls')}`);
+    assert.deepEqual(await panel.locator('.ds-cost-waterfall__message-label').allTextContents(), ['Prompt', 'Response']);
+    await write.click();
+    await settles(() => run.locator('.ds-cost-waterfall__panel').count(), 0, 'and closes');
+
+    // Folded steps: the Researcher opens to its four, the Reviewer folds into one row.
+    await run.getByRole('button', { name: 'Researcher: 4 steps' }).click();
+    await settles(() => step('search').count(), 1, 'the Researcher opens');
+    const reviewer = run.getByRole('button', { name: 'Reviewer: 2 steps' });
+    await reviewer.click();
+    await settles(() => step('check').count(), 0, 'the Reviewer folds');
+    assert.equal((await step('reviewer').locator('.ds-cost-waterfall__count').textContent()).trim(), '+2');
+
+    // The switch shows tokens: the Researcher weighs most.
+    await run.getByRole('button', { name: 'Tokens' }).click();
+    await settles(stats, 'Total tokens125k115k in · 10.4k out | Total cost$0.46 | Most tokensResearcher39.7k', 'the run in tokens');
+    assert.equal(await step('researcher').locator('.ds-cost-waterfall__top').count(), 1);
+    assert.deepEqual(await run.locator('.ds-cost-waterfall__tick').allTextContents(), ['0', '60k', '120k']);
+
+    // Running: a step waits, the header says so.
+    await page.goto(`${base}/iframe.html?id=patterns-cost-waterfall--running&viewMode=story`);
+    const running = page.getByRole('region', { name: 'Run cost' });
+    await running.waitFor();
+    assert.equal(await running.locator('.ds-cost-waterfall__waiting').textContent(), 'waiting');
+    assert.equal(await running.locator('.ds-cost-waterfall__stat dt').first().textContent(), 'Cost so far');
+  },
+
+  'context map: tiles sized by tokens in columns, the free space last; the header says how full the window is; hovering or focusing a tile shows its tooltip, Escape hides it; near the limit Compact now squeezes the window and Show before brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-context-map--filling&viewMode=story`);
+    const map = page.getByRole('region', { name: 'Context' });
+    await map.waitFor();
+    const header = () => map.locator('.ds-context-map__header > .ds-badge, .ds-context-map__used > span').allTextContents();
+    assert.deepEqual(await header(), ['200k', '182k', '/ 200k', '91%']);
+    assert.equal(await map.locator('.ds-context-map__tile').count(), 12);
+    assert.deepEqual(await map.locator('.ds-context-map__tile--free span').allTextContents(), ['Free', '17.9k']);
+    const tile = (id) => map.locator(`[data-part="${id}"]`);
+    const box = (id) => tile(id).evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+    assert.deepEqual(await box('receipt'), [103, 152]);
+    assert.equal(await map.locator('.ds-context-map__threshold').textContent(), 'Compacts at 95%');
+
+    // Hover shows the tooltip; focus does too, and Escape hides it.
+    await tile('receipt').hover();
+    const tip = map.getByRole('tooltip');
+    await tip.waitFor();
+    assert.equal(await tip.locator('.ds-context-map__tip-name').textContent(), 'receipt.tsx');
+    assert.deepEqual(await tip.locator('dd').allTextContents(), ['23.8k · 12% of the window', '3 times, last at 14:02', 'Renders the seat prices']);
+    assert.equal(await tile('receipt').locator('button').getAttribute('aria-describedby'), await tip.getAttribute('id'));
+    await page.mouse.move(0, 0);
+    await settles(() => map.getByRole('tooltip').count(), 0, 'leaving the tile hides it');
+    await tile('chat').locator('button').focus();
+    await settles(() => map.getByRole('tooltip').locator('.ds-context-map__tip-name').textContent(), 'Chat', 'focus shows it');
+    await page.keyboard.press('Escape');
+    await settles(() => map.getByRole('tooltip').count(), 0, 'Escape hides it');
+
+    // Near the limit: the note, Compact now, then Show before.
+    await page.goto(`${base}/iframe.html?id=patterns-context-map--playground&viewMode=story`);
+    const play = page.getByRole('region', { name: 'Context' });
+    await play.waitFor();
+    assert.deepEqual(await play.locator('.ds-context-map__header > .ds-badge, .ds-context-map__used > span').allTextContents(), ['200k', '194k', '/ 200k', '97%']);
+    assert.equal(await play.locator('.ds-context-map__threshold').count(), 0);
+    await play.getByRole('button', { name: 'Compact now' }).click();
+    await settles(() => play.locator('.ds-context-map__count').textContent(), '92k', 'the window is compacted');
+    assert.equal(await play.locator('[data-part="summary"] .ds-context-map__name').textContent(), 'Summary');
+    await play.getByRole('button', { name: 'Show before' }).click();
+    await settles(() => play.locator('.ds-context-map__count').textContent(), '194k', 'Show before brings it back');
+  },
+
+  'fallback chain: the header sums up the outcome; each model shows its order, status, time and cost; failed branches are red, the tried one blue, the answering one green and later ones not needed; Retry runs a failed request again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-fallback-chain--trying-the-next-model&viewMode=story`);
+    const chain = page.getByRole('region', { name: 'Summarize support ticket' });
+    await chain.waitFor();
+    const header = () => chain.locator('.ds-fallback-chain__outcome, .ds-fallback-chain__time, .ds-fallback-chain__cost').allTextContents();
+    assert.deepEqual(await header(), ['Trying model 3 of 4', '6.9s', '$0.0006']);
+    const model = (id) => chain.locator(`[data-model="${id}"]`);
+    assert.equal(await model('claude').locator('.ds-fallback-chain__reason').textContent(), 'Rate limited · 429');
+    assert.equal(await model('gemini').locator('.ds-fallback-chain__status').textContent(), 'Trying…');
+    assert.equal(await model('grok').locator('.ds-fallback-chain__status').textContent(), 'Next if needed');
+    assert.deepEqual(await chain.getByRole('list', { name: 'Fallback order' }).getByRole('img').evaluateAll((els) => els.map((el) => el.getAttribute('aria-label'))), ['Model 1', 'Model 2', 'Model 3', 'Model 4']);
+    await settles(() => chain.locator('.ds-fallback-chain__link').count(), 8, 'a link to and from every model');
+    assert.equal(await chain.locator('.ds-fallback-chain__link--failed').count(), 2);
+    assert.equal(await chain.locator('.ds-fallback-chain__link--trying').count(), 1);
+
+    // Answered by a fallback: the answering model runs on to the response, the last one is not needed.
+    await page.goto(`${base}/iframe.html?id=patterns-fallback-chain--answered-by-a-fallback&viewMode=story`);
+    const answered = page.getByRole('region', { name: 'Summarize support ticket' });
+    await answered.waitFor();
+    assert.equal(await answered.locator('.ds-fallback-chain__outcome').textContent(), 'Answered');
+    assert.equal(await answered.locator('.ds-fallback-chain__note').textContent(), '412 tokens');
+    assert.equal(await answered.locator('[data-model="grok"] .ds-fallback-chain__status').textContent(), 'Not needed');
+    await settles(() => answered.locator('.ds-fallback-chain__link--answered').count(), 2, 'its links are green');
+
+    // No model answered: Retry runs the request again.
+    await page.goto(`${base}/iframe.html?id=patterns-fallback-chain--playground&viewMode=story`);
+    const failed = page.getByRole('region', { name: 'Summarize support ticket' });
+    await failed.waitFor();
+    assert.equal(await failed.locator('.ds-fallback-chain__note').textContent(), '4 of 4 failed');
+    await failed.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => failed.locator('.ds-fallback-chain__outcome').textContent(), 'Trying model 3 of 4', 'Retry runs it again');
+    assert.equal(await failed.getByRole('button', { name: 'Retry' }).count(), 0);
+  },
 };

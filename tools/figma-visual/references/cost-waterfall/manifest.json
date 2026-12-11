@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Cost Waterfall (6389:5776): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/cost-waterfall.tsx renders them.",
+ "component": "cost-waterfall",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6389:5776",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "cost",
+   "nodeId": "6389:5779",
+   "props": {
+    "State": "Cost"
+   },
+   "target": "#target .ds-cost-waterfall",
+   "nodeW": 640,
+   "nodeH": 399,
+   "viewport": {
+    "width": 656,
+    "height": 415
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6389:6007",
+   "props": {
+    "State": "Top step opened"
+   },
+   "target": "#target .ds-cost-waterfall",
+   "nodeW": 640,
+   "nodeH": 533,
+   "viewport": {
+    "width": 656,
+    "height": 549
+   }
+  },
+  {
+   "slug": "tokens",
+   "nodeId": "6389:6232",
+   "props": {
+    "State": "Tokens"
+   },
+   "target": "#target .ds-cost-waterfall",
+   "nodeW": 640,
+   "nodeH": 399,
+   "viewport": {
+    "width": 656,
+    "height": 415
+   }
+  },
+  {
+   "slug": "running",
+   "nodeId": "6389:6448",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-cost-waterfall",
+   "nodeW": 640,
+   "nodeH": 369,
+   "viewport": {
+    "width": 656,
+    "height": 385
+   }
+  }
+ ]
+}

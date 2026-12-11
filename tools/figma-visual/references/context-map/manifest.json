@@ -1,0 +1,90 @@
+{
+ "$comment": "Sort UI 2.0 pattern Context Map (6391:5931): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/context-map.tsx renders them.",
+ "component": "context-map",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6391:5931",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "filling",
+   "nodeId": "6391:5934",
+   "props": {
+    "State": "Filling"
+   },
+   "target": "#target .ds-context-map",
+   "nodeW": 640,
+   "nodeH": 343,
+   "viewport": {
+    "width": 656,
+    "height": 359
+   }
+  },
+  {
+   "slug": "hovered",
+   "nodeId": "6391:6023",
+   "props": {
+    "State": "Tile hovered"
+   },
+   "target": "#target .ds-context-map",
+   "nodeW": 640,
+   "nodeH": 343,
+   "viewport": {
+    "width": 656,
+    "height": 359
+   }
+  },
+  {
+   "slug": "near",
+   "nodeId": "6391:6132",
+   "props": {
+    "State": "Near the limit"
+   },
+   "target": "#target .ds-context-map",
+   "nodeW": 640,
+   "nodeH": 400,
+   "viewport": {
+    "width": 656,
+    "height": 416
+   }
+  },
+  {
+   "slug": "compacted",
+   "nodeId": "6391:6235",
+   "props": {
+    "State": "Compacted"
+   },
+   "target": "#target .ds-context-map",
+   "nodeW": 640,
+   "nodeH": 400,
+   "viewport": {
+    "width": 656,
+    "height": 416
+   },
+   "specOverride": {
+    "Tile receipt.tsx": {
+     "w": 121.9,
+     "h": 129.4
+    },
+    "Tile Memory": {
+     "w": 59.3,
+     "h": 40.6
+    },
+    "Tile System prompt": {
+     "w": 59.3,
+     "h": 65.1
+    },
+    "Tile Free": {
+     "w": 324.3,
+     "h": 228
+    }
+   },
+   "$why": "Compacted's header says 96k used and 104k free, but its tiles add up to 92k; the code lays the tiles out from what they add up to (108k free), so the columns are a few px off."
+  }
+ ]
+}

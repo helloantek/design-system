@@ -1,0 +1,372 @@
+/*
+ * Context Map — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6391:5931): what fills an agent's context
+ * window, as a map of tiles sized by tokens: instructions (system prompt, memory), tool definitions, every file it
+ * read, the chat and the tool results, with the free space dashed. The header shows how full the window is; near the
+ * limit a note warns, and after a compaction a green note says what was squeezed. A tile's tooltip tells what it is.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. Tiles are placed in px by
+ * the adapters (contextLayout in @helloantek/ds-core); the tooltip by --tip-x and --tip-y.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-context-map ds-context-map--ok|warn|full">
+ *     <header class="ds-context-map__header">…layout-column icon…<h3 class="ds-context-map__title">Context</h3>
+ *       [<span class="ds-context-map__agent">…Select (sm)…</span>] …Badge (tint) 200k…
+ *       <span class="ds-context-map__used"><span class="ds-context-map__count">182k</span><span>/ 200k</span></span> …Badge 91%…</header>
+ *     [<div class="ds-context-map__banner ds-context-map__banner--full|compacted" role="status">…icon…<p>…</p> …Button (sm)…</div>]
+ *     <div class="ds-context-map__body"><div class="ds-context-map__area">
+ *       <ul class="ds-context-map__map">
+ *         <li class="ds-context-map__tile ds-context-map__tile--instructions|tools|file|chat|result [--small] [--hovered]" style="left; top; width; height">
+ *           <button class="ds-context-map__part"><span class="ds-context-map__name">receipt.tsx</span>
+ *             [<span class="ds-context-map__value">23.8k · read 3×</span>]<span class="ds-context-map__hidden">Files</span></button></li>
+ *         [<li class="ds-context-map__tile ds-context-map__tile--free [--small]">…name, value…</li>]</ul>
+ *       [<div class="ds-context-map__tooltip" role="tooltip" style="--tip-x; --tip-y">
+ *         <span class="ds-context-map__tip-head ds-context-map__tip-head--file">…icon…<span class="ds-context-map__tip-name">…</span></span>
+ *         <dl class="ds-context-map__tip-rows"><div><dt>Tokens</dt><dd>23.8k · 12% of the window</dd></div>…</dl></div>]</div>
+ *       <div class="ds-context-map__legend"><span class="ds-context-map__key"><span class="ds-context-map__swatch ds-context-map__swatch--file"></span>Files</span>…
+ *         [<span class="ds-context-map__threshold">Compacts at 95%</span>]</div></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-context-map {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-context-map :where(h3, p, ul, dl, dd) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .ds-context-map :where(ul) {
+    list-style: none;
+  }
+
+  .ds-context-map :where(.ds-context-map__header, .ds-context-map__banner, .ds-context-map__tip-head) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Context · agent · 200k · 182k / 200k · 91%. */
+  .ds-context-map__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-context-map__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-context-map__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-context-map__agent {
+    flex: none;
+    width: 220px;
+  }
+
+  .ds-context-map__agent > .ds-field {
+    width: 100%;
+  }
+
+  .ds-context-map__used {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin-left: auto;
+    padding-left: var(--ds-spacing-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-context-map__count {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  /* A note under the header: near the limit (amber), or after a compaction (green). */
+  .ds-context-map__banner {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-context-map__banner--full {
+    padding-right: var(--ds-spacing-2);
+    background-color: var(--ds-palette-amber-tint);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-context-map__banner--compacted {
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-context-map__banner > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-context-map__banner > p {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ds-context-map__banner > .ds-button {
+    flex: none;
+  }
+
+  .ds-context-map__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-4) var(--ds-spacing-4) 14px;
+  }
+
+  .ds-context-map__area {
+    position: relative;
+  }
+
+  .ds-context-map__map {
+    position: relative;
+    height: 232px;
+  }
+
+  /* A tile: tinted by kind, its name and tokens cut off when they do not fit. */
+  .ds-context-map__tile {
+    box-sizing: border-box;
+    position: absolute;
+    display: flex;
+    overflow: hidden;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-context-map__part,
+  .ds-context-map__tile--free {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+  }
+
+  .ds-context-map__part {
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: default;
+  }
+
+  .ds-context-map__part:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: calc(-1 * var(--ds-stroke-width-2));
+  }
+
+  .ds-context-map__tile--small .ds-context-map__part,
+  .ds-context-map__tile--small.ds-context-map__tile--free {
+    padding: 2px var(--ds-spacing-1) var(--ds-spacing-1-5);
+  }
+
+  .ds-context-map__name,
+  .ds-context-map__value {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-context-map__name {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-context-map__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-context-map__tile--tools {
+    background-color: var(--ds-palette-pink-tint);
+    color: var(--ds-palette-pink-text);
+  }
+
+  .ds-context-map__tile--file {
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-context-map__tile--chat {
+    background-color: var(--ds-palette-violet-tint);
+    color: var(--ds-palette-violet-text);
+  }
+
+  .ds-context-map__tile--result {
+    background-color: var(--ds-palette-teal-tint);
+    color: var(--ds-palette-teal-text);
+  }
+
+  .ds-context-map__tile--hovered {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-context-map__tile--free {
+    background-color: transparent;
+    outline: var(--ds-stroke-width-1) dashed var(--ds-border);
+    outline-offset: calc(-1 * var(--ds-stroke-width-1));
+  }
+
+  /* The tooltip: what a tile is and when it came in. */
+  .ds-context-map__tooltip {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 2;
+    top: var(--tip-y);
+    left: min(var(--tip-x), calc(100% - 252px));
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    width: 252px;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    pointer-events: none;
+  }
+
+  .ds-context-map__tip-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-context-map__tip-head > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-context-map__tip-head--tools {
+    color: var(--ds-palette-pink-text);
+  }
+
+  .ds-context-map__tip-head--file {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-context-map__tip-head--chat {
+    color: var(--ds-palette-violet-text);
+  }
+
+  .ds-context-map__tip-head--result {
+    color: var(--ds-palette-teal-text);
+  }
+
+  .ds-context-map__tip-name {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-context-map__tip-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-context-map__tip-rows > div {
+    display: flex;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-context-map__tip-rows dt {
+    flex: none;
+    width: 44px;
+  }
+
+  .ds-context-map__tip-rows dd {
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  /* Instructions · Tool definitions · Files · Chat · Tool results · Compacts at 95%. */
+  .ds-context-map__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1) 14px;
+  }
+
+  .ds-context-map__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-context-map__swatch {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-context-map__swatch--tools {
+    background-color: var(--ds-palette-pink-tint);
+  }
+
+  .ds-context-map__swatch--file {
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-context-map__swatch--chat {
+    background-color: var(--ds-palette-violet-tint);
+  }
+
+  .ds-context-map__swatch--result {
+    background-color: var(--ds-palette-teal-tint);
+  }
+
+  .ds-context-map__threshold {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
