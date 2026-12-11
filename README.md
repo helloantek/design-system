@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (43):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Window, Decision Card, Delegate Board, Decision Inbox, Email Draft, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Writing Assistant.
+- **Patterns (47):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1301,6 +1301,133 @@ A pattern from the Sort UI 2.0 **Patterns** page: one agent in the middle with e
 | Links | A bus joins each side to the agent (`measureToolAccessLinks`, drawn with `busPaths`): darker on the left, light on the right, dashed to denied tools; a blue stub and dot from the tool being called, a red one from a failed tool | `__links` · `__live` · `__broken` · `__dashed` |
 | Tool opened | A tool with a `log` opens to its calls (green check or red cross, the call as code, how long it took) and Replay last call (`openTool` / `defaultOpenTool` / `onOpenToolChange`, Angular `[(openTool)]`; `onReplay`, Angular `(replay)` with `{ agent, tool, call }`); its card widens to 172 px | `--open` · `__detail` · `__calls` · `__call` · `__mark` · `__replay` |
 | — | `labels`, for other languages; Angular icons are named `<ng-template dsToolAccessMapIcon>`s | |
+
+## Trace Waterfall
+
+A pattern from the Sort UI 2.0 **Patterns** page: where the time and money of an agent run go, call by call (**Trace Waterfall**, node `6387:5645`).
+
+```tsx
+<TraceWaterfall
+  task="Launch the new pricing page by Friday"
+  root={{ id: 'orchestrator', name: 'Orchestrator', kind: 'agent', detail: 'Opus 5.5', icon: <RiClaudeFill />, start: 0, status: 'running', children: [
+    { id: 'plan', name: 'Plan the launch', kind: 'llm', detail: 'Opus 5.5', start: 1, duration: 6.9, cost: 0.12, tokens: 8200 },
+    /* … */
+  ] }}
+  now={62}
+  defaultFolded={['researcher']}
+/>
+```
+
+```html
+<section dsTraceWaterfall [task]="task" [root]="run" [now]="62" [(folded)]="folded" [(selected)]="open">
+  <ng-template dsTraceWaterfallIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Trace", the run's task and a badge: Live (blue) while a span runs, Done (green), Failed (red) | `ds-trace-waterfall` · `--live` · `--done` · `--failed` · `__header` · `__title` · `__task` · `__state` |
+| Stats | Duration (`now` while it runs), cost, tokens, LLM calls, tool calls and errors (red when there are some), added up from the spans (`traceTotals` in `@helloantek/ds-core`) | `__stats` · `__stat` · `__errors` |
+| Waterfall | A name column and a timeline with round ticks (`timeAxis`). Every span (`root`, `children`; `kind` agent, llm or tool) is a row, indented under the agent that made it, with its logo, name and model or tool. LLM calls are violet bars, tool calls grey, agents a thin grey bar to their last span (`traceEnd`); time and cost follow the bar. A live run shows now as a blue line, a running call is dashed blue with a Spinner | `__waterfall` · `__grid` · `__gridline` · `__now` · `__axis` · `__span-head` · `__ticks` · `__tick` · `__rows` · `__row` · `__label` · `__tile` · `__name` · `--agent` · `--llm` · `--tool` · `__text` · `__detail-text` · `__lane` · `__bar` · `--running` · `--failed` · `__figures` · `__figure` · `__spinner` |
+| Failed call, Slowest | A failed call is red with its time and a warning icon; once the run is done the slowest finished call gets a Slowest badge (`traceSlowest`) | `__error` · `--failed` · `__slowest` |
+| Branch folded | An agent folds into one row: its spans as segments (violet calls, grey tools) and a +N badge, with its time and the cost of everything under it (`folded` / `defaultFolded` / `onFoldedChange`, Angular `[(folded)]`) | `__toggle` · `__segment` · `--llm` · `--tool` · `--agent` · `__count` |
+| Failed call opened | Clicking a span (or Enter on its name) opens its details over the timeline: kind and model or tool, status, duration, start, cost, tokens, the error and the input (`selected` / `defaultSelected` / `onSelectedChange`, Angular `[(selected)]`). ↑ ↓ Home End move between spans, → ← open and fold an agent, Escape closes the details and gives focus back | `--selected` · `__detail` · `__detail-head` · `__detail-tile` · `__detail-who` · `__detail-name` · `__detail-kind` · `__close` · `__numbers` · `__failure` · `__input` |
+| — | `scale` (seconds the timeline spans), `labels` for other languages (the money format too); Angular logos are named `<ng-template dsTraceWaterfallIcon>`s | |
+
+## Cost Waterfall
+
+A pattern from the Sort UI 2.0 **Patterns** page: where the money and tokens of an agent run go, step by step up to the total (**Cost Waterfall**, node `6389:5776`).
+
+```tsx
+<CostWaterfall
+  task="Report on LLM API prices"
+  steps={[
+    { id: 'plan', name: 'Plan the report', detail: 'Opus 5.5', icon: <RiClaudeFill />, cost: 0.04, tokensIn: 4100, tokensOut: 960, duration: 3 },
+    { id: 'write', name: 'Write the report', detail: 'Opus 5.5', cost: 0.25, tokensIn: 21800, tokensOut: 5560, duration: 7.5, prompt: '…', response: '…' },
+    /* … */
+  ]}
+  defaultFolded={['researcher']}
+/>
+```
+
+```html
+<section dsCostWaterfall [task]="task" [steps]="steps" [(view)]="view" [(folded)]="folded" [(opened)]="opened">
+  <ng-template dsCostWaterfallIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Run cost", the task, a Toggle Group for Cost and Tokens (`view` / `defaultView` / `onViewChange`, Angular `[(view)]`) and a badge: Running while a step runs or waits, Done, Failed | `ds-cost-waterfall` · `--cost` · `--tokens` · `--running` · `__header` · `__title` · `__task` · `__views` |
+| Stats | Total cost, total tokens (in · out) and the step that weighs most; in Tokens the order turns; while running, "so far" (`costTotals`, `costTop` in `@helloantek/ds-core`) | `__stats` · `__stat` · `__value` · `__sub` |
+| Table | Step, the waterfall (an axis in dollars or tokens, `amountAxis`), In, Out, Cost and Time. Each step's bar starts where the one before it ended, a sub-step where its parent starts (`costRows`); an agent's row adds up its steps (`costSum`). Top-level bars are violet, sub-steps thin grey, a failed step red, a running one dashed; a waiting step says so. Missing figures are a dash | `__table` · `__grid` · `__gridline` · `__columns` · `__step-head` · `__ticks` · `__tick` · `__number` · `__cost` · `--failed` · `__none` · `__rows` · `__step` · `--group` · `--running` · `--waiting` · `--failed` · `__row` · `__label` · `__toggle` · `__tile` · `__name` · `__text` · `__detail` · `__lane` · `__bar` · `--sub` · `__waiting` |
+| Top, folded | The heaviest step is tinted and marked Top; an agent folds its steps into one row with a +N badge (`folded` / `defaultFolded` / `onFoldedChange`, Angular `[(folded)]`) | `--top` · `__top` · `__count` |
+| Top step opened | A step with a `prompt` and `response` opens to them side by side (`opened` / `defaultOpened` / `onOpenedChange`, Angular `[(opened)]`) | `--open` · `__panel` · `__message` · `__message-label` |
+| — | `scale` (where each axis ends: pass the estimate while the run goes on so bars keep their place), `labels` for other languages; Angular logos are named `<ng-template dsCostWaterfallIcon>`s | |
+
+## Context Map
+
+A pattern from the Sort UI 2.0 **Patterns** page: what fills an agent's context window, as a map of tiles sized by tokens (**Context Map**, node `6391:5931`).
+
+```tsx
+<ContextMap
+  agents={[{ id: 'fixer', name: 'Checkout fixer', icon: <RiClaudeFill /> }]}
+  parts={[
+    { id: 'receipt', name: 'receipt.tsx', kind: 'file', tokens: 23800, note: 'read 3×', details: [{ label: 'Read', value: '3 times, last at 14:02' }] },
+    { id: 'chat', name: 'Chat', kind: 'chat', tokens: 36500, note: '14 turns', group: 'context' },
+    /* … */
+  ]}
+  window={200000}
+  onCompact={compact}
+/>
+```
+
+```html
+<section dsContextMap [agents]="agents" [(agent)]="agent" [parts]="parts" [window]="200000" (compact)="compact()">
+  <ng-template dsContextMapIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Context", a Select (sm) to switch agents (`agents`, `agent` / `defaultAgent` / `onAgentChange`, Angular `[(agent)]`), the window size, tokens used of it and the share in a badge: green, amber from 80%, red from `compactAt` (`contextLevel` in `@helloantek/ds-core`) | `ds-context-map` · `--ok` · `--warn` · `--full` · `__header` · `__title` · `__agent` · `__used` · `__count` |
+| Map | A tile per part (`parts`), sized by its tokens: parts sit in columns by `group` (by default their kind) as wide as their share, laid out inside as a squarified treemap; the free space is the last, dashed column, at least 44 px wide (`contextLayout`, `squarify`). Kinds colour the tiles: instructions grey, tool definitions pink, files blue, chat violet, tool results teal. A tile shows its name and, where it fits, its tokens and `note` | `__body` · `__area` · `__map` · `__tile` · `--instructions` · `--tools` · `--file` · `--chat` · `--result` · `--free` · `--small` · `__part` · `__name` · `__value` · `__hidden` |
+| Tile hovered | Hovering or focusing a tile shows what it is: its kind's icon, name, tokens and share of the window, and its `details` (`hovered` / `defaultHovered` / `onHoveredChange`, Angular `[(hovered)]`); Escape hides it | `--hovered` · `__tooltip` · `__tip-head` · `__tip-name` · `__tip-rows` |
+| Near the limit, Compacted | From `compactAt` an amber note warns and offers Compact now (`onCompact`, Angular `(compact)`); after a compaction (`compacted`) a green note says what was squeezed and offers Show before (`onShowBefore`, Angular `(showBefore)`) | `__banner` · `--full` · `--compacted` |
+| Legend | The five kinds, and "Compacts at 95%" while there is room | `__legend` · `__key` · `__swatch` · `__threshold` |
+| — | `labels`, for other languages; Angular agent logos are named `<ng-template dsContextMapIcon>`s | |
+
+## Fallback Chain
+
+A pattern from the Sort UI 2.0 **Patterns** page: one request finding a model that answers (**Fallback Chain**, node `6393:5988`).
+
+```tsx
+<FallbackChain
+  title="Summarize support ticket"
+  route="openrouter/auto"
+  models={[
+    { id: 'claude', name: 'Claude Opus 5.5', provider: 'AWS Bedrock', icon: <RiClaudeFill />, status: 'failed', time: 1.6, cost: 0, error: 'Rate limited · 429' },
+    { id: 'gemini', name: 'Gemini 3.8 Pro', provider: 'Google Vertex', icon: <RiGeminiFill />, status: 'answered', time: 1.9, cost: 0.0021 },
+    /* … */
+  ]}
+  responseTokens={412}
+  onRetry={retry}
+/>
+```
+
+```html
+<section dsFallbackChain [title]="title" route="openrouter/auto" [models]="models" [responseTokens]="412" (retry)="retry()">
+  <ng-template dsFallbackChainIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The request's `title`, the outcome (a Spinner and "Trying model 3 of 4", a green check and Answered, a red cross and Failed), the time and cost of all tries (`fallbackOutcome` in `@helloantek/ds-core`) | `ds-fallback-chain` · `--trying` · `--answered` · `--failed` · `--waiting` · `__header` · `__title` · `__outcome` · `__mark` · `--answered` · `--failed` · `__time` · `__cost` |
+| Flow | The request (`route`), the models in fallback order and the response, joined by curves measured from the nodes (`curvePath`): a failed branch red and dashed, the one being tried blue, the answering one green to the response, the rest grey and dashed | `__body` · `__flow` · `__links` · `__link` · `--idle` · `--failed` · `--trying` · `--answered` · `__dot` · `__request` · `__response` · `__tile` · `__text` · `__name` · `__route` · `__note` |
+| Model | Logo with its place in the order, name, provider, status (the failure's `error`, Trying…, Answered, Next if needed, Not needed once another answered), time and cost, and 24 marks of how much of its `timeout` it used (`fallbackMarks`) | `__models` · `__model` · `--waiting` · `--trying` · `--failed` · `--answered` · `--skipped` · `__logo` · `__order` · `__status` · `__reason` · `__numbers` · `__seconds` · `__bar` · `__fill` |
+| No model answered | The response says how many failed, and a red note across the bottom offers Retry (`onRetry`, Angular `(retry)`) | `__footer` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsFallbackChainIcon>`s | |
 
 ## Agent Handoff
 
@@ -3167,6 +3294,10 @@ These come from the Figma files, not the code:
 - Agent Graph (2.0): the elbow of a link turns 21 px after it leaves a node; the code turns halfway between the two nodes, and a link out of a node's bottom starts below its labels (Figma runs Notion's link through its name). The pulses sit at the middle of their link when still. The header leaves tools out in Quiet ("5 agents · 0 calls/min") and replaces tools and calls with the alerts in Needs you; the code does the same.
 - Conflict Radar (2.0): A way picked shows the picked way of a conflict that still counts as one to settle; the code reads it as picked but not yet applied (the app sets `kept` once it is), so the row turns green only then. Figma lays out the picked way with its 1.5 px stroke outside, so the ways grow 3 px when one is picked; the code draws it inside and the panel keeps its height. The disabled Merge is the Default button faded to 40% by hand; the code uses the Button's disabled look.
 - Tool Access Map (2.0): Not started says "0 of 8 tools" with six tools on the map, four of which it can reach; the code counts the tools on the map ("4 of 6 tools"). Running and A call failed fade the tools without access to 70%, which puts their muted words under 4.5:1 contrast; the code keeps them at full opacity, muted and dashed. Tool opened widens the left column to 172 px, which moves the agent 16 px to the right, and the code does the same.
+- Trace Waterfall (2.0): the header counts 5 LLM calls and 11 tool calls (12 when done) while the folded Researcher and Writer alone hide five spans each; the code counts every span. Writer's badge says +4 over five segments; the code shows one segment per span and counts them. Branch folded draws the Coder's segments at other lengths than its six calls, and Done ends the Orchestrator at 66.0 s while its last call (started at 60 s, 6.2 s long) ends at 66.2 s; the code ends an agent with its last span. The details card floats over the top of the timeline, 31 px above the row it belongs to; the code keeps it there and drops it under the row when the row sits higher.
+- Cost Waterfall (2.0): Running says 99k tokens (93k in · 6k out) where its steps add up to 98.8k (90.3k in · 8.5k out), and check_links has run 0.4s where Save report says 875ms; the code adds the steps up and writes times under a second in ms. The axis ends on 0.5 dollars but on 140k tokens (ticks of 0.2 and 60k); the code takes the next of 1, 1.2, 1.4, 1.5, 1.6, 2, 2.5, 3, 4, 5, 6 or 8 × 10ⁿ at or past the total, and the largest round tick that fits twice.
+- Context Map (2.0): Compacted's header says 96k used and 104k free while its tiles add up to 92k; the code adds the tiles up (92k, 46%, 108k free). Filling shows 18k free where the tiles leave 17.9k. The agent Select (sm) rounds its corners by 6 px; the library's sm Select uses 8 px. Each column is as wide as its share of the window and the free column keeps at least 44 px, which matches the drafts to half a pixel; inside a column the code lays the tiles out as a squarified treemap, which Compacted's second column departs from.
+- Fallback Chain (2.0): No model answered says 12.4s while its four tries add up to 7.8s; the code adds the tries up. The flow's spacing differs between states (the models sit 45 px from the request in three states and 36 px in the fourth); the code spreads request, models and response across the width. Times read to a tenth of a second and costs to a hundredth of a cent ($0.0006), unlike the other run patterns.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

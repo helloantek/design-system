@@ -49,3 +49,9 @@ export { conflictOpen, conflictRow, conflictTotals, openConflictFile } from './c
 export type { ConflictFileLike, ConflictMark } from './conflicts.ts';
 export { measureToolAccessLinks, sameToolAccessLinks, TOOL_ACCESS_TRUNK, toolAccessSides, toolAccessTotals } from './tool-access.ts';
 export type { ToolAccess, ToolAccessLike, ToolAccessLinks } from './tool-access.ts';
+export { amountAxis, costRows, costSum, costTop, costTotals, costValue, formatCount, formatDuration, formatMoney, formatSeconds, timeAxis, traceCost, traceEnd, traceRows, traceSlowest, traceSpans, traceTotals } from './runs.ts';
+export type { CostStepLike, CostView, TraceSpanKind, TraceSpanLike, TraceSpanStatus } from './runs.ts';
+export { contextLayout, contextLevel, squarify } from './context-map.ts';
+export type { ContextPartLike, MapRect } from './context-map.ts';
+export { curvePath, fallbackMarks, fallbackOutcome, formatFallbackCost, formatFallbackTime } from './fallback.ts';
+export type { FallbackModelLike, FallbackStatus } from './fallback.ts';

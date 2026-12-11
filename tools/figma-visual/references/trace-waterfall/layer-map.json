@@ -1,0 +1,227 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-trace-waterfall; rows by data-span.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-trace-waterfall__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/Trace": {
+   "selector": ".ds-trace-waterfall__title"
+  },
+  "Header/Launch the new pricing page by Friday": {
+   "selector": ".ds-trace-waterfall__task"
+  },
+  "Header/Badge": {
+   "selector": ".ds-trace-waterfall__state",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Stats": {
+   "selector": ".ds-trace-waterfall__stats",
+   "skip": [
+    "h"
+   ],
+   "$why": "The rule under the figures is the list's bottom border, not a separate Separator: 1 px taller."
+  },
+  "Duration": {
+   "selector": ".ds-trace-waterfall__stat"
+  },
+  "Duration/TEXT": {
+   "selector": ".ds-trace-waterfall__stat dt"
+  },
+  "Duration/TEXT#1": {
+   "selector": ".ds-trace-waterfall__stat dd"
+  },
+  "Errors/TEXT#1": {
+   "selector": ".ds-trace-waterfall__errors"
+  },
+  "Axis": {
+   "selector": ".ds-trace-waterfall__axis",
+   "skip": [
+    "h"
+   ],
+   "$why": "The rule under the axis is its bottom border, not a separate Separator: 1 px taller."
+  },
+  "Span": {
+   "selector": ".ds-trace-waterfall__span-head"
+  },
+  "Span/TEXT": {
+   "selector": ".ds-trace-waterfall__span-head"
+  },
+  "Ticks/TEXT": {
+   "selector": ".ds-trace-waterfall__tick"
+  },
+  "Rows": {
+   "selector": ".ds-trace-waterfall__rows"
+  },
+  "Span Orchestrator": {
+   "selector": "[data-span=\"orchestrator\"]"
+  },
+  "Span Orchestrator/Name": {
+   "selector": "[data-span=\"orchestrator\"] .ds-trace-waterfall__label"
+  },
+  "Span Orchestrator/Tile": {
+   "selector": "[data-span=\"orchestrator\"] .ds-trace-waterfall__tile",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r"
+   ],
+   "$why": "The 20 px tile is drawn round with radius-full; Figma gives it 10 px, the same circle."
+  },
+  "Span Orchestrator/Orchestrator": {
+   "selector": "[data-span=\"orchestrator\"] .ds-trace-waterfall__text"
+  },
+  "Span Orchestrator/Opus 5.5": {
+   "selector": "[data-span=\"orchestrator\"] .ds-trace-waterfall__detail-text"
+  },
+  "Span Orchestrator/Bar": {
+   "selector": "[data-span=\"orchestrator\"] .ds-trace-waterfall__bar",
+   "skip": [
+    "w"
+   ],
+   "$why": "Done draws the orchestrator ending at 66.0 s, before its last call (started at 60 s, 6.2 s long) ends; the code ends an agent with its last span (0.9 px longer)."
+  },
+  "Span Plan the launch/Name": {
+   "selector": "[data-span=\"plan\"] .ds-trace-waterfall__label"
+  },
+  "Span Plan the launch/Plan the launch": {
+   "selector": "[data-span=\"plan\"] .ds-trace-waterfall__text"
+  },
+  "Span Plan the launch/Bar": {
+   "selector": "[data-span=\"plan\"] .ds-trace-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Span Plan the launch/TEXT#2": {
+   "selector": "[data-span=\"plan\"] .ds-trace-waterfall__figure"
+  },
+  "Span Researcher/Badge": {
+   "selector": "[data-span=\"researcher\"] .ds-trace-waterfall__count",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Span Researcher/Segment": {
+   "selector": "[data-span=\"researcher\"] .ds-trace-waterfall__segment",
+   "skip": [
+    "fill"
+   ],
+   "$why": "Figma fills LLM segments with violet-solid at 35% paint opacity, which the spec export drops; the code mixes the same 35% (pixels compare it)."
+  },
+  "Span Researcher/Segment#1": {
+   "selector": "[data-span=\"researcher\"] .ds-trace-waterfall__segment:nth-child(2)"
+  },
+  "Span Create branch/Bar": {
+   "selector": "[data-span=\"branch\"] .ds-trace-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Span Run checkout tests": {
+   "selector": "[data-span=\"tests\"]"
+  },
+  "Span Run checkout tests/Bar": {
+   "selector": "[data-span=\"tests\"] .ds-trace-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Span Run checkout tests/TEXT#2": {
+   "selector": "[data-span=\"tests\"] .ds-trace-waterfall__figure"
+  },
+  "Span Write pricing page/Badge": {
+   "selector": "[data-span=\"page\"] .ds-trace-waterfall__slowest",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Card": {
+   "selector": ".ds-trace-waterfall__detail",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads the details in an inner Body frame; the code pads the card itself (Body maps to the same element)."
+  },
+  "Body": {
+   "selector": ".ds-trace-waterfall__detail",
+   "skip": [
+    "fill",
+    "stroke"
+   ]
+  },
+  "Head": {
+   "selector": ".ds-trace-waterfall__detail-head"
+  },
+  "Head/Tile": {
+   "selector": ".ds-trace-waterfall__detail-tile",
+   "stroke": "inset-shadow"
+  },
+  "Head/TEXT": {
+   "selector": ".ds-trace-waterfall__detail-name"
+  },
+  "Head/TEXT#1": {
+   "selector": ".ds-trace-waterfall__detail-kind"
+  },
+  "Head/Badge": {
+   "selector": ".ds-trace-waterfall__detail-head .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Numbers": {
+   "selector": ".ds-trace-waterfall__numbers"
+  },
+  "Numbers/Duration": {
+   "selector": ".ds-trace-waterfall__numbers > div"
+  },
+  "Numbers/TEXT": {
+   "selector": ".ds-trace-waterfall__numbers dt"
+  },
+  "Numbers/TEXT#1": {
+   "selector": ".ds-trace-waterfall__numbers dd"
+  },
+  "Error": {
+   "selector": ".ds-trace-waterfall__failure"
+  },
+  "Error/TEXT": {
+   "selector": ".ds-trace-waterfall__failure"
+  },
+  "Input": {
+   "selector": ".ds-trace-waterfall__input"
+  },
+  "Input/TEXT": {
+   "selector": ".ds-trace-waterfall__input > span"
+  },
+  "Input/TEXT#1": {
+   "selector": ".ds-trace-waterfall__input code"
+  },
+  "Span Coder/Badge": {
+   "selector": "[data-span=\"coder\"] .ds-trace-waterfall__count",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Span Coder/Segment": {
+   "selector": "[data-span=\"coder\"] .ds-trace-waterfall__segment",
+   "skip": [
+    "w",
+    "fill"
+   ],
+   "$why": "Branch folded draws five segments of other lengths than the Coder's six calls; the code draws one segment per call. Fill: see Span Researcher/Segment."
+  }
+ }
+}

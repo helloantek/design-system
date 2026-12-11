@@ -245,3 +245,7 @@ export { DsMessageScroller, DsMessageScrollerItem, type MessageScrollerAnimation
 export { DsAreaChart, DsBarChart, DsChartAxis, DsChartGrid, DsChartLegend, DsChartSwatch, DsChartTooltip, DsLineChart, DsPieChart, DsRadialChart, chartColor, niceMax, type ChartDatum, type ChartLegendItem, type ChartReference, type ChartRow, type ChartSeries, type ChartSwatchVariant, type ChartTooltipItem, type ChartValueAxis } from './lib/chart/chart';
 export { DsConflictRadar, DsConflictRadarIcon, type ConflictRadarAgent, type ConflictRadarFile, type ConflictRadarLabels } from './lib/conflict-radar/conflict-radar';
 export { DsToolAccessMap, DsToolAccessMapIcon, type ToolAccessAgent, type ToolAccessAgentStatus, type ToolAccessCall, type ToolAccessKind, type ToolAccessMapLabels, type ToolAccessTool } from './lib/tool-access-map/tool-access-map';
+export { DsTraceWaterfall, DsTraceWaterfallIcon, type TraceSpan, type TraceSpanKind, type TraceSpanStatus, type TraceWaterfallLabels } from './lib/trace-waterfall/trace-waterfall';
+export { DsCostWaterfall, DsCostWaterfallIcon, type CostStep, type CostStepStatus, type CostView, type CostWaterfallLabels } from './lib/cost-waterfall/cost-waterfall';
+export { DsContextMap, DsContextMapIcon, type ContextMapAgent, type ContextMapLabels, type ContextPart, type ContextPartKind } from './lib/context-map/context-map';
+export { DsFallbackChain, DsFallbackChainIcon, type FallbackChainLabels, type FallbackModel, type FallbackStatus } from './lib/fallback-chain/fallback-chain';

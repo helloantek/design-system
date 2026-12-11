@@ -1,0 +1,174 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-cost-waterfall; steps by data-step.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-cost-waterfall__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/Run cost": {
+   "selector": ".ds-cost-waterfall__title"
+  },
+  "Header/Report on LLM API prices": {
+   "selector": ".ds-cost-waterfall__task"
+  },
+  "Header/Toggle Group": {
+   "selector": ".ds-cost-waterfall__views",
+   "skip": [
+    "w",
+    "g"
+   ],
+   "$why": "The Toggle Group's width follows its labels, and Figma spaces its items inside the Spacing=2 component rather than with a gap (checked in the toggle-group reference)."
+  },
+  "Header/Badge": {
+   "selector": ".ds-cost-waterfall__header > .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Stats": {
+   "selector": ".ds-cost-waterfall__stats",
+   "skip": [
+    "h"
+   ],
+   "$why": "The rule under the figures is the list's bottom border, not a separate Separator: 1 px taller."
+  },
+  "Stats/FRAME": {
+   "selector": ".ds-cost-waterfall__stat"
+  },
+  "Stats/FRAME/TEXT": {
+   "selector": ".ds-cost-waterfall__stat dt"
+  },
+  "Columns": {
+   "selector": ".ds-cost-waterfall__columns",
+   "skip": [
+    "h",
+    "p"
+   ],
+   "$why": "The rule under the column heads is their bottom border (1 px taller), and the 12 px after Time is the row's right padding, where Figma draws a Pad frame."
+  },
+  "Columns/Step": {
+   "selector": ".ds-cost-waterfall__step-head"
+  },
+  "Columns/Step/TEXT": {
+   "selector": ".ds-cost-waterfall__step-head"
+  },
+  "Ticks/TEXT": {
+   "selector": ".ds-cost-waterfall__tick"
+  },
+  "Columns/In": {
+   "selector": ".ds-cost-waterfall__columns > .ds-cost-waterfall__number"
+  },
+  "Rows": {
+   "selector": ".ds-cost-waterfall__rows"
+  },
+  "Step Plan the report": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row",
+   "skip": [
+    "p"
+   ],
+   "$why": "The 12 px after Time is the row's right padding; Figma draws it as a Pad frame."
+  },
+  "Step Plan the report/Name": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__label"
+  },
+  "Step Plan the report/Tile": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__tile",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r"
+   ],
+   "$why": "The 20 px tile is drawn round with radius-full; Figma gives it 10 px, the same circle."
+  },
+  "Step Plan the report/Plan the report": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__text"
+  },
+  "Step Plan the report/Opus 5.5": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__detail"
+  },
+  "Step Plan the report/Bar": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Step Plan the report/4.1k": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__number"
+  },
+  "Step Plan the report/$0.04": {
+   "selector": "[data-step=\"plan\"] > .ds-cost-waterfall__row .ds-cost-waterfall__cost"
+  },
+  "Step Researcher/Badge": {
+   "selector": "[data-step=\"researcher\"] > .ds-cost-waterfall__row .ds-cost-waterfall__count",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Step Researcher/Researcher": {
+   "selector": "[data-step=\"researcher\"] > .ds-cost-waterfall__row .ds-cost-waterfall__text"
+  },
+  "Step Write the report": {
+   "selector": "[data-step=\"write\"] > .ds-cost-waterfall__row",
+   "skip": [
+    "p"
+   ],
+   "$why": "The 12 px after Time is the row's right padding; Figma draws it as a Pad frame."
+  },
+  "Step Write the report/Badge": {
+   "selector": "[data-step=\"write\"] > .ds-cost-waterfall__row .ds-cost-waterfall__top",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Prompt and response": {
+   "selector": ".ds-cost-waterfall__panel"
+  },
+  "Prompt": {
+   "selector": ".ds-cost-waterfall__message",
+   "stroke": "inset-shadow"
+  },
+  "Prompt/TEXT": {
+   "selector": ".ds-cost-waterfall__message-label"
+  },
+  "Prompt/TEXT#1": {
+   "selector": ".ds-cost-waterfall__message p"
+  },
+  "Step Check facts/Name": {
+   "selector": "[data-step=\"check\"] > .ds-cost-waterfall__row .ds-cost-waterfall__label"
+  },
+  "Step Check facts/Bar": {
+   "selector": "[data-step=\"check\"] > .ds-cost-waterfall__row .ds-cost-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Step check_links/Bar": {
+   "selector": "[data-step=\"links\"] > .ds-cost-waterfall__row .ds-cost-waterfall__bar",
+   "stroke": "inset-shadow",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "check_links is failed in three states (red inset stroke) and running in one, where the dashed stroke is an outline; Step Check facts/Bar checks the grey stroke, pixels check both."
+  },
+  "Step check_links/TEXT#3": {
+   "selector": "[data-step=\"links\"] > .ds-cost-waterfall__row .ds-cost-waterfall__lane + .ds-cost-waterfall__number + .ds-cost-waterfall__number .ds-cost-waterfall__none"
+  },
+  "Step check_links/TEXT#5": {
+   "selector": "[data-step=\"links\"] > .ds-cost-waterfall__row .ds-cost-waterfall__number:last-child"
+  },
+  "Step Save report/Bar": {
+   "selector": "[data-step=\"save\"] > .ds-cost-waterfall__row .ds-cost-waterfall__bar",
+   "stroke": "inset-shadow"
+  },
+  "Step Apply review/waiting": {
+   "selector": "[data-step=\"apply\"] > .ds-cost-waterfall__row .ds-cost-waterfall__waiting"
+  }
+ }
+}

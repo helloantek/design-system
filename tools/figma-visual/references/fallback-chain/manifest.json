@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Fallback Chain (6393:5988): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/fallback-chain.tsx renders them.",
+ "component": "fallback-chain",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6393:5988",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "trying",
+   "nodeId": "6393:5991",
+   "props": {
+    "State": "Trying the next model"
+   },
+   "target": "#target .ds-fallback-chain",
+   "nodeW": 640,
+   "nodeH": 449,
+   "viewport": {
+    "width": 656,
+    "height": 465
+   }
+  },
+  {
+   "slug": "fallback",
+   "nodeId": "6393:6100",
+   "props": {
+    "State": "Answered by a fallback"
+   },
+   "target": "#target .ds-fallback-chain",
+   "nodeW": 640,
+   "nodeH": 449,
+   "viewport": {
+    "width": 656,
+    "height": 465
+   }
+  },
+  {
+   "slug": "first",
+   "nodeId": "6393:6205",
+   "props": {
+    "State": "First model answered"
+   },
+   "target": "#target .ds-fallback-chain",
+   "nodeW": 640,
+   "nodeH": 449,
+   "viewport": {
+    "width": 656,
+    "height": 465
+   }
+  },
+  {
+   "slug": "none",
+   "nodeId": "6393:6324",
+   "props": {
+    "State": "No model answered"
+   },
+   "target": "#target .ds-fallback-chain",
+   "nodeW": 640,
+   "nodeH": 493,
+   "viewport": {
+    "width": 656,
+    "height": 509
+   }
+  }
+ ]
+}
