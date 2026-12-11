@@ -138,7 +138,9 @@ export function FallbackChain({ title, route, models, responseTokens, timeout = 
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    // The nodes change size when fonts load, the flow may not: watch both.
     observer?.observe(el);
+    el.querySelectorAll('.ds-fallback-chain__request, .ds-fallback-chain__response, .ds-fallback-chain__model').forEach((node) => observer?.observe(node));
     return () => observer?.disconnect();
   });
 

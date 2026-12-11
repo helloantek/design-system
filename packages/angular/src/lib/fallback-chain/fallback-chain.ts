@@ -284,8 +284,10 @@ export class DsFallbackChain {
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() => this.measure());
+      // The nodes change size when fonts load, the flow may not: watch both.
       const flow = this.host.querySelector('.ds-fallback-chain__flow');
       if (flow) observer.observe(flow);
+      this.host.querySelectorAll('.ds-fallback-chain__request, .ds-fallback-chain__response, .ds-fallback-chain__model').forEach((node) => observer.observe(node));
       this.destroy.onDestroy(() => observer.disconnect());
     });
   }
