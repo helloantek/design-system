@@ -1,0 +1,91 @@
+# Handoff: coding the patterns
+
+Where the pattern work stands and what helps the next session go fast. Read it with [backlog.md](backlog.md), [playbook.md](playbook.md) and the `figma-to-component` skill.
+
+## State (2026-12-11)
+
+- Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). None of them is coded yet.
+- Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
+
+## Next: stage 5 in three batches
+
+1. Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (time and cost axes: `packages/core/src/chart.ts`).
+2. Judge Bracket, Root Cause Tree, Decision Tree (trees: `busPaths`, `measureAnchors` and `roundedPath` in `packages/core/src/graph.ts`, `measureTreeLinks` in `agent-tree.ts` as the model).
+3. Agent Ledger, Agent Recap, Away Summary, Scheduled Runs.
+
+One branch per batch (`claude/component/<topic>`), one squashed commit, a changeset per pattern, and a separate `claude/docs/…` PR for the backlog count after the merge.
+
+## The steps per pattern
+
+1. **Figma.** Find the pattern's frame on the Patterns page and its state frames, each holding a `Card` (`use_figma`, read-only). Dump each card's layers with the script below: sizes, auto layout, variable names and text styles are the spec to code from. `get_screenshot` of the whole States frame shows what to build.
+2. **Core.** Logic both adapters need goes into `packages/core/src/<pattern>.ts`, exported from `index.ts`, with `node --test` tests in `packages/core/test/`. Logic shared by several patterns goes into `graph.ts`.
+3. **CSS.** `packages/css/src/<pattern>.css`, imported in `index.css` in alphabetical order. BEM `ds-<pattern>`, only `var(--ds-*)`, and a markup comment at the top.
+4. **React.** `packages/react/src/<Pattern>/` holds the component, `*.fixtures.tsx` (one moment per Figma state), `*.stories.tsx` (Playground, one story per Figma state, Themes) and `index.ts`.
+5. **References.** `get_screenshot` of each `Card` returns the card plus its shadow (2 px wider, 3 px taller). Crop it to the card's size, 1 px in from the left and 0 from the top (script below), into `tools/figma-visual/references/<pattern>/`. Add `manifest.json`, `renderers/<pattern>.tsx` and an entry in `renderers/index.ts`. Then export `spec.json` with `.claude/skills/figma-to-component/scripts/export-spec.js` and map the layers in `layer-map.json`; every `skip` needs a `$why`.
+6. **Angular.** `packages/angular/src/lib/<pattern>/` with the same markup and the same story names, exported from `public-api.ts`. Logos are named `<ng-template ds<Pattern>Icon>`s.
+7. **Tests and docs.** Add a shared interaction test in `tools/shared-interactions.mjs`, a README section and a line under Known design findings where the drafts do not add up. Update the README's pattern count.
+
+## Things that cost time before
+
+- **Chromium.** Run the browser tests with `CHROMIUM_PATH=/opt/pw-browsers/chromium`; without it Playwright looks for a browser that is not installed. That build is newer than the reference one (141), so the visual check warns and reads about a point higher; CI has the last word.
+- **Harness rebuild.** `node tools/figma-visual/check.mjs <name>` uses the last build. After a CSS change, run `npm run test:visual -- <name>` (it rebuilds).
+- **Remix icons in Angular.** `packages/angular/src/lib/internal/remix.ts` is generated but its generator is not in the repo. Render the icon with `react-dom/server` and copy React's `class` attribute exactly (`"remixicon "` with a space for some icons). Each icon gets five constants: plain, `Hidden`, `Lead`, `Trail`, `Icon`.
+- **Angular slots.** A `${riXLineLead}` inside `<button dsButton>` needs `DsLeadingIcon` in the component's `imports`, or the icon drops out and parity fails.
+- **Angular templates.** `let-` variables of an `ng-template` are `any`; read typed values through a method (`statusLabel(agent)`). Inside `@if (… && node.kind === 'agent')` the else branch narrows the type, so move such checks into a method too.
+- **Parity takes long.** `npm run test:angular` runs every story (10+ minutes). For one pattern, a copy of `tools/adapter-parity.mjs` filtered by story id (`e.id.includes(...)`) saves time; run the full one before pushing.
+- **Story args in Angular.** Storybook props changed in a `setTimeout` do not re-render (zoneless); make Playground actions synchronous in both adapters.
+- **A `button` in a table cell** keeps the browser's padding: set `padding: 0`.
+- **Absolutely positioned lines across table cells** paint under later cells' backgrounds; give the line and the marks a `z-index`.
+- **Figma's numbers do not always add up** (header counts against the cards, a stroke laid out outside). Code the consistent rule, note it under Known design findings, and use `sizeOverride` / `specOverride` with a `$why` in the manifest when the size departs on purpose.
+
+## Scripts
+
+Dump a card's layers (`use_figma`, read-only; set `ROOT`):
+
+```js
+await figma.setCurrentPageAsync(await figma.getNodeByIdAsync('6084:1290'));
+const ROOT = '<card node id>';
+const vars = {};
+const vname = async (id) => (vars[id] ??= (await figma.variables.getVariableByIdAsync(id))?.name ?? '?');
+const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+async function paint(ps) {
+  if (!Array.isArray(ps)) return '';
+  const out = [];
+  for (const p of ps) {
+    if (p.visible === false) continue;
+    if (p.type !== 'SOLID') { out.push(p.type); continue; }
+    const b = p.boundVariables?.color;
+    out.push((b ? await vname(b.id) : hex(p.color)) + (p.opacity < 1 ? '@' + Math.round(p.opacity * 100) : ''));
+  }
+  return out.join('+');
+}
+const lines = [];
+async function walk(n, d) {
+  if (n.visible === false) return;
+  const r = (v) => Math.round(v * 10) / 10;
+  let s = '  '.repeat(d) + n.name.slice(0, 40) + ' ' + n.type.slice(0, 4) + ' ' + r(n.width) + 'x' + r(n.height) + '@' + r(n.x) + ',' + r(n.y);
+  if (n.type === 'INSTANCE') { const mc = await n.getMainComponentAsync(); s += ' <' + (mc?.parent?.type === 'COMPONENT_SET' ? mc.parent.name + ':' + mc.name : mc?.name) + '>'; }
+  if ('layoutMode' in n && n.layoutMode !== 'NONE') s += ' L' + n.layoutMode[0] + ' p' + [n.paddingTop, n.paddingRight, n.paddingBottom, n.paddingLeft] + ' g' + n.itemSpacing;
+  if (n.cornerRadius) s += ' r' + String(n.cornerRadius);
+  const f = await paint(n.fills); if (f && n.type !== 'TEXT') s += ' fill=' + f;
+  const st = await paint(n.strokes); if (st) s += ' stroke=' + st + (n.dashPattern?.length ? ' dashed' : '');
+  if (n.opacity < 1) s += ' op' + n.opacity;
+  if (n.type === 'TEXT') s += ' T[' + n.fontSize + '/' + n.fontWeight + ' ' + f + '] "' + n.characters.slice(0, 60) + '"';
+  lines.push(s);
+  if ('children' in n && n.type !== 'INSTANCE') for (const c of n.children) await walk(c, d + 1);
+}
+await walk(await figma.getNodeByIdAsync(ROOT), 0);
+return lines.join('\n').slice(0, 45000);
+```
+
+Crop a card screenshot to the card (Python with Pillow):
+
+```python
+import sys
+from PIL import Image
+src, dst, w, h = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+im = Image.open(src)
+dx = (im.width - w) // 2
+im.crop((dx, 0, dx + w, h)).save(dst)
+```
