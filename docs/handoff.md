@@ -5,12 +5,12 @@ Where the pattern work stands and what helps the next session go fast. Read it w
 ## State (2026-12-11)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). None of them is coded yet.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 batch 1 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain); the rest is not yet.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
 ## Next: stage 5 in three batches
 
-1. Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (time and cost axes: `packages/core/src/chart.ts`).
+1. Done in #254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain. Run maths in `packages/core/src/runs.ts` (time and amount axes, figures, trace and waterfall rows), the treemap in `context-map.ts`, the chain in `fallback.ts`.
 2. Judge Bracket, Root Cause Tree, Decision Tree (trees: `busPaths`, `measureAnchors` and `roundedPath` in `packages/core/src/graph.ts`, `measureTreeLinks` in `agent-tree.ts` as the model).
 3. Agent Ledger, Agent Recap, Away Summary, Scheduled Runs.
 
@@ -33,6 +33,9 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Remix icons in Angular.** `packages/angular/src/lib/internal/remix.ts` is generated but its generator is not in the repo. Render the icon with `react-dom/server` and copy React's `class` attribute exactly (`"remixicon "` with a space for some icons). Each icon gets five constants: plain, `Hidden`, `Lead`, `Trail`, `Icon`.
 - **Angular slots.** A `${riXLineLead}` inside `<button dsButton>` needs `DsLeadingIcon` in the component's `imports`, or the icon drops out and parity fails.
 - **Angular templates.** `let-` variables of an `ng-template` are `any`; read typed values through a method (`statusLabel(agent)`). Inside `@if (… && node.kind === 'agent')` the else branch narrows the type, so move such checks into a method too.
+- **Links measured from the DOM** must be measured again when the nodes resize, not only their container: a web font that loads late widens a box, and Angular parity on CI then sees paths a few px off React's (Fallback Chain, #254).
+- **Before adding a Remix constant**, grep `remix.ts` for it: a second `export const` of the same name breaks the Angular build (ng-packagr), not the typecheck.
+- **Do not switch branches** while a background suite runs in the same checkout: it builds whatever the working tree holds by then.
 - **Parity takes long.** `npm run test:angular` runs every story (10+ minutes). For one pattern, a copy of `tools/adapter-parity.mjs` filtered by story id (`e.id.includes(...)`) saves time; run the full one before pushing.
 - **Story args in Angular.** Storybook props changed in a `setTimeout` do not re-render (zoneless); make Playground actions synchronous in both adapters.
 - **A `button` in a table cell** keeps the browser's padding: set `padding: 0`.
