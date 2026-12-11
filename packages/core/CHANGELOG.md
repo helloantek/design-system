@@ -1,5 +1,14 @@
 # @helloantek/ds-core
 
+## 2.67.0
+
+### Minor Changes
+
+- 1784eb6: Agent Graph (Patterns/Agent Graph): agents and the tools they call as a living network, routed like a circuit with rounded corners. Calls run along their links as a short blue stroke and answers come back green; an agent at work has a soft pulse, one that needs you is ringed amber and its link turns amber, a failed call turns its link red. Clicking an agent shows its calls in the last minute and its cost; arrow keys move between agents. React `AgentGraph`, Angular `<section dsAgentGraph>`. ds-core gains the graph logic the multi-agent patterns share: `roundedPath`, `busPaths`, `graphRoutes`, `pulseDash`, `graphKeyTarget` and `measureAnchors`.
+- 1784eb6: Agent Tree (Patterns/Agent Tree): who started whom. An orchestrator and its sub-agents as a live tree, each card with its status, model, task, the cost of its whole branch and its time; the header counts agents, who runs, needs you and failed, and the total cost. A branch folds to one line with how many agents it hides and what they cost. A failed sub-agent opens its branch and offers Retry. React `AgentTree`, Angular `<section dsAgentTree>`; `treeTotals`, `treeCost`, `treeBelow`, `treeAncestors` and `measureTreeLinks` in ds-core.
+- 1784eb6: Conflict Radar (Patterns/Conflict Radar): agents working on their own branches, and where they get in each other's way. A row per file and a column per agent: a violet mark where the agent changed the file, amber marks joined by a line where agents changed the same lines, green for the way that was kept. The panel shows the first conflict to settle with each agent's way in one sentence; pick one and, once applied, the file is kept. Merge unlocks once every conflict is settled. React `ConflictRadar`, Angular `<section dsConflictRadar>`; `conflictRow`, `conflictTotals` and `openConflictFile` in ds-core.
+- 1784eb6: Tool Access Map (Patterns/Tool Access Map): one agent in the middle with every tool it can reach around it. Tools it was given sit on the left with their call count and last call, the one it calls right now pulses and a failed one turns red; tools it may use and tools it has no access to (dashed) sit on the right. Opening a tool lists its calls and replays the last one. Switch agents at the top. React `ToolAccessMap`, Angular `<section dsToolAccessMap>`; `toolAccessSides`, `toolAccessTotals` and `measureToolAccessLinks` in ds-core.
+
 ## 2.66.0
 
 ### Minor Changes
