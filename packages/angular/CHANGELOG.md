@@ -1,5 +1,22 @@
 # @helloantek/ds-angular
 
+## 2.68.0
+
+### Minor Changes
+
+- 55a9738: Context Map (Patterns/Context Map): what fills an agent's context window, as a map of tiles sized by tokens (instructions, tool definitions, files, chat, tool results) with the free space dashed. The header shows how full the window is; near the limit a note offers Compact now, after a compaction Show before; a tile's tooltip tells what it is and when it came in. React `ContextMap`, Angular `<section dsContextMap>`; `contextLayout`, `squarify` and `contextLevel` in ds-core.
+- 55a9738: Cost Waterfall (Patterns/Cost Waterfall): where the money and tokens of an agent run go. Each step's bar starts where the one before it ended, so the run adds up to its total, with tokens in and out, cost and time in columns; agents add up their steps and fold. The heaviest step is marked Top and opens to its prompt and response; a switch shows the run in tokens. React `CostWaterfall`, Angular `<section dsCostWaterfall>`; `costRows`, `costTotals`, `costTop`, `amountAxis` and `formatCount` in ds-core.
+- 55a9738: Fallback Chain (Patterns/Fallback Chain): one request finding a model that answers. The request branches out to each model in its fallback order; the branch being tried is lit, a failed branch breaks off red with its reason, the answering model runs on to the response and later ones are not needed. Each model shows its time against the time-out and its cost; the header sums up the outcome, and Retry runs a request no model answered. React `FallbackChain`, Angular `<section dsFallbackChain>`; `fallbackOutcome`, `fallbackMarks` and `curvePath` in ds-core.
+- 55a9738: Trace Waterfall (Patterns/Trace Waterfall): where the time and money of an agent run go. Every LLM call, tool call and sub-agent is a bar on a timeline, nested under the agent that made it, with its time and cost; the header adds up duration, cost, tokens, calls and errors. A live run grows into now, the slowest call is marked once it is done, a failed call is red and opens to its error and input, and an agent folds into one row of segments. React `TraceWaterfall`, Angular `<section dsTraceWaterfall>`; `traceTotals`, `traceRows`, `traceSlowest`, `timeAxis` and `formatSeconds` in ds-core.
+
+### Patch Changes
+
+- Updated dependencies [55a9738]
+- Updated dependencies [55a9738]
+- Updated dependencies [55a9738]
+- Updated dependencies [55a9738]
+  - @helloantek/ds-core@2.68.0
+
 ## 2.67.0
 
 ### Minor Changes
