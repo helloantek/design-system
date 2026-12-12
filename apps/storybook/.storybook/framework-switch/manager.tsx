@@ -2,6 +2,7 @@
 // Classic JSX: the manager provides its own React, which this file must use (not a second copy from node_modules).
 import React, { useEffect } from 'react';
 import { addons, types, useStorybookApi, useStorybookState } from 'storybook/manager-api';
+import { SET_GLOBALS, UPDATE_GLOBALS } from 'storybook/internal/core-events';
 
 // One component tree for both adapters (ADR 0002): the toolbar's "React | Angular" switch shows the current story or
 // Docs page from the React build or from the Angular one, composed under the ref "angular" (main.ts refs). Story ids
@@ -28,12 +29,32 @@ const store = (framework: Framework) => {
   } catch {}
 };
 
+// Storybook keeps a composed ref's globals apart from this Storybook's ("not currently supported"), so the toolbar's
+// Brand and Scheme would only reach the React preview. They are sent on to the Angular preview: when they change, and
+// when that preview starts (it announces its own globals with SET_GLOBALS).
+function useGlobalsForAngular(api: ReturnType<typeof useStorybookApi>, globals: Record<string, unknown> | undefined) {
+  const send = () => {
+    const current = api.getUserGlobals?.() ?? globals;
+    if (current && Object.keys(current).length) api.emit(UPDATE_GLOBALS, { globals: current, options: { target: REF } });
+  };
+  useEffect(() => {
+    send();
+  }, [JSON.stringify(globals)]);
+  useEffect(() => {
+    // SET_GLOBALS also comes from this Storybook's own preview; sending to the ref then is harmless.
+    const started = () => send();
+    api.on(SET_GLOBALS, started);
+    return () => api.off(SET_GLOBALS, started);
+  }, []);
+}
+
 // A ref's index keys its entries with the ref's prefix ("angular_components-button--playground").
 const bare = (id: string) => id.replace(new RegExp(`^${REF}_`), '');
 
 function FrameworkSwitch() {
   const api = useStorybookApi();
-  const { storyId, refId, refs, viewMode } = useStorybookState();
+  const { storyId, refId, refs, viewMode, userGlobals } = useStorybookState();
+  useGlobalsForAngular(api, userGlobals);
   const index = refs?.[REF]?.index ?? {};
   const id = storyId ? bare(storyId) : '';
   const current: Framework = refId === REF ? 'angular' : 'react';
