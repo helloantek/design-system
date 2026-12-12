@@ -1,0 +1,83 @@
+{
+ "$comment": "Sort UI 2.0 pattern Root Cause Tree (6397:6135): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/root-cause-tree.tsx renders them.",
+ "component": "root-cause-tree",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6397:6135",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "investigating",
+   "nodeId": "6397:6138",
+   "props": {
+    "State": "Investigating"
+   },
+   "target": "#target .ds-root-cause-tree",
+   "nodeW": 640,
+   "nodeH": 586,
+   "viewport": {
+    "width": 656,
+    "height": 602
+   },
+   "$why": "In this state Figma drew the second row 1 px lower (338 instead of 337 as in the other three), so the tree, the body and the card are 1 px taller; the code keeps the 52 px gap of the other states.",
+   "specOverride": {
+    "root": {
+     "h": 585
+    },
+    "Body": {
+     "h": 544
+    },
+    "Tree": {
+     "h": 376
+    }
+   }
+  },
+  {
+   "slug": "found",
+   "nodeId": "6397:6288",
+   "props": {
+    "State": "Root cause found"
+   },
+   "target": "#target .ds-root-cause-tree",
+   "nodeW": 640,
+   "nodeH": 621,
+   "viewport": {
+    "width": 656,
+    "height": 637
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6397:6463",
+   "props": {
+    "State": "Hypothesis opened"
+   },
+   "target": "#target .ds-root-cause-tree",
+   "nodeW": 640,
+   "nodeH": 585,
+   "viewport": {
+    "width": 656,
+    "height": 601
+   }
+  },
+  {
+   "slug": "stuck",
+   "nodeId": "6397:6612",
+   "props": {
+    "State": "Stuck, needs you"
+   },
+   "target": "#target .ds-root-cause-tree",
+   "nodeW": 640,
+   "nodeH": 593,
+   "viewport": {
+    "width": 656,
+    "height": 609
+   }
+  }
+ ]
+}

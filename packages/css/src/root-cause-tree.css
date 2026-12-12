@@ -1,0 +1,397 @@
+/*
+ * Root Cause Tree — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6397:6135): an agent working out why
+ * something failed. The failure sits on top; the hypotheses that could explain it hang under AND / OR gates, each
+ * with the files it points at and where its check stands. The way down to the hypotheses still in play is lit (blue
+ * while checking, red once the cause is found); ruled-out ones fade. The open hypothesis shows its evidence below the
+ * tree, with what to do next; when every hypothesis is ruled out, the agent says what it needs.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. Nodes and links are placed
+ * by causeLayout in @helloantek/ds-core.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-root-cause-tree ds-root-cause-tree--investigating|found|stuck">
+ *     <header class="ds-root-cause-tree__header">…node-tree icon…<h3 class="ds-root-cause-tree__title">Root cause</h3>
+ *       <span class="ds-badge … ds-root-cause-tree__state">Investigating</span><span class="ds-root-cause-tree__totals">5 hypotheses · 2 ruled out</span></header>
+ *     <div class="ds-root-cause-tree__body">
+ *       <div class="ds-root-cause-tree__tree"><div class="ds-root-cause-tree__board" style="height: …">
+ *         <svg class="ds-root-cause-tree__links"><path class="ds-root-cause-tree__link"><path class="ds-root-cause-tree__lit">…</svg>
+ *         <button class="ds-root-cause-tree__node ds-root-cause-tree__node--failed|checking|confirmed|cause|ruled-out|untested [ds-root-cause-tree__node--open]"
+ *             style="left: …; top: …; width: …" aria-pressed="…">
+ *           <span class="ds-root-cause-tree__node-title"><span class="ds-root-cause-tree__icon">…</span><span class="ds-root-cause-tree__name">…</span></span>
+ *           <span class="ds-root-cause-tree__files"><span class="ds-badge … ds-root-cause-tree__file">…file icon…checkout.test.ts</span>[<span class="ds-root-cause-tree__more">+1</span>]</span>
+ *           <span class="ds-root-cause-tree__status">[…icon or Spinner sm…]<span>Checking</span>[<span class="ds-root-cause-tree__time">2:57</span>]</span></button>
+ *         <span class="ds-badge … ds-root-cause-tree__gate" style="left: …; top: …">OR</span></div></div>
+ *       [<div class="ds-root-cause-tree__focus [ds-root-cause-tree__focus--cause|stuck]">
+ *         <div class="ds-root-cause-tree__focus-head"><span class="ds-root-cause-tree__icon">…</span><h4 class="ds-root-cause-tree__focus-title">…</h4>
+ *           <span class="ds-root-cause-tree__focus-status ds-root-cause-tree__focus-status--…" role="status">Checking</span></div>
+ *         <ul class="ds-root-cause-tree__evidence"><li class="ds-root-cause-tree__fact">
+ *           <span class="ds-root-cause-tree__mark ds-root-cause-tree__mark--done|skip|need">…</span> or …Spinner sm…<span>…</span></li></ul>
+ *         [<div class="ds-root-cause-tree__actions">…Buttons (default, then outline; sm)…</div>]</div>]</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-root-cause-tree {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-root-cause-tree :where(h3, h4, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-root-cause-tree :where(ul) {
+    list-style: none;
+  }
+
+  .ds-root-cause-tree :where(.ds-root-cause-tree__header, .ds-root-cause-tree__icon, .ds-root-cause-tree__status, .ds-root-cause-tree__mark) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-root-cause-tree__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-root-cause-tree__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-root-cause-tree__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-root-cause-tree__state,
+  .ds-root-cause-tree__totals {
+    flex: none;
+  }
+
+  .ds-root-cause-tree__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    min-width: 0;
+    padding: var(--ds-spacing-4) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  /* The tree: nodes placed by causeLayout; it scrolls sideways when the card is narrow. */
+  .ds-root-cause-tree__tree {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .ds-root-cause-tree__board {
+    position: relative;
+    width: 608px;
+  }
+
+  .ds-root-cause-tree__links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ds-root-cause-tree__link {
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: var(--ds-stroke-width-1);
+    stroke-dasharray: 3 3;
+  }
+
+  .ds-root-cause-tree__lit {
+    fill: none;
+    stroke: var(--ds-palette-blue-solid);
+    stroke-width: 1.5px;
+  }
+
+  .ds-root-cause-tree--found .ds-root-cause-tree__lit {
+    stroke: var(--ds-palette-red-solid);
+  }
+
+  /* A node: its title, the files it points at, and where its check stands. */
+  .ds-root-cause-tree__node {
+    box-sizing: border-box;
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    height: 88px;
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-root-cause-tree__node:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 1px;
+  }
+
+  .ds-root-cause-tree__node--checking {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-blue-solid);
+  }
+
+  .ds-root-cause-tree__node--confirmed,
+  .ds-root-cause-tree__node--cause {
+    background-color: var(--ds-palette-red-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-solid);
+  }
+
+  /* Ruled out or not checked yet: faded. */
+  .ds-root-cause-tree__node--ruled-out,
+  .ds-root-cause-tree__node--untested {
+    opacity: 0.6;
+  }
+
+  /* The open node: a stronger line, never faded. */
+  .ds-root-cause-tree__node--open {
+    box-shadow: inset 0 0 0 1.5px var(--ds-input);
+    opacity: 1;
+  }
+
+  .ds-root-cause-tree__node-title,
+  .ds-root-cause-tree__files,
+  .ds-root-cause-tree__status {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 20px;
+    white-space: nowrap;
+  }
+
+  .ds-root-cause-tree__node-title {
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-root-cause-tree__icon {
+    display: inline-flex;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--ds-foreground);
+  }
+
+  .ds-root-cause-tree__icon > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-root-cause-tree__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-root-cause-tree__files,
+  .ds-root-cause-tree__status {
+    gap: var(--ds-spacing-1);
+  }
+
+  /* Figma's Secondary badge: the fill-2 wash and the foreground words. */
+  .ds-badge.ds-root-cause-tree__file {
+    --badge-bg: var(--ds-fill-2);
+    --badge-fg: var(--ds-foreground);
+    min-width: 0;
+  }
+
+  .ds-root-cause-tree__more {
+    flex: none;
+  }
+
+  .ds-root-cause-tree__status > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-root-cause-tree__status > span:not(.ds-root-cause-tree__time) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-root-cause-tree__node--failed .ds-root-cause-tree__status,
+  .ds-root-cause-tree__node--confirmed .ds-root-cause-tree__status,
+  .ds-root-cause-tree__node--cause .ds-root-cause-tree__status {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-root-cause-tree__node--checking .ds-root-cause-tree__status {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-root-cause-tree__time {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* An AND / OR gate on the bus: Figma's Outline badge, the control fill and the card's line. */
+  .ds-badge.ds-root-cause-tree__gate {
+    --badge-bg: var(--ds-control);
+    --badge-fg: var(--ds-foreground);
+    --badge-stroke: var(--ds-border);
+    position: absolute;
+    transform: translateX(-50%);
+  }
+
+  /* The open hypothesis: its evidence, and what to do next. */
+  .ds-root-cause-tree__focus {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-root-cause-tree__focus--cause {
+    background-color: var(--ds-palette-red-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-tint-strong);
+  }
+
+  .ds-root-cause-tree__focus--stuck {
+    background-color: var(--ds-palette-amber-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-amber-tint-strong);
+  }
+
+  .ds-root-cause-tree__focus-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-root-cause-tree__focus-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-root-cause-tree__focus-status {
+    flex: none;
+  }
+
+  .ds-root-cause-tree__focus-status--checking {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-root-cause-tree__focus-status--confirmed,
+  .ds-root-cause-tree__focus-status--cause {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-root-cause-tree__focus-status--stuck {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-root-cause-tree__evidence {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-root-cause-tree__fact {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-root-cause-tree__fact > .ds-spinner {
+    margin-right: -2px;
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* Done: a green circle with a check; skip: a grey one with an arrow; need: a dashed amber ring. */
+  .ds-root-cause-tree__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-root-cause-tree__mark--done {
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-root-cause-tree__mark--done > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-root-cause-tree__mark--skip {
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-root-cause-tree__mark--skip > svg {
+    width: 9.8px;
+    height: 9.8px;
+  }
+
+  .ds-root-cause-tree__mark--need {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-root-cause-tree__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1-5);
+  }
+}

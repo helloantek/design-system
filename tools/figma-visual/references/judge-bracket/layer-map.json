@@ -1,0 +1,225 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-judge-bracket; slots by round (sibling combinators) and data-answer.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-judge-bracket__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-judge-bracket__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-judge-bracket__task"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-judge-bracket__state"
+  },
+  "Badge": {
+   "selector": ".ds-judge-bracket__state",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Body": {
+   "selector": ".ds-judge-bracket__body"
+  },
+  "Bracket": {
+   "selector": ".ds-judge-bracket__bracket"
+  },
+  "Bracket/TEXT": {
+   "selector": ".ds-judge-bracket__heading"
+  },
+  "Entry Idempotency key": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"idempotency\"]"
+  },
+  "Entry Idempotency key/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__name"
+  },
+  "Entry Idempotency key/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__score"
+  },
+  "Entry Retry guard": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"retry-guard\"]"
+  },
+  "Entry Retry guard/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"retry-guard\"] .ds-judge-bracket__name"
+  },
+  "Entry Retry guard/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round [data-answer=\"retry-guard\"] .ds-judge-bracket__score"
+  },
+  "Entry Idempotency key#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"]"
+  },
+  "Entry Idempotency key#1/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__name"
+  },
+  "Entry Idempotency key#1/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__score"
+  },
+  "Entry Webhook dedupe#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"]"
+  },
+  "Entry Webhook dedupe#1/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"] .ds-judge-bracket__name"
+  },
+  "Entry Webhook dedupe#1/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"] .ds-judge-bracket__score"
+  },
+  "Entry Refund later#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"refund-later\"]"
+  },
+  "Entry Refund later#1/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"refund-later\"] .ds-judge-bracket__name"
+  },
+  "Entry Refund later#1/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"refund-later\"] .ds-judge-bracket__score"
+  },
+  "Entry Idempotency key#2": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"]"
+  },
+  "Entry Idempotency key#2/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__name"
+  },
+  "Entry Idempotency key#2/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"idempotency\"] .ds-judge-bracket__score"
+  },
+  "Entry Webhook dedupe#2": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"]"
+  },
+  "Entry Webhook dedupe#2/TEXT": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"] .ds-judge-bracket__name"
+  },
+  "Entry Webhook dedupe#2/TEXT#1": {
+   "selector": ".ds-judge-bracket__links + .ds-judge-bracket__round + .ds-judge-bracket__round + .ds-judge-bracket__round [data-answer=\"webhook-dedupe\"] .ds-judge-bracket__score"
+  },
+  "Entry Idempotency key#3": {
+   "selector": ".ds-judge-bracket__entry--winner"
+  },
+  "Entry empty": {
+   "selector": ".ds-judge-bracket__entry--empty",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "Figma dashes the stroke 4 3; a CSS dashed border draws its own dashes in the same colour."
+  },
+  "Entry empty/TEXT": {
+   "selector": ".ds-judge-bracket__entry--empty .ds-judge-bracket__name"
+  },
+  "Match": {
+   "selector": ".ds-judge-bracket__match",
+   "stroke": "inset-shadow"
+  },
+  "Match/Head": {
+   "selector": ".ds-judge-bracket__match-head"
+  },
+  "Match/Head/TEXT": {
+   "selector": ".ds-judge-bracket__match-title"
+  },
+  "Match/Head/TEXT#1": {
+   "selector": ".ds-judge-bracket__verdict > span:last-child"
+  },
+  "Answers": {
+   "selector": ".ds-judge-bracket__answers"
+  },
+  "Answer Idempotency key": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"idempotency\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma splits the row 297 / 295 in this state (its answers hug, then fill); the code gives both answers half the row, 296 each."
+  },
+  "Answer Idempotency key/Head": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"idempotency\"] .ds-judge-bracket__answer-head",
+   "skip": [
+    "w"
+   ],
+   "$why": "Follows its answer, which Figma draws 1 px wider in Match opened (see Answer Idempotency key)."
+  },
+  "Answer Idempotency key/Head/TEXT": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"idempotency\"] .ds-judge-bracket__answer-name"
+  },
+  "Answer Idempotency key/Head/TEXT#1": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"idempotency\"] .ds-judge-bracket__answer-score"
+  },
+  "Answer Retry guard": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"retry-guard\"]",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma splits the row 297 / 295 in this state (its answers hug, then fill); the code gives both answers half the row, 296 each."
+  },
+  "Answer Retry guard/Head": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"retry-guard\"] .ds-judge-bracket__answer-head"
+  },
+  "Answer Retry guard/Head/TEXT": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"retry-guard\"] .ds-judge-bracket__answer-name"
+  },
+  "Answer Retry guard/Head/TEXT#1": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"retry-guard\"] .ds-judge-bracket__answer-score"
+  },
+  "Answer Webhook dedupe": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"webhook-dedupe\"]",
+   "stroke": "inset-shadow"
+  },
+  "Answer Webhook dedupe/Head": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"webhook-dedupe\"] .ds-judge-bracket__answer-head"
+  },
+  "Answer Webhook dedupe/Head/TEXT": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"webhook-dedupe\"] .ds-judge-bracket__answer-name"
+  },
+  "Answer Webhook dedupe/Head/TEXT#1": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"webhook-dedupe\"] .ds-judge-bracket__answer-score"
+  },
+  "Answer Refund later": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"refund-later\"]",
+   "stroke": "inset-shadow"
+  },
+  "Answer Refund later/Head": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"refund-later\"] .ds-judge-bracket__answer-head"
+  },
+  "Answer Refund later/Head/TEXT": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"refund-later\"] .ds-judge-bracket__answer-name"
+  },
+  "Answer Refund later/Head/TEXT#1": {
+   "selector": ".ds-judge-bracket__answer[data-answer=\"refund-later\"] .ds-judge-bracket__answer-score"
+  },
+  "Why": {
+   "selector": ".ds-judge-bracket__why"
+  },
+  "Why/TEXT": {
+   "selector": ".ds-judge-bracket__why p"
+  },
+  "Result": {
+   "selector": ".ds-judge-bracket__result"
+  },
+  "Result/TEXT": {
+   "selector": ".ds-judge-bracket__result-text > strong"
+  },
+  "Result/TEXT#1": {
+   "selector": ".ds-judge-bracket__result-text > span"
+  },
+  "Result/Status done": {
+   "selector": ".ds-judge-bracket__result > .ds-judge-bracket__mark"
+  },
+  "Button": {
+   "selector": ".ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and the default variant draws its own edge and radius."
+  }
+ }
+}

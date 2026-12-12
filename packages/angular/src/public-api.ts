@@ -249,3 +249,6 @@ export { DsTraceWaterfall, DsTraceWaterfallIcon, type TraceSpan, type TraceSpanK
 export { DsCostWaterfall, DsCostWaterfallIcon, type CostStep, type CostStepStatus, type CostView, type CostWaterfallLabels } from './lib/cost-waterfall/cost-waterfall';
 export { DsContextMap, DsContextMapIcon, type ContextMapAgent, type ContextMapLabels, type ContextPart, type ContextPartKind } from './lib/context-map/context-map';
 export { DsFallbackChain, DsFallbackChainIcon, type FallbackChainLabels, type FallbackModel, type FallbackStatus } from './lib/fallback-chain/fallback-chain';
+export { DsDecisionTree, DsDecisionTreeIcon, decisionPick, type DecisionTreeChoice, type DecisionTreeLabels, type DecisionTreeOption, type DecisionTreeOutcome, type DecisionTreeQuestion } from './lib/decision-tree/decision-tree';
+export { DsJudgeBracket, DsJudgeBracketIcon, type JudgeAnswer, type JudgeBracketLabels, type JudgeMatch, type JudgeMatchStatus } from './lib/judge-bracket/judge-bracket';
+export { DsRootCauseTree, DsRootCauseTreeIcon, type CauseFact, type CauseNeeds, type CauseNode, type CauseStatus, type RootCauseTreeLabels } from './lib/root-cause-tree/root-cause-tree';

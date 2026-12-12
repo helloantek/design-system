@@ -1,0 +1,191 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-decision-tree; branches by data-option, outcomes by data-outcome.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-decision-tree__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-decision-tree__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-decision-tree__waiting"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-decision-tree__count"
+  },
+  "Body": {
+   "selector": ".ds-decision-tree__body"
+  },
+  "Tree": {
+   "selector": ".ds-decision-tree__tree",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma places the branches by hand, 21 to 22 px apart; the code spaces them 21 px, so the tree can be a pixel shorter (the card's size is compared)."
+  },
+  "Question": {
+   "selector": ".ds-decision-tree__question",
+   "stroke": "inset-shadow"
+  },
+  "Question/Badge": {
+   "selector": ".ds-decision-tree__risk",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Question/Agent": {
+   "selector": ".ds-decision-tree__agent"
+  },
+  "Question/Agent/Tile": {
+   "selector": ".ds-decision-tree__tile",
+   "stroke": "inset-shadow"
+  },
+  "Question/Agent/Name": {
+   "selector": ".ds-decision-tree__agent-name",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Question/TEXT#2": {
+   "selector": ".ds-decision-tree__agent-name > span"
+  },
+  "Question/TEXT#3": {
+   "selector": ".ds-decision-tree__ask"
+  },
+  "Option Offer 15% instead": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option",
+   "stroke": "inset-shadow"
+  },
+  "Option Offer 15% instead/Number": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__number"
+  },
+  "Option Offer 15% instead/Number/TEXT": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__number"
+  },
+  "Option Offer 15% instead/Text": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__option-text"
+  },
+  "Option Offer 15% instead/Text/Top": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__option-top"
+  },
+  "Option Offer 15% instead/Text/Top/TEXT": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__option-top > span"
+  },
+  "Option Offer 15% instead/Text/TEXT#1": {
+   "selector": "[data-option=\"offer\"] > .ds-decision-tree__option .ds-decision-tree__pick"
+  },
+  "Option Ask the VP": {
+   "selector": "[data-option=\"vp\"] > .ds-decision-tree__option",
+   "stroke": "inset-shadow"
+  },
+  "Option Accept 25%": {
+   "selector": "[data-option=\"accept\"] > .ds-decision-tree__option",
+   "stroke": "inset-shadow"
+  },
+  "Option Other…": {
+   "selector": "[data-option=\"other\"] > .ds-decision-tree__option",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "Figma dashes the stroke 4 3; the code draws a dashed outline in the same colour."
+  },
+  "Option Other…/Text/Top/TEXT": {
+   "selector": "[data-option=\"other\"] > .ds-decision-tree__option .ds-decision-tree__option-top > span"
+  },
+  "Then": {
+   "selector": ".ds-decision-tree__then",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Then/TEXT": {
+   "selector": ".ds-decision-tree__then"
+  },
+  "Outcome Only with 2 years": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"two-years\"]",
+   "stroke": "inset-shadow"
+  },
+  "Outcome Only with 2 years/TEXT": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"two-years\"] .ds-decision-tree__outcome-title"
+  },
+  "Outcome Only with 2 years/Outcome": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"two-years\"] .ds-decision-tree__detail"
+  },
+  "Outcome Only with 2 years/Outcome/TEXT": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"two-years\"] .ds-decision-tree__detail > span"
+  },
+  "Outcome Only with 2 years/TEXT#2": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"two-years\"] .ds-decision-tree__pick"
+  },
+  "Outcome For one year": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"one-year\"]",
+   "stroke": "inset-shadow"
+  },
+  "Outcome Usage and margin": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"margin\"]",
+   "stroke": "inset-shadow"
+  },
+  "Outcome Usage and margin/Outcome/TEXT": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"margin\"] .ds-decision-tree__detail > span"
+  },
+  "Outcome Sign off on 25%": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"sign-off\"]",
+   "stroke": "inset-shadow"
+  },
+  "Outcome Sign off on 25%/Outcome/TEXT": {
+   "selector": ".ds-decision-tree__outcome[data-outcome=\"sign-off\"] .ds-decision-tree__detail > span"
+  },
+  "Your own": {
+   "selector": ".ds-decision-tree__own",
+   "stroke": "inset-shadow"
+  },
+  "Your own/TEXT": {
+   "selector": ".ds-decision-tree__own"
+  },
+  "Footer": {
+   "selector": ".ds-decision-tree__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule over the footer as a separate 1 px Separator; the code draws it as the footer's top border, so the footer is 1 px taller."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-decision-tree__footer > p"
+  },
+  "Button": {
+   "selector": ".ds-decision-tree__header .ds-button"
+  },
+  "Button#1": {
+   "selector": ".ds-decision-tree__footer > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke",
+    "fill"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge, radius and fill."
+  },
+  "Button#2": {
+   "selector": ".ds-decision-tree__footer > .ds-button + .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  }
+ }
+}
