@@ -5,13 +5,13 @@ Where the pattern work stands and what helps the next session go fast. Read it w
 ## State (2026-12-11)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 batch 1 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain); the rest is not yet.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 batches 1 and 2 are coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree); batch 3 is next.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
 ## Next: stage 5 in three batches
 
 1. Done in #254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain. Run maths in `packages/core/src/runs.ts` (time and amount axes, figures, trace and waterfall rows), the treemap in `context-map.ts`, the chain in `fallback.ts`.
-2. Judge Bracket, Root Cause Tree, Decision Tree (trees: `busPaths`, `measureAnchors` and `roundedPath` in `packages/core/src/graph.ts`, `measureTreeLinks` in `agent-tree.ts` as the model).
+2. Done in #259: Judge Bracket, Root Cause Tree, Decision Tree. The bracket in `packages/core/src/bracket.ts` and the cause tree in `root-cause.ts` are laid out in code (fixed slots and columns, links computed); the decision tree's links are measured from the DOM (`measureDecisionLinks` in `decision-tree.ts`, built on `busPaths` / `roundedPath`).
 3. Agent Ledger, Agent Recap, Away Summary, Scheduled Runs.
 
 One branch per batch (`claude/component/<topic>`), one squashed commit, a changeset per pattern, and a separate `claude/docs/…` PR for the backlog count after the merge.
@@ -36,6 +36,9 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Links measured from the DOM** must be measured again when the nodes resize, not only their container: a web font that loads late widens a box, and Angular parity on CI then sees paths a few px off React's (Fallback Chain, #254).
 - **Before adding a Remix constant**, grep `remix.ts` for it: a second `export const` of the same name breaks the Angular build (ng-packagr), not the typecheck.
 - **Do not switch branches** while a background suite runs in the same checkout: it builds whatever the working tree holds by then.
+- **Hand-placed drafts.** Some states are laid out by hand (a row 1 px lower, gaps of 21 or 22 px). Keep the code's spacing even and record the difference: `specOverride` with a `$why` on the manifest entry, and a line under Known design findings.
+- **Template spread.** Angular templates cannot spread objects (`{ ...node }`), and a function call that returns a new object on every check churns OnPush inputs. Build such variants once in the story's `props`.
+- **The composed Storybook's toolbar.** Storybook does not pass the host's globals (Brand, Scheme) to a composed ref; the framework switch forwards them to the Angular preview (#260). Check a pattern's dark mode in the Angular build too.
 - **Parity takes long.** `npm run test:angular` runs every story (10+ minutes). For one pattern, a copy of `tools/adapter-parity.mjs` filtered by story id (`e.id.includes(...)`) saves time; run the full one before pushing.
 - **Story args in Angular.** Storybook props changed in a `setTimeout` do not re-render (zoneless); make Playground actions synchronous in both adapters.
 - **A `button` in a table cell** keeps the browser's padding: set `padding: 0`.
