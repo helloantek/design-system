@@ -1,0 +1,117 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,p as n}from"./iframe-Gmfnp_-Y.js";import{Jt as r,Q as i,T as a,Wt as o,ht as s,jn as c,sn as l}from"./react-CRyrzFGt.js";import{n as u,t as d}from"./Button-BNzoLupG.js";import{n as f,t as p}from"./Badge-uLeGZLLK.js";import{n as m,t as h}from"./Spinner-DTwHeSwP.js";import{r as g,t as _}from"./Kbd-D1qCt3yp.js";function rowsOf(e,t,n,r){let i=e.map((e,t)=>({kind:`step`,step:e,index:t})),a=e.findIndex(e=>e.status!==`done`);a===-1&&(a=e.length);let o=[];if(n!==void 0&&e.length-a-1>n+1){let t=a+1+n;o=[{kind:`more`,count:e.length-t}],i.splice(t)}return!r&&t!==void 0&&a>t+1&&i.splice(0,a-t,{kind:`earlier`,count:a-t}),[...i,...o]}function StatusMark({status:e,needsYou:t,label:n}){let r=e===`pending`&&t?`waiting`:e;return(0,y.jsxs)(`span`,{className:`ds-agent-trail__status ds-agent-trail__status--${r}`,role:`img`,"aria-label":n,children:[r===`done`&&(0,y.jsx)(c,{"aria-hidden":!0}),r===`failed`&&(0,y.jsx)(i,{"aria-hidden":!0}),r===`running`&&(0,y.jsx)(h,{decorative:!0}),r===`waiting`&&(0,y.jsx)(`svg`,{viewBox:`0 0 16 16`,"aria-hidden":!0,children:(0,y.jsx)(`circle`,{cx:`8`,cy:`8`,r:`7.25`})})]})}function AgentTrail({title:e,meta:t,status:n=`working`,steps:i,foldDone:c,foldAhead:l,onDecline:u,onApprove:f,approveLabel:m,onRetry:h,onSkip:g,open:x,defaultOpen:S=!1,onOpenChange:C,labels:w={},className:T,onKeyDown:E,...D}){let O=(0,v.useId)(),k={...b,...w,status:{...b.status,...w.status}},[A,j]=(0,v.useState)(S),[M,N]=(0,v.useState)(!1),P=(0,v.useRef)(null),F=n===`done`,I=F?x??A:!0,toggle=()=>{x===void 0&&j(!I),C?.(!I)},L=i.some(e=>e.status===`waiting`),handleKeyDown=e=>{E?.(e),!e.defaultPrevented&&L&&(e.key===`Escape`?(e.preventDefault(),u?.()):e.key===`Enter`&&!e.target.closest(`button, a, input, textarea, select, [contenteditable="true"]`)&&(e.preventDefault(),f?.()))},R=rowsOf(i,c,l,M),renderStep=(e,t)=>{let n=e.status===`running`||e.status===`waiting`||e.status===`failed`,r=e.status===`waiting`?e.activity??k.waiting:e.status===`failed`?e.activity??k.failed:e.status===`running`?e.activity:void 0;return(0,y.jsxs)(`li`,{className:[`ds-agent-trail__step`,`ds-agent-trail__step--${e.status}`,n&&`ds-agent-trail__step--current`].filter(Boolean).join(` `),children:[(0,y.jsxs)(`div`,{className:`ds-agent-trail__rail`,children:[(0,y.jsx)(StatusMark,{status:e.status,needsYou:e.needsYou,label:e.status===`pending`&&e.needsYou?k.needsYou:k.status[e.status]}),(0,y.jsx)(`span`,{className:`ds-agent-trail__connector`,"aria-hidden":!0})]}),(0,y.jsxs)(`div`,{className:`ds-agent-trail__body`,children:[(0,y.jsxs)(`div`,{className:`ds-agent-trail__row`,children:[(0,y.jsx)(`span`,{className:`ds-agent-trail__label`,children:e.label}),r!==void 0&&(0,y.jsx)(`span`,{className:`ds-agent-trail__activity`,children:r}),e.status===`pending`&&e.needsYou&&(0,y.jsx)(p,{variant:`tint`,color:`amber`,children:k.needsYou}),e.time!==void 0&&(0,y.jsx)(`span`,{className:`ds-agent-trail__time`,children:e.time})]}),e.substeps&&e.substeps.length>0&&(0,y.jsx)(`ul`,{className:`ds-agent-trail__substeps`,children:e.substeps.map((e,t)=>(0,y.jsxs)(`li`,{className:[`ds-agent-trail__substep`,e.status===`running`&&`ds-agent-trail__substep--running`].filter(Boolean).join(` `),children:[(0,y.jsx)(`span`,{className:`ds-agent-trail__dot`,"aria-hidden":!0}),(0,y.jsx)(`span`,{className:`ds-agent-trail__label`,children:e.label}),e.detail!==void 0&&(0,y.jsx)(`code`,{className:`ds-agent-trail__detail`,children:e.detail}),e.time!==void 0&&(0,y.jsx)(`span`,{className:`ds-agent-trail__time`,children:e.time})]},e.id??t))}),e.description!==void 0&&(0,y.jsx)(`p`,{className:`ds-agent-trail__description`,children:e.description}),e.status===`waiting`&&(0,y.jsxs)(`div`,{className:`ds-agent-trail__actions`,children:[(0,y.jsx)(d,{variant:`outline`,size:`sm`,trailingIcon:(0,y.jsx)(_,{size:`sm`,children:`Esc`}),"aria-keyshortcuts":`Escape`,onClick:u,children:k.decline}),(0,y.jsx)(d,{size:`sm`,trailingIcon:(0,y.jsx)(_,{size:`sm`,variant:`inverted`,icon:(0,y.jsx)(a,{}),label:`Enter`}),"aria-keyshortcuts":`Enter`,onClick:f,children:m??k.approve})]}),e.status===`failed`&&(0,y.jsxs)(`div`,{className:`ds-agent-trail__actions`,children:[(0,y.jsx)(d,{variant:`outline`,size:`sm`,leadingIcon:(0,y.jsx)(o,{}),onClick:h,children:k.retry}),(0,y.jsx)(d,{variant:`ghost`,size:`sm`,onClick:g,children:k.skip})]})]})]},t)};return(0,y.jsxs)(`section`,{...D,"aria-labelledby":`${O}-title`,tabIndex:L?-1:void 0,onKeyDown:handleKeyDown,className:[`ds-agent-trail`,F&&`ds-agent-trail--done`,F&&I&&`ds-agent-trail--open`,T].filter(Boolean).join(` `),children:[F?(0,y.jsxs)(`div`,{className:`ds-agent-trail__summary`,children:[(0,y.jsx)(StatusMark,{status:`done`,label:k.status.done}),(0,y.jsx)(`h3`,{className:`ds-agent-trail__title`,id:`${O}-title`,children:e}),t!==void 0&&(0,y.jsx)(`span`,{className:`ds-agent-trail__meta`,children:t}),(0,y.jsx)(d,{variant:`ghost`,size:`xs`,icon:I?(0,y.jsx)(s,{}):(0,y.jsx)(r,{}),"aria-label":I?k.hide:k.show,"aria-expanded":I,"aria-controls":`${O}-steps`,onClick:toggle})]}):(0,y.jsxs)(`header`,{className:`ds-agent-trail__header`,children:[(0,y.jsx)(`h3`,{className:`ds-agent-trail__title`,id:`${O}-title`,children:e}),n===`needs-you`?(0,y.jsx)(p,{variant:`tint`,color:`amber`,children:k.needsYou}):n===`failed`?(0,y.jsx)(p,{variant:`tint`,color:`red`,children:k.failed}):t!==void 0&&(0,y.jsx)(`span`,{className:`ds-agent-trail__meta`,children:t})]}),(0,y.jsx)(`ol`,{ref:P,className:`ds-agent-trail__steps`,id:`${O}-steps`,"aria-label":k.steps,tabIndex:-1,hidden:!I,children:R.map(e=>e.kind===`step`?renderStep(e.step,e.step.id??e.index):(0,y.jsxs)(`li`,{className:`ds-agent-trail__step ds-agent-trail__step--${e.kind===`earlier`?`done`:`pending`} ds-agent-trail__step--${e.kind}`,children:[(0,y.jsxs)(`div`,{className:`ds-agent-trail__rail`,children:[(0,y.jsx)(StatusMark,{status:e.kind===`earlier`?`done`:`pending`,label:k.status[e.kind===`earlier`?`done`:`pending`]}),(0,y.jsx)(`span`,{className:`ds-agent-trail__connector`,"aria-hidden":!0})]}),(0,y.jsx)(`div`,{className:`ds-agent-trail__body`,children:e.kind===`earlier`?(0,y.jsxs)(`button`,{type:`button`,className:`ds-agent-trail__fold`,"aria-expanded":!1,onClick:()=>{N(!0),requestAnimationFrame(()=>P.current?.focus())},children:[k.earlier(e.count),(0,y.jsx)(r,{"aria-hidden":!0})]}):(0,y.jsx)(`div`,{className:`ds-agent-trail__row`,children:(0,y.jsx)(`span`,{className:`ds-agent-trail__label`,children:k.more(e.count)})})})]},e.kind))})]})}var v,y,b;function init_AgentTrail(){return(init_AgentTrail=e((()=>{l(),v=n(),f(),u(),g(),m(),y=t(),b={steps:`Steps`,needsYou:`Needs you`,waiting:`Waiting for you`,failed:`Failed`,decline:`Decline`,approve:`Approve`,retry:`Retry step`,skip:`Skip`,earlier:e=>`${e} earlier step${e===1?``:`s`}`,more:e=>`${e} more step${e===1?``:`s`}`,show:`Show steps`,hide:`Hide steps`,status:{done:`Done`,running:`Running`,waiting:`Waiting for you`,failed:`Failed`,pending:`Not started`}},AgentTrail.__docgenInfo={description:`The steps of one agent run as a quiet trail: done steps green with their time, the step at work with its sub-steps
+and a live timer, a step that needs you in amber with its two buttons, a failure in red with Retry step and Skip.`,methods:[],displayName:`AgentTrail`,props:{ref:{required:!1,tsType:{name:`Ref`,elements:[{name:`HTMLElement`}],raw:`Ref<HTMLElement>`},description:``},title:{required:!0,tsType:{name:`ReactNode`},description:`What the run is for: "Refund Ana Silva’s order". Done, what it did: "Refunded Ana Silva’s order".`},meta:{required:!1,tsType:{name:`ReactNode`},description:`On the right of the title: "3 / 5", "Planning…"; done, "5 steps · 1:32".`},status:{required:!1,tsType:{name:`union`,raw:`'working' | 'needs-you' | 'failed' | 'done'`,elements:[{name:`literal`,value:`'working'`},{name:`literal`,value:`'needs-you'`},{name:`literal`,value:`'failed'`},{name:`literal`,value:`'done'`}]},description:"`needs-you` and `failed` put a badge on the right instead of `meta`; `done` folds the trail into one line.",defaultValue:{value:`'working'`,computed:!1}},steps:{required:!0,tsType:{name:`Array`,elements:[{name:`AgentStep`}],raw:`AgentStep[]`},description:``},foldDone:{required:!1,tsType:{name:`number`},description:`Shows only the last this many done steps; the earlier ones fold into a row that opens them.`},foldAhead:{required:!1,tsType:{name:`number`},description:`Shows only this many steps after the step at work; the rest become "2 more steps".`},onDecline:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:`The waiting step's buttons: Decline (Esc) and its default button (Enter, ↵).`},onApprove:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``},approveLabel:{required:!1,tsType:{name:`ReactNode`},description:`The default button's words: "Send email". Defaults to "Approve".`},onRetry:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:`The failed step's buttons: Retry step and Skip.`},onSkip:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:``},open:{required:!1,tsType:{name:`boolean`},description:`Done, open state (controlled); it starts folded.`},defaultOpen:{required:!1,tsType:{name:`boolean`},description:``,defaultValue:{value:`false`,computed:!1}},onOpenChange:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(open: boolean) => void`,signature:{arguments:[{type:{name:`boolean`},name:`open`}],return:{name:`void`}}},description:``},labels:{required:!1,tsType:{name:`Partial`,elements:[{name:`AgentTrailLabels`}],raw:`Partial<AgentTrailLabels>`},description:`Texts, for other languages.`,defaultValue:{value:`{}`,computed:!1}}},composes:[`Omit`]}})))()}var x,S,C,w,T,E;function init_AgentTrail_fixtures(){return(init_AgentTrail_fixtures=e((()=>{x=[{label:`Found the order`,status:`done`,time:`4s`},{label:`Checked the refund policy`,status:`done`,time:`6s`},{label:`Issuing the refund`,status:`running`,activity:`Issuing`,time:`0:12`,substeps:[{label:`Created the refund`,detail:`re_1Q8x…`},{label:`Waiting for the bank`,status:`running`,time:`0:10`}]},{label:`Email Ana`,status:`pending`,needsYou:!0},{label:`Close the ticket`,status:`pending`}],S=[{label:`3 steps done`,status:`done`,time:`0:24`},{label:`Email Ana`,status:`waiting`,description:`Sends the refund confirmation to ana.silva@mail.pt. Nothing goes out until you say so.`},{label:`Close the ticket`,status:`pending`}],C=[{label:`Found the order`,status:`done`,time:`4s`},{label:`Checked the refund policy`,status:`done`,time:`6s`},{label:`Issuing the refund`,status:`failed`,time:`0:31`,description:`The bank declined the refund: the card has expired.`},{label:`Email Ana`,status:`pending`},{label:`Close the ticket`,status:`pending`}],w=[{label:`Read the migration plan`,status:`done`,time:`3s`},{label:`Checked the database version`,status:`done`,time:`2s`},{label:`Took a backup`,status:`done`,time:`1:12`},{label:`Created the new tables`,status:`done`,time:`9s`},{label:`Copied the customers table`,status:`done`,time:`1:05`},{label:`Copied the plans table`,status:`done`,time:`12s`},{label:`Copied the invoices table`,status:`done`,time:`2:41`},{label:`Checked the row counts`,status:`done`,time:`18s`},{label:`Switching reads to the new table`,status:`running`,activity:`Switching`,time:`0:07`},{label:`Drop the old table`,status:`pending`,needsYou:!0},{label:`Update the runbook`,status:`pending`},{label:`Tell the team`,status:`pending`}],T=[{label:`Reading the ticket`,status:`running`,activity:`Reading`,time:`0:02`}],E=[{label:`Found the order`,status:`done`,time:`4s`},{label:`Checked the refund policy`,status:`done`,time:`6s`},{label:`Issued the refund`,status:`done`,time:`0:58`},{label:`Emailed Ana`,status:`done`,time:`19s`},{label:`Closed the ticket`,status:`done`,time:`5s`}]})))()}var D,O,k,A,clock,j,M,N,P,F,I,L,R,z;function init_AgentTrail_stories(){return(init_AgentTrail_stories=e((()=>{D=n(),init_AgentTrail(),init_AgentTrail_fixtures(),O=t(),k={title:`Patterns/Agent Trail`,parameters:{docs:{description:{component:'The Sort UI 2.0 pattern **Agent Trail** ([open in Figma](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=6150-2956)): the steps of one agent run as a quiet trail. A line joins the `steps`; done ones turn green with their `time`, the one at work (`running`) shows what it is doing (`activity`), its `substeps` and a live timer, a step that needs you (`waiting`) asks in amber with Decline (Esc) and its default button (Enter), a failure is red with Retry step and Skip. A step not started that will ask is marked `needsYou`. Long runs fold their earlier done steps (`foldDone`) and the steps far ahead (`foldAhead`); a finished run (`status="done"`) folds into one line that opens back into the trail. The app counts the time.\n\n**When to use:** following one agent run step by step as it happens: what is done, what it is doing now, and its sub-steps.\n**When not to use:** time and cost per step matter most (use Trace Waterfall), or many agents run at once (use Agent Fleet or Agent Lanes).'}}}},A={width:`min(400px, calc(100vw - 32px))`},clock=e=>`${Math.floor(e/60)}:${String(e%60).padStart(2,`0`)}`,j={render:function Run(){let[e,t]=(0,D.useState)(0),[n,r]=(0,D.useState)(null),i=e>=8&&n===null;(0,D.useEffect)(()=>{if(i||e>12)return;let n=setTimeout(()=>t(e=>e+1),1e3);return()=>clearTimeout(n)},[e,i]);let a=e<5,o=[{label:`Found the order`,status:`done`,time:`4s`},{label:`Checked the refund policy`,status:`done`,time:`6s`},a?{label:`Issuing the refund`,status:`running`,activity:`Issuing`,time:clock(e+7),substeps:[{label:`Created the refund`,detail:`re_1Q8x…`},{label:`Waiting for the bank`,status:`running`,time:clock(e+5)}]}:{label:`Issued the refund`,status:`done`,time:`12s`},n===`sent`?{label:`Emailed Ana`,status:`done`,time:`1s`}:n===`declined`?{label:`Email Ana`,status:`failed`,activity:`Declined`,description:`You declined: no email went out.`}:i?{label:`Email Ana`,status:`waiting`,description:`Sends the refund confirmation to ana.silva@mail.pt. Nothing goes out until you say so.`}:{label:`Email Ana`,status:a?`pending`:`running`,activity:`Writing`,needsYou:a,time:a?void 0:clock(e-5)},n===`sent`&&e>10?{label:`Closed the ticket`,status:`done`,time:`2s`}:n===`sent`?{label:`Closing the ticket`,status:`running`,activity:`Closing`,time:clock(e-8)}:{label:`Close the ticket`,status:`pending`}],s=o.every(e=>e.status===`done`);return(0,O.jsx)(AgentTrail,{title:s?`Refunded Ana Silva’s order`:`Refund Ana Silva’s order`,meta:s?`5 steps · 1:32`:`${o.filter(e=>e.status===`done`).length+1} / 5`,status:s?`done`:i?`needs-you`:n===`declined`?`failed`:`working`,steps:o,approveLabel:`Send email`,onApprove:()=>r(`sent`),onDecline:()=>r(`declined`),style:A})}},M={render:()=>(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order`,meta:`3 / 5`,steps:x,style:A})},N={render:function Ask(){let[e,t]=(0,D.useState)(null),n=e===null?S:[S[0],e===`sent`?{label:`Emailed Ana`,status:`done`,time:`1s`}:{label:`Email Ana`,status:`failed`,activity:`Declined`,description:`You declined: no email went out.`},S[2]];return(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order`,status:e===null?`needs-you`:e===`sent`?`working`:`failed`,steps:n,approveLabel:`Send email`,onApprove:()=>t(`sent`),onDecline:()=>t(`declined`),style:A})}},P={render:()=>(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order`,status:`failed`,steps:C,onRetry:()=>{},onSkip:()=>{},style:A})},F={render:()=>(0,O.jsx)(AgentTrail,{title:`Migrate the billing tables`,meta:`9 / 12`,steps:w,foldDone:2,foldAhead:1,style:A})},I={render:()=>(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order`,meta:`Planning…`,steps:T,style:A})},L={render:()=>(0,O.jsx)(AgentTrail,{title:`Refunded Ana Silva’s order`,meta:`5 steps · 1:32`,status:`done`,steps:E,style:A})},R={parameters:{layout:`fullscreen`},render:()=>(0,O.jsx)(`div`,{style:{display:`grid`,gridTemplateColumns:`repeat(auto-fit, minmax(360px, 1fr))`},children:[`light`,`dark`].map(e=>(0,O.jsxs)(`div`,{"data-ds-brand":`theme-1`,"data-ds-scheme":e,style:{background:`var(--ds-background)`,padding:24,display:`grid`,gap:16,justifyItems:`start`},children:[(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order (${e})`,meta:`3 / 5`,steps:x,style:A}),(0,O.jsx)(AgentTrail,{title:`Refund Ana Silva’s order (${e}, failed)`,status:`failed`,steps:C,onRetry:()=>{},onSkip:()=>{},style:A})]},e))})},z=[`Playground`,`Working`,`NeedsYou`,`Failed`,`LongRun`,`Starting`,`Done`,`Themes`],j.parameters={...j.parameters,docs:{...j.parameters?.docs,source:{originalSource:`{
+  render: function Run() {
+    const [tick, setTick] = useState(0);
+    const [answer, setAnswer] = useState<'sent' | 'declined' | null>(null);
+    const waiting = tick >= 8 && answer === null;
+    useEffect(() => {
+      if (waiting || tick > 12) return;
+      const t = setTimeout(() => setTick(n => n + 1), 1000);
+      return () => clearTimeout(t);
+    }, [tick, waiting]);
+    const issuing = tick < 5;
+    const steps: AgentStep[] = [{
+      label: 'Found the order',
+      status: 'done',
+      time: '4s'
+    }, {
+      label: 'Checked the refund policy',
+      status: 'done',
+      time: '6s'
+    }, issuing ? {
+      label: 'Issuing the refund',
+      status: 'running',
+      activity: 'Issuing',
+      time: clock(tick + 7),
+      substeps: [{
+        label: 'Created the refund',
+        detail: 're_1Q8x…'
+      }, {
+        label: 'Waiting for the bank',
+        status: 'running',
+        time: clock(tick + 5)
+      }]
+    } : {
+      label: 'Issued the refund',
+      status: 'done',
+      time: '12s'
+    }, answer === 'sent' ? {
+      label: 'Emailed Ana',
+      status: 'done',
+      time: '1s'
+    } : answer === 'declined' ? {
+      label: 'Email Ana',
+      status: 'failed',
+      activity: 'Declined',
+      description: 'You declined: no email went out.'
+    } : waiting ? {
+      label: 'Email Ana',
+      status: 'waiting',
+      description: 'Sends the refund confirmation to ana.silva@mail.pt. Nothing goes out until you say so.'
+    } : {
+      label: 'Email Ana',
+      status: issuing ? 'pending' : 'running',
+      activity: 'Writing',
+      needsYou: issuing,
+      time: issuing ? undefined : clock(tick - 5)
+    }, answer === 'sent' && tick > 10 ? {
+      label: 'Closed the ticket',
+      status: 'done',
+      time: '2s'
+    } : answer === 'sent' ? {
+      label: 'Closing the ticket',
+      status: 'running',
+      activity: 'Closing',
+      time: clock(tick - 8)
+    } : {
+      label: 'Close the ticket',
+      status: 'pending'
+    }];
+    const allDone = steps.every(s => s.status === 'done');
+    return <AgentTrail title={allDone ? 'Refunded Ana Silva’s order' : 'Refund Ana Silva’s order'} meta={allDone ? '5 steps · 1:32' : \`\${steps.filter(s => s.status === 'done').length + 1} / 5\`} status={allDone ? 'done' : waiting ? 'needs-you' : answer === 'declined' ? 'failed' : 'working'} steps={steps} approveLabel="Send email" onApprove={() => setAnswer('sent')} onDecline={() => setAnswer('declined')} style={WIDTH} />;
+  }
+}`,...j.parameters?.docs?.source},description:{story:`A run that plays itself: the timer counts, sub-steps go by, then it waits for you; Send email or Decline.`,...j.parameters?.docs?.description}}},M.parameters={...M.parameters,docs:{...M.parameters?.docs,source:{originalSource:`{
+  render: () => <AgentTrail title="Refund Ana Silva’s order" meta="3 / 5" steps={WORKING} style={WIDTH} />
+}`,...M.parameters?.docs?.source},description:{story:`Figma "Working": step 3 of 5, its sub-steps and a live timer.`,...M.parameters?.docs?.description}}},N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`{
+  render: function Ask() {
+    const [answer, setAnswer] = useState<'sent' | 'declined' | null>(null);
+    const steps: AgentStep[] = answer === null ? WAITING : [WAITING[0], answer === 'sent' ? {
+      label: 'Emailed Ana',
+      status: 'done',
+      time: '1s'
+    } : {
+      label: 'Email Ana',
+      status: 'failed',
+      activity: 'Declined',
+      description: 'You declined: no email went out.'
+    }, WAITING[2]];
+    return <AgentTrail title="Refund Ana Silva’s order" status={answer === null ? 'needs-you' : answer === 'sent' ? 'working' : 'failed'} steps={steps} approveLabel="Send email" onApprove={() => setAnswer('sent')} onDecline={() => setAnswer('declined')} style={WIDTH} />;
+  }
+}`,...N.parameters?.docs?.source},description:{story:`Figma "Needs you": the run waits at a step that asks for your OK. Esc or Decline declines, Enter or Send email sends.`,...N.parameters?.docs?.description}}},P.parameters={...P.parameters,docs:{...P.parameters?.docs,source:{originalSource:`{
+  render: () => <AgentTrail title="Refund Ana Silva’s order" status="failed" steps={FAILED} onRetry={() => {}} onSkip={() => {}} style={WIDTH} />
+}`,...P.parameters?.docs?.source},description:{story:`Figma "Failed": what went wrong, and Retry from that step.`,...P.parameters?.docs?.description}}},F.parameters={...F.parameters,docs:{...F.parameters?.docs,source:{originalSource:`{
+  render: () => <AgentTrail title="Migrate the billing tables" meta="9 / 12" steps={LONG} foldDone={2} foldAhead={1} style={WIDTH} />
+}`,...F.parameters?.docs?.source},description:{story:`Figma "Long run": done steps fold, so the current one stays in view; open the earlier ones.`,...F.parameters?.docs?.description}}},I.parameters={...I.parameters,docs:{...I.parameters?.docs,source:{originalSource:`{
+  render: () => <AgentTrail title="Refund Ana Silva’s order" meta="Planning…" steps={STARTING} style={WIDTH} />
+}`,...I.parameters?.docs?.source},description:{story:`Figma "Starting": no plan yet, only the first step.`,...I.parameters?.docs?.description}}},L.parameters={...L.parameters,docs:{...L.parameters?.docs,source:{originalSource:`{
+  render: () => <AgentTrail title="Refunded Ana Silva’s order" meta="5 steps · 1:32" status="done" steps={DONE} style={WIDTH} />
+}`,...L.parameters?.docs?.source},description:{story:`Figma "Done": folds to one line, opens back into the trail.`,...L.parameters?.docs?.description}}},R.parameters={...R.parameters,docs:{...R.parameters?.docs,source:{originalSource:`{
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: () => <div style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))'
+  }}>
+      {(['light', 'dark'] as const).map(scheme => <div key={scheme} data-ds-brand="theme-1" data-ds-scheme={scheme} style={{
+      background: 'var(--ds-background)',
+      padding: 24,
+      display: 'grid',
+      gap: 16,
+      justifyItems: 'start'
+    }}>
+          <AgentTrail title={\`Refund Ana Silva’s order (\${scheme})\`} meta="3 / 5" steps={WORKING} style={WIDTH} />
+          <AgentTrail title={\`Refund Ana Silva’s order (\${scheme}, failed)\`} status="failed" steps={FAILED} onRetry={() => {}} onSkip={() => {}} style={WIDTH} />
+        </div>)}
+    </div>
+}`,...R.parameters?.docs?.source},description:{story:`Light and Dark, driven only by tokens.`,...R.parameters?.docs?.description}}}})))()}init_AgentTrail_stories();export{L as Done,P as Failed,F as LongRun,N as NeedsYou,j as Playground,I as Starting,R as Themes,M as Working,z as __namedExportsOrder,k as default};
