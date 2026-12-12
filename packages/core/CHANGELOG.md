@@ -1,5 +1,13 @@
 # @helloantek/ds-core
 
+## 2.69.0
+
+### Minor Changes
+
+- 3b01982: Decision Tree (Patterns/Decision Tree): an agent asking a person to decide. Options branch out from the question, each with a follow-up question and its outcomes; the agent's pick is lit violet until the person chooses, then the chosen way is lit blue and the rest fades. A risky outcome asks someone to sign it off, and Other… sends the person's own answer back as a new branch. React `DecisionTree`, Angular `<section dsDecisionTree>`; `measureDecisionLinks` in ds-core.
+- 3b01982: Judge Bracket (Patterns/Judge Bracket): a judge model picking the best of several answers in knock-out matches. The winner of each match runs on along a solid elbow and the loser greys out; a match being judged leaves its next slot empty, and a match the judge can't call turns amber and waits for a person to pick. Any match opens below the bracket with both answers, the scores and why; once the final is done, the winner's way turns green and a result offers to use it. React `JudgeBracket`, Angular `<section dsJudgeBracket>`; `bracketSlots`, `bracketLayout`, `bracketLinks` and friends in ds-core.
+- 3b01982: Root Cause Tree (Patterns/Root Cause Tree): an agent working out why something failed. Hypotheses hang under the failure through AND / OR gates, each with the files it points at and where its check stands; the way to the ones still in play is lit (blue while checking, red once the cause is found) and ruled-out ones fade. A node opens its evidence and next steps below the tree; when every hypothesis is ruled out, the agent says what it needs. React `RootCauseTree`, Angular `<section dsRootCauseTree>`; `causeLayout`, `causeState` and `causeTotals` in ds-core.
+
 ## 2.68.0
 
 ### Minor Changes
