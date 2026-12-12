@@ -1,0 +1,175 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-root-cause-tree; nodes by data-node.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-root-cause-tree__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-root-cause-tree__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-root-cause-tree__state"
+  },
+  "Badge": {
+   "selector": ".ds-root-cause-tree__state",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Body": {
+   "selector": ".ds-root-cause-tree__body"
+  },
+  "Tree": {
+   "selector": ".ds-root-cause-tree__tree"
+  },
+  "Node Checkout tests failing": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node",
+   "stroke": "inset-shadow"
+  },
+  "Node Checkout tests failing/Title": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__node-title"
+  },
+  "Node Checkout tests failing/Title/TEXT": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__name"
+  },
+  "Node Checkout tests failing/Files": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__files"
+  },
+  "Node Checkout tests failing/Status": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__status"
+  },
+  "Node Checkout tests failing/Status/TEXT": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__status > span"
+  },
+  "Node Checkout tests failing/Status/TEXT#1": {
+   "selector": "[data-node=\"failure\"].ds-root-cause-tree__node .ds-root-cause-tree__time"
+  },
+  "Node Coupon ignored": {
+   "selector": "[data-node=\"coupon\"].ds-root-cause-tree__node",
+   "stroke": "inset-shadow"
+  },
+  "Node Coupon ignored/Files/TEXT": {
+   "selector": "[data-node=\"coupon\"].ds-root-cause-tree__node .ds-root-cause-tree__file"
+  },
+  "Node Coupon ignored/Status/TEXT": {
+   "selector": "[data-node=\"coupon\"].ds-root-cause-tree__node .ds-root-cause-tree__status > span"
+  },
+  "Node Stripe errors": {
+   "selector": "[data-node=\"stripe\"].ds-root-cause-tree__node",
+   "stroke": "inset-shadow"
+  },
+  "Node Stripe errors/Status/TEXT": {
+   "selector": "[data-node=\"stripe\"].ds-root-cause-tree__node .ds-root-cause-tree__status > span"
+  },
+  "Node Stripe errors/Status/TEXT#1": {
+   "selector": "[data-node=\"stripe\"].ds-root-cause-tree__node .ds-root-cause-tree__time"
+  },
+  "Node Sent as amount": {
+   "selector": "[data-node=\"amount\"].ds-root-cause-tree__node",
+   "stroke": "inset-shadow"
+  },
+  "Node Sent as amount/Status/TEXT": {
+   "selector": "[data-node=\"amount\"].ds-root-cause-tree__node .ds-root-cause-tree__status > span"
+  },
+  "Node Cart drops it": {
+   "selector": "[data-node=\"cart\"].ds-root-cause-tree__node",
+   "stroke": "inset-shadow"
+  },
+  "Node Cart drops it/Status/TEXT": {
+   "selector": "[data-node=\"cart\"].ds-root-cause-tree__node .ds-root-cause-tree__status > span"
+  },
+  "File coupon.ts": {
+   "selector": "[data-node=\"coupon\"].ds-root-cause-tree__node .ds-root-cause-tree__file",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame, and puts its icon in its own slot (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Gate OR": {
+   "selector": ".ds-root-cause-tree__gate",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Gate AND": {
+   "selector": ".ds-root-cause-tree__gate + .ds-root-cause-tree__gate",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Focus": {
+   "selector": ".ds-root-cause-tree__focus",
+   "stroke": "inset-shadow"
+  },
+  "Focus/Head": {
+   "selector": ".ds-root-cause-tree__focus-head"
+  },
+  "Focus/Head/TEXT": {
+   "selector": ".ds-root-cause-tree__focus-title"
+  },
+  "Focus/Head/TEXT#1": {
+   "selector": ".ds-root-cause-tree__focus-status"
+  },
+  "Evidence": {
+   "selector": ".ds-root-cause-tree__fact"
+  },
+  "Evidence/TEXT": {
+   "selector": ".ds-root-cause-tree__fact > span:last-child"
+  },
+  "Status done": {
+   "selector": ".ds-root-cause-tree__mark"
+  },
+  "Status skip": {
+   "selector": ".ds-root-cause-tree__mark"
+  },
+  "Status need": {
+   "selector": ".ds-root-cause-tree__mark"
+  },
+  "Status need/Ellipse": {
+   "selector": ".ds-root-cause-tree__mark--need",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "Figma dashes the ring 2.5 2; a CSS dashed border draws its own dashes in the same amber."
+  },
+  "Actions": {
+   "selector": ".ds-root-cause-tree__actions"
+  },
+  "Button": {
+   "selector": ".ds-root-cause-tree__actions > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and the button keeps its own edge and radius."
+  },
+  "Button#1": {
+   "selector": ".ds-root-cause-tree__actions > .ds-button + .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and the small size keeps the button's own radius."
+  }
+ }
+}

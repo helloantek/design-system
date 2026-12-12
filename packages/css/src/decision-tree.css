@@ -1,0 +1,454 @@
+/*
+ * Decision Tree — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6399:6355): an agent asking a person to
+ * decide. The question sits on the left with the agent, its risk and the context; the options branch out from it,
+ * each with a follow-up question and the outcomes it leads to. The agent's pick is lit violet until the person
+ * chooses; then the chosen way is lit blue and everything else fades. A risky outcome is amber and needs someone to
+ * sign it off; "Other…" lets the person write their own answer, which goes back to the agent as a new branch.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. The links are SVG paths
+ * measured from the nodes (busPaths / roundedPath in @helloantek/ds-core).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-decision-tree [ds-decision-tree--chosen|risky|writing]">
+ *     <header class="ds-decision-tree__header">…git-fork icon…<h3 class="ds-decision-tree__title">Decisions</h3>
+ *       <span class="ds-decision-tree__waiting">2 waiting for you</span><span class="ds-decision-tree__count">1 of 2</span>…Next (ghost sm icon)…</header>
+ *     <div class="ds-decision-tree__body"><div class="ds-decision-tree__tree">
+ *       <svg class="ds-decision-tree__links"><path class="ds-decision-tree__link"><path class="ds-decision-tree__lit ds-decision-tree__lit--pick|chosen"></svg>
+ *       <div class="ds-decision-tree__question"><span class="ds-badge … ds-decision-tree__risk">Medium risk</span>
+ *         <div class="ds-decision-tree__agent"><span class="ds-decision-tree__tile">…</span><span class="ds-decision-tree__agent-name"><strong>Sales agent</strong><span>GPT-6 Sol</span></span></div>
+ *         <p class="ds-decision-tree__ask">…</p><p class="ds-decision-tree__context">…</p></div>
+ *       <ol class="ds-decision-tree__branches"><li class="ds-decision-tree__branch">
+ *         <button class="ds-decision-tree__option [--pick] [--chosen] [--faded] [--other]" aria-pressed="…"><span class="ds-decision-tree__number">1</span>
+ *           <span class="ds-decision-tree__option-text"><span class="ds-decision-tree__option-top">[…icon…]<span>Offer 15% instead</span></span>[<span class="ds-decision-tree__pick">Agent's pick</span>]</span></button>
+ *         [<div class="ds-decision-tree__outcomes">[<span class="ds-decision-tree__then [--faded]">Tie it to a longer contract?</span>]
+ *           <ul class="ds-decision-tree__list [ds-decision-tree__list--then]"><li><button class="ds-decision-tree__outcome [--risk] [--pick] [--chosen] [--faded]">
+ *             <span class="ds-decision-tree__outcome-title">…</span><span class="ds-decision-tree__detail">[…warning icon…]<span>…</span></span>[<span class="ds-decision-tree__pick">Agent's pick</span>]</button></li></ul></div>]
+ *         [<textarea class="ds-decision-tree__own">…</textarea>]</li></ol></div></div>
+ *     <footer class="ds-decision-tree__footer [ds-decision-tree__footer--chosen|risky]"><p>…</p>…Buttons (sm)…</footer>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-decision-tree {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-decision-tree :where(h3, p, ol, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-decision-tree :where(ol, ul) {
+    list-style: none;
+  }
+
+  .ds-decision-tree :where(.ds-decision-tree__header, .ds-decision-tree__tile, .ds-decision-tree__option-top, .ds-decision-tree__detail) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-decision-tree__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-decision-tree__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-decision-tree__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-decision-tree__waiting {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-decision-tree__count {
+    flex: none;
+  }
+
+  .ds-decision-tree__body {
+    min-width: 0;
+    padding: var(--ds-spacing-4);
+    overflow-x: auto;
+  }
+
+  /* The tree: the question, then the branches; links are measured from the nodes. */
+  .ds-decision-tree__tree {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    width: 608px;
+  }
+
+  .ds-decision-tree__links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ds-decision-tree__link,
+  .ds-decision-tree__lit {
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: 1.5px;
+  }
+
+  .ds-decision-tree__lit--pick {
+    stroke: var(--ds-palette-violet-solid);
+  }
+
+  .ds-decision-tree__lit--chosen {
+    stroke: var(--ds-palette-blue-solid);
+  }
+
+  .ds-decision-tree__question {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    width: 196px;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-decision-tree__agent {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-decision-tree__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-decision-tree__tile > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-decision-tree__agent-name {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-decision-tree__agent-name > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-decision-tree__ask {
+    align-self: stretch;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-decision-tree__context {
+    align-self: stretch;
+  }
+
+  .ds-decision-tree__branches {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 21px;
+    min-width: 0;
+  }
+
+  .ds-decision-tree__branch {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-6);
+  }
+
+  /* An option: its number, icon and label, and whether the agent picked it. */
+  .ds-decision-tree__option {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    width: 164px;
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-decision-tree__option:focus-visible,
+  .ds-decision-tree__outcome:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 1px;
+  }
+
+  .ds-decision-tree__number {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+    line-height: 14px;
+  }
+
+  .ds-decision-tree__option-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .ds-decision-tree__option-top {
+    display: flex;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-decision-tree__option-top > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-decision-tree__option--other {
+    box-shadow: none;
+    outline: var(--ds-stroke-width-1) dashed var(--ds-border);
+    outline-offset: calc(-1 * var(--ds-stroke-width-1));
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-decision-tree__option--other .ds-decision-tree__option-top {
+    font-weight: var(--ds-font-weight-normal);
+  }
+
+  .ds-decision-tree__pick {
+    color: var(--ds-palette-violet-text);
+  }
+
+  /* (Doubled classes: these states win over the option and outcome rules below.) */
+  .ds-decision-tree__option.ds-decision-tree__option--pick,
+  .ds-decision-tree__outcome.ds-decision-tree__outcome--pick {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-violet-solid);
+  }
+
+  /* What the person chose: blue; everything else fades. */
+  .ds-decision-tree__option.ds-decision-tree__option--chosen,
+  .ds-decision-tree__outcome.ds-decision-tree__outcome--chosen {
+    background-color: var(--ds-palette-blue-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-blue-solid);
+  }
+
+  .ds-decision-tree__option--other.ds-decision-tree__option--chosen {
+    box-shadow: none;
+    outline-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-decision-tree__option--faded,
+  .ds-decision-tree__outcome--faded,
+  .ds-decision-tree__then--faded {
+    opacity: 0.45;
+  }
+
+  .ds-decision-tree__outcomes {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  /* The follow-up question: a muted chip the outcomes hang under. */
+  .ds-decision-tree__then {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 2px var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    white-space: nowrap;
+  }
+
+  .ds-decision-tree__list {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-decision-tree__list--then {
+    margin-left: 14px;
+  }
+
+  .ds-decision-tree__list > li {
+    display: flex;
+  }
+
+  .ds-decision-tree__outcome {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    width: 180px;
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-decision-tree__outcome-title {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-decision-tree__detail {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  .ds-decision-tree__detail > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* A risky outcome: amber, with a warning. */
+  .ds-decision-tree__outcome--risk {
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-decision-tree__outcome--risk .ds-decision-tree__detail {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-decision-tree__outcome--risk.ds-decision-tree__outcome--chosen {
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-decision-tree__outcome--risk.ds-decision-tree__outcome--chosen .ds-decision-tree__detail > span {
+    color: var(--ds-foreground);
+  }
+
+  /* Other…: the person's own answer. */
+  .ds-decision-tree__own {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 76px;
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 1.5px var(--ds-input);
+    color: var(--ds-foreground);
+    font: inherit;
+    resize: none;
+  }
+
+  .ds-decision-tree__own:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 1px;
+  }
+
+  .ds-decision-tree__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+  }
+
+  .ds-decision-tree__footer > p {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-decision-tree__footer > .ds-button {
+    flex: none;
+  }
+
+  .ds-decision-tree__footer--chosen {
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-decision-tree__footer--risky {
+    background-color: var(--ds-palette-amber-tint);
+  }
+}

@@ -1,0 +1,466 @@
+/*
+ * Judge Bracket — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6395:6030): a judge model picking the best
+ * of several answers in knock-out matches. Each match puts two answers against each other; the winner runs on along a
+ * solid elbow, the loser greys out behind a dashed line. A match being judged leaves the next slot empty, a match the
+ * judge can't call turns amber and waits for a person. The open match shows both answers side by side with the
+ * judge's scores and why; once the final is done, the winner's way turns green and a result offers to use it.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. Slots and links are placed
+ * by bracketLayout / bracketLinks in @helloantek/ds-core.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-judge-bracket ds-judge-bracket--judging|tie|done">
+ *     <header class="ds-judge-bracket__header">…merge-cells icon…<h3 class="ds-judge-bracket__title">Judge</h3>
+ *       <span class="ds-judge-bracket__task">…</span><span class="ds-badge … ds-judge-bracket__state">Judging</span>
+ *       <span class="ds-judge-bracket__progress">Semifinal · 5 of 7</span></header>
+ *     <div class="ds-judge-bracket__body">
+ *       <div class="ds-judge-bracket__bracket"><div class="ds-judge-bracket__board" style="height: …">
+ *         <svg class="ds-judge-bracket__links"><path class="ds-judge-bracket__link ds-judge-bracket__link--won|open [ds-judge-bracket__link--champion]"></svg>
+ *         <div class="ds-judge-bracket__round" style="left: …"><h4 class="ds-judge-bracket__heading">Quarterfinal</h4>
+ *           <button class="ds-judge-bracket__entry ds-judge-bracket__entry--advanced|out|tie [ds-judge-bracket__entry--champion] [ds-judge-bracket__entry--open]" style="top: …" aria-pressed="…">
+ *             <span class="ds-judge-bracket__icon">…</span><span class="ds-judge-bracket__name">…</span>[<span class="ds-judge-bracket__score">9.1</span>]</button>
+ *           <div class="ds-judge-bracket__entry ds-judge-bracket__entry--empty" style="top: …">[…Spinner sm…<span class="ds-judge-bracket__name">Judging…</span>]</div>
+ *           [<div class="ds-judge-bracket__winner" style="top: …"><span class="ds-judge-bracket__winner-label">Winner</span>
+ *             <div class="ds-judge-bracket__entry ds-judge-bracket__entry--winner">…<span class="ds-judge-bracket__mark">…check…</span></div></div>]</div></div></div>
+ *       [<div class="ds-judge-bracket__match"><div class="ds-judge-bracket__match-head"><h4 class="ds-judge-bracket__match-title">Semifinal 2</h4>
+ *           <span class="ds-judge-bracket__verdict [ds-judge-bracket__verdict--tie]" role="status">[…Spinner sm…]…</span></div>
+ *         <div class="ds-judge-bracket__answers"><div class="ds-judge-bracket__answer [ds-judge-bracket__answer--winner]">
+ *             <div class="ds-judge-bracket__answer-head"><span class="ds-judge-bracket__icon">…</span><span class="ds-judge-bracket__answer-name">…</span>
+ *               [<span class="ds-judge-bracket__answer-score">9.1</span>]</div>
+ *             <span class="ds-judge-bracket__meta">Opus 5.5 · +31 −6 · 42/42 tests</span><p class="ds-judge-bracket__summary">…</p>
+ *             [<code class="ds-judge-bracket__code">…</code>] […Pick (outline sm)…]</div>…</div>
+ *         [<div class="ds-judge-bracket__why">…question-answer icon…<p>…</p></div>]</div>]
+ *       [<div class="ds-judge-bracket__result"><span class="ds-judge-bracket__mark">…</span>
+ *         <span class="ds-judge-bracket__result-text"><strong>…wins, 9.4 in the final</strong><span>It beat …</span></span>…Use this fix (default sm)…</div>]</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-judge-bracket {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-judge-bracket :where(h3, h4, p) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-judge-bracket :where(.ds-judge-bracket__header, .ds-judge-bracket__icon, .ds-judge-bracket__mark, .ds-judge-bracket__why) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  /* Judge · task · state · progress. */
+  .ds-judge-bracket__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-judge-bracket__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-judge-bracket__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-judge-bracket__task {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-judge-bracket__state,
+  .ds-judge-bracket__progress {
+    flex: none;
+  }
+
+  .ds-judge-bracket__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3-5) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  /* The bracket: rounds side by side, slots placed by bracketLayout; it scrolls sideways when the card is narrow. */
+  .ds-judge-bracket__bracket {
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .ds-judge-bracket__board {
+    position: relative;
+    width: 608px;
+  }
+
+  .ds-judge-bracket__links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .ds-judge-bracket__link {
+    fill: none;
+    stroke: var(--ds-palette-blue-solid);
+    stroke-width: 1.5px;
+  }
+
+  .ds-judge-bracket__link--open {
+    stroke: var(--ds-border);
+    stroke-width: var(--ds-stroke-width-1);
+    stroke-dasharray: 3 3;
+  }
+
+  .ds-judge-bracket__link--champion {
+    stroke: var(--ds-palette-green-text);
+  }
+
+  .ds-judge-bracket__round {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 186px;
+  }
+
+  .ds-judge-bracket__heading {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* A slot: an answer's icon, name and score in the match. */
+  .ds-judge-bracket__entry {
+    box-sizing: border-box;
+    position: absolute;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    width: 100%;
+    height: 32px;
+    margin: 0;
+    padding: 0 var(--ds-spacing-2-5) 0 var(--ds-spacing-2);
+    border: var(--ds-stroke-width-1) solid var(--ds-palette-blue-solid);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    color: var(--ds-foreground);
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  button.ds-judge-bracket__entry {
+    cursor: pointer;
+  }
+
+  .ds-judge-bracket__entry:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 1px;
+  }
+
+  /* Judging: the spinner is blue. */
+  .ds-judge-bracket__entry--empty > .ds-spinner,
+  .ds-judge-bracket__verdict > .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-judge-bracket__icon {
+    display: inline-flex;
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-judge-bracket__icon > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-judge-bracket__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-judge-bracket__score {
+    flex: none;
+    font-weight: var(--ds-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Out: lost its match. */
+  .ds-judge-bracket__entry--out {
+    border-color: var(--ds-border);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-normal);
+  }
+
+  /* Too close to call: waits for a person. */
+  .ds-judge-bracket__entry--tie {
+    border-style: dashed;
+    border-color: var(--ds-palette-amber-solid);
+  }
+
+  /* The winner's way, once the bracket is done. */
+  .ds-judge-bracket__entry--champion {
+    border-color: var(--ds-palette-green-text);
+  }
+
+  /* The match opened below the bracket. */
+  .ds-judge-bracket__entry--open {
+    border-width: 1.5px;
+  }
+
+  .ds-judge-bracket__entry--open.ds-judge-bracket__entry--out {
+    border-color: var(--ds-input);
+  }
+
+  /* A slot still to be filled. */
+  .ds-judge-bracket__entry--empty {
+    border-style: dashed;
+    border-color: var(--ds-border);
+    background-color: transparent;
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-normal);
+  }
+
+  .ds-judge-bracket__winner {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50px;
+  }
+
+  .ds-judge-bracket__winner-label {
+    display: block;
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-judge-bracket__winner .ds-judge-bracket__entry {
+    top: 18px;
+  }
+
+  .ds-judge-bracket__entry--winner {
+    border-color: var(--ds-palette-green-text);
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  /* Done: a green circle with a check in the card colour. */
+  .ds-judge-bracket__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-judge-bracket__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  /* The open match: both answers side by side. */
+  .ds-judge-bracket__match {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-judge-bracket__match-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-judge-bracket__match-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-judge-bracket__verdict {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-judge-bracket__verdict--tie {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-judge-bracket__answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-judge-bracket__answer {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-judge-bracket__answer--winner {
+    background-color: var(--ds-palette-green-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-green-tint-strong);
+  }
+
+  .ds-judge-bracket__answer-head {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-judge-bracket__answer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-judge-bracket__answer-score {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-judge-bracket__answer--winner .ds-judge-bracket__answer-score {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-judge-bracket__meta {
+    align-self: stretch;
+  }
+
+  .ds-judge-bracket__summary {
+    align-self: stretch;
+    color: var(--ds-foreground);
+  }
+
+  .ds-judge-bracket__code {
+    align-self: stretch;
+    overflow: hidden;
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Why the judge decided. */
+  .ds-judge-bracket__why {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-judge-bracket__why > svg {
+    width: 14px;
+    height: 14px;
+    margin-top: 3px;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The bracket is done: who won, and what it beat. */
+  .ds-judge-bracket__result {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-judge-bracket__result > .ds-judge-bracket__mark {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-judge-bracket__result > .ds-judge-bracket__mark > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-judge-bracket__result-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-judge-bracket__result-text > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+}

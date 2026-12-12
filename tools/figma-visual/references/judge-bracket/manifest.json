@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Judge Bracket (6395:6030): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/judge-bracket.tsx renders them.",
+ "component": "judge-bracket",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6395:6030",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "judging",
+   "nodeId": "6395:6033",
+   "props": {
+    "State": "Judging"
+   },
+   "target": "#target .ds-judge-bracket",
+   "nodeW": 640,
+   "nodeH": 635,
+   "viewport": {
+    "width": 656,
+    "height": 651
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6395:6176",
+   "props": {
+    "State": "Match opened"
+   },
+   "target": "#target .ds-judge-bracket",
+   "nodeW": 640,
+   "nodeH": 681,
+   "viewport": {
+    "width": 656,
+    "height": 697
+   }
+  },
+  {
+   "slug": "winner",
+   "nodeId": "6395:6319",
+   "props": {
+    "State": "Winner"
+   },
+   "target": "#target .ds-judge-bracket",
+   "nodeW": 640,
+   "nodeH": 489,
+   "viewport": {
+    "width": 656,
+    "height": 505
+   }
+  },
+  {
+   "slug": "close",
+   "nodeId": "6395:6464",
+   "props": {
+    "State": "Too close to call"
+   },
+   "target": "#target .ds-judge-bracket",
+   "nodeW": 640,
+   "nodeH": 627,
+   "viewport": {
+    "width": 656,
+    "height": 643
+   }
+  }
+ ]
+}

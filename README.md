@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (47):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
+- **Patterns (50):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1428,6 +1428,108 @@ A pattern from the Sort UI 2.0 **Patterns** page: one request finding a model th
 | Model | Logo with its place in the order, name, provider, status (the failure's `error`, Trying…, Answered, Next if needed, Not needed once another answered), time and cost, and 24 marks of how much of its `timeout` it used (`fallbackMarks`) | `__models` · `__model` · `--waiting` · `--trying` · `--failed` · `--answered` · `--skipped` · `__logo` · `__order` · `__status` · `__reason` · `__numbers` · `__seconds` · `__bar` · `__fill` |
 | No model answered | The response says how many failed, and a red note across the bottom offers Retry (`onRetry`, Angular `(retry)`) | `__footer` |
 | — | `labels`, for other languages; Angular logos are named `<ng-template dsFallbackChainIcon>`s | |
+
+## Judge Bracket
+
+A pattern from the Sort UI 2.0 **Patterns** page: a judge model picking the best of several answers in knock-out matches (**Judge Bracket**, node `6395:6030`).
+
+```tsx
+<JudgeBracket
+  task="Fix: customers charged twice on retry"
+  judge="Opus 5.5"
+  answers={[
+    { id: 'idempotency', name: 'Idempotency key', icon: <RiClaudeFill />, model: 'Opus 5.5', added: 31, removed: 6, passed: 42, total: 42, summary: '…' },
+    /* … eight in bracket order */
+  ]}
+  matches={[
+    { status: 'done', winner: 'idempotency', scores: [9.1, 6.2], why: '…' },
+    /* … round by round; the final last */
+    { status: 'tie', scores: [9.0, 8.9] },
+  ]}
+  onPick={(match, answer) => decide(match, answer)}
+  onUse={use}
+/>
+```
+
+```html
+<section dsJudgeBracket task="Fix: …" judge="Opus 5.5" [answers]="answers" [matches]="matches" [(open)]="open" (pick)="decide($event)" (use)="use($event)">
+  <ng-template dsJudgeBracketIcon="claude"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Judge, the `task`, Judging / Needs you / Done and how far it got ("Semifinal · 5 of 7": matches scored, `bracketJudged` in `@helloantek/ds-core`) | `ds-judge-bracket` · `--judging` · `--tie` · `--done` · `__header` · `__title` · `__task` · `__state` · `__progress` |
+| Bracket | The rounds side by side (`bracketRoundNames`), every slot placed by `bracketLayout`; who stands in each comes from the matches (`bracketSlots`). A winner's way is a solid elbow, a loser's and an undecided match's dashed (`bracketLinks`); a slot being judged shows a Spinner; the winner's way turns green once the final is done | `__bracket` · `__board` · `__links` · `__link` · `--won` · `--open` · `--champion` · `__round` · `__heading` · `__entry` · `--advanced` · `--out` · `--tie` · `--champion` · `--open` · `--empty` · `--winner` · `__icon` · `__name` · `__score` · `__winner` · `__winner-label` · `__mark` |
+| Match | The open match (`open`, the one being judged by default; click an answer to open its match): both answers with their scores, model, lines and tests, summary and code, the verdict, why; a match the judge can't call offers Pick (`onPick`) | `__match` · `__match-head` · `__match-title` · `__verdict` · `--tie` · `__answers` · `__answer` · `--winner` · `__answer-head` · `__answer-name` · `__answer-score` · `__meta` · `__summary` · `__code` · `__why` |
+| Winner | Who won, its final score and whom it beat, and Use this fix (`onUse`) | `__result` · `__result-text` |
+| — | `labels`, for other languages; Angular logos are named `<ng-template dsJudgeBracketIcon>`s | |
+
+## Root Cause Tree
+
+A pattern from the Sort UI 2.0 **Patterns** page: an agent working out why something failed (**Root Cause Tree**, node `6397:6135`).
+
+```tsx
+<RootCauseTree
+  failure={{
+    id: 'failure', title: 'Checkout tests failing', icon: <RiTerminalBoxLine />, files: ['checkout.test.ts'], status: 'failed', note: 'Failed · 4 of 12', gate: 'or',
+    children: [
+      { id: 'coupon', title: 'Coupon ignored', files: ['coupon.ts', 'cart.ts'], status: 'checking', gate: 'and', evidence: [/* … */], children: [/* … */] },
+      { id: 'stripe', title: 'Stripe errors', files: ['stripe.log'], status: 'ruled-out', time: '2:57' },
+    ],
+  }}
+  needs={{ title: 'Every hypothesis is ruled out', evidence: [/* … */], actions: ['Give access to CI logs', 'Add a hypothesis'] }}
+  onAction={(node, action) => act(node, action)}
+/>
+```
+
+```html
+<section dsRootCauseTree [failure]="failure" [needs]="needs" [(open)]="open" (action)="act($event)">
+  <ng-template dsRootCauseTreeIcon="terminal"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Root cause, Investigating / Found / Needs you and the hypotheses ruled out (`causeState`, `causeTotals` in `@helloantek/ds-core`) | `ds-root-cause-tree` · `--investigating` · `--found` · `--stuck` · `__header` · `__title` · `__state` · `__totals` |
+| Tree | The failure on top and the hypotheses in columns (`causeLayout`), each parent's children on a dashed bus with its AND / OR `gate`; the way to the hypotheses in play is lit, blue while checking and red once found | `__tree` · `__board` · `__links` · `__link` · `__lit` · `__gate` |
+| Node | Icon and title, the first of its `files` (+ the rest counted), and its status: Failed (`note`), Checking, Confirmed, Root cause, Ruled out with its `time`, Not checked yet (faded) | `__node` · `--failed` · `--checking` · `--confirmed` · `--cause` · `--ruled-out` · `--untested` · `--open` · `__node-title` · `__icon` · `__name` · `__files` · `__file` · `__more` · `__status` · `__time` |
+| Evidence | The open node (`open`; by default the cause, else the first one being checked): its `evidence` (done, checking, not the cause) and `actions` (`onAction`); when all are ruled out, what the agent `needs` | `__focus` · `--cause` · `--stuck` · `__focus-head` · `__focus-title` · `__focus-status` · `__evidence` · `__fact` · `__mark` · `--done` · `--skip` · `--need` · `__actions` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsRootCauseTreeIcon>`s | |
+
+## Decision Tree
+
+A pattern from the Sort UI 2.0 **Patterns** page: an agent asking a person to decide (**Decision Tree**, node `6399:6355`).
+
+```tsx
+<DecisionTree
+  question={{ risk: 'Medium risk', agent: 'Sales agent', model: 'GPT-6 Sol', icon: <RiOpenaiFill />, ask: 'Acme wants 25% off …', context: 'Renewal in 9 days · …' }}
+  options={[
+    { id: 'offer', title: 'Offer 15% instead', icon: <RiMailLine />, pick: true, then: 'Tie it to a longer contract?', outcomes: [{ id: 'two-years', title: 'Only with 2 years', detail: '$71.4k a year until 2028', pick: true, result: '…' }] },
+    { id: 'accept', title: 'Accept 25%', outcomes: [{ id: 'sign-off', title: 'Sign off on 25%', detail: '$63k a year, needs finance', risk: '…', escalate: 'Ask finance' }] },
+  ]}
+  waiting={2}
+  index={1}
+  count={2}
+  onSend={send}
+  onEscalate={escalate}
+  onNext={next}
+/>
+```
+
+```html
+<section dsDecisionTree [question]="question" [options]="options" [waiting]="2" [index]="1" [count]="2" [(choice)]="choice" (send)="send($event)" (escalate)="escalate($event)" (next)="next()">
+  <ng-template dsDecisionTreeIcon="mail"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Decisions, how many are `waiting`, which one this is (`index` of `count`) and the arrow to the next (`onNext`) | `ds-decision-tree` · `--chosen` · `--risky` · `--writing` · `__header` · `__title` · `__waiting` · `__count` |
+| Question | The agent and its model, the `risk`, the `ask` and its `context` | `__body` · `__tree` · `__question` · `__risk` · `__agent` · `__tile` · `__agent-name` · `__ask` · `__context` |
+| Options | Numbered, with icon, title and Agent's pick; a follow-up chip (`then`) and the `outcomes` (amber when `risk`); "Other…" last. Links on buses measured from the nodes (`measureDecisionLinks`): the agent's pick lit violet, the person's `choice` blue with everything else faded | `__links` · `__link` · `__lit` · `--pick` · `--chosen` · `__branches` · `__branch` · `__option` · `--other` · `--pick` · `--chosen` · `--faded` · `__number` · `__option-text` · `__option-top` · `__pick` · `__outcomes` · `__then` · `__list` · `__outcome` · `--risk` · `__outcome-title` · `__detail` · `__own` |
+| Footer | Waiting: Write my own, Go with the agent's pick; chosen: the outcome's `result`, Undo, Next decision; risky: the `risk`, Pick another and `escalate` (`onEscalate`); writing: Cancel, Send to agent (`onSend`) | `__footer` · `--chosen` · `--risky` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsDecisionTreeIcon>`s | |
 
 ## Agent Handoff
 
@@ -3298,6 +3400,9 @@ These come from the Figma files, not the code:
 - Cost Waterfall (2.0): Running says 99k tokens (93k in · 6k out) where its steps add up to 98.8k (90.3k in · 8.5k out), and check_links has run 0.4s where Save report says 875ms; the code adds the steps up and writes times under a second in ms. The axis ends on 0.5 dollars but on 140k tokens (ticks of 0.2 and 60k); the code takes the next of 1, 1.2, 1.4, 1.5, 1.6, 2, 2.5, 3, 4, 5, 6 or 8 × 10ⁿ at or past the total, and the largest round tick that fits twice.
 - Context Map (2.0): Compacted's header says 96k used and 104k free while its tiles add up to 92k; the code adds the tiles up (92k, 46%, 108k free). Filling shows 18k free where the tiles leave 17.9k. The agent Select (sm) rounds its corners by 6 px; the library's sm Select uses 8 px. Each column is as wide as its share of the window and the free column keeps at least 44 px, which matches the drafts to half a pixel; inside a column the code lays the tiles out as a squarified treemap, which Compacted's second column departs from.
 - Fallback Chain (2.0): No model answered says 12.4s while its four tries add up to 7.8s; the code adds the tries up. The flow's spacing differs between states (the models sit 45 px from the request in three states and 36 px in the fourth); the code spreads request, models and response across the width. Times read to a tenth of a second and costs to a hundredth of a cent ($0.0006), unlike the other run patterns.
+- Judge Bracket (2.0): the header's "5 of 7" in Judging counts the matches scored (four quarterfinals and a semifinal), and Too close to call's "7 of 7" counts the final the judge could not call; the code counts done and too-close matches. Match opened draws the two answers 297 and 295 px wide; the code splits the row evenly. The open match's answers get a 1.5 px line (the loser's the input colour) only when a person opens a match, not for the one being judged, as drawn.
+- Root Cause Tree (2.0): Investigating draws the second row 1 px lower than the other three states; the code keeps a 52 px gap. The open node's 1.5 px line in the input colour replaces its status colour (Coupon ignored, checking, is grey while open), as drawn. Not checked yet fades like Ruled out (60%).
+- Decision Tree (2.0): the branches are placed by hand, 21 to 22 px apart, and the outcomes 11 or 12 px apart; the code spaces them 21 and 12 px. Path chosen's header says 1 waiting while the arrow still offers the next of 2; the app sets `waiting`. The footer's note for Usage and margin (risky) is not drawn; the fixtures give it one.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

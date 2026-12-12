@@ -4481,4 +4481,132 @@ export const sharedTests = {
     await settles(() => failed.locator('.ds-fallback-chain__outcome').textContent(), 'Trying model 3 of 4', 'Retry runs it again');
     assert.equal(await failed.getByRole('button', { name: 'Retry' }).count(), 0);
   },
+  'judge bracket: winners run on and losers grey out, scores show once a match is done; clicking an answer opens its match with both answers and why; a match the judge cannot call waits for a pick, which decides the bracket': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-judge-bracket--judging&viewMode=story`);
+    const bracket = page.getByRole('region', { name: 'Judge Fix: customers charged twice on retry' });
+    await bracket.waitFor();
+    assert.deepEqual(await bracket.locator('.ds-judge-bracket__state, .ds-judge-bracket__progress').allTextContents(), ['Judging', 'Semifinal · 5 of 7']);
+    const quarter = bracket.getByRole('group', { name: 'Quarterfinal' });
+    assert.deepEqual(await quarter.locator('.ds-judge-bracket__score').allTextContents(), ['9.1', '6.2', '8.3', '4.1', '8.7', '7.2', '3.8', '5.1']);
+    assert.equal(await quarter.locator('.ds-judge-bracket__entry--out').count(), 4);
+    assert.equal(await bracket.locator('.ds-judge-bracket__entry--empty').textContent(), 'Judging…');
+    assert.equal(await bracket.locator('.ds-judge-bracket__match-title').textContent(), 'Semifinal 2', 'the match being judged is open');
+    assert.equal(await bracket.locator('.ds-judge-bracket__verdict').textContent(), 'Opus 5.5 is comparing…');
+    assert.equal(await bracket.locator('.ds-judge-bracket__link--won').count(), 5, 'a solid elbow for each winner');
+
+    // Opening a match: both answers, the scores and why; clicking it again goes back to the one being judged.
+    const retryGuard = quarter.getByRole('button', { name: 'Retry guard' });
+    await retryGuard.click();
+    await settles(() => bracket.locator('.ds-judge-bracket__match-title').textContent(), 'Quarterfinal 1', 'the match opens');
+    assert.equal(await retryGuard.getAttribute('aria-pressed'), 'true');
+    assert.equal(await bracket.locator('.ds-judge-bracket__verdict').textContent(), 'Opus 5.5 · 9.1 vs 6.2');
+    assert.deepEqual(await bracket.locator('.ds-judge-bracket__answer--winner .ds-judge-bracket__answer-name').allTextContents(), ['Idempotency key']);
+    assert.equal(await bracket.locator('.ds-judge-bracket__meta').first().textContent(), 'Opus 5.5 · +31 −6 · 42/42 tests');
+    assert.match(await bracket.locator('.ds-judge-bracket__why').textContent(), /^Idempotency key fixes the cause/);
+    await retryGuard.click();
+    await settles(() => bracket.locator('.ds-judge-bracket__match-title').textContent(), 'Semifinal 2', 'closing it shows the match being judged');
+
+    // Done: the winner's way is green and the result sums it up.
+    await page.goto(`${base}/iframe.html?id=patterns-judge-bracket--winner&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Judge Fix: customers charged twice on retry' });
+    await done.waitFor();
+    assert.deepEqual(await done.locator('.ds-judge-bracket__state, .ds-judge-bracket__progress').allTextContents(), ['Done', '7 of 7 matches']);
+    assert.equal(await done.locator('.ds-judge-bracket__entry--winner').textContent(), 'Idempotency key');
+    assert.equal(await done.locator('.ds-judge-bracket__entry--champion').count(), 3);
+    assert.equal(await done.locator('.ds-judge-bracket__link--champion').count(), 2);
+    assert.deepEqual(await done.locator('.ds-judge-bracket__result-text > *').allTextContents(), [
+      'Idempotency key wins, 9.4 in the final',
+      'It beat Retry guard, Row lock and Webhook dedupe. 42 of 42 tests pass.',
+    ]);
+
+    // Too close to call: a person picks, which decides the final.
+    await page.goto(`${base}/iframe.html?id=patterns-judge-bracket--playground&viewMode=story`);
+    const close = page.getByRole('region', { name: 'Judge Fix: customers charged twice on retry' });
+    await close.waitFor();
+    assert.deepEqual(await close.locator('.ds-judge-bracket__state, .ds-judge-bracket__progress').allTextContents(), ['Needs you', 'Final · 7 of 7']);
+    assert.equal(await close.locator('.ds-judge-bracket__verdict').textContent(), "9.0 vs 8.9 · the judge can't tell");
+    assert.equal(await close.locator('.ds-judge-bracket__entry--tie').count(), 2);
+    await close.getByRole('button', { name: 'Pick Webhook dedupe' }).click();
+    await settles(() => close.locator('.ds-judge-bracket__entry--winner').textContent(), 'Webhook dedupe', 'the pick wins the final');
+    assert.equal(await close.locator('.ds-judge-bracket__state').textContent(), 'Done');
+    assert.equal(await close.getByRole('button', { name: 'Use this fix' }).count(), 1);
+  },
+  'root cause tree: hypotheses hang under AND / OR gates with their files and status; the way to the ones in play is lit and ruled-out ones fade; clicking a node opens its evidence; when every hypothesis is ruled out the agent says what it needs': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-root-cause-tree--investigating&viewMode=story`);
+    const tree = page.getByRole('region', { name: 'Root cause Checkout tests failing' });
+    await tree.waitFor();
+    assert.deepEqual(await tree.locator('.ds-root-cause-tree__state, .ds-root-cause-tree__totals').allTextContents(), ['Investigating', '5 hypotheses · 2 ruled out']);
+    assert.deepEqual(await tree.locator('.ds-root-cause-tree__gate').allTextContents(), ['OR', 'AND']);
+    const node = (id) => tree.locator(`.ds-root-cause-tree__node[data-node="${id}"]`);
+    assert.deepEqual(await node('coupon').locator('.ds-root-cause-tree__files > *').allTextContents(), ['coupon.ts', '+1']);
+    assert.deepEqual(await node('stripe').locator('.ds-root-cause-tree__status > span').allTextContents(), ['Ruled out', '2:57']);
+    assert.equal(await node('cart').locator('.ds-root-cause-tree__status').textContent(), 'Not checked yet');
+    assert.equal(await node('failure').locator('.ds-root-cause-tree__status').textContent(), 'Failed · 4 of 12');
+    assert.equal(await tree.locator('.ds-root-cause-tree__lit').count(), 2, 'the way to the two hypotheses being checked is lit');
+    assert.equal(await node('coupon').getAttribute('aria-pressed'), 'true');
+    assert.equal(await tree.locator('.ds-root-cause-tree__focus-title').textContent(), 'Coupon ignored');
+    assert.equal(await tree.locator('.ds-root-cause-tree__fact').count(), 3);
+
+    // Opening another node shows its evidence; clicking it again goes back to the one being checked.
+    await node('stripe').click();
+    await settles(() => tree.locator('.ds-root-cause-tree__focus-status').textContent(), 'Ruled out at 2:57', 'the node opens');
+    assert.equal(await tree.locator('.ds-root-cause-tree__mark--skip').count(), 1);
+    await node('stripe').click();
+    await settles(() => tree.locator('.ds-root-cause-tree__focus-title').textContent(), 'Coupon ignored', 'closing it shows the first hypothesis being checked');
+    assert.equal(await node('coupon').getAttribute('aria-pressed'), 'false');
+
+    // Found: the way is red, the cause opens with what to do next.
+    await page.goto(`${base}/iframe.html?id=patterns-root-cause-tree--root-cause-found&viewMode=story`);
+    const found = page.getByRole('region', { name: 'Root cause Checkout tests failing' });
+    await found.waitFor();
+    assert.deepEqual(await found.locator('.ds-root-cause-tree__state, .ds-root-cause-tree__totals').allTextContents(), ['Found', '5 hypotheses · 3 ruled out']);
+    assert.deepEqual(await found.locator('.ds-root-cause-tree__focus-title, .ds-root-cause-tree__focus-status').allTextContents(), ['Sent as amount', 'Root cause']);
+    assert.deepEqual(await found.locator('.ds-root-cause-tree__actions .ds-button').allTextContents(), ['Open the fix', 'Show the run']);
+
+    // Stuck: the agent needs CI logs; giving them sends it on.
+    await page.goto(`${base}/iframe.html?id=patterns-root-cause-tree--playground&viewMode=story`);
+    const stuck = page.getByRole('region', { name: 'Root cause Checkout tests failing' });
+    await stuck.waitFor();
+    assert.deepEqual(await stuck.locator('.ds-root-cause-tree__state, .ds-root-cause-tree__totals').allTextContents(), ['Needs you', '5 hypotheses · 5 ruled out']);
+    assert.equal(await stuck.locator('.ds-root-cause-tree__lit').count(), 0, 'nothing is lit');
+    assert.equal(await stuck.locator('.ds-root-cause-tree__focus-title').textContent(), 'Every hypothesis is ruled out');
+    assert.equal(await stuck.locator('.ds-root-cause-tree__mark--need').count(), 2);
+    await stuck.getByRole('button', { name: 'Give access to CI logs' }).click();
+    await settles(() => stuck.locator('.ds-root-cause-tree__state').textContent(), 'Investigating', 'the agent goes on');
+  },
+  'decision tree: the agent\'s pick is lit violet until the person chooses; choosing an outcome lights its way blue and fades the rest; a risky outcome asks someone to sign it off; Other… opens a box for the person\'s own answer; Undo and Cancel go back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-decision-tree--playground&viewMode=story`);
+    const tree = page.getByRole('region', { name: /^Decisions Acme wants 25% off/ });
+    await tree.waitFor();
+    assert.deepEqual(await tree.locator('.ds-decision-tree__waiting, .ds-decision-tree__count').allTextContents(), ['2 waiting for you', '1 of 2']);
+    assert.deepEqual(await tree.locator('.ds-decision-tree__option-top').allTextContents(), ['Offer 15% instead', 'Ask the VP', 'Accept 25%', 'Other…']);
+    await settles(() => tree.locator('.ds-decision-tree__lit--pick').count(), 1, "the agent's pick is lit");
+    assert.equal(await tree.locator('.ds-decision-tree__option--pick, .ds-decision-tree__outcome--pick').count(), 2);
+    assert.equal(await tree.locator('.ds-decision-tree__footer > p').textContent(), 'Pick a branch, or the outcome you want.');
+
+    // Going with the agent's pick: its way turns blue, the rest fades.
+    await tree.getByRole('button', { name: "Go with the agent's pick" }).click();
+    await settles(() => tree.locator('.ds-decision-tree__lit--chosen').count(), 1, 'the chosen way is lit blue');
+    assert.equal(await tree.locator('.ds-decision-tree__outcome[data-outcome="two-years"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await tree.locator('.ds-decision-tree__option--faded').count(), 3);
+    assert.equal(await tree.locator('.ds-decision-tree__footer > p').textContent(), 'The agent offers 15% tied to a 2-year contract and drafts the email for you to check.');
+    await tree.getByRole('button', { name: 'Undo' }).click();
+    await settles(() => tree.locator('.ds-decision-tree__option--faded').count(), 0, 'Undo goes back');
+
+    // A risky outcome: the footer turns amber and asks finance.
+    await tree.locator('.ds-decision-tree__option').filter({ hasText: 'Accept 25%' }).click();
+    await settles(() => tree.locator('.ds-decision-tree__footer--risky').count(), 1, 'a risky outcome asks for a sign-off');
+    assert.equal(await tree.locator('.ds-decision-tree__outcome[data-outcome="sign-off"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await tree.getByRole('button', { name: 'Ask finance' }).count(), 1);
+    await tree.getByRole('button', { name: 'Pick another' }).click();
+
+    // Other…: a box for the person's own answer, sent to the agent.
+    await tree.getByRole('button', { name: 'Write my own' }).click();
+    const own = tree.getByRole('textbox', { name: 'Your answer' });
+    await own.waitFor();
+    await own.fill('Offer 20% for 3 years.');
+    assert.equal(await tree.locator('.ds-decision-tree__footer > p').textContent(), 'Your answer goes to the agent as a new branch.');
+    await tree.getByRole('button', { name: 'Cancel' }).click();
+    await settles(() => own.count(), 0, 'Cancel closes the box');
+  },
 };

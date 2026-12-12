@@ -51,6 +51,25 @@ export { measureToolAccessLinks, sameToolAccessLinks, TOOL_ACCESS_TRUNK, toolAcc
 export type { ToolAccess, ToolAccessLike, ToolAccessLinks } from './tool-access.ts';
 export { amountAxis, costRows, costSum, costTop, costTotals, costValue, formatCount, formatDuration, formatMoney, formatSeconds, timeAxis, traceCost, traceEnd, traceRows, traceSlowest, traceSpans, traceTotals } from './runs.ts';
 export type { CostStepLike, CostView, TraceSpanKind, TraceSpanLike, TraceSpanStatus } from './runs.ts';
+export {
+  BRACKET_GEOMETRY,
+  bracketCurrent,
+  bracketJudged,
+  bracketLayout,
+  bracketLinks,
+  bracketMatchIndex,
+  bracketMatchPlace,
+  bracketPair,
+  bracketRoundNames,
+  bracketRounds,
+  bracketSlots,
+  bracketWinner,
+} from './bracket.ts';
+export type { BracketGeometry, BracketLink, BracketMatchLike, BracketMatchStatus } from './bracket.ts';
+export { DECISION_OTHER, measureDecisionLinks, sameDecisionLinks } from './decision-tree.ts';
+export type { DecisionLinks } from './decision-tree.ts';
+export { CAUSE_GEOMETRY, causeHypotheses, causeLayout, causeLit, causeState, causeTotals } from './root-cause.ts';
+export type { CauseGeometry, CauseLayout, CauseNodeLike, CausePlace, CauseStatus } from './root-cause.ts';
 export { contextLayout, contextLevel, squarify } from './context-map.ts';
 export type { ContextPartLike, MapRect } from './context-map.ts';
 export { curvePath, fallbackMarks, fallbackOutcome, formatFallbackCost, formatFallbackTime } from './fallback.ts';

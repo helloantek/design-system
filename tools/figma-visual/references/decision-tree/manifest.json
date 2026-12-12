@@ -1,0 +1,107 @@
+{
+ "$comment": "Sort UI 2.0 pattern Decision Tree (6399:6355): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/decision-tree.tsx renders them.",
+ "component": "decision-tree",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6399:6355",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "waiting",
+   "nodeId": "6399:6378",
+   "props": {
+    "State": "Waiting for you"
+   },
+   "target": "#target .ds-decision-tree",
+   "nodeW": 640,
+   "nodeH": 670,
+   "viewport": {
+    "width": 656,
+    "height": 686
+   },
+   "$why": "Figma places the branches by hand, 21 to 22 px apart (and 11 or 12 px between outcomes); the code spaces them 21 and 12 px, so the tree, the body and the card are 1–2 px shorter.",
+   "specOverride": {
+    "root": {
+     "h": 669
+    },
+    "Body": {
+     "h": 571
+    }
+   }
+  },
+  {
+   "slug": "chosen",
+   "nodeId": "6399:6514",
+   "props": {
+    "State": "Path chosen"
+   },
+   "target": "#target .ds-decision-tree",
+   "nodeW": 640,
+   "nodeH": 682,
+   "viewport": {
+    "width": 656,
+    "height": 698
+   },
+   "$why": "Figma places the branches by hand, 21 to 22 px apart (and 11 or 12 px between outcomes); the code spaces them 21 and 12 px, so the tree, the body and the card are 1–2 px shorter.",
+   "specOverride": {
+    "root": {
+     "h": 681
+    },
+    "Body": {
+     "h": 571
+    }
+   }
+  },
+  {
+   "slug": "writing",
+   "nodeId": "6399:6649",
+   "props": {
+    "State": "Writing your own"
+   },
+   "target": "#target .ds-decision-tree",
+   "nodeW": 640,
+   "nodeH": 711,
+   "viewport": {
+    "width": 656,
+    "height": 727
+   },
+   "$why": "Figma places the branches by hand, 21 to 22 px apart (and 11 or 12 px between outcomes); the code spaces them 21 and 12 px, so the tree, the body and the card are 1–2 px shorter.",
+   "specOverride": {
+    "root": {
+     "h": 709
+    },
+    "Body": {
+     "h": 611
+    }
+   }
+  },
+  {
+   "slug": "risky",
+   "nodeId": "6399:6789",
+   "props": {
+    "State": "Risky outcome picked"
+   },
+   "target": "#target .ds-decision-tree",
+   "nodeW": 640,
+   "nodeH": 682,
+   "viewport": {
+    "width": 656,
+    "height": 698
+   },
+   "$why": "Figma places the branches by hand, 21 to 22 px apart (and 11 or 12 px between outcomes); the code spaces them 21 and 12 px, so the tree, the body and the card are 1–2 px shorter.",
+   "specOverride": {
+    "root": {
+     "h": 681
+    },
+    "Body": {
+     "h": 571
+    }
+   }
+  }
+ ]
+}

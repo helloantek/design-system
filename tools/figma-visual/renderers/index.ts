@@ -108,6 +108,9 @@ import { renderToolCall } from './tool-call';
 import { renderToggleGroup } from './toggle-group';
 import { renderTooltip } from './tooltip';
 import type { Renderer } from './types';
+import { renderDecisionTree } from './decision-tree';
+import { renderJudgeBracket } from './judge-bracket';
+import { renderRootCauseTree } from './root-cause-tree';
 
 // One renderer per component folder in ../references.
 export const renderers: Record<string, Renderer> = {
@@ -218,6 +221,9 @@ export const renderers: Record<string, Renderer> = {
   'cost-waterfall': renderCostWaterfall,
   'context-map': renderContextMap,
   'fallback-chain': renderFallbackChain,
+  'decision-tree': renderDecisionTree,
+  'judge-bracket': renderJudgeBracket,
+  'root-cause-tree': renderRootCauseTree,
   'running-now': renderRunningNow,
   'smart-recommendation': renderSmartRecommendation,
   'select-item': renderSelectItem,
