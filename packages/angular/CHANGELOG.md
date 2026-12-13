@@ -1,5 +1,11 @@
 # @helloantek/ds-angular
 
+## 2.70.1
+
+### Patch Changes
+
+- @helloantek/ds-core@2.70.1
+
 ## 2.70.0
 
 ### Minor Changes
