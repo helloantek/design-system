@@ -8,6 +8,7 @@ What is left after the Sort UI 2.0 component pages (all implemented, see [migrat
 |---|---|---|
 | Brand logos (Icons page `1:2`) | The 131 logos (GitHub, Google, Apple Pay, Visa…) | Later, from their owners' official sources (e.g. simple-icons), when a section needs them. The icon set itself is decided: Remix Icons, lucide only where Remix has none ([icons.md](icons.md)). |
 | Marketing sections | Navigation Bar (with Logo), Hero, Features, Social Proof, About, Content, Pricing, Stats, CTA, FAQ, Footer | Eleven pages of page sections built from the components. To be scoped first: library components or Playground compositions. |
+| Responsive audit | Every component and pattern at phone width (360–430 px) and inside narrow containers | The patterns are drawn at fixed widths (Away Summary 568 px, Scheduled Runs 640 px…) and some overflow when narrower: in Away Summary on a phone the row details run out of the card and the row's button (Approve, Rotate, Retry) is cut off. To decide per pattern: truncate, wrap, stack, or a minimum width with scrolling; then check the stories at a phone viewport (smoke or interaction test). |
 
 ## Patterns: everything affectUI has (2026-11-09)
 
