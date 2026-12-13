@@ -1,5 +1,22 @@
 # @helloantek/ds-angular
 
+## 2.70.0
+
+### Minor Changes
+
+- 3c85198: Agent Ledger (Patterns/Agent Ledger): everything an agent changed in your systems, newest on top, each change with its before and after, when and where. Undo sits on every row it can take back (not an email sent); undoing a change with knock-on effects first says what else goes back and what can't, and an undone change offers Redo. React `AgentLedger`, Angular `<section dsAgentLedger>`; `ledgerTotals`, `ledgerUndoable`, `ledgerUndo` and `ledgerApplyUndo` in ds-core.
+- 3c85198: Agent Recap (Patterns/Agent Recap): what the agents did while you were away. The night is a small activity chart with a peak per event, its dot coloured by how it ended; under it a board of what needs you, what failed and what's done, each acted on right on the card. Pointing at a peak shows that moment; a quiet night says so instead of a board. React `AgentRecap`, Angular `<section dsAgentRecap>`; `recapCurve`, `recapCounts` and `formatRecapSpan` in ds-core.
+- 3c85198: Away Summary (Patterns/Away Summary): the "While you were away" card in a chat thread. It says how long you were gone and lists what needs you, what failed and what's done, one short row each with one action; done items fold behind a count. Got it folds the card into a one-line divider in the thread, which opens it again. React `AwaySummary`, Angular `<section dsAwaySummary>`.
+- 3c85198: Scheduled Runs (Patterns/Scheduled Runs): agent tasks sorted into a week of usage-limited sessions. Each task shows its agent, what it touches and how much of a session it needs; each session fills up to its limit, and a big task is split across two. Auto places everything; in Manual you pick up a task (or drag it) and see the session fill before you drop it. A session over its limit says so. React `ScheduledRuns`, Angular `<section dsScheduledRuns>`; `sessionUsage`, `scheduleRowHeight`, `scheduleShareHigh` and `autoPlace` in ds-core.
+
+### Patch Changes
+
+- Updated dependencies [3c85198]
+- Updated dependencies [3c85198]
+- Updated dependencies [3c85198]
+- Updated dependencies [3c85198]
+  - @helloantek/ds-core@2.70.0
+
 ## 2.69.0
 
 ### Minor Changes
