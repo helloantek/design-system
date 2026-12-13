@@ -138,7 +138,8 @@
     text-overflow: ellipsis;
   }
 
-  .ds-away-summary__row--failed .ds-away-summary__detail {
+  /* Failed says why in red; once acted on, the row says what was done, in the muted colour. */
+  .ds-away-summary__row--failed:not(.ds-away-summary__row--acted) .ds-away-summary__detail {
     color: var(--ds-palette-red-text);
   }
 
