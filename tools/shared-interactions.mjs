@@ -4691,6 +4691,17 @@ export const sharedTests = {
     await card.locator('[data-item="drop"]').getByRole('button', { name: 'Undo' }).click();
     await settles(() => card.locator('.ds-away-summary__row--acted').count(), 0, 'Undo puts it back');
 
+    // A failed row says why in red; once acted on, what was done is muted like the other details.
+    const schema = card.locator('[data-item="schema"]');
+    const red = await schema.locator('.ds-away-summary__detail').evaluate((el) => getComputedStyle(el).color);
+    await schema.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => schema.locator('.ds-away-summary__detail').textContent(), 'Done by you', 'the row says what was done');
+    const muted = await card.locator('[data-item="tests"] .ds-away-summary__detail, .ds-away-summary__row--done .ds-away-summary__detail').first().evaluate((el) => getComputedStyle(el).color);
+    assert.notEqual(muted, red);
+    assert.equal(await schema.locator('.ds-away-summary__detail').evaluate((el) => getComputedStyle(el).color), muted, 'not red once acted on');
+    await schema.getByRole('button', { name: 'Undo' }).click();
+    await settles(() => card.locator('.ds-away-summary__row--acted').count(), 0, 'Undo puts it back');
+
     await card.getByRole('button', { name: 'Got it' }).click();
     const divider = page.getByRole('button', { name: 'You were away 2h 14m · 8 updates' });
     await divider.waitFor();
