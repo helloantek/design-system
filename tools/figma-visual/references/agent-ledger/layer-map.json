@@ -1,0 +1,209 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-ledger; rows by data-change.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-ledger__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-agent-ledger__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-agent-ledger__agent"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-agent-ledger__count"
+  },
+  "Changes": {
+   "selector": ".ds-agent-ledger__changes"
+  },
+  "Change Sent email": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and a highlighted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Change Sent email/Tile": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__tile",
+   "stroke": "inset-shadow"
+  },
+  "Change Sent email/Text": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__text",
+   "skip": [
+    "w"
+   ],
+   "$why": "It fills the row beside the tile and the time, so its width follows the time's text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Change Sent email/Text/Top": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__top",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Change Sent email/Text/Top/TEXT": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__action"
+  },
+  "Change Sent email/Text/Top/TEXT#1": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__target"
+  },
+  "Change Sent email/Text/Change": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__detail",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Change Sent email/Text/Change/TEXT": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] .ds-agent-ledger__detail > span"
+  },
+  "Change Sent email/TEXT#3": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] > .ds-agent-ledger__meta, .ds-agent-ledger__change[data-change=\"email\"] > .ds-agent-ledger__flag"
+  },
+  "Change Sent email/Badge": {
+   "selector": ".ds-agent-ledger__change[data-change=\"email\"] > .ds-agent-ledger__flag",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Change Updated 212 deals": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and a highlighted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Change Updated 212 deals/Text/Top/TEXT": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"] .ds-agent-ledger__action"
+  },
+  "Change Updated 212 deals/Text/Change/TEXT": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"] .ds-agent-ledger__before"
+  },
+  "Change Updated 212 deals/Text/Change/TEXT#1": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"] .ds-agent-ledger__detail > span"
+  },
+  "Change Updated 212 deals/Badge": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"] > .ds-agent-ledger__flag",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Change Updated 212 deals/TEXT#4": {
+   "selector": ".ds-agent-ledger__change[data-change=\"deals\"] > .ds-agent-ledger__meta, .ds-agent-ledger__change[data-change=\"deals\"] > .ds-agent-ledger__flag, .ds-agent-ledger__change[data-change=\"deals\"] > .ds-agent-ledger__undone"
+  },
+  "Change Changed price": {
+   "selector": ".ds-agent-ledger__change[data-change=\"price\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and a highlighted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Change Changed price/Button": {
+   "selector": ".ds-agent-ledger__change[data-change=\"price\"] .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke",
+    "fill",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Change Posted in #launch": {
+   "selector": ".ds-agent-ledger__change[data-change=\"slack\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and a highlighted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Card/Body": {
+   "selector": ".ds-agent-ledger__confirm",
+   "skip": [
+    "h"
+   ],
+   "$why": "Its height follows its wrapped lines, which Chromium wraps a word differently from Figma."
+  },
+  "Card/Body/TEXT": {
+   "selector": ".ds-agent-ledger__confirm > h4"
+  },
+  "Card/Body/Line": {
+   "selector": ".ds-agent-ledger__line"
+  },
+  "Card/Body/Line/TEXT": {
+   "selector": ".ds-agent-ledger__line > span"
+  },
+  "Card/Body/Actions": {
+   "selector": ".ds-agent-ledger__confirm-actions"
+  },
+  "Card/Body/Actions/Button": {
+   "selector": ".ds-agent-ledger__confirm-actions > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Card/Body/Actions/Button#1": {
+   "selector": ".ds-agent-ledger__confirm-actions > .ds-button + .ds-button",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Banner": {
+   "selector": ".ds-agent-ledger__notice",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the notice as a separate 1 px Separator; the code draws it as the notice's bottom border, so the notice is 1 px taller."
+  },
+  "Banner/TEXT": {
+   "selector": ".ds-agent-ledger__notice > p"
+  },
+  "Banner/Button": {
+   "selector": ".ds-agent-ledger__notice > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke",
+    "fill"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Change Undid": {
+   "selector": ".ds-agent-ledger__change[data-change=\"undid\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and a highlighted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Change Undid/Text/Change/TEXT": {
+   "selector": ".ds-agent-ledger__change[data-change=\"undid\"] .ds-agent-ledger__detail > span"
+  },
+  "Empty": {
+   "selector": ".ds-agent-ledger__empty"
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-agent-ledger__empty > strong"
+  },
+  "Empty/TEXT#1": {
+   "selector": ".ds-agent-ledger__empty > span"
+  }
+ }
+}

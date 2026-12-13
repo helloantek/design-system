@@ -1,0 +1,109 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Ledger (6400:6355): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-ledger.tsx renders them.",
+ "component": "agent-ledger",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6400:6355",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "changes",
+   "nodeId": "6400:6358",
+   "props": {
+    "State": "Changes"
+   },
+   "target": "#target .ds-agent-ledger",
+   "nodeW": 600,
+   "nodeH": 471,
+   "viewport": {
+    "width": 616,
+    "height": 487
+   }
+  },
+  {
+   "slug": "undo",
+   "nodeId": "6400:6459",
+   "props": {
+    "State": "Pointing at Undo"
+   },
+   "target": "#target .ds-agent-ledger",
+   "nodeW": 600,
+   "nodeH": 471,
+   "viewport": {
+    "width": 616,
+    "height": 487
+   },
+   "$why": "In Pointing at Undo Figma narrows the list's sides to 8 px and its highlighted rows to 584 px with 12 px padding; the code keeps the list's 6 px sides of the other states and pads a highlighted row 14 px on the left, so its content sits where Figma draws it.",
+   "specOverride": {
+    "Changes": {
+     "p": [
+      6,
+      6,
+      6,
+      6
+     ]
+    },
+    "Change Sent email": {
+     "w": 588,
+     "p": [
+      8,
+      12,
+      8,
+      14
+     ]
+    },
+    "Change Updated 212 deals": {
+     "w": 588,
+     "p": [
+      8,
+      12,
+      8,
+      14
+     ]
+    },
+    "Change Changed price": {
+     "w": 588,
+     "p": [
+      8,
+      12,
+      8,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "slug": "undone",
+   "nodeId": "6400:6624",
+   "props": {
+    "State": "Undone"
+   },
+   "target": "#target .ds-agent-ledger",
+   "nodeW": 600,
+   "nodeH": 588,
+   "viewport": {
+    "width": 616,
+    "height": 604
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "6400:6759",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-agent-ledger",
+   "nodeW": 600,
+   "nodeH": 175,
+   "viewport": {
+    "width": 616,
+    "height": 191
+   }
+  }
+ ]
+}

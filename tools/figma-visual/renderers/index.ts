@@ -111,6 +111,10 @@ import type { Renderer } from './types';
 import { renderDecisionTree } from './decision-tree';
 import { renderJudgeBracket } from './judge-bracket';
 import { renderRootCauseTree } from './root-cause-tree';
+import { renderAgentLedger } from './agent-ledger';
+import { renderAgentRecap } from './agent-recap';
+import { renderAwaySummary } from './away-summary';
+import { renderScheduledRuns } from './scheduled-runs';
 
 // One renderer per component folder in ../references.
 export const renderers: Record<string, Renderer> = {
@@ -221,6 +225,10 @@ export const renderers: Record<string, Renderer> = {
   'cost-waterfall': renderCostWaterfall,
   'context-map': renderContextMap,
   'fallback-chain': renderFallbackChain,
+  'agent-ledger': renderAgentLedger,
+  'agent-recap': renderAgentRecap,
+  'away-summary': renderAwaySummary,
+  'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,
   'judge-bracket': renderJudgeBracket,
   'root-cause-tree': renderRootCauseTree,

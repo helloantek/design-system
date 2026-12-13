@@ -1,0 +1,97 @@
+{
+ "$comment": "Sort UI 2.0 pattern Away Summary (6402:7109): the Card, or the Divider it folds into, of each state's thread (1x PNG of the thread, get_screenshot, cropped to the card or the divider). renderers/away-summary.tsx renders them.",
+ "component": "away-summary",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6402:7109",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "card",
+   "nodeId": "6402:7192",
+   "props": {
+    "State": "Card in the thread"
+   },
+   "target": "#target .ds-away-summary",
+   "nodeW": 568,
+   "nodeH": 388,
+   "viewport": {
+    "width": 584,
+    "height": 404
+   }
+  },
+  {
+   "slug": "acted",
+   "nodeId": "6402:7336",
+   "props": {
+    "State": "Acted on a row"
+   },
+   "target": "#target .ds-away-summary",
+   "nodeW": 568,
+   "nodeH": 388,
+   "viewport": {
+    "width": 584,
+    "height": 404
+   },
+   "$why": "In Acted on a row Figma pads the whole Needs you section 2 px on each side to inset the green row; the code insets only the green row, so the section and its title keep the width of the other states.",
+   "specOverride": {
+    "Needs you": {
+     "p": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "Needs you/Title": {
+     "w": 556
+    }
+   }
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6402:7398",
+   "props": {
+    "State": "Folded after Got it"
+   },
+   "target": "#target .ds-away-summary",
+   "nodeW": 568,
+   "nodeH": 20,
+   "viewport": {
+    "width": 584,
+    "height": 36
+   },
+   "$why": "Folded, the card is only its divider: Figma's Divider frame spaces the rules and label 10 px apart, which the code does inside the divider's button.",
+   "specOverride": {
+    "root": {
+     "g": 0
+    }
+   }
+  },
+  {
+   "slug": "nothing",
+   "nodeId": "6402:7445",
+   "props": {
+    "State": "Nothing new"
+   },
+   "target": "#target .ds-away-summary",
+   "nodeW": 568,
+   "nodeH": 20,
+   "viewport": {
+    "width": 584,
+    "height": 36
+   },
+   "$why": "Folded, the card is only its divider: Figma's Divider frame spaces the rules and label 10 px apart, which the code does inside the divider's button.",
+   "specOverride": {
+    "root": {
+     "g": 0
+    }
+   }
+  }
+ ]
+}

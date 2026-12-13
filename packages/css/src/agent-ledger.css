@@ -1,0 +1,334 @@
+/*
+ * Agent Ledger — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6400:6355): everything an agent changed in
+ * your systems, newest on top, each change with its undo. A row shows the action, what it touched and its before and
+ * after; pointing at a row shows Undo, and Undo asks first: what goes with it (blue) and what can't be taken back
+ * (amber). An undone change stays in the ledger, struck through, with Redo.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-ledger">
+ *     <header class="ds-agent-ledger__header">…file-text icon…<h3 class="ds-agent-ledger__title">Ledger</h3>
+ *       <span class="ds-agent-ledger__agent">Launch agent</span><span class="ds-agent-ledger__count">7 changes</span></header>
+ *     [<div class="ds-agent-ledger__notice">…arrow-go-back icon…<p>…</p>…See draft (outline sm)…</div>]
+ *     <ol class="ds-agent-ledger__changes">
+ *       <li class="ds-agent-ledger__change [--undone] [--confirming] [--also] [--cannot]">
+ *         <span class="ds-agent-ledger__tile">…icon…</span>
+ *         <span class="ds-agent-ledger__text"><span class="ds-agent-ledger__top"><strong class="ds-agent-ledger__action">Sent email</strong>
+ *           <span class="ds-agent-ledger__target">3,812 customers</span></span>
+ *           <span class="ds-agent-ledger__detail">[<s class="ds-agent-ledger__before">$29</s>…arrow…]<span>$34</span></span></span>
+ *         <span class="ds-agent-ledger__meta">now · Mailchimp</span> | [<span class="ds-badge … ds-agent-ledger__flag">Can't undo</span>]
+ *         [<span class="ds-agent-ledger__undone">Undone</span>…Redo (ghost sm)…] [<span class="ds-agent-ledger__undo">…Undo (outline sm)…</span>]
+ *         [<div class="ds-agent-ledger__confirm" role="dialog"><h4>Undo "Changed price"?</h4>
+ *           <p class="ds-agent-ledger__line ds-agent-ledger__line--also|cannot">…icon…<span>…</span></p>
+ *           <div class="ds-agent-ledger__confirm-actions">…Undo both (default sm), Cancel (ghost sm)…</div></div>]</li></ol>
+ *     [<div class="ds-agent-ledger__changes"><div class="ds-agent-ledger__empty">…icon…<strong>No changes yet</strong><span>…</span></div></div>]
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-ledger {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-ledger :where(h3, h4, p, ol) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-agent-ledger :where(ol) {
+    list-style: none;
+  }
+
+  .ds-agent-ledger :where(.ds-agent-ledger__header, .ds-agent-ledger__notice, .ds-agent-ledger__tile, .ds-agent-ledger__detail, .ds-agent-ledger__line, .ds-agent-ledger__empty) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-agent-ledger__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-agent-ledger__header > svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-agent-ledger__title {
+    flex: none;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-ledger__agent {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-ledger__count {
+    flex: none;
+  }
+
+  /* After an undo: what happened, and what to do about what couldn't be taken back. */
+  .ds-agent-ledger__notice {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-ledger__notice > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-ledger__notice > p {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-agent-ledger__changes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-1-5);
+  }
+
+  /* A change: its tool, what it did and to what, the before and after, when and where. */
+  .ds-agent-ledger__change {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-0-5);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-agent-ledger__tile {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-ledger__tile > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-agent-ledger__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-agent-ledger__top,
+  .ds-agent-ledger__detail {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-agent-ledger__top {
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-ledger__action {
+    flex: none;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-ledger__target,
+  .ds-agent-ledger__detail > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-ledger__detail {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-ledger__before {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    text-decoration: line-through;
+  }
+
+  .ds-agent-ledger__detail > svg {
+    width: 12px;
+    height: 12px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-ledger__meta,
+  .ds-agent-ledger__undone {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* Undone: struck through and muted, with Redo. */
+  .ds-agent-ledger__change--undone .ds-agent-ledger__action {
+    color: var(--ds-muted-foreground);
+    text-decoration: line-through;
+  }
+
+  .ds-agent-ledger__change--undone .ds-agent-ledger__detail {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Undo shows on a row pointed at or focused; the time and place step aside for it. */
+  .ds-agent-ledger__undo {
+    position: absolute;
+    top: 50%;
+    right: var(--ds-spacing-3);
+    opacity: 0;
+    transform: translateY(-50%);
+  }
+
+  .ds-agent-ledger__change:where(:hover, :focus-within, .ds-agent-ledger__change--confirming) .ds-agent-ledger__undo {
+    opacity: 1;
+  }
+
+  .ds-agent-ledger__change:where(:hover, :focus-within, .ds-agent-ledger__change--confirming):has(.ds-agent-ledger__undo) .ds-agent-ledger__meta {
+    visibility: hidden;
+  }
+
+  .ds-agent-ledger__change:has(.ds-agent-ledger__undo):where(:hover, :focus-within),
+  .ds-agent-ledger__change--confirming {
+    background-color: var(--ds-muted);
+  }
+
+  /* Pointing at Undo: what goes with it, and what it can't take back. */
+  .ds-agent-ledger__change--confirming,
+  .ds-agent-ledger__change--also,
+  .ds-agent-ledger__change--cannot {
+    padding-left: var(--ds-spacing-3-5);
+  }
+
+  .ds-agent-ledger__change--also {
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-agent-ledger__change--cannot {
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-ledger__flag {
+    flex: none;
+  }
+
+  .ds-agent-ledger__confirm {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    right: 95px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    width: 232px;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-foreground);
+    transform: translateY(calc(-50% - 7px));
+  }
+
+  .ds-agent-ledger__confirm > h4 {
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-ledger__line {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-ledger__line > svg {
+    width: 12px;
+    height: 12px;
+    margin-top: 0;
+  }
+
+  .ds-agent-ledger__line--also > svg {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-ledger__line--cannot > svg {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-ledger__confirm-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-ledger__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-7) 0;
+    text-align: center;
+  }
+
+  .ds-agent-ledger__empty > svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ds-agent-ledger__empty > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+}

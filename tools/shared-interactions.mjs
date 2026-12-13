@@ -4609,4 +4609,137 @@ export const sharedTests = {
     await tree.getByRole('button', { name: 'Cancel' }).click();
     await settles(() => own.count(), 0, 'Cancel closes the box');
   },
+  'agent ledger: each change shows what it did, to what and its before and after; Undo asks first, naming what goes with it and what cannot be taken back; undone changes stay struck through with Redo; Escape and Cancel close the question': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-ledger--playground&viewMode=story`);
+    const ledger = page.getByRole('region', { name: 'Ledger Launch agent' });
+    await ledger.waitFor();
+    assert.equal(await ledger.locator('.ds-agent-ledger__count').textContent(), '7 changes');
+    const row = (id) => ledger.locator(`.ds-agent-ledger__change[data-change="${id}"]`);
+    assert.deepEqual(await row('deals').locator('.ds-agent-ledger__before, .ds-agent-ledger__detail > span').allTextContents(), ['$29 per seat', '$34 per seat']);
+    assert.equal(await row('slack').locator('.ds-agent-ledger__meta').textContent(), '1m ago · Slack');
+    assert.equal(await row('email').getByRole('button', { name: 'Undo' }).count(), 0, 'a sent email cannot be undone');
+
+    // Undo asks first: the deals go with it, the email cannot be taken back.
+    const undo = row('price').getByRole('button', { name: 'Undo', exact: true });
+    await undo.click();
+    const dialog = ledger.getByRole('dialog', { name: 'Undo "Changed price"?' });
+    await dialog.waitFor();
+    assert.equal(await undo.getAttribute('aria-expanded'), 'true');
+    assert.deepEqual(await ledger.locator('.ds-agent-ledger__flag').allTextContents(), ["Can't undo", 'Also undone']);
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await settles(() => dialog.count(), 0, 'Cancel closes the question');
+    await undo.click();
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await settles(() => dialog.count(), 0, 'Escape closes the question');
+
+    // Undoing both: struck through with Redo, and a notice says what happened.
+    await undo.click();
+    await ledger.getByRole('button', { name: 'Undo both' }).click();
+    await settles(() => ledger.locator('.ds-agent-ledger__change--undone').count(), 2, 'the change and the deals are undone');
+    assert.equal(await ledger.locator('.ds-agent-ledger__count').textContent(), '7 changes · 2 undone');
+    assert.match(await ledger.getByRole('status').textContent(), /212 deals are undone/);
+    await row('deals').getByRole('button', { name: 'Redo' }).click();
+    await settles(() => ledger.locator('.ds-agent-ledger__change--undone').count(), 1, 'Redo puts the change back');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-ledger--empty&viewMode=story`);
+    await page.getByText('No changes yet').waitFor();
+  },
+  'agent recap: the header counts what is done, needs you and failed; a peak per event, pointing at one shows that moment; a board of cards acted on in place; a quiet night says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-recap--playground&viewMode=story`);
+    const recap = page.getByRole('region', { name: 'While you were away' });
+    await recap.waitFor();
+    assert.deepEqual(await recap.locator('.ds-agent-recap__count').allTextContents(), ['3done', '2need you', '1failed']);
+    assert.equal(await recap.locator('.ds-agent-recap__span').textContent(), '13h 30m');
+    assert.equal(await recap.locator('.ds-agent-recap__dot').count(), 6);
+    assert.deepEqual(await recap.locator('.ds-agent-recap__total').allTextContents(), ['2', '1', '3']);
+
+    // Pointing at a peak (or focusing it) shows that moment.
+    const peak = recap.getByRole('button', { name: '3:02 AM: Contact sync to the CRM' });
+    await peak.hover();
+    const tip = recap.getByRole('tooltip');
+    await tip.waitFor();
+    assert.match(await tip.textContent(), /token expired after 1,204 of 3,310 contacts/);
+    assert.equal(await peak.getAttribute('aria-describedby'), await tip.getAttribute('id'));
+    await page.mouse.move(0, 0);
+    await settles(() => tip.count(), 0, 'moving away hides it');
+    await peak.focus();
+    await tip.waitFor();
+
+    // Approving a card moves it to done.
+    await recap.locator('.ds-agent-recap__item[data-item="refund"]').getByRole('button', { name: 'Approve' }).click();
+    await settles(() => recap.locator('.ds-agent-recap__count').allTextContents(), ['4done', '1needs you', '1failed'], 'the counts follow');
+    assert.equal(await recap.locator('.ds-agent-recap__item--acted .ds-agent-recap__acted').textContent(), 'Approved');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-recap--quiet-night&viewMode=story`);
+    await page.getByText('A quiet night: 2 scheduled runs, both done. Nothing needs you.').waitFor();
+    assert.equal(await page.locator('.ds-agent-recap__board').count(), 0);
+  },
+  'away summary: says how long you were away; rows grouped by needs you, failed and done, one action each; done rows fold behind a count that Show opens; acting on a row turns it green with Undo; Got it folds the card into a divider that opens it again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-away-summary--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'While you were away' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-away-summary__sub').textContent(), '2h 14m · 8 updates');
+    assert.deepEqual(await card.locator('.ds-away-summary__section-title').allTextContents(), ['Needs you', 'Failed', 'Done']);
+    assert.equal(await card.locator('.ds-away-summary__row--done').count(), 2);
+    assert.equal(await card.locator('.ds-away-summary__row--more strong').textContent(), '3 more');
+    await card.getByRole('button', { name: 'Show' }).click();
+    await settles(() => card.locator('.ds-away-summary__row--done').count(), 5, 'Show opens the folded done rows');
+
+    await card.locator('[data-item="drop"]').getByRole('button', { name: 'Approve' }).click();
+    await settles(() => card.locator('[data-item="drop"]').getAttribute('class'), 'ds-away-summary__row ds-away-summary__row--needs ds-away-summary__row--acted', 'the row turns green');
+    await card.locator('[data-item="drop"]').getByRole('button', { name: 'Undo' }).click();
+    await settles(() => card.locator('.ds-away-summary__row--acted').count(), 0, 'Undo puts it back');
+
+    await card.getByRole('button', { name: 'Got it' }).click();
+    const divider = page.getByRole('button', { name: 'You were away 2h 14m · 8 updates' });
+    await divider.waitFor();
+    assert.equal(await divider.getAttribute('aria-expanded'), 'false');
+    await divider.click();
+    await card.getByRole('button', { name: 'Got it' }).waitFor();
+
+    await page.goto(`${base}/iframe.html?id=patterns-away-summary--nothing-new&viewMode=story`);
+    await page.getByRole('button', { name: 'You were away 40m · nothing new' }).waitFor();
+  },
+  'scheduled runs: counts a split task once; picking up a task opens the sessions that are not over, and the one it is over shows it and fills; Enter drops it there; Escape puts it down; Auto places the rest and Undo takes it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-scheduled-runs--playground&viewMode=story`);
+    const week = page.getByRole('region', { name: 'This week' });
+    await week.waitFor();
+    assert.equal(await week.locator('.ds-scheduled-runs__count').textContent(), '11 tasks');
+    assert.equal(await week.locator('.ds-scheduled-runs__total').textContent(), '4');
+    const session = week.locator('[data-session="wed-12"]');
+    assert.equal(await session.getAttribute('role'), 'group');
+    assert.equal(await session.locator('.ds-scheduled-runs__used').textContent(), 'Free');
+
+    // Pick up a task: the sessions open, the past one does not.
+    const flaky = week.locator('button[data-task="flaky"]');
+    await flaky.click();
+    await settles(() => flaky.getAttribute('aria-pressed'), 'true', 'the task is picked up');
+    await settles(() => session.getAttribute('aria-label'), 'Move here: Wed 28, 12:00', 'the sessions open');
+    assert.equal(await week.locator('[data-session="tue-7"]').getAttribute('role'), 'group');
+    await session.focus();
+    await settles(() => session.locator('.ds-scheduled-runs__used').textContent(), '35% used', 'the session fills');
+    assert.match(await session.getAttribute('class'), /ds-scheduled-runs__session--target/);
+    assert.equal(await session.locator('.ds-scheduled-runs__task--ghost[data-task="flaky"]').count(), 1);
+    await page.keyboard.press('Escape');
+    await settles(() => session.locator('.ds-scheduled-runs__used').textContent(), 'Free', 'Escape puts it down');
+
+    // Pick it up again and drop it with Enter.
+    await flaky.click();
+    await settles(() => session.getAttribute('role'), 'button', 'the sessions open again');
+    await session.focus();
+    await settles(() => session.locator('.ds-scheduled-runs__used').textContent(), '35% used', 'the session fills again');
+    await session.press('Enter');
+    await settles(() => session.getAttribute('role'), 'group', 'the drop puts the task down and closes the sessions');
+    assert.equal(await week.locator('.ds-scheduled-runs__total').textContent(), '3', 'it leaves the queue');
+    assert.equal(await session.locator('.ds-scheduled-runs__task[data-task="flaky"]').count(), 1);
+
+    // Auto places the rest; Undo takes it back.
+    await week.getByRole('button', { name: 'Auto' }).click();
+    await week.getByText('Everything is scheduled').waitFor();
+    await week.getByRole('status').getByText('Auto placed 3 tasks.').waitFor();
+    await week.getByRole('button', { name: 'Undo' }).click();
+    await settles(() => week.locator('.ds-scheduled-runs__total').textContent(), '4', 'Undo takes it back');
+    assert.equal(await week.getByRole('status').count(), 0);
+  },
 };

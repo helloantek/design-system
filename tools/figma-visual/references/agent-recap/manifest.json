@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Recap (6402:6436): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/agent-recap.tsx renders them.",
+ "component": "agent-recap",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6402:6436",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "recap",
+   "nodeId": "6402:6439",
+   "props": {
+    "State": "Recap"
+   },
+   "target": "#target .ds-agent-recap",
+   "nodeW": 640,
+   "nodeH": 534,
+   "viewport": {
+    "width": 656,
+    "height": 550
+   }
+  },
+  {
+   "slug": "hover",
+   "nodeId": "6402:6655",
+   "props": {
+    "State": "Hovering a peak"
+   },
+   "target": "#target .ds-agent-recap",
+   "nodeW": 640,
+   "nodeH": 534,
+   "viewport": {
+    "width": 656,
+    "height": 550
+   }
+  },
+  {
+   "slug": "acted",
+   "nodeId": "6402:6878",
+   "props": {
+    "State": "Acted on a card"
+   },
+   "target": "#target .ds-agent-recap",
+   "nodeW": 640,
+   "nodeH": 534,
+   "viewport": {
+    "width": 656,
+    "height": 550
+   }
+  },
+  {
+   "slug": "quiet",
+   "nodeId": "6402:7069",
+   "props": {
+    "State": "Quiet night"
+   },
+   "target": "#target .ds-agent-recap",
+   "nodeW": 640,
+   "nodeH": 226,
+   "viewport": {
+    "width": 656,
+    "height": 242
+   }
+  }
+ ]
+}

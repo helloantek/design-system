@@ -1,0 +1,140 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-away-summary; rows by data-item.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-away-summary__header"
+  },
+  "Header/Title": {
+   "selector": ".ds-away-summary__heading",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma hugs the title; the code lets it take the room beside Got it."
+  },
+  "Header/Title/TEXT": {
+   "selector": ".ds-away-summary__title"
+  },
+  "Header/Title/TEXT#1": {
+   "selector": ".ds-away-summary__sub"
+  },
+  "Header/Button": {
+   "selector": ".ds-away-summary__header > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Body": {
+   "selector": ".ds-away-summary__body"
+  },
+  "Needs you": {
+   "selector": ".ds-away-summary__section"
+  },
+  "Needs you/Title": {
+   "selector": ".ds-away-summary__section-title"
+  },
+  "Needs you/Title/TEXT": {
+   "selector": ".ds-away-summary__section-title"
+  },
+  "Row Drop the old events table": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and an acted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Row Drop the old events table/Status need": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-away-summary__mark"
+  },
+  "Row Drop the old events table/Status done": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-away-summary__mark"
+  },
+  "Row Drop the old events table/Text": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-away-summary__text",
+   "skip": [
+    "w"
+   ],
+   "$why": "It fills the row beside the mark and the button, so its width follows the button's label, which Chromium sets narrower than Figma."
+  },
+  "Row Drop the old events table/Text/TEXT": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-away-summary__text > strong"
+  },
+  "Row Drop the old events table/Text/TEXT#1": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-away-summary__detail"
+  },
+  "Row Drop the old events table/Button": {
+   "selector": ".ds-away-summary__row[data-item=\"drop\"] .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke",
+    "fill"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Row Schema check on orders": {
+   "selector": ".ds-away-summary__row[data-item=\"schema\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and an acted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Row Schema check on orders/Text/TEXT#1": {
+   "selector": ".ds-away-summary__row[data-item=\"schema\"] .ds-away-summary__detail"
+  },
+  "Row Ingest is on staging": {
+   "selector": ".ds-away-summary__row[data-item=\"ingest\"]",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and an acted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Row Ingest is on staging/Status done": {
+   "selector": ".ds-away-summary__row[data-item=\"ingest\"] .ds-away-summary__mark"
+  },
+  "Row 3 more": {
+   "selector": ".ds-away-summary__row--more",
+   "skip": [
+    "r"
+   ],
+   "$why": "Figma rounds a plain row by 10 px and an acted one by 6 px; a plain row has no fill, so the code rounds every row by 6 px."
+  },
+  "Row 3 more/Status skip": {
+   "selector": ".ds-away-summary__row--more .ds-away-summary__mark"
+  },
+  "Row 3 more/Text/TEXT": {
+   "selector": ".ds-away-summary__row--more .ds-away-summary__text > strong"
+  },
+  "Row 3 more/Button": {
+   "selector": ".ds-away-summary__row--more .ds-button",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Label": {
+   "selector": ".ds-away-summary__label",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Label/TEXT": {
+   "selector": ".ds-away-summary__label"
+  },
+  "Rectangle": {
+   "selector": ".ds-away-summary__rule",
+   "skip": [
+    "w"
+   ],
+   "$why": "The rules share what the label leaves, so their width follows the label's text."
+  }
+ }
+}

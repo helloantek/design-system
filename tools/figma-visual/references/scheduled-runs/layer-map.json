@@ -1,0 +1,173 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-scheduled-runs; tasks by data-task, sessions by data-session.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-scheduled-runs__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the header as a separate 1 px Separator; the code draws it as the header's bottom border, so the header is 1 px taller (the card's size is compared)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-scheduled-runs__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-scheduled-runs__sub"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-scheduled-runs__count"
+  },
+  "Toggle Group": {
+   "selector": ".ds-toggle-group",
+   "skip": [
+    "w",
+    "g"
+   ],
+   "$why": "A design-system Toggle Group, checked on its own (toggle group reference): its width follows its labels, and it spaces its items itself."
+  },
+  "Banner": {
+   "selector": ".ds-scheduled-runs__notice",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule under the banner as a separate 1 px Separator; the code draws it as the banner's bottom border, so the banner is 1 px taller (the card's size is compared)."
+  },
+  "Banner/TEXT": {
+   "selector": ".ds-scheduled-runs__notice > p"
+  },
+  "Banner/Button": {
+   "selector": ".ds-scheduled-runs__notice > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke",
+    "fill"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Body": {
+   "selector": ".ds-scheduled-runs__body"
+  },
+  "To schedule": {
+   "selector": ".ds-scheduled-runs__queue"
+  },
+  "To schedule/Head": {
+   "selector": ".ds-scheduled-runs__queue-head"
+  },
+  "To schedule/Head/TEXT": {
+   "selector": ".ds-scheduled-runs__queue-head > span:first-child"
+  },
+  "To schedule/Head/Badge": {
+   "selector": ".ds-scheduled-runs__total",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "To schedule/Empty": {
+   "selector": ".ds-scheduled-runs__empty"
+  },
+  "To schedule/Empty/TEXT": {
+   "selector": ".ds-scheduled-runs__empty > span:last-child"
+  },
+  "To schedule/Empty/Status done": {
+   "selector": ".ds-scheduled-runs__empty > .ds-scheduled-runs__mark"
+  },
+  "Task Fix the flaky checkout suite": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"]",
+   "stroke": "inset-shadow"
+  },
+  "Task Fix the flaky checkout suite/Head": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__task-head"
+  },
+  "Task Fix the flaky checkout suite/Head/TEXT": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__task-head > strong"
+  },
+  "Task Fix the flaky checkout suite/TEXT#1": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__what"
+  },
+  "Task Fix the flaky checkout suite/Meta": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__meta"
+  },
+  "Task Fix the flaky checkout suite/Meta/Count": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__stat",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Task Fix the flaky checkout suite/Meta/Share": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"flaky\"] .ds-scheduled-runs__share",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Task Split billing into a service/Meta/Share": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"billing\"] .ds-scheduled-runs__share",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Task Upgrade to React 19": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"react\"]",
+   "stroke": "inset-shadow"
+  },
+  "Task Migrate auth/Head/TEXT#1": {
+   "selector": ".ds-scheduled-runs__task[data-task=\"auth-1\"] .ds-scheduled-runs__part"
+  },
+  "Week": {
+   "selector": ".ds-scheduled-runs__week"
+  },
+  "Days": {
+   "selector": ".ds-scheduled-runs__days",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "Figma sets the day chips side by side after a 40 px indent; the code puts each over its own column, so the row spans the week."
+  },
+  "Days/Day": {
+   "selector": ".ds-scheduled-runs__day",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Row": {
+   "selector": ".ds-scheduled-runs__row"
+  },
+  "Row/Time/TEXT": {
+   "selector": ".ds-scheduled-runs__time"
+  },
+  "Session": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"tue-7\"]"
+  },
+  "Session/Usage": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"tue-7\"] .ds-scheduled-runs__usage"
+  },
+  "Session/Usage label/TEXT": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"tue-7\"] .ds-scheduled-runs__used"
+  },
+  "Session#4": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"wed-12\"]",
+   "stroke": "outline"
+  },
+  "Session#4/Usage label/TEXT": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"wed-12\"] .ds-scheduled-runs__used"
+  },
+  "Session#3/Usage label/TEXT": {
+   "selector": ".ds-scheduled-runs__session[data-session=\"tue-12\"] .ds-scheduled-runs__used"
+  }
+ }
+}

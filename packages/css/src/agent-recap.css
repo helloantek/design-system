@@ -1,0 +1,396 @@
+/*
+ * Agent Recap — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6402:6436): what the agents did while you were
+ * away. The night is a small activity chart with a peak per event, its dot coloured by how it ended; under it a board
+ * of what needs you, what failed and what's done, each acted on right on the card (Approve, Retry, Undo). Pointing at
+ * a peak shows that moment; a quiet night says so instead of a board.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works. The curve comes from
+ * recapCurve in @helloantek/ds-core (the chart's own 608 × 80 units, stretched to the width).
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-agent-recap">
+ *     <header class="ds-agent-recap__header"><div class="ds-agent-recap__heading"><h3 class="ds-agent-recap__title">While you were away</h3>
+ *         <span class="ds-agent-recap__since">Since 6:40 PM<span class="ds-badge … ds-agent-recap__span">13h 30m</span></span></div>
+ *       <span class="ds-agent-recap__counts"><span class="ds-agent-recap__count ds-agent-recap__count--done|needs|failed [--none]"><strong>3</strong> done</span>…</span></header>
+ *     <div class="ds-agent-recap__body [ds-agent-recap__body--quiet]">
+ *       <div class="ds-agent-recap__activity"><div class="ds-agent-recap__grid"></div>
+ *         <svg class="ds-agent-recap__chart" viewBox="0 0 608 80" preserveAspectRatio="none"><path class="ds-agent-recap__area"><path class="ds-agent-recap__line"></svg>
+ *         <button class="ds-agent-recap__dot ds-agent-recap__dot--needs|failed|done" style="left: …; top: …" aria-label="3:02 AM: …"></button>
+ *         [<div class="ds-agent-recap__peak" role="tooltip" style="right: …; top: …"><span class="ds-agent-recap__peak-head">…mark…<strong>3:02 AM</strong></span><p>…</p></div>]
+ *         <div class="ds-agent-recap__axis"><span>6:40 PM</span>…</div></div>
+ *       <div class="ds-agent-recap__board"><div class="ds-agent-recap__column ds-agent-recap__column--needs|failed|done" role="group">
+ *           <h4 class="ds-agent-recap__column-head"><span class="ds-agent-recap__mark ds-agent-recap__mark--needs|failed|done">…</span><span>Needs you</span><span class="ds-badge … ds-agent-recap__total">2</span></h4>
+ *           <ul class="ds-agent-recap__items"><li class="ds-agent-recap__item [ds-agent-recap__item--acted]">
+ *             <span class="ds-agent-recap__item-head">…icon…<strong>Refund $240 to Acme Corp</strong></span>
+ *             <span class="ds-agent-recap__meta"><span class="ds-agent-recap__detail">…</span><span class="ds-agent-recap__time">2:14 AM</span></span>
+ *             <span class="ds-agent-recap__actions">[…mark…<span class="ds-agent-recap__acted">Approved</span>] …Buttons (sm)…</span></li></ul></div>…</div>
+ *       | <p class="ds-agent-recap__quiet">…mark…<span>A quiet night: …</span></p></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-agent-recap {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-recap :where(h3, h4, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-agent-recap :where(ul) {
+    list-style: none;
+  }
+
+  .ds-agent-recap :where(.ds-agent-recap__mark, .ds-agent-recap__item-head) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-agent-recap__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-agent-recap__heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-agent-recap__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-recap__since {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* Figma's Secondary badge: the fill-2 wash and the foreground words. */
+  .ds-badge:where(.ds-agent-recap__span, .ds-agent-recap__total) {
+    --badge-bg: var(--ds-fill-2);
+    --badge-fg: var(--ds-foreground);
+    flex: none;
+  }
+
+  .ds-agent-recap__counts,
+  .ds-agent-recap__count {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-agent-recap__count > strong {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-agent-recap__count--needs > strong {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-recap__count--failed > strong {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-recap__count--none > strong {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-recap__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-4) var(--ds-spacing-4);
+  }
+
+  .ds-agent-recap__body--quiet {
+    padding: var(--ds-spacing-2);
+  }
+
+  /* The night: grid, area, line and a dot per event; the axis below. */
+  .ds-agent-recap__activity {
+    position: relative;
+    height: 98px;
+  }
+
+  .ds-agent-recap__grid {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    right: 0;
+    height: 72px;
+    background:
+      linear-gradient(var(--ds-alpha-foreground-5), var(--ds-alpha-foreground-5)) top / 100% 1px no-repeat,
+      linear-gradient(var(--ds-alpha-foreground-5), var(--ds-alpha-foreground-5)) center / 100% 1px no-repeat,
+      linear-gradient(var(--ds-alpha-foreground-5), var(--ds-alpha-foreground-5)) bottom / 100% 1px no-repeat;
+  }
+
+  .ds-agent-recap__chart {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    overflow: visible;
+  }
+
+  .ds-agent-recap__area {
+    fill: var(--ds-muted);
+  }
+
+  .ds-agent-recap__line {
+    fill: none;
+    stroke: var(--ds-muted-foreground);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ds-agent-recap__dot {
+    box-sizing: border-box;
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-muted-foreground);
+    cursor: default;
+  }
+
+  .ds-agent-recap__dot:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  .ds-agent-recap__dot--needs {
+    background-color: var(--ds-palette-amber-solid);
+    box-shadow: 0 0 0 1.5px var(--ds-card);
+  }
+
+  .ds-agent-recap__dot--failed {
+    background-color: var(--ds-palette-red-solid);
+    box-shadow: 0 0 0 1.5px var(--ds-card);
+  }
+
+  /* Pointing at a peak: that moment, to the left of its dot. */
+  .ds-agent-recap__peak {
+    box-sizing: border-box;
+    position: absolute;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    width: 220px;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-foreground);
+    pointer-events: none;
+  }
+
+  .ds-agent-recap__peak-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-agent-recap__peak-head > strong {
+    font-weight: inherit;
+  }
+
+  .ds-agent-recap__axis {
+    position: absolute;
+    top: 84px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--ds-spacing-2);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+  }
+
+  /* The board: needs you, failed, done. */
+  .ds-agent-recap__board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-agent-recap__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-1-5) var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-recap__column-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-0-5) 0 var(--ds-spacing-1);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-recap__column-head > span:nth-child(2) {
+    flex: 1 1 auto;
+  }
+
+  .ds-agent-recap__items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-recap__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-agent-recap__item--acted {
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-agent-recap__item-head,
+  .ds-agent-recap__meta,
+  .ds-agent-recap__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-agent-recap__item-head {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-recap__item-head > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-agent-recap__item-head > strong,
+  .ds-agent-recap__detail {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-agent-recap__item-head > strong {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-recap__column--failed .ds-agent-recap__detail {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-recap__time {
+    flex: none;
+  }
+
+  .ds-agent-recap__actions {
+    justify-content: flex-end;
+  }
+
+  .ds-agent-recap__acted {
+    flex: 1 1 auto;
+    color: var(--ds-palette-green-text);
+  }
+
+  /* Needs you: a dashed amber ring; failed: a red circle with a cross; done: a green circle with a check. */
+  .ds-agent-recap__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ds-radius-full);
+    color: var(--ds-background);
+  }
+
+  .ds-agent-recap__mark > svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .ds-agent-recap__mark--needs {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-agent-recap__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-recap__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  :where(.ds-agent-recap__peak-head, .ds-agent-recap__quiet) > .ds-agent-recap__mark {
+    width: 14px;
+    height: 14px;
+  }
+
+  :where(.ds-agent-recap__peak-head, .ds-agent-recap__quiet) > .ds-agent-recap__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  /* A quiet night: one line instead of the board. */
+  .ds-agent-recap__quiet {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+}

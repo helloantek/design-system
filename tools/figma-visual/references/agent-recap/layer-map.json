@@ -1,0 +1,163 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-recap; cards by data-item.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-agent-recap__header"
+  },
+  "Header/Title": {
+   "selector": ".ds-agent-recap__heading",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma hugs the title and its time; the code lets them take the room the counts leave."
+  },
+  "Header/Title/TEXT": {
+   "selector": ".ds-agent-recap__title"
+  },
+  "Header/Title/Since": {
+   "selector": ".ds-agent-recap__since",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Header/Title/Since/TEXT": {
+   "selector": ".ds-agent-recap__since"
+  },
+  "Header/Title/Since/Badge": {
+   "selector": ".ds-agent-recap__span",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-agent-recap__span"
+  },
+  "Header/TEXT#3": {
+   "selector": ".ds-agent-recap__count--done > strong"
+  },
+  "Header/TEXT#4": {
+   "selector": ".ds-agent-recap__count--done"
+  },
+  "Header/TEXT#6": {
+   "selector": ".ds-agent-recap__count--needs"
+  },
+  "Body": {
+   "selector": ".ds-agent-recap__body"
+  },
+  "Activity": {
+   "selector": ".ds-agent-recap__activity"
+  },
+  "Board": {
+   "selector": ".ds-agent-recap__board"
+  },
+  "Column Needs you": {
+   "selector": ".ds-agent-recap__column--needs"
+  },
+  "Column Needs you/Head": {
+   "selector": ".ds-agent-recap__column--needs .ds-agent-recap__column-head"
+  },
+  "Column Needs you/Head/TEXT": {
+   "selector": ".ds-agent-recap__column--needs .ds-agent-recap__column-head > span:nth-child(2)"
+  },
+  "Column Needs you/Head/Badge": {
+   "selector": ".ds-agent-recap__column--needs .ds-agent-recap__total",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Column Failed": {
+   "selector": ".ds-agent-recap__column--failed"
+  },
+  "Column Done": {
+   "selector": ".ds-agent-recap__column--done"
+  },
+  "Item Merge the checkout fix": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"]",
+   "stroke": "inset-shadow"
+  },
+  "Item Merge the checkout fix/Head": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__item-head"
+  },
+  "Item Merge the checkout fix/Head/TEXT": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__item-head > strong"
+  },
+  "Item Merge the checkout fix/Meta": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__meta"
+  },
+  "Item Merge the checkout fix/Meta/TEXT": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__detail"
+  },
+  "Item Merge the checkout fix/Meta/TEXT#1": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__time"
+  },
+  "Item Merge the checkout fix/Actions": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__actions"
+  },
+  "Item Merge the checkout fix/Actions/Button": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__actions > .ds-button",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Item Merge the checkout fix/Actions/Button#1": {
+   "selector": ".ds-agent-recap__item[data-item=\"merge\"] .ds-agent-recap__actions > .ds-button + .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference): its width follows its label, and it keeps its own edge and radius."
+  },
+  "Item Contact sync to the CRM/Meta/TEXT": {
+   "selector": ".ds-agent-recap__item[data-item=\"sync\"] .ds-agent-recap__detail"
+  },
+  "Item Refund $240 to Acme Corp": {
+   "selector": ".ds-agent-recap__item[data-item=\"refund\"]",
+   "stroke": "inset-shadow"
+  },
+  "Item Refund $240 to Acme Corp/Actions/TEXT": {
+   "selector": ".ds-agent-recap__item[data-item=\"refund\"] .ds-agent-recap__acted, .ds-agent-recap__item[data-item=\"refund\"] .ds-button__label"
+  },
+  "Item Refund $240 to Acme Corp/Actions/Status done": {
+   "selector": ".ds-agent-recap__item[data-item=\"refund\"] .ds-agent-recap__mark"
+  },
+  "Card/Body": {
+   "selector": ".ds-agent-recap__peak"
+  },
+  "Card/Body/Head": {
+   "selector": ".ds-agent-recap__peak-head",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma hugs the time; the code lets the head span the popover."
+  },
+  "Card/Body/Head/TEXT": {
+   "selector": ".ds-agent-recap__peak-head > strong"
+  },
+  "Card/Body/TEXT#1": {
+   "selector": ".ds-agent-recap__peak > p"
+  },
+  "Quiet": {
+   "selector": ".ds-agent-recap__quiet"
+  },
+  "Quiet/TEXT": {
+   "selector": ".ds-agent-recap__quiet > span:last-child"
+  },
+  "Quiet/Status done": {
+   "selector": ".ds-agent-recap__quiet > .ds-agent-recap__mark"
+  },
+  "Chart Axis/TEXT": {
+   "selector": ".ds-agent-recap__axis > span"
+  }
+ }
+}
