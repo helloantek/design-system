@@ -1,0 +1,77 @@
+{
+ "$comment": "Sort UI 2.0 pattern Scheduled Runs (6407:6989): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/scheduled-runs.tsx renders them.",
+ "component": "scheduled-runs",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6407:6989",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "manual",
+   "nodeId": "6407:6992",
+   "props": {
+    "State": "Manual, 4 to schedule"
+   },
+   "target": "#target .ds-scheduled-runs",
+   "nodeW": 640,
+   "nodeH": 690,
+   "viewport": {
+    "width": 656,
+    "height": 706
+   }
+  },
+  {
+   "slug": "dragging",
+   "nodeId": "6407:7334",
+   "props": {
+    "State": "Dragging into a session"
+   },
+   "target": "#target .ds-scheduled-runs",
+   "nodeW": 640,
+   "nodeH": 690,
+   "viewport": {
+    "width": 656,
+    "height": 706
+   },
+   "$why": "The ghost card's dashed blue edge is an outline in the code (a box-shadow cannot be dashed), while the layer map reads task edges from their inset box-shadow; the dashed edge is checked by the pixel comparison.",
+   "specOverride": {
+    "Task Fix the flaky checkout suite": {
+     "stroke": null
+    }
+   }
+  },
+  {
+   "slug": "auto",
+   "nodeId": "6407:7691",
+   "props": {
+    "State": "Auto: everything scheduled"
+   },
+   "target": "#target .ds-scheduled-runs",
+   "nodeW": 640,
+   "nodeH": 822,
+   "viewport": {
+    "width": 656,
+    "height": 838
+   }
+  },
+  {
+   "slug": "over",
+   "nodeId": "6407:8047",
+   "props": {
+    "State": "A session over its limit"
+   },
+   "target": "#target .ds-scheduled-runs",
+   "nodeW": 640,
+   "nodeH": 822,
+   "viewport": {
+    "width": 656,
+    "height": 838
+   }
+  }
+ ]
+}

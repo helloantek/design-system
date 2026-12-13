@@ -70,6 +70,12 @@ export { DECISION_OTHER, measureDecisionLinks, sameDecisionLinks } from './decis
 export type { DecisionLinks } from './decision-tree.ts';
 export { CAUSE_GEOMETRY, causeHypotheses, causeLayout, causeLit, causeState, causeTotals } from './root-cause.ts';
 export type { CauseGeometry, CauseLayout, CauseNodeLike, CausePlace, CauseStatus } from './root-cause.ts';
+export { ledgerApplyUndo, ledgerTotals, ledgerUndo, ledgerUndoable } from './ledger.ts';
+export type { LedgerChangeLike } from './ledger.ts';
+export { formatRecapSpan, RECAP_CHART, recapCounts, recapCurve } from './recap.ts';
+export type { RecapEventLike, RecapStatus } from './recap.ts';
+export { autoPlace, scheduleRowHeight, scheduleShareHigh, sessionUsage } from './schedule.ts';
+export type { ScheduleSessionLike, ScheduleTaskLike } from './schedule.ts';
 export { contextLayout, contextLevel, squarify } from './context-map.ts';
 export type { ContextPartLike, MapRect } from './context-map.ts';
 export { curvePath, fallbackMarks, fallbackOutcome, formatFallbackCost, formatFallbackTime } from './fallback.ts';

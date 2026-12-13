@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (50):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Monitor, Agent Plan, Agent Queue, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
+- **Patterns (54):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1530,6 +1530,125 @@ A pattern from the Sort UI 2.0 **Patterns** page: an agent asking a person to de
 | Options | Numbered, with icon, title and Agent's pick; a follow-up chip (`then`) and the `outcomes` (amber when `risk`); "Other…" last. Links on buses measured from the nodes (`measureDecisionLinks`): the agent's pick lit violet, the person's `choice` blue with everything else faded | `__links` · `__link` · `__lit` · `--pick` · `--chosen` · `__branches` · `__branch` · `__option` · `--other` · `--pick` · `--chosen` · `--faded` · `__number` · `__option-text` · `__option-top` · `__pick` · `__outcomes` · `__then` · `__list` · `__outcome` · `--risk` · `__outcome-title` · `__detail` · `__own` |
 | Footer | Waiting: Write my own, Go with the agent's pick; chosen: the outcome's `result`, Undo, Next decision; risky: the `risk`, Pick another and `escalate` (`onEscalate`); writing: Cancel, Send to agent (`onSend`) | `__footer` · `--chosen` · `--risky` |
 | — | `labels`, for other languages; Angular icons are named `<ng-template dsDecisionTreeIcon>`s | |
+
+## Agent Ledger
+
+A pattern from the Sort UI 2.0 **Patterns** page: everything an agent changed in your systems (**Agent Ledger**, node `6400:6355`).
+
+```tsx
+<AgentLedger
+  agent={<><RiRocketLine /> Launch agent</>}
+  changes={[
+    { id: 'email', action: 'Sent email', target: '3,812 customers', icon: <RiMailLine />, time: 'now', source: 'Mailchimp', final: true },
+    { id: 'price', action: 'Changed price', target: 'Pro plan', before: '$29', after: '$34', time: '4m ago', source: 'Stripe', also: ['deals'], cannot: ['email'] },
+  ]}
+  onUndo={(id) => undo(id)}
+  onRedo={(id) => redo(id)}
+/>
+```
+
+```html
+<section dsAgentLedger agent="Launch agent" [changes]="changes" [(confirming)]="confirming" (undo)="undo($event)" (redo)="redo($event)">
+  <ng-template dsAgentLedgerIcon="mail"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `agent`, how many `changes` and how many are undone (`ledgerTotals` in `@helloantek/ds-core`) | `ds-agent-ledger` · `__header` · `__title` · `__agent` · `__count` · `__undone` |
+| Change | Newest on top: icon tile, `action` and `target`, its `detail` or `before` → `after`, `time` and `source`; Undo on hover or focus (`ledgerUndoable`), Redo once `undone`; a `final` one (an email sent) has none | `__changes` · `__change` · `--undone` · `--confirming` · `--also` · `--cannot` · `__tile` · `__text` · `__top` · `__target` · `__detail` · `__before` · `__meta` · `__undo` · `__flag` |
+| Confirm | Undoing a change with knock-on effects (`also`) or ones it cannot reach (`cannot`) asks first (`confirming`, `ledgerUndo`): what else goes back and what stays, with Undo all | `__confirm` · `__line` · `--also` · `--cannot` · `__confirm-actions` · `__action` |
+| Notice | What the undo left behind (`notice`, `onNoticeAction`); nothing yet says so | `__notice` · `__empty` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsAgentLedgerIcon>`s | |
+
+## Agent Recap
+
+A pattern from the Sort UI 2.0 **Patterns** page: what the agents did while you were away (**Agent Recap**, node `6402:6436`).
+
+```tsx
+<AgentRecap
+  since="6:40 PM"
+  span={810}
+  axis={['6:40 PM', '12:00 AM', '8:10 AM']}
+  items={[
+    { id: 'refund', title: 'Refund $240 to Acme Corp', icon: <RiSlackFill />, detail: 'Over the $200 auto-approve limit', time: '2:14 AM', at: 454, size: 0.63, status: 'needs', summary: '…', actions: ['Review', 'Approve'] },
+    { id: 'tickets', title: 'Answered 38 tickets', icon: <RiSlackFill />, time: '7:05 PM', at: 25, size: 0.93, status: 'done', actions: ['Undo'] },
+  ]}
+  onAction={(item, action) => act(item, action)}
+/>
+```
+
+```html
+<section dsAgentRecap since="6:40 PM" [span]="810" [axis]="axis" [items]="items" [(peak)]="peak" (action)="act($event)">
+  <ng-template dsAgentRecapIcon="slack"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Since when and for how long (`since`, `span`, `formatRecapSpan`), and how many need you, failed and are done (`recapCounts`) | `ds-agent-recap` · `__header` · `__heading` · `__title` · `__since` · `__span` · `__counts` · `__count` · `--needs` · `--failed` · `--none` |
+| Activity | The night as a curve with a peak per item at its minute (`at`) and `size` (`recapCurve`), its dot coloured by how it ended; pointing at one shows its `summary` (`peak`) | `__activity` · `__chart` · `__grid` · `__area` · `__line` · `__dot` · `--needs` · `--failed` · `__peak` · `__peak-head` · `__axis` |
+| Board | Needs you, Failed and Done, each card with its icon, `detail`, `time` and `actions` (`onAction`); at most `limit` done cards; what a person did shows as `acted`. A `quiet` night says so instead | `__body` · `--quiet` · `__board` · `__column` · `--failed` · `__column-head` · `__total` · `__items` · `__item` · `--acted` · `__item-head` · `__mark` · `__detail` · `__meta` · `__time` · `__actions` · `__acted` · `__quiet` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsAgentRecapIcon>`s | |
+
+## Away Summary
+
+A pattern from the Sort UI 2.0 **Patterns** page: the "While you were away" card in a chat thread (**Away Summary**, node `6402:7109`).
+
+```tsx
+<AwaySummary
+  away="2h 14m"
+  items={[
+    { id: 'drop', title: 'Drop the old sessions table', detail: '2.3 GB, last read 41 days ago', status: 'needs', action: 'Approve' },
+    { id: 'deploy', title: 'Deploy to staging', detail: 'Health check timed out', status: 'failed', action: 'Retry' },
+    { id: 'tests', title: 'Fixed 3 flaky tests', status: 'done' },
+  ]}
+  moreText="Tests, docs and a cleanup"
+  onAction={(item, action) => act(item, action)}
+/>
+```
+
+```html
+<section dsAwaySummary away="2h 14m" [items]="items" moreText="Tests, docs and a cleanup" [(folded)]="folded" (action)="act($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | How long you were `away` and how many `updates`, and Got it | `ds-away-summary` · `__header` · `__heading` · `__title` · `__sub` |
+| Sections | Needs you, Failed and Done, one short row each with its one `action` (`onAction`); done rows past `doneLimit` fold behind a count with `moreText` and Show; a row acted on turns green with Undo (`acted`) | `__body` · `__section` · `__section-title` · `__rows` · `__row` · `--done` · `--failed` · `--acted` · `--more` · `__mark` · `--needs` · `--failed` · `--done` · `--more` · `__text` · `__detail` |
+| Divider | Got it folds the card into a one-line divider in the thread, which opens it again (`folded`) | `--folded` · `__divider` · `__rule` · `__label` |
+| — | `labels`, for other languages | |
+
+## Scheduled Runs
+
+A pattern from the Sort UI 2.0 **Patterns** page: agent tasks sorted into a week of usage-limited sessions (**Scheduled Runs**, node `6407:6989`).
+
+```tsx
+<ScheduledRuns
+  days={['Tue 27', 'Wed 28', 'Thu 29']}
+  times={['07:00', '12:00', '17:00']}
+  sessions={[{ id: 'tue-7', day: 0, time: 0, past: true }, { id: 'wed-12', day: 1, time: 1 } /* … */]}
+  tasks={[{ id: 'flaky', title: 'Fix the flaky checkout suite', icon: <RiGithubFill />, what: 'Claude Code · 12 tests fail 1 in 20', stats: [{ icon: <RiCheckLine />, count: 12, label: '12 tests' }], share: 35 }]}
+  now="tue-12"
+  onMove={(task, session) => move(task, session)}
+/>
+```
+
+```html
+<section dsScheduledRuns [days]="days" [times]="times" [sessions]="sessions" [tasks]="tasks" now="tue-12" [(mode)]="mode" [(moving)]="moving" (move)="move($event)">
+  <ng-template dsScheduledRunsIcon="github"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The week, the `agents` taking part, how many tasks (a split one counts once) and Auto / Manual (`mode`; Auto places with `autoPlace` in `@helloantek/ds-core`) | `ds-scheduled-runs` · `__header` · `__title` · `__sub` · `__agents` · `__count` |
+| Banner | What Auto did, or a session over its limit (`notice`, `onNoticeAction`) | `__notice` · `--success` · `--danger` |
+| To schedule | The tasks waiting, each a button to pick up or drag (`moving`); none left says so | `__body` · `__queue` · `__queue-head` · `__total` · `__tasks` · `__empty` · `__mark` |
+| Task | Its tool's icon, `title` and `part` (1/2), `what` it does, the `stats` it touches and its `share` of a session, amber when big (`scheduleShareHigh`) | `__task` · `--picked` · `--ghost` · `--lifted` · `__task-head` · `__part` · `__what` · `__meta` · `__stat` · `__share` · `--high` |
+| Week | The `days` over their columns and a row per start time, as tall as its fullest session (`scheduleRowHeight`); `now` is a red line | `__week` · `__days` · `__day` · `__row` · `__time` · `__now` |
+| Session | Its tasks and how full it is (`sessionUsage`): free, used, full or over the limit; a `past` one fades. While a task is over it, the session shows it (a ghost and the card lifted over it) and fills; a drop calls `onMove` | `__session` · `--past` · `--target` · `--over` · `__usage` · `__bar` · `--used` · `--full` · `--over` · `__used` |
+| — | `labels`, for other languages; Angular icons (tasks, stats and `agents`) are named `<ng-template dsScheduledRunsIcon>`s | |
 
 ## Agent Handoff
 
@@ -3403,6 +3522,10 @@ These come from the Figma files, not the code:
 - Judge Bracket (2.0): the header's "5 of 7" in Judging counts the matches scored (four quarterfinals and a semifinal), and Too close to call's "7 of 7" counts the final the judge could not call; the code counts done and too-close matches. Match opened draws the two answers 297 and 295 px wide; the code splits the row evenly. The open match's answers get a 1.5 px line (the loser's the input colour) only when a person opens a match, not for the one being judged, as drawn.
 - Root Cause Tree (2.0): Investigating draws the second row 1 px lower than the other three states; the code keeps a 52 px gap. The open node's 1.5 px line in the input colour replaces its status colour (Coupon ignored, checking, is grey while open), as drawn. Not checked yet fades like Ruled out (60%).
 - Decision Tree (2.0): the branches are placed by hand, 21 to 22 px apart, and the outcomes 11 or 12 px apart; the code spaces them 21 and 12 px. Path chosen's header says 1 waiting while the arrow still offers the next of 2; the app sets `waiting`. The footer's note for Usage and margin (risky) is not drawn; the fixtures give it one.
+- Agent Ledger (2.0): Undone's header says 9 changes while it draws 8 rows; the code counts the rows. Pointing at Undo draws the list 8 px in with 584 px rows where the other states are 6 px and 588; the code keeps 6 and 588. Plain rows are rounded 10 px and the highlighted ones 6; the code rounds them all 6.
+- Agent Recap (2.0): Acted on a card's Done column says 3 while 4 are done; the code shows the total and at most three cards (`limit`). The approved refund's dot stays amber; the code turns it grey once done. Quiet night draws a 608 px chart in a 624 px body. The header says "1 needs you" and "2 need you"; `labels.needs` takes the count.
+- Away Summary (2.0): Acted on a row insets its Needs you section 2 px; the code keeps every section at the edge. Rows are rounded 10 px in some states and 6 in others; the code rounds them all 6.
+- Scheduled Runs (2.0): the header counts 11 tasks over 12 cards (Migrate auth is split 1/2, 2/2); the code counts a split task once. The day chips sit side by side after a 40 px indent, not over their columns; the code puts each over its column. Auto's placement is drawn by hand (it is not first-fit); the stories show it as fixture data, and `autoPlace` places first-fit, biggest first. The rows are set by hand to 135 and 222 px; `scheduleRowHeight` gives the same from the fullest session. The ghost card's edge is dashed.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

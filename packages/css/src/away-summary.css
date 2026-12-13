@@ -1,0 +1,235 @@
+/*
+ * Away Summary — Sort UI 2.0 pattern (Figma 4JnqgEbdlnKgiFrfmiwEZw, node 6402:7109): the "While you were away" card in
+ * a chat thread, right where you left off. It says how long you were gone and lists what needs you, what failed and
+ * what's done, one short row each with one action; done items fold behind a count. Got it folds the card into a
+ * one-line divider in the thread, which opens it again.
+ *
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ * Markup (parts in [] are optional):
+ *   <section class="ds-away-summary">
+ *     <header class="ds-away-summary__header">…time icon…<div class="ds-away-summary__heading"><h3 class="ds-away-summary__title">While you were away</h3>
+ *       <span class="ds-away-summary__sub">2h 14m · 8 updates</span></div>…Got it (outline sm)…</header>
+ *     <div class="ds-away-summary__body"><div class="ds-away-summary__section" role="group"><h4 class="ds-away-summary__section-title">Needs you</h4>
+ *       <ul class="ds-away-summary__rows"><li class="ds-away-summary__row ds-away-summary__row--needs|failed|done|more [ds-away-summary__row--acted]">
+ *         <span class="ds-away-summary__mark ds-away-summary__mark--needs|failed|done|more">…</span>
+ *         <span class="ds-away-summary__text"><strong>Drop the old events table</strong><span class="ds-away-summary__detail">…</span></span>
+ *         […Approve (outline sm) | Undo, Show (ghost sm)…]</li></ul></div>…</div>
+ *   </section>
+ *   Folded: <section class="ds-away-summary ds-away-summary--folded"><button class="ds-away-summary__divider" aria-expanded="false">
+ *     <span class="ds-away-summary__rule"></span><span class="ds-away-summary__label">You were away 2h 14m · 8 updates …arrow…</span><span class="ds-away-summary__rule"></span></button></section>
+ */
+@layer ds.components {
+  .ds-away-summary {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-away-summary :where(h3, h4, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-away-summary :where(ul) {
+    list-style: none;
+  }
+
+  .ds-away-summary :where(.ds-away-summary__header, .ds-away-summary__mark, .ds-away-summary__label) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-away-summary__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-away-summary__header > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-away-summary__heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-away-summary__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-away-summary__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-1-5) var(--ds-spacing-2);
+  }
+
+  .ds-away-summary__section-title {
+    padding: var(--ds-spacing-1) 0 var(--ds-spacing-0-5) var(--ds-spacing-2);
+  }
+
+  /* A row: how it ended, what it is, one action. */
+  .ds-away-summary__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-0-5) var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-away-summary__row--done {
+    min-height: 32px;
+  }
+
+  .ds-away-summary__row:where(.ds-away-summary__row--done, .ds-away-summary__row--more) {
+    padding-right: var(--ds-spacing-2);
+  }
+
+  /* Acted on: green, with Undo. */
+  .ds-away-summary__row--acted {
+    margin: 0 var(--ds-spacing-0-5);
+    padding-right: var(--ds-spacing-2);
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-away-summary__text {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-away-summary__text > strong {
+    flex: none;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-away-summary__detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-away-summary__row--failed .ds-away-summary__detail {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-away-summary__row > .ds-button {
+    flex: none;
+  }
+
+  /* Needs you: a dashed amber ring; failed: a red cross; done: a green check; more: a grey arrow. */
+  .ds-away-summary__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-full);
+    color: var(--ds-background);
+  }
+
+  .ds-away-summary__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-away-summary__mark--needs {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-away-summary__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-away-summary__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-away-summary__mark--more {
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-away-summary__mark--more > svg {
+    width: 9.8px;
+    height: 9.8px;
+  }
+
+  /* Folded: a one-line divider in the thread that opens the card again. */
+  .ds-away-summary--folded {
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .ds-away-summary__divider {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ds-away-summary__divider:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: 2px;
+    border-radius: var(--ds-radius-xs);
+  }
+
+  .ds-away-summary__rule {
+    flex: 1 1 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  .ds-away-summary__label {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-away-summary__label > svg {
+    width: 12px;
+    height: 12px;
+  }
+}
