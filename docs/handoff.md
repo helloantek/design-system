@@ -5,13 +5,13 @@ Where the pattern work stands and what helps the next session go fast. Read it w
 ## State (2026-12-14)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 batch 1 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown); batch 2 is next.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 batches 1 and 2 are coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card); batch 3 is next.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
 ## Next: stage 6 in three batches
 
 1. Done in #268: KPI Chart, Breakdown Chart, Compact Breakdown. Lines and ticks in `packages/core/src/kpi.ts`, the stacked parts (to the half pixel), shares and the largest part in `breakdown.ts`. They reuse the library Chart Tooltip, Select, Toggle Group and Usage Bar.
-2. Change Summary (`6457:7402`), Usage Meter (`6479:7853`), Experiment Card (`6459:7725`).
+2. Done in #272: Change Summary, Usage Meter, Experiment Card. Usage share, tone (amber from 80 %, red over), day bars and peaks in `packages/core/src/usage.ts`; variant bars and lift direction in `experiment.ts`. They reuse the library Toggle Group, Usage Bar, Badge, Button and Spinner.
 3. Data Table (`6462:7476`), Billing Schedule (`6463:7672`), Project Card (`6464:7762`).
 
 Stage 5 (done): #254 Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (`runs.ts`, `context-map.ts`, `fallback.ts`); #259 Judge Bracket, Root Cause Tree, Decision Tree (`bracket.ts`, `root-cause.ts`, `decision-tree.ts`); #262 Agent Ledger, Agent Recap, Away Summary, Scheduled Runs (`ledger.ts`, `recap.ts`, `schedule.ts`).
@@ -45,6 +45,8 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Library parts in a pattern.** Reuse the design-system component (Chart Tooltip, Select, Toggle Group, Usage Bar, Badge) and skip in the layer map only what it draws itself (`w`, `p`, `g`, …), with a `$why` that names its own reference.
 - **Fixed chart frames.** Charts in the drafts are fixed-size frames (KPI Chart's is 392 px, 16 px short of the card's padding); read the frame's width before stretching the plot, or every point lands a few px off.
 - **Shell heredocs with `${…}`.** The command safety check refuses them (it cannot tell what the shell expands). Write such files with the Write tool, or a Python script that reads them from the scratchpad.
+- **Index files.** Add a pattern's CSS import and React export by name, next to its alphabetical neighbour (`empty.css`, `'./Empty'`); a "first line after it" search can land on line 2 of `index.css`.
+- **Figma's Secondary badge** is the code's `variant="tint"` with `color="neutral"`; there is no `secondary` variant.
 - **Template spread.** Angular templates cannot spread objects (`{ ...node }`), and a function call that returns a new object on every check churns OnPush inputs. Build such variants once in the story's `props`.
 - **The composed Storybook's toolbar.** Storybook does not pass the host's globals (Brand, Scheme) to a composed ref; the framework switch forwards them to the Angular preview (#260). Check a pattern's dark mode in the Angular build too.
 - **Parity takes long.** `npm run test:angular` runs every story (10+ minutes). For one pattern, a copy of `tools/adapter-parity.mjs` filtered by story id (`e.id.includes(...)`) saves time; run the full one before pushing.
