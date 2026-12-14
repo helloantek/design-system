@@ -2,17 +2,19 @@
 
 Where the pattern work stands and what helps the next session go fast. Read it with [backlog.md](backlog.md), [playbook.md](playbook.md) and the `figma-to-component` skill.
 
-## State (2026-12-13)
+## State (2026-12-14)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs); stage 6 is next.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 batch 1 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown); batch 2 is next.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
-## Next: stage 5 in three batches
+## Next: stage 6 in three batches
 
-1. Done in #254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain. Run maths in `packages/core/src/runs.ts` (time and amount axes, figures, trace and waterfall rows), the treemap in `context-map.ts`, the chain in `fallback.ts`.
-2. Done in #259: Judge Bracket, Root Cause Tree, Decision Tree. The bracket in `packages/core/src/bracket.ts` and the cause tree in `root-cause.ts` are laid out in code (fixed slots and columns, links computed); the decision tree's links are measured from the DOM (`measureDecisionLinks` in `decision-tree.ts`, built on `busPaths` / `roundedPath`).
-3. Done in #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs. What an undo takes with it in `ledger.ts`, the night's activity curve (a Gaussian sum) in `recap.ts`, session usage and first-fit `autoPlace` in `schedule.ts`.
+1. Done in #268: KPI Chart, Breakdown Chart, Compact Breakdown. Lines and ticks in `packages/core/src/kpi.ts`, the stacked parts (to the half pixel), shares and the largest part in `breakdown.ts`. They reuse the library Chart Tooltip, Select, Toggle Group and Usage Bar.
+2. Change Summary (`6457:7402`), Usage Meter (`6479:7853`), Experiment Card (`6459:7725`).
+3. Data Table (`6462:7476`), Billing Schedule (`6463:7672`), Project Card (`6464:7762`).
+
+Stage 5 (done): #254 Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (`runs.ts`, `context-map.ts`, `fallback.ts`); #259 Judge Bracket, Root Cause Tree, Decision Tree (`bracket.ts`, `root-cause.ts`, `decision-tree.ts`); #262 Agent Ledger, Agent Recap, Away Summary, Scheduled Runs (`ledger.ts`, `recap.ts`, `schedule.ts`).
 
 One branch per batch (`claude/component/<topic>`), one squashed commit, a changeset per pattern, and a separate `claude/docs/…` PR for the backlog count after the merge.
 
@@ -40,6 +42,9 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Shared tests and re-renders.** Angular renders after the event, so read state through `settles(...)`, not a bare `getAttribute` right after a click. Wait for a change the action itself makes: a preview that already shows the result (Scheduled Runs counts a task hovering over a session as placed) lets the check pass before the drop.
 - **Hidden-until-hover buttons.** Don't give them `pointer-events: none`: Playwright's hit test (and a quick user) lands on the text under them. Opacity alone hides them (Agent Ledger, #262).
 - **Accessible names in tests.** `getByRole('button', { name: 'Undo' })` also matches "Undo both"; pass `exact: true`.
+- **Library parts in a pattern.** Reuse the design-system component (Chart Tooltip, Select, Toggle Group, Usage Bar, Badge) and skip in the layer map only what it draws itself (`w`, `p`, `g`, …), with a `$why` that names its own reference.
+- **Fixed chart frames.** Charts in the drafts are fixed-size frames (KPI Chart's is 392 px, 16 px short of the card's padding); read the frame's width before stretching the plot, or every point lands a few px off.
+- **Shell heredocs with `${…}`.** The command safety check refuses them (it cannot tell what the shell expands). Write such files with the Write tool, or a Python script that reads them from the scratchpad.
 - **Template spread.** Angular templates cannot spread objects (`{ ...node }`), and a function call that returns a new object on every check churns OnPush inputs. Build such variants once in the story's `props`.
 - **The composed Storybook's toolbar.** Storybook does not pass the host's globals (Brand, Scheme) to a composed ref; the framework switch forwards them to the Angular preview (#260). Check a pattern's dark mode in the Angular build too.
 - **Parity takes long.** `npm run test:angular` runs every story (10+ minutes). For one pattern, a copy of `tools/adapter-parity.mjs` filtered by story id (`e.id.includes(...)`) saves time; run the full one before pushing.
