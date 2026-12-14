@@ -76,6 +76,9 @@ export { formatRecapSpan, RECAP_CHART, recapCounts, recapCurve } from './recap.t
 export type { RecapEventLike, RecapStatus } from './recap.ts';
 export { autoPlace, scheduleRowHeight, scheduleShareHigh, sessionUsage } from './schedule.ts';
 export type { ScheduleSessionLike, ScheduleTaskLike } from './schedule.ts';
+export { KPI_CHART, kpiArea, kpiDayAt, kpiDays, kpiLine, kpiPoints, kpiTicks } from './kpi.ts';
+export { breakdownLargest, breakdownShares, breakdownStack, breakdownTicks } from './breakdown.ts';
+export type { BreakdownPart } from './breakdown.ts';
 export { contextLayout, contextLevel, squarify } from './context-map.ts';
 export type { ContextPartLike, MapRect } from './context-map.ts';
 export { curvePath, fallbackMarks, fallbackOutcome, formatFallbackCost, formatFallbackTime } from './fallback.ts';

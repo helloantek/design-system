@@ -256,3 +256,6 @@ export { DsAgentLedger, DsAgentLedgerIcon, type AgentLedgerLabels, type LedgerCh
 export { DsAgentRecap, DsAgentRecapIcon, type AgentRecapLabels, type RecapItem, type RecapStatus } from './lib/agent-recap/agent-recap';
 export { DsAwaySummary, type AwayItem, type AwayStatus, type AwaySummaryLabels } from './lib/away-summary/away-summary';
 export { DsScheduledRuns, DsScheduledRunsIcon, type ScheduleMode, type ScheduleMoving, type ScheduleNotice, type ScheduleSession, type ScheduleStat, type ScheduleTask, type ScheduledRunsLabels } from './lib/scheduled-runs/scheduled-runs';
+export { DsKpiChart, type KpiChartLabels, type KpiSeries } from './lib/kpi-chart/kpi-chart';
+export { DsBreakdownChart, DsBreakdownChartIcon, type BreakdownChartLabels, type BreakdownRow, type BreakdownSegment } from './lib/breakdown-chart/breakdown-chart';
+export { DsCompactBreakdown, type CompactBreakdownLabels, type CompactPart, type CompactPeriod } from './lib/compact-breakdown/compact-breakdown';

@@ -1,0 +1,240 @@
+/*
+ * KPI Chart (Sort UI 2.0 Patterns, 6453:7014): one number that matters, its change against the previous period and
+ * how it got there, a line per series over a light grid.
+ *
+ *   <section class="ds-kpi-chart" aria-labelledby="…">
+ *     <div class="ds-kpi-chart__body">
+ *       <h3 class="ds-kpi-chart__title">Revenue</h3>
+ *       <p class="ds-kpi-chart__value"><span class="ds-kpi-chart__number">$96.4k</span>[<span class="ds-badge … tint green|red">+$7.9k</span>]</p>
+ *       <div class="ds-kpi-chart__chart">
+ *         <div class="ds-kpi-chart__ticks" aria-hidden="true"><span class="ds-kpi-chart__tick">$6k</span>…</div>
+ *         <div class="ds-kpi-chart__plot" tabindex="0" role="group" aria-label="…">
+ *           <svg class="ds-kpi-chart__svg" viewBox="0 0 358 114" preserveAspectRatio="none" aria-hidden="true">
+ *             <line class="ds-kpi-chart__grid" …/>… [<path class="ds-kpi-chart__area" …/>] <path class="ds-kpi-chart__line" style="--kpi-color: …" …/>…
+ *             [<line class="ds-kpi-chart__cursor" …/>]</svg>
+ *           [<span class="ds-kpi-chart__dot" style="left: …%; top: …px; --kpi-color: …"></span>…
+ *            <div class="ds-chart-tooltip ds-kpi-chart__tooltip" role="tooltip" style="left: …%">…</div>]
+ *           [<p class="ds-kpi-chart__empty">…icon…<span>No revenue in this period</span></p>]
+ *         </div>
+ *         <div class="ds-kpi-chart__days" aria-hidden="true"><span>Mar 3</span><span>Mar 6</span><span>Mar 9</span></div>
+ *       </div>
+ *     </div>
+ *     <p class="ds-kpi-chart__footer">Top 5 channels</p>
+ *   </section>
+ *
+ * The plot is 114 px high and fills the width after the 34 px value axis; the lines are drawn in its 358 × 114
+ * box (stretched to the width) with a non-scaling 1.75 px stroke.
+ */
+@layer ds.components {
+  .ds-kpi-chart {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-kpi-chart :where(h3, p) {
+    margin: 0;
+    font: inherit;
+  }
+
+  .ds-kpi-chart__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    padding: 14px var(--ds-spacing-4);
+  }
+
+  .ds-kpi-chart__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-kpi-chart__value {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    white-space: nowrap;
+  }
+
+  .ds-kpi-chart__number {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-2xl);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-2xl);
+  }
+
+  /* As drawn, the chart stops 16 px short of the body's right padding. */
+  .ds-kpi-chart__chart {
+    position: relative;
+    height: 140px;
+    margin-right: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+  }
+
+  /* The value axis: right-aligned 8 px before the plot, each value centred on its grid line. */
+  .ds-kpi-chart__ticks {
+    position: absolute;
+    top: 6px;
+    left: -1px;
+    width: 22px;
+    height: 114px;
+  }
+
+  .ds-kpi-chart__tick {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    white-space: nowrap;
+  }
+
+  .ds-kpi-chart__tick:nth-child(1) {
+    top: 0;
+  }
+
+  .ds-kpi-chart__tick:nth-child(2) {
+    top: 50%;
+  }
+
+  .ds-kpi-chart__tick:nth-child(3) {
+    top: 100%;
+  }
+
+  .ds-kpi-chart__plot {
+    position: absolute;
+    top: 6px;
+    right: 0;
+    left: 34px;
+    height: 114px;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+  }
+
+  .ds-kpi-chart__plot:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-kpi-chart__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ds-kpi-chart__grid {
+    stroke: var(--ds-alpha-foreground-5);
+    stroke-width: 1px;
+  }
+
+  .ds-kpi-chart__line {
+    fill: none;
+    stroke: var(--kpi-color, var(--ds-muted-foreground));
+    stroke-width: 1.75px;
+    stroke-linejoin: round;
+  }
+
+  .ds-kpi-chart__area {
+    fill: var(--kpi-color, var(--ds-muted-foreground));
+    fill-opacity: 0.14;
+    stroke: none;
+  }
+
+  /* Pointing at a day: a dashed line through it, a dot on every line and the day's values beside it. */
+  .ds-kpi-chart__cursor {
+    stroke: var(--ds-muted-foreground);
+    stroke-dasharray: 3 3;
+    stroke-width: 1px;
+    opacity: 0.6;
+  }
+
+  .ds-kpi-chart__dot {
+    position: absolute;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border: var(--ds-stroke-width-2) solid var(--ds-card);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--kpi-color, var(--ds-muted-foreground));
+    pointer-events: none;
+  }
+
+  .ds-kpi-chart__tooltip {
+    position: absolute;
+    z-index: 1;
+    top: -10px;
+    width: 180px;
+    margin-left: 10px;
+    pointer-events: none;
+  }
+
+  .ds-kpi-chart__tooltip--flip {
+    margin-left: -190px;
+  }
+
+  .ds-kpi-chart__empty {
+    position: absolute;
+    top: 34px;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-kpi-chart__empty > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  /* The first, middle and last day under the plot. */
+  .ds-kpi-chart__days {
+    position: absolute;
+    top: 132px;
+    right: 0;
+    left: 34px;
+    height: 16px;
+    white-space: nowrap;
+  }
+
+  .ds-kpi-chart__days > span {
+    position: absolute;
+    top: 0;
+  }
+
+  .ds-kpi-chart__days > span:first-child {
+    left: 0;
+  }
+
+  .ds-kpi-chart__days > span:nth-child(2):not(:last-child) {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .ds-kpi-chart__days > span:last-child:not(:first-child) {
+    right: 0;
+  }
+
+  .ds-kpi-chart__footer {
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+}
