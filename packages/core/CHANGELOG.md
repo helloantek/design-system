@@ -1,5 +1,13 @@
 # @helloantek/ds-core
 
+## 2.71.0
+
+### Minor Changes
+
+- 599ae63: Breakdown Chart (Patterns/Breakdown Chart): a count split two ways at once. Selects choose what to measure, what each bar is and how it is split; the bars stack the segments in category colours and the table under them holds the same numbers. Pointing at or focusing a bar lights its row and shows its parts; with no segment the bars are one colour; with nothing to count the plot says so. React `BreakdownChart`, Angular `<section dsBreakdownChart>`; `breakdownStack` and `breakdownTicks` in ds-core.
+- 599ae63: Compact Breakdown (Patterns/Compact Breakdown): one total split into its parts in a small card: the total and its change, a Usage Bar cut into the parts and a row per part with its value and share, the largest named in the footer, and a period switch in the header. Pointing at a part lights it and dims the rest; a fall turns the change red; with nothing to show it says so. React `CompactBreakdown`, Angular `<section dsCompactBreakdown>`; `breakdownShares` and `breakdownLargest` in ds-core.
+- 599ae63: KPI Chart (Patterns/KPI Chart): one number that matters, its change against the previous period and how it got there. A line per series in category colours over a light grid with three values, the first, middle and last day under it, and a footer that names what is shown. Pointing at a day, or the arrow keys on the plot, shows every series' value that day; a fall turns the change red; a single series is filled under its line; a period without data says so. React `KpiChart`, Angular `<section dsKpiChart>`; `kpiLine`, `kpiArea`, `kpiTicks`, `kpiDays` and `kpiDayAt` in ds-core.
+
 ## 2.70.1
 
 ## 2.70.0
