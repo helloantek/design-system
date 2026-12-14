@@ -1,5 +1,13 @@
 # @helloantek/ds-css
 
+## 2.72.0
+
+### Minor Changes
+
+- d011c04: Change Summary (Patterns/Change Summary): what moved this week, in plain words. A row per metric with an arrow in a small tile and one sentence: green when the change is good (even when the number goes down, like churn), red when it is bad, grey when it barely moved. A row with reasons opens to why it changed, with one action; too little data says so. React `ChangeSummary`, Angular `<section dsChangeSummary>`.
+- d011c04: Experiment Card (Patterns/Experiment Card): an A/B test at a glance. Its name, status and day, the leading variant and its lift; a switch between the metrics; a row per variant with its letter, rate, lift against the base (green up, red down) and a bar in its own colour. When the result is clear the winner is marked and can be shipped; early on it says it is too soon. React `ExperimentCard`, Angular `<section dsExperimentCard>`; `experimentBars` and `experimentLift` in ds-core.
+- d011c04: Usage Meter (Patterns/Usage Meter): what a plan has used this period and what is left. The credits used of the limit with a share, a bar split by feature in shades of one colour and a row per feature; a small bar per day with the average (days still to come are stubs); then the other limits (seats, storage, projects), each with its own bar. Near a limit it turns amber, over it red with a mark where the limit ends and a solid Upgrade; an unlimited limit is hatched. React `UsageMeter`, Angular `<section dsUsageMeter>`; `usageShare`, `usageTone`, `usageDays` and `usageAverage` in ds-core.
+
 ## 2.71.0
 
 ### Minor Changes
