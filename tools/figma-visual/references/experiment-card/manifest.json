@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Experiment Card (6459:7725): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/experiment-card.tsx renders them.",
+ "component": "experiment-card",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6459:7725",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "running",
+   "nodeId": "6459:7728",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-experiment-card",
+   "nodeW": 380,
+   "nodeH": 275,
+   "viewport": {
+    "width": 396,
+    "height": 291
+   }
+  },
+  {
+   "slug": "winner",
+   "nodeId": "6459:7843",
+   "props": {
+    "State": "A clear winner"
+   },
+   "target": "#target .ds-experiment-card",
+   "nodeW": 380,
+   "nodeH": 291,
+   "viewport": {
+    "width": 396,
+    "height": 307
+   }
+  },
+  {
+   "slug": "too-early",
+   "nodeId": "6459:7957",
+   "props": {
+    "State": "Too early to tell"
+   },
+   "target": "#target .ds-experiment-card",
+   "nodeW": 380,
+   "nodeH": 267,
+   "viewport": {
+    "width": 396,
+    "height": 283
+   }
+  },
+  {
+   "slug": "shipped",
+   "nodeId": "6459:8054",
+   "props": {
+    "State": "Shipped"
+   },
+   "target": "#target .ds-experiment-card",
+   "nodeW": 380,
+   "nodeH": 291,
+   "viewport": {
+    "width": 396,
+    "height": 307
+   }
+  }
+ ]
+}

@@ -117,6 +117,9 @@ import { renderAwaySummary } from './away-summary';
 import { renderKpiChart } from './kpi-chart';
 import { renderBreakdownChart } from './breakdown-chart';
 import { renderCompactBreakdown } from './compact-breakdown';
+import { renderChangeSummary } from './change-summary';
+import { renderUsageMeter } from './usage-meter';
+import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
 // One renderer per component folder in ../references.
@@ -234,6 +237,9 @@ export const renderers: Record<string, Renderer> = {
   'kpi-chart': renderKpiChart,
   'breakdown-chart': renderBreakdownChart,
   'compact-breakdown': renderCompactBreakdown,
+  'change-summary': renderChangeSummary,
+  'usage-meter': renderUsageMeter,
+  'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,
   'judge-bracket': renderJudgeBracket,

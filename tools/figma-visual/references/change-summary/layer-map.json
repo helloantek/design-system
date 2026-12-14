@@ -1,0 +1,62 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-change-summary.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-change-summary__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-change-summary__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-change-summary__period"
+  },
+  "Row Active users": {
+   "selector": ".ds-change-summary__row[data-change=\"active\"]",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Row Active users/Top": {
+   "selector": ".ds-change-summary__row[data-change=\"active\"] .ds-change-summary__top"
+  },
+  "Row Active users/TEXT": {
+   "selector": ".ds-change-summary__row[data-change=\"active\"] .ds-change-summary__metric"
+  },
+  "Arrow": {
+   "selector": ".ds-change-summary__row[data-change=\"active\"] .ds-change-summary__tile"
+  },
+  "Row Active users/TEXT#1": {
+   "selector": ".ds-change-summary__row[data-change=\"active\"] .ds-change-summary__text"
+  },
+  "Row Support tickets": {
+   "selector": ".ds-change-summary__row[data-change=\"tickets\"]",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Why": {
+   "selector": ".ds-change-summary__why"
+  },
+  "Why/TEXT": {
+   "selector": ".ds-change-summary__why > p"
+  },
+  "Empty": {
+   "selector": ".ds-change-summary__empty",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-change-summary__empty > strong"
+  },
+  "Empty/TEXT#1": {
+   "selector": ".ds-change-summary__empty > span"
+  }
+ }
+}

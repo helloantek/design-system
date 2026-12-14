@@ -4834,4 +4834,88 @@ export const sharedTests = {
     await card.getByText('No revenue in this period').waitFor();
     assert.equal(await card.locator('.ds-compact-breakdown__footer').textContent(), 'Waiting for the first sale');
   },
+  'change summary: a row per metric with a tile that says good, bad or about the same; a row with reasons is a button that opens to why, with its action, and closes again; rows without reasons are not buttons; too little data says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-change-summary--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: "What's changed" });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-change-summary__row').count(), 5);
+    assert.deepEqual(await card.locator('.ds-change-summary__tile').evaluateAll((tiles) => tiles.map((t) => t.getAttribute('aria-label'))), ['good', 'good', 'good', 'bad', 'about the same']);
+    const tickets = card.getByRole('button', { name: /Support tickets/ });
+    assert.equal(await tickets.getAttribute('aria-expanded'), 'false');
+    await tickets.click();
+    await settles(() => tickets.getAttribute('aria-expanded'), 'true', 'the row opens');
+    await card.getByText('Replies take 2h 10m on average, up from 1h 25m.').waitFor();
+    assert.equal(await card.getByRole('button', { name: 'Open the tickets' }).count(), 1);
+    assert.match(await card.locator('[data-change="tickets"]').getAttribute('class'), /--open/);
+    await tickets.click();
+    await settles(() => card.locator('.ds-change-summary__why').count(), 0, 'and closes again');
+
+    await page.goto(`${base}/iframe.html?id=patterns-change-summary--a-quiet-week&viewMode=story`);
+    const quiet = page.getByRole('region', { name: "What's changed" });
+    await quiet.waitFor();
+    assert.equal(await quiet.getByRole('button').count(), 0, 'rows without reasons do not open');
+    assert.equal(await quiet.locator('.ds-change-summary__period').textContent(), 'Last week');
+
+    await page.goto(`${base}/iframe.html?id=patterns-change-summary--not-enough-data&viewMode=story`);
+    await page.getByText('Not enough data yet').waitFor();
+  },
+  'usage meter: the credits used of the limit with its share, a row per feature, a bar per day with the average; near the limit it turns amber, over it red with a mark where the limit ends and a solid Upgrade; an unlimited limit is hatched; a new account says nothing is used yet': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-usage-meter--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Acme AI' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-usage-meter__number').textContent(), '7,420');
+    assert.equal(await card.locator('.ds-usage-meter__value > .ds-badge').textContent(), '74%');
+    assert.deepEqual(await card.locator('.ds-usage-meter__share').allTextContents(), ['54%', '22%', '15%', '9%']);
+    assert.equal(await card.locator('.ds-usage-meter__avg strong').textContent(), '337');
+    assert.equal(await card.locator('.ds-usage-meter__day').count(), 30);
+    assert.equal(await card.locator('.ds-usage-meter__day--future').count(), 8, 'the days still to come are stubs');
+    assert.match(await card.getAttribute('class'), /ds-usage-meter--ok/);
+    assert.equal(await card.locator('.ds-usage-meter__limit--near .ds-usage-meter__dot').count(), 1, 'seats are near their limit');
+    assert.equal(await card.locator('.ds-usage-meter__limit .ds-usage-bar__segment--striped').count(), 1, 'projects are unlimited');
+    await card.getByRole('button', { name: 'Last month' }).click();
+    await settles(() => card.getByRole('button', { name: 'Last month' }).getAttribute('aria-pressed'), 'true', 'the period switch');
+
+    await page.goto(`${base}/iframe.html?id=patterns-usage-meter--near-the-limit&viewMode=story`);
+    const near = page.getByRole('region', { name: 'Acme AI' });
+    await near.waitFor();
+    assert.match(await near.getAttribute('class'), /ds-usage-meter--near/);
+    assert.equal(await near.locator('.ds-usage-meter__value > .ds-badge').textContent(), '96%');
+    assert.ok((await near.locator('.ds-usage-meter__day--peak').count()) > 0, 'the busiest days light up');
+
+    await page.goto(`${base}/iframe.html?id=patterns-usage-meter--over-the-limit&viewMode=story`);
+    const over = page.getByRole('region', { name: 'Acme AI' });
+    await over.waitFor();
+    assert.match(await over.getAttribute('class'), /ds-usage-meter--over/);
+    assert.equal(await over.locator('.ds-usage-meter__overage').count(), 1);
+    assert.match(await over.getByRole('button', { name: 'Upgrade' }).getAttribute('class'), /ds-button--default/);
+
+    await page.goto(`${base}/iframe.html?id=patterns-usage-meter--new-account&viewMode=story`);
+    await page.getByText('No use yet this period').waitFor();
+  },
+  'experiment card: the test, its status and the leader; a row per variant with its rate and lift (green up, red down, the base plain); too early, the lifts stay grey; a clear winner is marked and Ship B ships it, Undo takes it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-experiment-card--running&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Signup button copy' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-experiment-card__phase').textContent(), 'Running');
+    assert.equal(await card.locator('.ds-experiment-card__header > .ds-badge').textContent(), 'B +11.9%');
+    const lifts = card.locator('.ds-experiment-card__top > .ds-badge');
+    assert.deepEqual(await lifts.allTextContents(), ['Base', '+11.9%', '−4.8%']);
+    assert.match(await lifts.nth(1).getAttribute('class'), /green/);
+    assert.match(await lifts.nth(2).getAttribute('class'), /red/);
+
+    await page.goto(`${base}/iframe.html?id=patterns-experiment-card--too-early-to-tell&viewMode=story`);
+    const early = page.getByRole('region', { name: 'Signup button copy' });
+    await early.waitFor();
+    assert.equal(await early.locator('.ds-experiment-card__header > .ds-badge').count(), 0, 'no leader yet');
+    assert.doesNotMatch(await early.locator('.ds-experiment-card__top > .ds-badge').nth(1).getAttribute('class'), /green/);
+
+    await page.goto(`${base}/iframe.html?id=patterns-experiment-card--playground&viewMode=story`);
+    const done = page.getByRole('region', { name: 'Signup button copy' });
+    await done.waitFor();
+    assert.match(await done.locator('[data-variant="b"]').getAttribute('class'), /--winner/);
+    await done.getByRole('button', { name: 'Ship B' }).click();
+    await settles(() => done.locator('.ds-experiment-card__phase').textContent(), 'Shipped', 'Ship B ships it');
+    await done.getByRole('button', { name: 'Undo' }).click();
+    await settles(() => done.locator('.ds-experiment-card__phase').textContent(), 'Done', 'Undo takes it back');
+  },
 };

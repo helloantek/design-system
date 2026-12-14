@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (57):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Breakdown Chart, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
+- **Patterns (60):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1744,6 +1744,99 @@ A pattern from the Sort UI 2.0 **Patterns** page: one total split into its parts
 | Bar | A Usage Bar cut into the `parts`, each segment named with its value and share | `__segment--dim` |
 | Rows | A row per part: swatch, name, value (`format`) and share (`breakdownShares` in `@helloantek/ds-core`); pointing at one (`active`) lights it and dims the rest, in the rows and the bar. All 0: `empty` | `__rows` · `__row` · `--active` · `--dim` · `__swatch` · `__name` · `__amount` · `__share` · `__empty` |
 | Footer | The largest part (`breakdownLargest`), or a `footer` of your own | `__footer` |
+| — | `labels`, for other languages | |
+
+## Change Summary
+
+A pattern from the Sort UI 2.0 **Patterns** page: what moved this week, in plain words (**Change Summary**, node `6457:7402`).
+
+```tsx
+<ChangeSummary
+  period="This week"
+  changes={[
+    { id: 'churn', metric: 'Churn', text: 'Down to 2.1% from 2.6%', direction: 'down', tone: 'good' },
+    { id: 'tickets', metric: 'Support tickets', text: 'Up 14% to 312', direction: 'up', tone: 'bad', why: ['Most of the new tickets ask about the price change…'], action: 'Open the tickets' },
+  ]}
+  onAction={(id) => open(id)}
+/>
+```
+
+```html
+<section dsChangeSummary period="This week" [changes]="changes" [(open)]="open" (action)="act($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | What's changed and the `period` | `ds-change-summary` · `__header` · `__title` · `__period` |
+| Row | The metric, an arrow (`direction`: up, down, flat) in a tile coloured by its `tone` (good green, bad red, same grey) and one sentence; a row with `why` is a button with a chevron | `__rows` · `__row` · `__top` · `__metric` · `__tile` · `--good` · `--bad` · `--same` · `__text` |
+| Row opened | Its reasons (`why`) and one `action` (`open`, `onAction`) | `__row--open` · `__why` · `__actions` |
+| Not enough data | No changes: `empty` | `__empty` |
+| — | `labels`, for other languages | |
+
+## Usage Meter
+
+A pattern from the Sort UI 2.0 **Patterns** page: what a plan has used this period and what is left (**Usage Meter**, node `6479:7853`).
+
+```tsx
+<UsageMeter
+  name="Acme AI"
+  plan="Pro plan"
+  resets="Resets in 9 days"
+  used={7420}
+  limit={10000}
+  unit="credits"
+  features={[{ id: 'chat', label: 'Chat', value: 3980 } /* … */]}
+  days={[252, 445, 240 /* …, null for the days to come */]}
+  limits={[{ id: 'seats', label: 'Seats', used: 8, limit: 10 }, { id: 'projects', label: 'Projects', used: 12, limit: null }]}
+  note="2,580 credits left"
+  action="Upgrade"
+/>
+```
+
+```html
+<section dsUsageMeter name="Acme AI" plan="Pro plan" [used]="7420" [limit]="10000" unit="credits" [features]="features" [days]="days" [limits]="limits" note="2,580 credits left" action="Upgrade" (actionClick)="upgrade()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `name`, `plan` and `resets`, and the period switch (`periods`, `period`) | `ds-usage-meter` · `--ok` · `--near` · `--over` · `__header` · `__plan` · `__name` · `__meta` |
+| Used | `used` of `limit` `unit`s with its share (`usageShare`, `usageTone` in `@helloantek/ds-core`: amber from 80 %, red over), a Usage Bar split by `features` in shades of blue, a red mark past the limit | `__body` · `__value` · `__number` · `__overage` |
+| Features | A row per feature with its value and share | `__features` · `__feature` · `__swatch` · `__label` · `__amount` · `__share` |
+| Per day | A bar per day (`days`, `usageDays`), the average (`usageAverage`); days to come are stubs; near or over the limit the busiest days light up; before any use, `none` | `__days` · `__days-head` · `__avg` · `__bars` · `__day` · `--peak` · `--future` · `__none` |
+| Limits | The other `limits`, each with a dot near or over it and its own bar; unlimited ones hatched | `__limits` · `__limit` · `--ok` · `--near` · `--over` · `__limit-label` · `__dot` · `__limit-value` |
+| Footer | A `note` and the `action` (solid near or over the limit) | `__footer` |
+| — | `labels`, for other languages | |
+
+## Experiment Card
+
+A pattern from the Sort UI 2.0 **Patterns** page: an A/B test at a glance (**Experiment Card**, node `6459:7725`).
+
+```tsx
+<ExperimentCard
+  name="Signup button copy"
+  phase="running"
+  when="Day 9 of 14"
+  leader="B +11.9%"
+  metrics={[{ value: 'conversion', label: 'Conversion' }, { value: 'revenue', label: 'Revenue' }]}
+  variants={[
+    { id: 'a', letter: 'A', label: 'Start free trial', value: 4.2, rate: '4.2%' },
+    { id: 'b', letter: 'B', label: 'Try it free', value: 4.7, rate: '4.7%', lift: '+11.9%', color: 'var(--ds-palette-violet-solid)' },
+  ]}
+  note="B leads with 88% confidence. 5 days to go."
+  action="Stop test"
+/>
+```
+
+```html
+<section dsExperimentCard name="Signup button copy" phase="done" when="14 of 14 days" leader="B +12.4%" [metrics]="metrics" [variants]="variants" winner="b" note="B wins with 97% confidence." action="Ship B" (actionClick)="ship()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | A tile, the `name`, the `phase` (a Spinner while running, a green check when done or shipped) and `when`, and the `leader` with its lift | `ds-experiment-card` · `__header` · `__tile` · `__heading` · `__title` · `__status` · `--running` · `--done` · `__mark` · `__phase` |
+| Metrics | A Toggle Group over the `metrics` (`metric`) | `__metrics` |
+| Variants | A row per variant: letter, label, rate and lift against the base (green up, red down, grey while it is too early; `experimentLift`), and a bar in its colour (`experimentBars` in `@helloantek/ds-core`); the `winner` on green | `__variants` · `__variant` · `--winner` · `__top` · `__letter` · `__label` · `__rate` · `__bar` |
+| Footer | A `note` and the `action` (solid to ship the winner) | `__footer` · `--primary` |
 | — | `labels`, for other languages | |
 
 ## Agent Handoff
@@ -3625,6 +3718,9 @@ These come from the Figma files, not the code:
 - KPI Chart (2.0): the chart is a fixed 392 px frame that stops 16 px short of the body's right padding; the code keeps that gap. In Hovering a day the tooltip runs 23 px past the card and Mar 9 is drawn over it; the code keeps the tooltip on top. The tooltip's values are Geist Mono; the library Chart Tooltip sets them in Inter with tabular figures.
 - Breakdown Chart (2.0): Empty sprint keeps the 0–100 axis with nothing to count; the app passes `max`, else the axis fits the tallest bar. The table's last column ends 2 px short of the padding (542 px, the rows hug their cells); the code lets it take the rest of the row.
 - Compact Breakdown (2.0): the bar's segments are sized by hand (105, 97, 56, 42 and 40 px for shares of 32, 29, 17, 13 and 9 %) and set 2 px apart, where the library Usage Bar sets them 1 px apart; the code sizes them by value, 2 px apart. Each share is rounded on its own, so the 90 days add up to 99 %; the code does the same.
+- Change Summary (2.0): This week draws no chevrons on its rows while A row opened draws one on every row; the code shows a chevron on every row that opens (one with reasons). Only Support tickets has its reasons written out; the stories fill in the others.
+- Usage Meter (2.0): the feature segments are sized by hand (Chat 189 px for 3,980 of 10,000 credits) and Over the limit ends in a 4 px red mark and a 5 px grey stub; the code sizes the segments by value and ends past the limit with the 4 px red mark alone. Seats at 10 of 10 fill about 85 % of their bar; the code fills it. Projects (unlimited) is hatched in upright strokes; the library Usage Bar's Striped variant runs them at 45°.
+- Experiment Card (2.0): Too early to tell draws its bars on Running's scale (3.9 % fills 277.7 px where the best of the three would fill 96 %); the code scales every state so the best rate fills 96 %. The winner's bar is 334.6 px in a 332 px track; the code keeps it in the track. The footer pads 16 px on the right before a ghost button and 8 px before Ship B; the code does the same.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

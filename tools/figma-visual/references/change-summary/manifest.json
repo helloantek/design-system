@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Change Summary (6457:7402): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/change-summary.tsx renders them.",
+ "component": "change-summary",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6457:7402",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "this-week",
+   "nodeId": "6457:7440",
+   "props": {
+    "State": "This week"
+   },
+   "target": "#target .ds-change-summary",
+   "nodeW": 500,
+   "nodeH": 245,
+   "viewport": {
+    "width": 516,
+    "height": 261
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6457:7513",
+   "props": {
+    "State": "A row opened"
+   },
+   "target": "#target .ds-change-summary",
+   "nodeW": 500,
+   "nodeH": 353,
+   "viewport": {
+    "width": 516,
+    "height": 369
+   }
+  },
+  {
+   "slug": "quiet",
+   "nodeId": "6457:7548",
+   "props": {
+    "State": "A quiet week"
+   },
+   "target": "#target .ds-change-summary",
+   "nodeW": 500,
+   "nodeH": 163,
+   "viewport": {
+    "width": 516,
+    "height": 179
+   }
+  },
+  {
+   "slug": "not-enough",
+   "nodeId": "6457:7560",
+   "props": {
+    "State": "Not enough data"
+   },
+   "target": "#target .ds-change-summary",
+   "nodeW": 500,
+   "nodeH": 141,
+   "viewport": {
+    "width": 516,
+    "height": 157
+   }
+  }
+ ]
+}
