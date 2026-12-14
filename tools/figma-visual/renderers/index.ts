@@ -114,6 +114,9 @@ import { renderRootCauseTree } from './root-cause-tree';
 import { renderAgentLedger } from './agent-ledger';
 import { renderAgentRecap } from './agent-recap';
 import { renderAwaySummary } from './away-summary';
+import { renderKpiChart } from './kpi-chart';
+import { renderBreakdownChart } from './breakdown-chart';
+import { renderCompactBreakdown } from './compact-breakdown';
 import { renderScheduledRuns } from './scheduled-runs';
 
 // One renderer per component folder in ../references.
@@ -228,6 +231,9 @@ export const renderers: Record<string, Renderer> = {
   'agent-ledger': renderAgentLedger,
   'agent-recap': renderAgentRecap,
   'away-summary': renderAwaySummary,
+  'kpi-chart': renderKpiChart,
+  'breakdown-chart': renderBreakdownChart,
+  'compact-breakdown': renderCompactBreakdown,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,
   'judge-bracket': renderJudgeBracket,

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Breakdown Chart (6455:7027): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/breakdown-chart.tsx renders them.",
+ "component": "breakdown-chart",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6455:7027",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "status",
+   "nodeId": "6455:7030",
+   "props": {
+    "State": "By status and priority"
+   },
+   "target": "#target .ds-breakdown-chart",
+   "nodeW": 560,
+   "nodeH": 576,
+   "viewport": {
+    "width": 576,
+    "height": 592
+   }
+  },
+  {
+   "slug": "hovering",
+   "nodeId": "6455:7222",
+   "props": {
+    "State": "Hovering a bar"
+   },
+   "target": "#target .ds-breakdown-chart",
+   "nodeW": 560,
+   "nodeH": 576,
+   "viewport": {
+    "width": 576,
+    "height": 592
+   }
+  },
+  {
+   "slug": "no-segment",
+   "nodeId": "6455:7437",
+   "props": {
+    "State": "No segment"
+   },
+   "target": "#target .ds-breakdown-chart",
+   "nodeW": 560,
+   "nodeH": 531,
+   "viewport": {
+    "width": 576,
+    "height": 547
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "6455:7543",
+   "props": {
+    "State": "Empty sprint"
+   },
+   "target": "#target .ds-breakdown-chart",
+   "nodeW": 560,
+   "nodeH": 531,
+   "viewport": {
+    "width": 576,
+    "height": 547
+   }
+  }
+ ]
+}

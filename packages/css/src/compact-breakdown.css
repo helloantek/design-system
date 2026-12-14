@@ -1,0 +1,172 @@
+/*
+ * Compact Breakdown (Sort UI 2.0 Patterns, 6457:7087): one total split into its parts in a small card: the total and
+ * its change, a bar cut into segments (the library Usage Bar) and a row per part with its value and share; the
+ * footer names the largest part. A period switch (Toggle Group) sits in the header.
+ *
+ *   <section class="ds-compact-breakdown [ds-compact-breakdown--pointing]" aria-labelledby="…">
+ *     <header class="ds-compact-breakdown__header"><h3 class="ds-compact-breakdown__title">Revenue by channel</h3>…Toggle Group…</header>
+ *     <div class="ds-compact-breakdown__body">
+ *       <div class="ds-compact-breakdown__total"><p class="ds-compact-breakdown__value"><span class="ds-compact-breakdown__number">$57,600</span>[…Badge (tint)…]</p>
+ *         <p class="ds-compact-breakdown__caption">Total revenue</p></div>
+ *       …Usage Bar: <span class="ds-usage-bar__segment [ds-compact-breakdown__segment--dim]" …>…
+ *       <ul class="ds-compact-breakdown__rows"><li class="ds-compact-breakdown__row [--active] [--dim]">
+ *         <span class="ds-compact-breakdown__swatch" style="--compact-color: …"></span><span class="ds-compact-breakdown__name">Organic search</span>
+ *         <span class="ds-compact-breakdown__amount">$18,400</span><span class="ds-compact-breakdown__share">32%</span></li>…</ul>
+ *       | <p class="ds-compact-breakdown__empty">No revenue in this period</p>
+ *     </div>
+ *     <p class="ds-compact-breakdown__footer">[<span>Largest:</span> <strong>Organic search</strong>] | Waiting for the first sale</p>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-compact-breakdown {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-compact-breakdown :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-compact-breakdown :where(ul) {
+    list-style: none;
+  }
+
+  .ds-compact-breakdown__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-compact-breakdown__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-compact-breakdown__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) 14px;
+  }
+
+  .ds-compact-breakdown__total {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-compact-breakdown__value {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    white-space: nowrap;
+  }
+
+  .ds-compact-breakdown__number {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-2xl);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-2xl);
+  }
+
+  /* The bar as drawn: 8 px high, its segments 2 px apart. */
+  .ds-compact-breakdown .ds-usage-bar__track {
+    gap: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-2);
+  }
+
+  /* Pointing at a part: the other parts and their segments dim. */
+  .ds-compact-breakdown__segment--dim,
+  .ds-compact-breakdown__row--dim {
+    opacity: 0.55;
+  }
+
+  .ds-compact-breakdown__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: 6px;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-compact-breakdown__row--active {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-compact-breakdown__swatch {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: var(--compact-color, var(--ds-alpha-foreground-30));
+  }
+
+  .ds-compact-breakdown__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-compact-breakdown__amount {
+    flex: none;
+    width: 70px;
+    font-weight: var(--ds-font-weight-medium);
+    text-align: right;
+  }
+
+  .ds-compact-breakdown__share {
+    flex: none;
+    width: 36px;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-align: right;
+  }
+
+  .ds-compact-breakdown__empty {
+    padding: 6px;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-compact-breakdown__footer {
+    display: flex;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    white-space: nowrap;
+  }
+
+  .ds-compact-breakdown__footer > strong {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+}

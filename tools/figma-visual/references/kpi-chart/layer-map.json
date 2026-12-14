@@ -1,0 +1,64 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-kpi-chart.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Body": {
+   "selector": ".ds-kpi-chart__body"
+  },
+  "Body/TEXT": {
+   "selector": ".ds-kpi-chart__title"
+  },
+  "Value": {
+   "selector": ".ds-kpi-chart__value",
+   "skip": [
+    "w"
+   ],
+   "$why": "The value row fills the body; Figma's hugs the number and the badge."
+  },
+  "Value/TEXT": {
+   "selector": ".ds-kpi-chart__number"
+  },
+  "Badge": {
+   "selector": ".ds-kpi-chart__value > .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Chart": {
+   "selector": ".ds-kpi-chart__chart"
+  },
+  "Chart Tooltip": {
+   "selector": ".ds-kpi-chart__tooltip",
+   "stroke": "inset-shadow",
+   "skip": [
+    "h"
+   ],
+   "$why": "A design-system Chart Tooltip (chart reference): its rows follow the text height of each value, set in Inter where Figma uses Geist Mono."
+  },
+  "Empty": {
+   "selector": ".ds-kpi-chart__empty",
+   "skip": [
+    "w"
+   ],
+   "$why": "The empty note spans the plot and centres its text; Figma's frame hugs the text."
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-kpi-chart__empty > span"
+  },
+  "Footer": {
+   "selector": ".ds-kpi-chart__footer",
+   "skip": [
+    "h",
+    "g"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared). It holds one text, so it has no gap of its own."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-kpi-chart__footer"
+  }
+ }
+}

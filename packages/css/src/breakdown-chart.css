@@ -1,0 +1,327 @@
+/*
+ * Breakdown Chart (Sort UI 2.0 Patterns, 6455:7027): a count split two ways at once. Pickers choose what to measure,
+ * what each bar is (slice) and how each bar is split (segment); the bars stack the segments in category colours and
+ * the table under them holds the same numbers.
+ *
+ *   <section class="ds-breakdown-chart" aria-labelledby="…">
+ *     <header class="ds-breakdown-chart__header"><h3 class="ds-breakdown-chart__title">Sprint 24</h3>
+ *       <span class="ds-breakdown-chart__total"><strong>212</strong> tasks</span></header>
+ *     <div class="ds-breakdown-chart__pickers"><div class="ds-breakdown-chart__picker"><span>Measure</span>…Select (sm)…</div>…</div>
+ *     <div class="ds-breakdown-chart__chart">
+ *       <div class="ds-breakdown-chart__plot">
+ *         <div class="ds-breakdown-chart__grid" aria-hidden="true"><span></span>…</div>
+ *         <button class="ds-breakdown-chart__bar [--active]" type="button" style="left: …%" aria-label="Done, 96 tasks" …>
+ *           <span class="ds-breakdown-chart__part" style="bottom: …px; height: …px; --breakdown-color: …"></span>…</button>…
+ *         [<p class="ds-breakdown-chart__empty">No tasks in this sprint yet</p>]
+ *         [<div class="ds-chart-tooltip ds-breakdown-chart__tooltip [--after]" role="tooltip" style="left: …%">…</div>]
+ *       </div>
+ *       <div class="ds-breakdown-chart__ticks" aria-hidden="true"><span>100</span>…<span>0</span></div>
+ *       <div class="ds-breakdown-chart__icons" aria-hidden="true"><span style="left: …%">…icon…</span>…</div>
+ *     </div>
+ *     <table class="ds-breakdown-chart__table"><thead><tr><th>Status</th><th>Tasks</th>[<th><span class="ds-breakdown-chart__swatch"></span>Urgent</th>…]</tr></thead>
+ *       <tbody><tr class="ds-breakdown-chart__row [--active]"><th scope="row"><span class="ds-breakdown-chart__name">…icon…Backlog</span></th><td>26</td>[<td>3</td>…]</tr>…</tbody></table>
+ *     [<ul class="ds-breakdown-chart__legend"><li><span class="ds-breakdown-chart__swatch"></span>Urgent</li>…</ul>]
+ *   </section>
+ *
+ * The plot is 150 px high and fills the width before the 30 px value axis; each bar is 16 px wide in the middle of
+ * its band, its parts placed by `breakdownStack` (ds-core) in px from the bottom.
+ */
+@layer ds.components {
+  .ds-breakdown-chart {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-breakdown-chart :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-breakdown-chart :where(ul) {
+    list-style: none;
+  }
+
+  .ds-breakdown-chart :where(.ds-breakdown-chart__name, .ds-breakdown-chart__icons > span) > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-breakdown-chart__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-breakdown-chart__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-breakdown-chart__total {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ds-breakdown-chart__total > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-breakdown-chart__pickers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-spacing-2);
+    padding: 0 var(--ds-spacing-4) var(--ds-spacing-2);
+  }
+
+  .ds-breakdown-chart__picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  /* The chart: the plot, the value axis on the right and a slice icon under each bar. */
+  .ds-breakdown-chart__chart {
+    position: relative;
+    height: 176px;
+    margin: var(--ds-spacing-2) var(--ds-spacing-4);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+  }
+
+  .ds-breakdown-chart__plot {
+    position: absolute;
+    top: 0;
+    right: 30px;
+    left: 0;
+    height: 150px;
+  }
+
+  .ds-breakdown-chart__grid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .ds-breakdown-chart__grid > span {
+    height: 0;
+    border-top: var(--ds-stroke-width-1) solid var(--ds-alpha-foreground-5);
+    transform: translateY(-50%);
+  }
+
+  .ds-breakdown-chart__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 16px;
+    margin: 0 0 0 -8px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    cursor: default;
+    outline: none;
+  }
+
+  .ds-breakdown-chart__bar:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-breakdown-chart__part {
+    position: absolute;
+    right: 0;
+    left: 0;
+    background-color: var(--breakdown-color, var(--ds-palette-violet-solid));
+  }
+
+  .ds-breakdown-chart__empty {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-align: center;
+    transform: translateY(-50%);
+  }
+
+  /* Pointing at a bar: its values, top part first, beside it (before it, or after it near the start). */
+  .ds-breakdown-chart__tooltip {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    width: 180px;
+    margin-left: -188px;
+    pointer-events: none;
+  }
+
+  .ds-breakdown-chart__tooltip--after {
+    margin-left: 8px;
+  }
+
+  .ds-breakdown-chart__ticks {
+    position: absolute;
+    top: 0;
+    right: 5px;
+    width: 21px;
+    height: 150px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-breakdown-chart__ticks > span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .ds-breakdown-chart__icons {
+    position: absolute;
+    top: 158px;
+    right: 30px;
+    left: 0;
+    height: 14px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-breakdown-chart__icons > span {
+    position: absolute;
+    display: flex;
+    margin-left: -7px;
+  }
+
+  /* The table: the slice and its total, then a column per segment. */
+  .ds-breakdown-chart__table {
+    width: 100%;
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    table-layout: fixed;
+  }
+
+  .ds-breakdown-chart__table :where(th, td) {
+    box-sizing: content-box;
+    height: 32px;
+    padding: 0;
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-normal);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Columns as drawn: the slice 118 px after the 16 px padding, then 60 px numbers 8 px apart; the last column takes
+     what is left (a filler column when there are no segments, so the totals stay where they are drawn). */
+  .ds-breakdown-chart__table :where(th, td):first-child {
+    width: 118px;
+    padding-left: var(--ds-spacing-4);
+    text-align: left;
+  }
+
+  .ds-breakdown-chart__table :where(th, td) + :where(th, td) {
+    width: 68px;
+  }
+
+  .ds-breakdown-chart__table :where(th, td):last-child:not(:first-child) {
+    width: auto;
+    padding-right: var(--ds-spacing-4);
+  }
+
+  .ds-breakdown-chart__fill {
+    padding: 0;
+  }
+
+  .ds-breakdown-chart__table thead :where(th, td) {
+    height: 36px;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-breakdown-chart__table tbody :where(th, td) {
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-breakdown-chart__table tbody :where(th) {
+    color: var(--ds-foreground);
+  }
+
+  .ds-breakdown-chart__table tbody td:nth-child(2) {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-breakdown-chart__row--active {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-breakdown-chart__name {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-breakdown-chart__head {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-breakdown-chart__swatch {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--breakdown-color, var(--ds-palette-violet-solid));
+  }
+
+  .ds-breakdown-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1) 14px;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-breakdown-chart__legend > li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-breakdown-chart__legend .ds-breakdown-chart__swatch {
+    width: 8px;
+    height: 8px;
+  }
+}

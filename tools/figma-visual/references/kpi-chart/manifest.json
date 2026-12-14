@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern KPI Chart (6453:7014): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/kpi-chart.tsx renders them.",
+ "component": "kpi-chart",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6453:7014",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "several",
+   "nodeId": "6453:7017",
+   "props": {
+    "State": "Several series"
+   },
+   "target": "#target .ds-kpi-chart",
+   "nodeW": 440,
+   "nodeH": 273,
+   "viewport": {
+    "width": 456,
+    "height": 289
+   }
+  },
+  {
+   "slug": "hovering",
+   "nodeId": "6453:7051",
+   "props": {
+    "State": "Hovering a day"
+   },
+   "target": "#target .ds-kpi-chart",
+   "nodeW": 440,
+   "nodeH": 273,
+   "viewport": {
+    "width": 456,
+    "height": 289
+   }
+  },
+  {
+   "slug": "falling",
+   "nodeId": "6453:7112",
+   "props": {
+    "State": "One series, falling"
+   },
+   "target": "#target .ds-kpi-chart",
+   "nodeW": 440,
+   "nodeH": 273,
+   "viewport": {
+    "width": 456,
+    "height": 289
+   }
+  },
+  {
+   "slug": "no-data",
+   "nodeId": "6453:7143",
+   "props": {
+    "State": "No data"
+   },
+   "target": "#target .ds-kpi-chart",
+   "nodeW": 440,
+   "nodeH": 273,
+   "viewport": {
+    "width": 456,
+    "height": 289
+   }
+  }
+ ]
+}

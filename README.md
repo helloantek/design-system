@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (54):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Cited Answer, Collaboration Stream, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
+- **Patterns (57):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Breakdown Chart, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1649,6 +1649,102 @@ A pattern from the Sort UI 2.0 **Patterns** page: agent tasks sorted into a week
 | Week | The `days` over their columns and a row per start time, as tall as its fullest session (`scheduleRowHeight`); `now` is a red line | `__week` · `__days` · `__day` · `__row` · `__time` · `__now` |
 | Session | Its tasks and how full it is (`sessionUsage`): free, used, full or over the limit; a `past` one fades. While a task is over it, the session shows it (a ghost and the card lifted over it) and fills; a drop calls `onMove` | `__session` · `--past` · `--target` · `--over` · `__usage` · `__bar` · `--used` · `--full` · `--over` · `__used` |
 | — | `labels`, for other languages; Angular icons (tasks, stats and `agents`) are named `<ng-template dsScheduledRunsIcon>`s | |
+
+## KPI Chart
+
+A pattern from the Sort UI 2.0 **Patterns** page: one number that matters and how it got there (**KPI Chart**, node `6453:7014`).
+
+```tsx
+<KpiChart
+  title="Revenue"
+  value="$96.4k"
+  change="+$7.9k"
+  days={['Mar 3', 'Mar 4', 'Mar 5', 'Mar 6', 'Mar 7', 'Mar 8', 'Mar 9']}
+  series={[{ id: 'organic', label: 'Organic search', color: 'var(--ds-palette-violet-solid)', values: [4200, 4700, 3900, 4600, 5400, 5100, 5900] } /* … */]}
+  max={6000}
+  format={(v) => `$${(v / 1000).toFixed(1)}k`}
+  footer="Top 5 channels"
+/>
+```
+
+```html
+<section dsKpiChart title="Revenue" value="$96.4k" change="+$7.9k" [days]="days" [series]="series" [max]="6000" [format]="money" footer="Top 5 channels" [(day)]="day"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `title`, the `value` and its `change` against the previous period (green, or red when `falling`) | `ds-kpi-chart` · `__body` · `__title` · `__value` · `__number` |
+| Chart | A line per `series` (`kpiLine` in `@helloantek/ds-core`), a single series filled under its line (`kpiArea`); a light grid with `max`, half of it and 0 (`kpiTicks`, `formatTick`), the first, middle and last of the `days` (`kpiDays`) | `__chart` · `__ticks` · `__tick` · `__plot` · `__svg` · `__grid` · `__line` · `__area` · `__days` |
+| Hover | Pointing at a day, or the arrow keys on the plot (`day`, `kpiDayAt`): a dashed line through it, a dot on every line and a Chart Tooltip with every series' value (`format`) | `__cursor` · `__dot` · `__tooltip` · `--flip` |
+| No data | No series: the plot says `empty` | `__empty` |
+| Footer | What is shown (`footer`) | `__footer` |
+| — | `labels`, for other languages | |
+
+## Breakdown Chart
+
+A pattern from the Sort UI 2.0 **Patterns** page: a count split two ways at once (**Breakdown Chart**, node `6455:7027`).
+
+```tsx
+<BreakdownChart
+  title="Sprint 24"
+  unit="tasks"
+  measures={[{ value: 'count', label: 'Task count' }]}
+  slices={[{ value: 'status', label: 'Status' }]}
+  segmentOptions={[{ value: 'priority', label: 'Priority' }, { value: 'none', label: 'None' }]}
+  defaultSegmentBy="priority"
+  sliceLabel="Status"
+  measureLabel="Tasks"
+  segments={[{ id: 'urgent', label: 'Urgent', color: 'var(--ds-palette-pink-solid)' } /* … */]}
+  rows={[{ id: 'done', label: 'Done', icon: <RiCheckLine />, parts: { urgent: 7, high: 14, medium: 23, low: 25, none: 27 } } /* … */]}
+/>
+```
+
+```html
+<section dsBreakdownChart title="Sprint 24" unit="tasks" [measures]="measures" [slices]="slices" [segmentOptions]="options" [(segmentBy)]="segmentBy"
+         sliceLabel="Status" measureLabel="Tasks" [segments]="priorities" [rows]="statuses" [(active)]="active">
+  <ng-template dsBreakdownChartIcon="check"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `title` and the `total` in `unit`s (by default the rows added up) | `ds-breakdown-chart` · `__header` · `__title` · `__total` |
+| Pickers | Measure, Slice and Segment: design-system Selects (sm) over `measures`, `slices` and `segmentOptions` | `__pickers` · `__picker` |
+| Chart | A bar per row, its `parts` stacked bottom up in the `segments`' colours with a 1 px gap (`breakdownStack` in `@helloantek/ds-core`); the value axis on the right (`breakdownTicks`, or `max`); each row's icon under its bar. No segments: one colour; nothing counted: `empty` | `__chart` · `__plot` · `__grid` · `__bar` · `--active` · `__part` · `__ticks` · `__icons` · `__empty` |
+| Hover | Pointing at or focusing a bar (`active`) lights its row and shows its parts, top first, in a Chart Tooltip beside it | `__tooltip` · `--after` · `__row--active` |
+| Table | The slice (`sliceLabel`) and its total (`measureLabel`), then a column per segment; without segments two columns | `__table` · `__head` · `__swatch` · `__row` · `__name` · `__fill` |
+| Legend | The segments with their colours | `__legend` |
+| — | `labels`, for other languages; Angular icons are named `<ng-template dsBreakdownChartIcon>`s | |
+
+## Compact Breakdown
+
+A pattern from the Sort UI 2.0 **Patterns** page: one total split into its parts in a small card (**Compact Breakdown**, node `6457:7087`).
+
+```tsx
+<CompactBreakdown
+  title="Revenue by channel"
+  value="$57,600"
+  caption="Total revenue"
+  change="+8.1%"
+  parts={[{ id: 'organic', label: 'Organic search', value: 18400, color: 'var(--ds-palette-violet-solid)' } /* … */]}
+  format={(v) => `$${v.toLocaleString('en-US')}`}
+  periods={[{ value: '7d', label: '7d' }, { value: '30d', label: '30d' }, { value: '90d', label: '90d' }]}
+  defaultPeriod="30d"
+/>
+```
+
+```html
+<section dsCompactBreakdown title="Revenue by channel" value="$57,600" caption="Total revenue" change="+8.1%" [parts]="parts" [format]="money" [periods]="periods" [(period)]="period" [(active)]="active"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `title` and the period switch (a Toggle Group over `periods`, `period`) | `ds-compact-breakdown` · `__header` · `__title` |
+| Total | The `value`, its `change` (red when `falling`) and its `caption` | `__body` · `__total` · `__value` · `__number` · `__caption` |
+| Bar | A Usage Bar cut into the `parts`, each segment named with its value and share | `__segment--dim` |
+| Rows | A row per part: swatch, name, value (`format`) and share (`breakdownShares` in `@helloantek/ds-core`); pointing at one (`active`) lights it and dims the rest, in the rows and the bar. All 0: `empty` | `__rows` · `__row` · `--active` · `--dim` · `__swatch` · `__name` · `__amount` · `__share` · `__empty` |
+| Footer | The largest part (`breakdownLargest`), or a `footer` of your own | `__footer` |
+| — | `labels`, for other languages | |
 
 ## Agent Handoff
 
@@ -3526,6 +3622,9 @@ These come from the Figma files, not the code:
 - Agent Recap (2.0): Acted on a card's Done column says 3 while 4 are done; the code shows the total and at most three cards (`limit`). The approved refund's dot stays amber; the code turns it grey once done. Quiet night draws a 608 px chart in a 624 px body. The header says "1 needs you" and "2 need you"; `labels.needs` takes the count.
 - Away Summary (2.0): Acted on a row insets its Needs you section 2 px; the code keeps every section at the edge. Rows are rounded 10 px in some states and 6 in others; the code rounds them all 6.
 - Scheduled Runs (2.0): the header counts 11 tasks over 12 cards (Migrate auth is split 1/2, 2/2); the code counts a split task once. The day chips sit side by side after a 40 px indent, not over their columns; the code puts each over its column. Auto's placement is drawn by hand (it is not first-fit); the stories show it as fixture data, and `autoPlace` places first-fit, biggest first. The rows are set by hand to 135 and 222 px; `scheduleRowHeight` gives the same from the fullest session. The ghost card's edge is dashed.
+- KPI Chart (2.0): the chart is a fixed 392 px frame that stops 16 px short of the body's right padding; the code keeps that gap. In Hovering a day the tooltip runs 23 px past the card and Mar 9 is drawn over it; the code keeps the tooltip on top. The tooltip's values are Geist Mono; the library Chart Tooltip sets them in Inter with tabular figures.
+- Breakdown Chart (2.0): Empty sprint keeps the 0–100 axis with nothing to count; the app passes `max`, else the axis fits the tallest bar. The table's last column ends 2 px short of the padding (542 px, the rows hug their cells); the code lets it take the rest of the row.
+- Compact Breakdown (2.0): the bar's segments are sized by hand (105, 97, 56, 42 and 40 px for shares of 32, 29, 17, 13 and 9 %) and set 2 px apart, where the library Usage Bar sets them 1 px apart; the code sizes them by value, 2 px apart. Each share is rounded on its own, so the 90 days add up to 99 %; the code does the same.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

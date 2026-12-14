@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Compact Breakdown (6457:7087): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/compact-breakdown.tsx renders them.",
+ "component": "compact-breakdown",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6457:7087",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "last-30",
+   "nodeId": "6457:7090",
+   "props": {
+    "State": "Last 30 days"
+   },
+   "target": "#target .ds-compact-breakdown",
+   "nodeW": 380,
+   "nodeH": 353,
+   "viewport": {
+    "width": 396,
+    "height": 369
+   }
+  },
+  {
+   "slug": "hovering",
+   "nodeId": "6457:7182",
+   "props": {
+    "State": "Hovering a part"
+   },
+   "target": "#target .ds-compact-breakdown",
+   "nodeW": 380,
+   "nodeH": 353,
+   "viewport": {
+    "width": 396,
+    "height": 369
+   }
+  },
+  {
+   "slug": "last-90",
+   "nodeId": "6457:7262",
+   "props": {
+    "State": "Last 90 days, falling"
+   },
+   "target": "#target .ds-compact-breakdown",
+   "nodeW": 380,
+   "nodeH": 353,
+   "viewport": {
+    "width": 396,
+    "height": 369
+   }
+  },
+  {
+   "slug": "nothing",
+   "nodeId": "6457:7350",
+   "props": {
+    "State": "Nothing yet"
+   },
+   "target": "#target .ds-compact-breakdown",
+   "nodeW": 380,
+   "nodeH": 225,
+   "viewport": {
+    "width": 396,
+    "height": 241
+   }
+  }
+ ]
+}

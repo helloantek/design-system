@@ -4753,4 +4753,85 @@ export const sharedTests = {
     await settles(() => week.locator('.ds-scheduled-runs__total').textContent(), '4', 'Undo takes it back');
     assert.equal(await week.getByRole('status').count(), 0);
   },
+  'kpi chart: the number, its change and a line per series; the arrow keys on the plot walk the days, showing every series that day; Escape hides it; a fall turns the change red; no data says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-kpi-chart--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Revenue' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-kpi-chart__number').textContent(), '$96.4k');
+    assert.equal(await card.locator('.ds-kpi-chart__line').count(), 5);
+    assert.deepEqual(await card.locator('.ds-kpi-chart__tick').allTextContents(), ['$6k', '$3k', '$0']);
+    assert.deepEqual(await card.locator('.ds-kpi-chart__days > span').allTextContents(), ['Mar 3', 'Mar 6', 'Mar 9']);
+    const plot = card.getByRole('group', { name: 'Revenue by day' });
+    await plot.focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    const tip = card.getByRole('tooltip');
+    await settles(() => tip.locator('.ds-chart-tooltip__label').textContent(), 'Mar 7', 'the fifth day');
+    assert.deepEqual(await tip.locator('.ds-chart-tooltip__value').allTextContents(), ['$5.4k', '$4.0k', '$2.4k', '$1.6k', '$1.0k']);
+    assert.equal(await card.locator('.ds-kpi-chart__dot').count(), 5);
+    await page.keyboard.press('End');
+    await settles(() => tip.locator('.ds-chart-tooltip__label').textContent(), 'Mar 9', 'End goes to the last day');
+    await page.keyboard.press('Escape');
+    await settles(() => card.getByRole('tooltip').count(), 0, 'Escape hides it');
+
+    await page.goto(`${base}/iframe.html?id=patterns-kpi-chart--one-series-falling&viewMode=story`);
+    const falling = page.getByRole('region', { name: 'Revenue · Paid social' });
+    await falling.waitFor();
+    assert.match(await falling.locator('.ds-badge').getAttribute('class'), /red/);
+    assert.equal(await falling.locator('.ds-kpi-chart__area').count(), 1, 'a single series is filled');
+
+    await page.goto(`${base}/iframe.html?id=patterns-kpi-chart--no-data&viewMode=story`);
+    await page.getByText('No revenue in this period').waitFor();
+    assert.equal(await page.locator('.ds-kpi-chart__line').count(), 0);
+  },
+  'breakdown chart: bars stack the segments and the table holds the same numbers; pointing at or focusing a bar lights its row and shows its parts, top first; Segment None draws plain bars and a two-column table': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-breakdown-chart--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Sprint 24' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-breakdown-chart__total').textContent(), '212 tasks');
+    assert.deepEqual(await card.locator('.ds-breakdown-chart__table thead th').allTextContents(), ['Status', 'Tasks', 'Urgent', 'High', 'Medium', 'Low', 'None']);
+    assert.equal(await card.locator('.ds-breakdown-chart__bar').count(), 6);
+    const done = card.getByRole('button', { name: 'Done, 96 tasks' });
+    await done.hover();
+    const tip = card.getByRole('tooltip');
+    await settles(() => tip.locator('.ds-chart-tooltip__name').allTextContents(), ['None', 'Low', 'Medium', 'High', 'Urgent'], 'the bar shows its parts, top first');
+    assert.deepEqual(await tip.locator('.ds-chart-tooltip__value').allTextContents(), ['27', '25', '23', '14', '7']);
+    assert.equal(await card.locator('.ds-breakdown-chart__row--active th').textContent(), 'Done');
+    await page.mouse.move(0, 0);
+    await settles(() => card.getByRole('tooltip').count(), 0, 'moving away hides it');
+    await card.getByRole('button', { name: 'Todo, 36 tasks' }).focus();
+    await settles(() => card.locator('.ds-breakdown-chart__row--active th').textContent(), 'Todo', 'focus lights the row too');
+
+    await card.getByRole('combobox', { name: 'Segment' }).click();
+    await page.getByRole('option', { name: 'None' }).click();
+    await settles(() => card.locator('.ds-breakdown-chart__table thead th').allTextContents(), ['Status', 'Tasks'], 'no segment: two columns');
+    assert.equal(await card.locator('.ds-breakdown-chart__legend').count(), 0);
+    assert.equal(await card.locator('.ds-breakdown-chart__bar').first().locator('.ds-breakdown-chart__part').count(), 1, 'one part per bar');
+
+    await page.goto(`${base}/iframe.html?id=patterns-breakdown-chart--empty-sprint&viewMode=story`);
+    await page.getByText('No tasks in this sprint yet').waitFor();
+    assert.equal(await page.locator('.ds-breakdown-chart__bar').count(), 0);
+  },
+  'compact breakdown: the total, a bar of parts and a row per part with its value and share; the footer names the largest; pointing at a part dims the rest; the period switch changes the numbers; nothing yet says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-compact-breakdown--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Revenue by channel' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-compact-breakdown__number').textContent(), '$57,600');
+    assert.deepEqual(await card.locator('.ds-compact-breakdown__share').allTextContents(), ['32%', '29%', '17%', '13%', '9%']);
+    assert.equal(await card.locator('.ds-compact-breakdown__footer').textContent(), 'Largest:Organic search');
+    assert.equal(await card.getByRole('img', { name: 'Social, $9,800, 17%' }).count(), 1, 'each segment is named');
+    await card.locator('[data-part="social"]').hover();
+    await settles(() => card.locator('.ds-compact-breakdown__row--dim').count(), 4, 'the other parts dim');
+    assert.equal(await card.locator('.ds-compact-breakdown__segment--dim').count(), 4);
+    assert.match(await card.locator('[data-part="social"]').getAttribute('class'), /--active/);
+    await page.mouse.move(0, 0);
+    await settles(() => card.locator('.ds-compact-breakdown__row--dim').count(), 0, 'moving away undims them');
+
+    await card.getByRole('button', { name: '90d' }).click();
+    await settles(() => card.locator('.ds-compact-breakdown__number').textContent(), '$161,200', 'the 90 days');
+    assert.equal(await card.locator('.ds-badge').textContent(), '−3.4%');
+    assert.match(await card.locator('.ds-badge').getAttribute('class'), /red/);
+    await card.getByRole('button', { name: '7d' }).click();
+    await card.getByText('No revenue in this period').waitFor();
+    assert.equal(await card.locator('.ds-compact-breakdown__footer').textContent(), 'Waiting for the first sale');
+  },
 };
