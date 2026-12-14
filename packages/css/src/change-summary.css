@@ -1,0 +1,197 @@
+/*
+ * Change Summary (Sort UI 2.0 Patterns, 6457:7402): what moved this week, in plain words. A row per metric with an
+ * arrow in a small tile and one sentence: green when the change is good (even when the number goes down, like
+ * churn), red when it is bad, grey when it barely moved. A row opens to why it changed.
+ *
+ *   <section class="ds-change-summary" aria-labelledby="…">
+ *     <header class="ds-change-summary__header">…icon…<h3 class="ds-change-summary__title">What's changed</h3><span class="ds-change-summary__period">This week</span></header>
+ *     <ul class="ds-change-summary__rows">
+ *       <li class="ds-change-summary__row [--open]" data-change="…">
+ *         <button class="ds-change-summary__top" type="button" aria-expanded="false" aria-controls="…"> | <div class="ds-change-summary__top">
+ *           <span class="ds-change-summary__metric">Active users</span>
+ *           <span class="ds-change-summary__tile ds-change-summary__tile--good|bad|same">…arrow…</span>
+ *           <span class="ds-change-summary__text">Up 6.1% to 18.2K</span>[…chevron…]</button>
+ *         [<div class="ds-change-summary__why" id="…"><p>…</p>…[<div class="ds-change-summary__actions">…Button (outline sm)…</div>]</div>]
+ *       </li>…
+ *     </ul>
+ *     | <div class="ds-change-summary__empty"><strong>Not enough data yet</strong><span>…</span></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-change-summary {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-change-summary :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-change-summary :where(ul) {
+    list-style: none;
+  }
+
+  .ds-change-summary :where(.ds-change-summary__header, .ds-change-summary__top, .ds-change-summary__tile) > svg {
+    flex: none;
+    fill: currentColor;
+  }
+
+  .ds-change-summary__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-change-summary__header > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-change-summary__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  .ds-change-summary__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-change-summary__row--open {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-change-summary__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: inherit;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  button.ds-change-summary__top {
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* The whole row is the button; its focus ring goes round the row. */
+  .ds-change-summary__row:has(> button.ds-change-summary__top:focus-visible) {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-change-summary__top > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-change-summary__metric {
+    flex: none;
+    width: 150px;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+  }
+
+  /* The arrow: up, down or flat, coloured by what the change means (good, bad, about the same). */
+  .ds-change-summary__tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-change-summary__tile > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-change-summary__tile--good {
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-change-summary__tile--bad {
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-change-summary__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Why it changed: under the sentence, after the metric's column. */
+  .ds-change-summary__why {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 160px;
+    color: var(--ds-foreground);
+  }
+
+  .ds-change-summary__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ds-change-summary__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    padding: 28px 0;
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    text-align: center;
+  }
+
+  .ds-change-summary__empty > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+}

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Usage Meter (6479:7853): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/usage-meter.tsx renders them.",
+ "component": "usage-meter",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6479:7853",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "this-month",
+   "nodeId": "6479:7856",
+   "props": {
+    "State": "This month"
+   },
+   "target": "#target .ds-usage-meter",
+   "nodeW": 520,
+   "nodeH": 451,
+   "viewport": {
+    "width": 536,
+    "height": 467
+   }
+  },
+  {
+   "slug": "near",
+   "nodeId": "6479:8055",
+   "props": {
+    "State": "Near the limit"
+   },
+   "target": "#target .ds-usage-meter",
+   "nodeW": 520,
+   "nodeH": 451,
+   "viewport": {
+    "width": 536,
+    "height": 467
+   }
+  },
+  {
+   "slug": "over",
+   "nodeId": "6479:8248",
+   "props": {
+    "State": "Over the limit"
+   },
+   "target": "#target .ds-usage-meter",
+   "nodeW": 520,
+   "nodeH": 451,
+   "viewport": {
+    "width": 536,
+    "height": 467
+   }
+  },
+  {
+   "slug": "new-account",
+   "nodeId": "6479:8443",
+   "props": {
+    "State": "New account"
+   },
+   "target": "#target .ds-usage-meter",
+   "nodeW": 520,
+   "nodeH": 451,
+   "viewport": {
+    "width": 536,
+    "height": 467
+   }
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+/*
+ * Experiment Card (Sort UI 2.0 Patterns, 6459:7725): an A/B test at a glance. Its name, status and day, the leading
+ * variant and its lift; a switch between the metrics; a row per variant with its letter, rate, lift against the
+ * base (green up, red down) and a bar in its own colour. When the result is clear the winner is marked and can be
+ * shipped; early on it says it is too soon.
+ *
+ *   <section class="ds-experiment-card" aria-labelledby="…">
+ *     <header class="ds-experiment-card__header"><span class="ds-experiment-card__tile">…icon…</span>
+ *       <div class="ds-experiment-card__heading"><h3 class="ds-experiment-card__title">Signup button copy</h3>
+ *         <p class="ds-experiment-card__status ds-experiment-card__status--running|done">…Spinner (decorative) | <span class="ds-experiment-card__mark">…check…</span>…
+ *           <span class="ds-experiment-card__phase">Running</span><span>Day 9 of 14</span></p></div>
+ *       [<span class="ds-badge … tint green">B +11.9%</span>]</header>
+ *     <div class="ds-experiment-card__metrics">…Toggle Group…</div>
+ *     <ul class="ds-experiment-card__variants">
+ *       <li class="ds-experiment-card__variant [--winner]" data-variant="b" style="--experiment-color: …">
+ *         <span class="ds-experiment-card__top"><span class="ds-experiment-card__letter">B</span><span class="ds-experiment-card__label">Try it free</span>
+ *           <span class="ds-experiment-card__rate">4.7%</span><span class="ds-badge …">+11.9%</span></span>
+ *         <span class="ds-experiment-card__bar"><span style="width: …%"></span></span></li>…</ul>
+ *     <footer class="ds-experiment-card__footer [--primary]"><p>B leads with 88% confidence. 5 days to go.</p>[…Button (sm)…]</footer>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-experiment-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-experiment-card :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-experiment-card :where(ul) {
+    list-style: none;
+  }
+
+  .ds-experiment-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-experiment-card__tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: 32px;
+    margin: 5px 0;
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-experiment-card__tile > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-experiment-card__heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-experiment-card__title {
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-experiment-card__status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .ds-experiment-card__status--running .ds-experiment-card__phase {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-experiment-card__status--done .ds-experiment-card__phase {
+    color: var(--ds-palette-green-text);
+  }
+
+  /* Done or shipped: a green dot with a check. */
+  .ds-experiment-card__mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-solid);
+    color: var(--ds-background);
+  }
+
+  .ds-experiment-card__mark > svg {
+    width: 9px;
+    height: 9px;
+    fill: currentColor;
+  }
+
+  .ds-experiment-card__header > .ds-badge {
+    flex: none;
+  }
+
+  .ds-experiment-card__metrics {
+    display: flex;
+    padding: 0 var(--ds-spacing-4) 6px;
+  }
+
+  .ds-experiment-card__variants {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) var(--ds-spacing-3);
+  }
+
+  .ds-experiment-card__variant {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  /* The winner: on green, 8 px in. */
+  .ds-experiment-card__variant--winner {
+    padding: var(--ds-spacing-2);
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-experiment-card__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-experiment-card__letter {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background-color: color-mix(in srgb, var(--experiment-color, var(--ds-muted-foreground)) 16%, transparent);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-experiment-card__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-experiment-card__rate {
+    flex: none;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-experiment-card__top > .ds-badge {
+    flex: none;
+  }
+
+  .ds-experiment-card__bar {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-experiment-card__bar > span {
+    display: block;
+    height: 100%;
+    background-color: var(--experiment-color, var(--ds-muted-foreground));
+  }
+
+  .ds-experiment-card__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-experiment-card__footer--primary {
+    padding-right: var(--ds-spacing-2);
+  }
+
+  .ds-experiment-card__footer > p {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

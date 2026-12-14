@@ -259,3 +259,6 @@ export { DsScheduledRuns, DsScheduledRunsIcon, type ScheduleMode, type ScheduleM
 export { DsKpiChart, type KpiChartLabels, type KpiSeries } from './lib/kpi-chart/kpi-chart';
 export { DsBreakdownChart, DsBreakdownChartIcon, type BreakdownChartLabels, type BreakdownRow, type BreakdownSegment } from './lib/breakdown-chart/breakdown-chart';
 export { DsCompactBreakdown, type CompactBreakdownLabels, type CompactPart, type CompactPeriod } from './lib/compact-breakdown/compact-breakdown';
+export { DsChangeSummary, type ChangeDirection, type ChangeItem, type ChangeSummaryLabels, type ChangeTone } from './lib/change-summary/change-summary';
+export { DsUsageMeter, type UsageFeature, type UsageLimit, type UsageMeterLabels, type UsagePeriod } from './lib/usage-meter/usage-meter';
+export { DsExperimentCard, type ExperimentCardLabels, type ExperimentMetric, type ExperimentPhase, type ExperimentVariant } from './lib/experiment-card/experiment-card';

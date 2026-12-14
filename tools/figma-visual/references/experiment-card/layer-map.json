@@ -1,0 +1,77 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-experiment-card.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-experiment-card__header"
+  },
+  "Tile": {
+   "selector": ".ds-experiment-card__tile"
+  },
+  "Title": {
+   "selector": ".ds-experiment-card__heading",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs its text; the code's fills the space beside it."
+  },
+  "Title/TEXT": {
+   "selector": ".ds-experiment-card__title"
+  },
+  "Status": {
+   "selector": ".ds-experiment-card__status",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs its text; the code's fills the space beside it."
+  },
+  "Metrics": {
+   "selector": ".ds-experiment-card__metrics"
+  },
+  "Toggle Group": {
+   "selector": ".ds-toggle-group",
+   "skip": [
+    "w",
+    "g"
+   ],
+   "$why": "A design-system Toggle Group, checked on its own (toggle group reference): its width follows its labels, and it spaces its items itself."
+  },
+  "Variants": {
+   "selector": ".ds-experiment-card__variants"
+  },
+  "Variant A": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"a\"]"
+  },
+  "Variant A/Top": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"a\"] .ds-experiment-card__top"
+  },
+  "Variant A/TEXT#1": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"a\"] .ds-experiment-card__label"
+  },
+  "Letter": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"a\"] .ds-experiment-card__letter",
+   "skip": [
+    "fill"
+   ],
+   "$why": "Figma fills the letter with the variant's colour and sets the layer to 16 %; the code mixes the colour to 16 % in the fill itself, which reads as a different fill colour."
+  },
+  "Variant B": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"b\"]"
+  },
+  "Variant B/Bar": {
+   "selector": ".ds-experiment-card__variant[data-variant=\"b\"] .ds-experiment-card__bar"
+  },
+  "Footer": {
+   "selector": ".ds-experiment-card__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-experiment-card__footer > p"
+  }
+ }
+}

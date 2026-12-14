@@ -1,0 +1,110 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-usage-meter.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-usage-meter__header"
+  },
+  "Plan": {
+   "selector": ".ds-usage-meter__plan",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs its text; the code's fills the space beside it."
+  },
+  "Plan/TEXT": {
+   "selector": ".ds-usage-meter__name"
+  },
+  "Meta": {
+   "selector": ".ds-usage-meter__meta",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs its text; the code's fills the space beside it."
+  },
+  "Meta/TEXT": {
+   "selector": ".ds-usage-meter__meta > span"
+  },
+  "Toggle Group": {
+   "selector": ".ds-toggle-group",
+   "skip": [
+    "w",
+    "g"
+   ],
+   "$why": "A design-system Toggle Group, checked on its own (toggle group reference): its width follows its labels, and it spaces its items itself."
+  },
+  "Body": {
+   "selector": ".ds-usage-meter__body"
+  },
+  "Value": {
+   "selector": ".ds-usage-meter__value"
+  },
+  "Value/TEXT": {
+   "selector": ".ds-usage-meter__number"
+  },
+  "Value/TEXT#1": {
+   "selector": ".ds-usage-meter__number + span"
+  },
+  "Badge": {
+   "selector": ".ds-usage-meter__value > .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "Badge pads its label differently from Figma's nested Label frame (checked in the badge reference). Its width follows its text, which Chromium sets up to 1.2 px narrower than Figma (Inter at 12–16 px)."
+  },
+  "Usage Bar": {
+   "selector": ".ds-usage-meter__body > .ds-usage-bar"
+  },
+  "Rows": {
+   "selector": ".ds-usage-meter__features"
+  },
+  "Chat": {
+   "selector": ".ds-usage-meter__feature"
+  },
+  "Chat/TEXT": {
+   "selector": ".ds-usage-meter__feature .ds-usage-meter__label"
+  },
+  "Chat/TEXT#1": {
+   "selector": ".ds-usage-meter__feature .ds-usage-meter__amount"
+  },
+  "Chat/TEXT#2": {
+   "selector": ".ds-usage-meter__feature .ds-usage-meter__share"
+  },
+  "Per day": {
+   "selector": ".ds-usage-meter__days"
+  },
+  "Head": {
+   "selector": ".ds-usage-meter__days-head"
+  },
+  "Bars": {
+   "selector": ".ds-usage-meter__bars"
+  },
+  "Limits": {
+   "selector": ".ds-usage-meter__limits",
+   "skip": [
+    "h",
+    "p"
+   ],
+   "$why": "Figma draws the rule above the limits as a separate Separator 12 px before them; the code draws it as the list's top border with a 12 px top padding."
+  },
+  "Seats": {
+   "selector": ".ds-usage-meter__limit"
+  },
+  "Seats/TEXT": {
+   "selector": ".ds-usage-meter__limit-label"
+  },
+  "Footer": {
+   "selector": ".ds-usage-meter__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the rule above it as a separate 1 px Separator; the code draws it as this element's top border, so it is 1 px taller (the card's size is compared)."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-usage-meter__footer > p"
+  }
+ }
+}
