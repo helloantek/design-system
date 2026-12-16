@@ -239,9 +239,13 @@
     position: absolute;
     z-index: 10;
     top: calc(100% + var(--ds-spacing-1-5));
-    right: 0;
     left: 0;
     box-sizing: border-box;
+    /* At least as wide as the field, wider when an option needs it (a short field, long names or emails), up to
+       --select-menu-max-width; past that, labels end in an ellipsis and descriptions wrap. */
+    width: max-content;
+    min-width: 100%;
+    max-width: min(var(--select-menu-max-width, 320px), 100vw - 2 * var(--ds-spacing-2));
     /* Nine 32 px items plus the menu padding; override --select-menu-max-height per use. */
     max-height: min(var(--select-menu-max-height, 296px), var(--popup-max-block-size, var(--select-menu-max-height, 296px)));
     padding: var(--ds-spacing-1);
@@ -408,6 +412,7 @@
   }
 
   .ds-select__description {
+    overflow-wrap: anywhere;
     color: var(--ds-muted-foreground);
     font-size: var(--ds-text-2xs);
     line-height: var(--ds-text-2xs--line-height);
