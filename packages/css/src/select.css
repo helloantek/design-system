@@ -239,7 +239,8 @@
     position: absolute;
     z-index: 10;
     top: calc(100% + var(--ds-spacing-1-5));
-    left: 0;
+    /* From the field's start edge (its right edge in right-to-left text), growing towards its end. */
+    inset-inline-start: 0;
     box-sizing: border-box;
     /* At least as wide as the field, wider when an option needs it (a short field, long names or emails), up to
        --select-menu-max-width; past that, labels end in an ellipsis and descriptions wrap. */
@@ -411,7 +412,9 @@
     flex: none;
   }
 
+  /* A description takes the width the labels give the menu and wraps there; it never widens the menu itself. */
   .ds-select__description {
+    contain: inline-size;
     overflow-wrap: anywhere;
     color: var(--ds-muted-foreground);
     font-size: var(--ds-text-2xs);

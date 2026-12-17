@@ -7,7 +7,8 @@ import { computePlacement, type PopupSide } from '@helloantek/ds-core';
 // - it shifts along the side by `--popup-shift-x` / `--popup-shift-y` (the CSS adds them to `transform`) so it stays
 //   8 px from the viewport's edges;
 // - with `constrain`, it sets `--popup-max-block-size` when neither side fits its height (a list then scrolls).
-// It measures again when the page scrolls or resizes while the popup is open. The maths is ds-core's computePlacement.
+// It measures again when the page scrolls or resizes, or the popup changes width, while it is open. The maths is
+// ds-core's computePlacement.
 
 export type { PopupSide };
 
@@ -24,6 +25,9 @@ export function usePlacement(popup: RefObject<HTMLElement | null>, open: boolean
   const [pass, setPass] = useState(0);
   // The list's scroll when a measurement started; a flip re-renders mid-measurement, so it outlives one effect run.
   const scroll = useRef<number | null>(null);
+  // The popup's width when it was last placed: a change from it (not from the first size the observer reports, which
+  // may come after a late font already widened it) places it again.
+  const placedWidth = useRef<number | null>(null);
 
   // Back to the preferred side whenever the popup opens or the preference changes.
   useLayoutEffect(() => {
@@ -53,6 +57,7 @@ export function usePlacement(popup: RefObject<HTMLElement | null>, open: boolean
     if (placed.x) el.style.setProperty('--popup-shift-x', `${placed.x}px`);
     if (placed.y) el.style.setProperty('--popup-shift-y', `${placed.y}px`);
     if (placed.maxBlockSize !== undefined) el.style.setProperty('--popup-max-block-size', `${placed.maxBlockSize}px`);
+    placedWidth.current = el.getBoundingClientRect().width;
     restore();
   }, [open, side, preferred, flip, constrain, pass, popup]);
 
@@ -74,6 +79,27 @@ export function usePlacement(popup: RefObject<HTMLElement | null>, open: boolean
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', again);
       window.removeEventListener('scroll', again, true);
+    };
+  }, [open, preferred, popup]);
+
+  // Again when the popup's width changes while it is open (a Combobox list follows its filtered options), so a wider
+  // popup is shifted back inside the viewport. Only the width: the height changes with the cap set above.
+  useEffect(() => {
+    const el = popup.current;
+    if (!open || !el || typeof ResizeObserver === 'undefined') return;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (placedWidth.current === null || Math.abs(el.getBoundingClientRect().width - placedWidth.current) < 0.5) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        setSide(preferred);
+        setPass((n) => n + 1);
+      });
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, [open, preferred, popup]);
 

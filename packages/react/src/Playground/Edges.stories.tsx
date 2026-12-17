@@ -27,6 +27,12 @@ export default meta;
 
 const fruits = ['Apple', 'Banana', 'Blueberry', 'Cherry', 'Grape', 'Kiwi', 'Lemon', 'Mango', 'Orange', 'Peach', 'Pear', 'Plum'].map((f) => ({ value: f.toLowerCase(), label: f }));
 
+const recipients = [
+  { value: 'ann', label: 'Ann' },
+  { value: 'bob', label: 'Bob' },
+  { value: 'maximilian', label: 'Maximilian Featherstonehaugh <maximilian.featherstonehaugh@example.com>' },
+];
+
 const corner = (style: CSSProperties, children: ReactNode) => <div style={{ position: 'absolute', display: 'flex', gap: 8, ...style }}>{children}</div>;
 
 /** Triggers in the corners and along the edges of the window. */
@@ -70,6 +76,11 @@ export const Corners: StoryObj = {
             </DropdownMenuSub>
           </DropdownMenu>
         </>,
+      )}
+      {/* Last, so the lists above stay the page's first .ds-select__menu. */}
+      {corner(
+        { top: 72, right: 16, width: 120, display: 'grid' },
+        <Combobox aria-label="Recipient at the right edge" placeholder="To" options={recipients} />,
       )}
     </div>
   ),
