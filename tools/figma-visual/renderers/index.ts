@@ -119,6 +119,9 @@ import { renderBreakdownChart } from './breakdown-chart';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
+import { renderProjectCard } from './project-card';
+import { renderBillingSchedule } from './billing-schedule';
+import { renderDataTable } from './data-table';
 import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
@@ -239,6 +242,9 @@ export const renderers: Record<string, Renderer> = {
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,
+  'project-card': renderProjectCard,
+  'billing-schedule': renderBillingSchedule,
+  'data-table': renderDataTable,
   'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,

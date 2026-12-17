@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (60):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (63):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1837,6 +1837,98 @@ A pattern from the Sort UI 2.0 **Patterns** page: an A/B test at a glance (**Exp
 | Metrics | A Toggle Group over the `metrics` (`metric`) | `__metrics` |
 | Variants | A row per variant: letter, label, rate and lift against the base (green up, red down, grey while it is too early; `experimentLift`), and a bar in its colour (`experimentBars` in `@helloantek/ds-core`); the `winner` on green | `__variants` · `__variant` · `--winner` · `__top` · `__letter` · `__label` · `__rate` · `__bar` |
 | Footer | A `note` and the `action` (solid to ship the winner) | `__footer` · `--primary` |
+| — | `labels`, for other languages | |
+
+## Data Table
+
+A pattern from the Sort UI 2.0 **Patterns** page: a small table that works like a spreadsheet (**Data Table**, node `6462:7476`).
+
+```tsx
+<DataTable
+  title="Design stack"
+  icon={<RiFileTextLine />}
+  columns={[
+    { id: 'tool', label: 'Tool', icon: <RiListUnordered />, width: 170 },
+    { id: 'category', label: 'Category', type: 'tag', tags: { Design: 'violet', Code: 'cyan' } },
+    { id: 'website', label: 'Website', type: 'link' },
+    { id: 'renews', label: 'Renews', type: 'date', width: 126 },
+  ]}
+  defaultRows={[{ id: 'figma', icon: <RiFigmaFill />, values: { tool: 'Figma', category: 'Design', website: 'figma.com', renews: '2026-03-12' } } /* … */]}
+/>
+```
+
+```html
+<section dsDataTable title="Design stack" icon="doc" [columns]="columns" [(rows)]="rows">
+  <ng-template dsDataTableIcon="doc"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `title` and its `icon`; with ticked rows their count, Copy and Delete; Undo and Redo (also Ctrl/⌘+Z, Shift+Ctrl/⌘+Z) | `ds-data-table` · `__header` · `__icon` · `__title` · `__count` |
+| Table | The library Table as a `grid`: a tick column, then the `columns` (`text`, `tag` as a Badge in its `tags` colour, `link`, `date` from ISO values); a header sorts (`sort`, `sortRows` and `nextSort` in `@helloantek/ds-core`) | `__grid` · `__table` · `__tick` · `__sort` · `__head-icon` · `__sorted` · `__cell` · `__name` · `__logo` · `__link` · `__muted` |
+| Selection | Click, drag or Shift-click (Shift+arrows) for a range of cells (`cellRange`, `moveCell`), a 2 px blue frame with a handle; Ctrl/⌘+C copies it as tab-separated text (`toTsv`), Ctrl/⌘+V pastes (`parseTsv`, `pasteCells`), Delete clears it | `--selected` · `__selection` · `__handle` |
+| Editing | Double-click, Enter, F2 or typing edits the cell in place (Enter saves, Esc cancels); `historyPush`, `historyUndo`, `historyRedo` keep the changes | `--editing` · `__input` |
+| Footer | Add row (opens its first cell) and a hint for the moment | `__footer` · `__hint` |
+| Toast | "3 cells copied", for 2 s | `__toast` |
+| — | `labels`, for other languages | |
+
+## Billing Schedule
+
+A pattern from the Sort UI 2.0 **Patterns** page: one billing phase put together in a card (**Billing Schedule**, node `6463:7672`).
+
+```tsx
+<BillingSchedule
+  phase="Year one"
+  defaultStart={new Date(2026, 0, 1)}
+  durations={[{ value: '12', label: '12 months', months: 12, per: 'year' } /* … */]}
+  defaultDuration="12"
+  defaultLines={[
+    { id: 'setup', kind: 'product', name: 'Set-up fee', price: 4999, repeat: 'once' },
+    { id: 'platform', kind: 'product', name: 'Platform', note: '25 seats', price: 1250, repeat: 'month' },
+    { id: 'discount', kind: 'discount', name: 'Discount', percent: 10, target: 'platform', months: 6 },
+  ]}
+/>
+```
+
+```html
+<section dsBillingSchedule phase="Year one" [(start)]="start" [durations]="durations" [(duration)]="duration" [(lines)]="lines"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The title, the `phase`, its start and length | `ds-billing-schedule` · `__header` · `__title` · `__phase` · `__arrow` |
+| Fields | Start date (Date Picker) and Duration (Select over `durations`) | `__fields` · `__field` · `__label` |
+| Lines | A row per line: products with a Repeats chip (once, every month, per phase), their price and a billing chip (in advance or in arrears); `metered` reads Metered; a discount (`percent` of `target` for its first `months`, `billingDiscount`) and a minimum | `__columns` · `__lines` · `__line` · `--product` · `--discount` · `--minimum` · `__name` · `__line-title` · `__note` · `__repeats` · `__chip` · `__price` · `__amount` |
+| Missing price | A product with no price: a red row, a field to type it in, "Add a price"; the totals stay empty (`billingMissing`) | `--missing` · `__price-field` · `__missing` |
+| Add | Add product, Add discount (while there is none), Add minimum (while there is none) | `__add` · `__spacer` |
+| Totals | First invoice and phase total (`billingTotals`, `formatBillingAmount` in `@helloantek/ds-core`); "≥" when metered use can add to it | `__totals` · `__empty` |
+| — | `format`, `formatDate`, `labels`, for other currencies and languages | |
+
+## Project Card
+
+A pattern from the Sort UI 2.0 **Patterns** page: a project in two lines that quietly unfolds (**Project Card**, node `6464:7762`).
+
+```tsx
+<ProjectCard
+  name="Onboarding flow"
+  defaultStatus="progress"
+  due="Due Oct 24"
+  people={[{ id: 'maya', name: 'Maya' } /* … */]}
+  subtasks={[{ id: 'welcome', title: 'Welcome screen', status: 'done', owner: 'maya' } /* … */]}
+/>
+```
+
+```html
+<section dsProjectCard name="Onboarding flow" [(status)]="status" due="Due Oct 24" [people]="people" [subtasks]="subtasks"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Ring | A segment per subtask in its status colour (`projectRing` in `@helloantek/ds-core`), the number still open (`projectOpen`) or, when done, a check | `ds-project-card` · `--open` · `--done` · `__summary` · `__ring` · `__segment` · `--todo` · `--progress` · `--review` · `--done` · `__left` · `__ring-check` |
+| Text | The `name` (a button that unfolds the card), the `status` Badge that opens a picker (a Dropdown Menu), and `due` (red when `overdue`) | `__text` · `__title` · `__name` · `__meta` · `__status` · `__chevron` · `__picker` · `__due` · `--late` |
+| People | Avatars overlapping by 6 px; pointing at one (`person`) rings it and lights its subtasks | `__people` · `__person` · `--lit` · `--dim` |
+| Unfolded | Filters (All and each status, `filter`) and a row per subtask with its status mark (a check, the Spinner, a dashed amber ring, an empty ring) and its owner | `__details` · `__filters` · `__filter` · `__dot` · `__subtasks` · `__subtask` · `--lit` · `--dim` · `__mark` · `__subtask-title` |
 | — | `labels`, for other languages | |
 
 ## Agent Handoff
@@ -3721,6 +3813,9 @@ These come from the Figma files, not the code:
 - Change Summary (2.0): This week draws no chevrons on its rows while A row opened draws one on every row; the code shows a chevron on every row that opens (one with reasons). Only Support tickets has its reasons written out; the stories fill in the others.
 - Usage Meter (2.0): the feature segments are sized by hand (Chat 189 px for 3,980 of 10,000 credits) and Over the limit ends in a 4 px red mark and a 5 px grey stub; the code sizes the segments by value and ends past the limit with the 4 px red mark alone. Seats at 10 of 10 fill about 85 % of their bar; the code fills it. Projects (unlimited) is hatched in upright strokes; the library Usage Bar's Striped variant runs them at 45°.
 - Experiment Card (2.0): Too early to tell draws its bars on Running's scale (3.9 % fills 277.7 px where the best of the three would fill 96 %); the code scales every state so the best rate fills 96 %. The winner's bar is 334.6 px in a 332 px track; the code keeps it in the track. The footer pads 16 px on the right before a ghost button and 8 px before Ship B; the code does the same.
+- Data Table (2.0): Rows ticked, sorted by Renews marks the column as sorted but keeps the rows in their first order (Mar, Jan, Aug, May, Nov); the code sorts them (descending: Nov first), and the visual check compares that state's ticks without the sort. The links lose their underline in Editing a cell and in Rows ticked; the code underlines them always. "drive.google.com" runs past its 132 px cell; the code ends it in an ellipsis. The editing row grows to 40 px (the frame inside the cell), as drawn.
+- Billing Schedule (2.0): in With a minimum the API usage row is 71 px, not 66 (an empty text beside "Metered" sits on the baseline), and the Add row pads 16 px on the right instead of 8; the code keeps 66 and 8. The same state offers Add minimum's place to nothing and no Add discount although there is none; the code offers Add discount whenever there is no discount and a product to discount. The minimum reads "/ year" for a 12-month phase; the code writes a per-phase price as the duration's `per` ("year" for 12 months).
+- Project Card (2.0): Overdue draws the in-review subtask's segment grey; the code keeps the ring in the subtasks' status colours in every state. The filter chips and the lit subtask rows have square corners; the code rounds them (4 and 6 px, radius by role). The status Badge shows its chevron only in Status picker open; the code shows it while the badge is hovered, focused or open.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

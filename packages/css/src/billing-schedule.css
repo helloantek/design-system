@@ -1,0 +1,276 @@
+/*
+ * Billing Schedule (Sort UI 2.0 Patterns, 6463:7672): one billing phase in a card. When it starts and how long it
+ * runs; a row per product with how often it repeats, its price and when it is billed; an optional discount and a
+ * minimum; the first invoice and the phase total. A missing price tints its row red and empties the totals.
+ *
+ *   <section class="ds-billing-schedule" aria-labelledby="…">
+ *     <header class="ds-billing-schedule__header"><h3 class="ds-billing-schedule__title">Create a billing schedule</h3>
+ *       <p class="ds-billing-schedule__phase"><strong>Year one</strong><span>·</span><span>1 Jan 2026</span>
+ *         <span class="ds-billing-schedule__arrow"><svg/></span><span>12 months</span></p></header>
+ *     <div class="ds-billing-schedule__fields"><div class="ds-billing-schedule__field"><label class="ds-billing-schedule__label">Start date</label>…Date Picker…</div>
+ *       <div class="ds-billing-schedule__field"><span class="ds-billing-schedule__label">Duration</span>…Select…</div></div>
+ *     <div class="ds-billing-schedule__columns" aria-hidden="true"><span>Name</span><span>Repeats</span><span>Price</span></div>
+ *     <ul class="ds-billing-schedule__lines"><li data-line="platform" class="ds-billing-schedule__line ds-billing-schedule__line--product|discount|minimum [--missing]">
+ *       <div class="ds-billing-schedule__name"><span class="ds-billing-schedule__line-title">Platform</span><span class="ds-billing-schedule__note">25 seats</span></div>
+ *       <div class="ds-billing-schedule__repeats">…Dropdown Menu (a ghost xs Button .ds-billing-schedule__chip)…</div>
+ *       <div class="ds-billing-schedule__price"><p class="ds-billing-schedule__amount"><strong>$1,250.00</strong><span>/ month</span></p>
+ *         | <p class="ds-billing-schedule__amount"><label class="ds-billing-schedule__price-field"><span>$</span><input></label><span>/ month</span></p>
+ *           <span class="ds-billing-schedule__missing">Add a price</span>
+ *         …Dropdown Menu (Billed in advance)…</div></li>…</ul>
+ *     <div class="ds-billing-schedule__add">…Button (Add product)…<span class="ds-billing-schedule__spacer"></span>…Buttons…</div>
+ *     <footer class="ds-billing-schedule__totals"><p><span>First invoice</span><strong [class="ds-billing-schedule__empty"]>$6,124.00</strong></p>
+ *       <p><span>Phase total</span><strong>$19,249.00</strong></p></footer>
+ *   </section>
+ *
+ * The 1 px rules between the sections take a pixel of their own, as Figma's separators do: a margin with a shadow in it.
+ */
+@layer ds.components {
+  .ds-billing-schedule {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* The card's border again, over the tinted rows and the totals. */
+  .ds-billing-schedule::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    content: '';
+    pointer-events: none;
+  }
+
+  .ds-billing-schedule :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-billing-schedule :where(ul) {
+    list-style: none;
+  }
+
+  .ds-billing-schedule :where(strong) {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-billing-schedule__columns,
+  .ds-billing-schedule__line,
+  .ds-billing-schedule__add,
+  .ds-billing-schedule__totals {
+    margin-top: var(--ds-stroke-width-1);
+    box-shadow: 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  .ds-billing-schedule__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: 14px var(--ds-spacing-4) 10px;
+  }
+
+  .ds-billing-schedule__title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-billing-schedule__phase {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .ds-billing-schedule__arrow {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .ds-billing-schedule__arrow > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-billing-schedule__fields {
+    display: flex;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-4) 14px;
+  }
+
+  .ds-billing-schedule__field {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  /* Columns: name 180 px, repeats 150 px, the price the rest (right-aligned). */
+  .ds-billing-schedule__columns,
+  .ds-billing-schedule__line {
+    display: grid;
+    grid-template-columns: minmax(0, 180px) minmax(0, 150px) minmax(0, 1fr);
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-billing-schedule__columns > :last-child {
+    text-align: end;
+  }
+
+  .ds-billing-schedule__line {
+    align-items: start;
+    padding-block: 10px;
+  }
+
+  .ds-billing-schedule__line--missing {
+    background-color: var(--ds-palette-red-tint);
+  }
+
+  .ds-billing-schedule__name {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-billing-schedule__line-title {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-billing-schedule__repeats {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 20px;
+  }
+
+  .ds-billing-schedule__price {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-billing-schedule__amount {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-billing-schedule__amount > strong {
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  /* A missing price: "$ 0.00" in a red-ringed field, "Add a price" under it. */
+  .ds-billing-schedule__price-field {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-solid);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-billing-schedule__price-field:focus-within {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-billing-schedule__price-field > input {
+    width: 4ch;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    outline: none;
+  }
+
+  .ds-billing-schedule__price-field > input:placeholder-shown {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-billing-schedule__price-field > input::placeholder {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-billing-schedule__missing {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* The chips (ghost xs Buttons) sit on the 20 px text line. */
+  .ds-billing-schedule__chip {
+    margin-block: calc(-1 * var(--ds-spacing-0-5));
+  }
+
+  .ds-billing-schedule__price .ds-billing-schedule__chip {
+    margin-block: 0;
+  }
+
+  .ds-billing-schedule__add {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: 10px var(--ds-spacing-2);
+  }
+
+  .ds-billing-schedule__spacer {
+    flex: 1 1 auto;
+  }
+
+  .ds-billing-schedule__totals {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+    background-color: var(--ds-muted);
+    white-space: nowrap;
+  }
+
+  .ds-billing-schedule__totals > p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-billing-schedule__totals strong {
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-billing-schedule__totals .ds-billing-schedule__empty {
+    color: var(--ds-muted-foreground);
+  }
+}

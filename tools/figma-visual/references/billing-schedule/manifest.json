@@ -1,0 +1,88 @@
+{
+ "$comment": "Sort UI 2.0 pattern Billing Schedule (6463:7672): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/billing-schedule.tsx renders them.",
+ "component": "billing-schedule",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6463:7672",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "one-off",
+   "nodeId": "6463:7675",
+   "props": {
+    "State": "One-off set-up"
+   },
+   "target": "#target .ds-billing-schedule",
+   "nodeW": 600,
+   "nodeH": 338,
+   "viewport": {
+    "width": 616,
+    "height": 354
+   }
+  },
+  {
+   "slug": "discount",
+   "nodeId": "6463:7764",
+   "props": {
+    "State": "Monthly with a discount"
+   },
+   "target": "#target .ds-billing-schedule",
+   "nodeW": 600,
+   "nodeH": 488,
+   "viewport": {
+    "width": 616,
+    "height": 504
+   }
+  },
+  {
+   "slug": "minimum",
+   "nodeId": "6463:7879",
+   "props": {
+    "State": "With a minimum"
+   },
+   "target": "#target .ds-billing-schedule",
+   "nodeW": 600,
+   "nodeH": 493,
+   "viewport": {
+    "width": 616,
+    "height": 509
+   },
+   "sizeOverride": {
+    "h": 488
+   },
+   "specOverride": {
+    "root": {
+     "h": 488
+    },
+    "Add": {
+     "p": [
+      10,
+      8,
+      10,
+      8
+     ]
+    }
+   },
+   "$why": "Hand-placed in the draft: the API usage row is 71 px, not 66, because an empty text beside \"Metered\" sits on the baseline, and the Add row pads 16 px on the right where the other states pad 8. The code keeps every product row 66 px and the Add row's 8 px (Known design findings)."
+  },
+  {
+   "slug": "missing",
+   "nodeId": "6463:7985",
+   "props": {
+    "State": "A price is missing"
+   },
+   "target": "#target .ds-billing-schedule",
+   "nodeW": 600,
+   "nodeH": 409,
+   "viewport": {
+    "width": 616,
+    "height": 425
+   }
+  }
+ ]
+}

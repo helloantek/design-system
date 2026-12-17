@@ -1,0 +1,99 @@
+{
+ "$comment": "Sort UI 2.0 pattern Project Card (6464:7762): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin; the open status picker hangs below the card and is left out). renderers/project-card.tsx renders them.",
+ "component": "project-card",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6464:7762",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "folded",
+   "nodeId": "6464:7765",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 62,
+   "viewport": {
+    "width": 396,
+    "height": 240
+   }
+  },
+  {
+   "slug": "unfolded",
+   "nodeId": "6464:7800",
+   "props": {
+    "State": "Unfolded on hover"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 246,
+   "viewport": {
+    "width": 396,
+    "height": 262
+   }
+  },
+  {
+   "slug": "pointing",
+   "nodeId": "6464:7889",
+   "props": {
+    "State": "Pointing at a person"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 246,
+   "viewport": {
+    "width": 396,
+    "height": 262
+   }
+  },
+  {
+   "slug": "status-picker",
+   "nodeId": "6464:7978",
+   "props": {
+    "State": "Status picker open"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 62,
+   "viewport": {
+    "width": 396,
+    "height": 240
+   }
+  },
+  {
+   "slug": "overdue",
+   "nodeId": "6464:8027",
+   "props": {
+    "State": "Overdue"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 62,
+   "viewport": {
+    "width": 396,
+    "height": 240
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6464:8060",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-project-card",
+   "nodeW": 380,
+   "nodeH": 62,
+   "viewport": {
+    "width": 396,
+    "height": 240
+   }
+  }
+ ]
+}

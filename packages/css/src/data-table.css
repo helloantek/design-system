@@ -1,0 +1,282 @@
+/*
+ * Data Table (Sort UI 2.0 Patterns, 6462:7476): a small table that works like a spreadsheet. A header with the name,
+ * the bulk actions for ticked rows and undo / redo; the Table (a tick column, then a column per field, headers that
+ * sort); a blue frame around the selected cells with a handle at its corner; an editor in place; Add row and a hint
+ * in the footer; a dark note when cells are copied.
+ *
+ *   <section class="ds-data-table" aria-labelledby="…">
+ *     <header class="ds-data-table__header"><span class="ds-data-table__icon">…</span><h3 class="ds-data-table__title">Design stack</h3>
+ *       <span class="ds-data-table__spacer"></span>[<span class="ds-data-table__count">2 selected</span>…Buttons (Copy, Delete)…]…Buttons (Undo, Redo)…</header>
+ *     <div class="ds-data-table__grid">
+ *       …Table (role="grid", class ds-data-table__table):
+ *         <th aria-sort="…"><button class="ds-data-table__sort"><span class="ds-data-table__head-icon">…</span>Tool[<span class="ds-data-table__sorted"><svg/></span>]</button></th>
+ *         <td class="ds-table__cell ds-data-table__cell [--selected] [--editing]" role="gridcell" data-cell="0:1" aria-selected="…">
+ *           <span class="ds-data-table__name"><span class="ds-data-table__logo">…</span>Figma</span> | …Badge… |
+ *           <a class="ds-data-table__link">figma.com</a> | <span class="ds-data-table__muted">Mar 12, 2026</span> | <input class="ds-data-table__input"></td>…
+ *       <span class="ds-data-table__selection" style="top; left; width; height"><span class="ds-data-table__handle"></span></span>
+ *     </div>
+ *     <footer class="ds-data-table__footer">…Button (Add row)…<span class="ds-data-table__spacer"></span><p class="ds-data-table__hint">…</p></footer>
+ *     [<p class="ds-data-table__toast" role="status"><svg/>3 cells copied</p>]
+ *   </section>
+ */
+@layer ds.components {
+  .ds-data-table {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-data-table :where(h3, p) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-data-table__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-data-table__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-data-table__icon > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-data-table__title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    text-overflow: ellipsis;
+  }
+
+  /* Undo and redo draw their icons in the muted colour (half-faded while there is nothing to undo or redo). */
+  .ds-data-table__header .ds-button--icon-only {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-data-table__spacer {
+    flex: 1 1 auto;
+  }
+
+  /* The table and the footer sit under 1 px rules of their own, as Figma's separators do. */
+  .ds-data-table__grid,
+  .ds-data-table__footer {
+    margin-top: var(--ds-stroke-width-1);
+    box-shadow: 0 calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  .ds-data-table__grid {
+    position: relative;
+    min-width: 0;
+  }
+
+  .ds-data-table__table {
+    table-layout: fixed;
+  }
+
+  /* Column headers: a 13 px icon and the label in the muted 13 px text; a button that sorts. */
+  .ds-data-table .ds-table__head {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-data-table__sort {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-data-table__sort:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-data-table__head-icon,
+  .ds-data-table__logo {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .ds-data-table__head-icon > svg {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+  }
+
+  .ds-data-table__sorted {
+    display: inline-flex;
+    flex: none;
+    margin-left: calc(-1 * var(--ds-spacing-1));
+  }
+
+  .ds-data-table__sorted > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Inline content on the 20 px line, not its baseline (a Badge or a Checkbox would grow the row). */
+  .ds-data-table :is(.ds-table__cell, .ds-table__head) > * {
+    vertical-align: top;
+  }
+
+  .ds-data-table .ds-data-table__tick {
+    width: auto;
+    padding-inline: var(--ds-spacing-3);
+    line-height: 0;
+  }
+
+  .ds-data-table .ds-data-table__tick > * {
+    vertical-align: middle;
+  }
+
+  .ds-data-table__cell {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: cell;
+  }
+
+  .ds-data-table__cell:focus {
+    outline: none;
+  }
+
+  .ds-data-table__cell--selected {
+    background-color: var(--ds-palette-blue-tint);
+  }
+
+  .ds-data-table__name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    max-width: 100%;
+  }
+
+  .ds-data-table__logo > svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-data-table__link {
+    color: var(--ds-muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: cell;
+  }
+
+  .ds-data-table__muted {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Editing: the cell turns white in a 2 px blue frame (its row grows to 40 px), the text in place. */
+  .ds-data-table .ds-table__table > tbody > tr > .ds-data-table__cell--editing {
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-palette-blue-solid);
+    cursor: text;
+  }
+
+  .ds-data-table__input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    padding: var(--ds-stroke-width-2);
+    border: 0;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    outline: none;
+  }
+
+  /* The selected range: a 2 px blue frame over the cells, a handle at its bottom-right corner. */
+  .ds-data-table__selection {
+    position: absolute;
+    z-index: 1;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-palette-blue-solid);
+    pointer-events: none;
+  }
+
+  .ds-data-table__handle {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 6px;
+    height: 6px;
+    background-color: var(--ds-palette-blue-solid);
+    box-shadow: 0 0 0 1.5px var(--ds-card);
+  }
+
+  .ds-data-table__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: 6px var(--ds-spacing-4);
+    white-space: nowrap;
+  }
+
+  .ds-data-table__hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Copied: a dark note over the footer's middle. */
+  .ds-data-table__toast {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: 6px 10px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-foreground);
+    color: var(--ds-background);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .ds-data-table__toast > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+}

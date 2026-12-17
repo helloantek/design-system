@@ -1,0 +1,123 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-billing-schedule.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-billing-schedule__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-billing-schedule__title"
+  },
+  "Phase": {
+   "selector": ".ds-billing-schedule__phase",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs its text; the code's fills the header."
+  },
+  "Phase/TEXT": {
+   "selector": ".ds-billing-schedule__phase > strong"
+  },
+  "Phase/TEXT#1": {
+   "selector": ".ds-billing-schedule__phase > span"
+  },
+  "Fields": {
+   "selector": ".ds-billing-schedule__fields"
+  },
+  "Start date": {
+   "selector": ".ds-billing-schedule__field"
+  },
+  "Start date/TEXT": {
+   "selector": ".ds-billing-schedule__label"
+  },
+  "Field": {
+   "selector": ".ds-billing-schedule__field .ds-input",
+   "skip": [
+    "p",
+    "g",
+    "fill",
+    "stroke",
+    "r"
+   ],
+   "$why": "A design-system Date Picker (an Input with its calendar action), checked in the date-picker and input references; only its size is compared here."
+  },
+  "Duration": {
+   "selector": ".ds-billing-schedule__field:nth-child(2)"
+  },
+  "Columns": {
+   "selector": ".ds-billing-schedule__columns"
+  },
+  "Columns/TEXT": {
+   "selector": ".ds-billing-schedule__columns > span"
+  },
+  "Product Set-up fee": {
+   "selector": "[data-line=\"setup\"]"
+  },
+  "Product Set-up fee/Name/TEXT": {
+   "selector": "[data-line=\"setup\"] .ds-billing-schedule__line-title"
+  },
+  "Product Platform": {
+   "selector": "[data-line=\"platform\"]"
+  },
+  "Product Platform/Name": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__name"
+  },
+  "Product Platform/Name/TEXT#1": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__note"
+  },
+  "Product Platform/Price": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__price"
+  },
+  "Product Platform/Top": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__amount",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the price's text, which Chromium sets narrower than Figma."
+  },
+  "Product Platform/Top/TEXT": {
+   "selector": "[data-line=\"platform\"] :is(.ds-billing-schedule__amount > strong, .ds-billing-schedule__price-field)"
+  },
+  "Product Platform/Top/TEXT#1": {
+   "selector": "[data-line=\"platform\"] :is(.ds-billing-schedule__price-field > input, .ds-billing-schedule__amount > strong + span)"
+  },
+  "Product Platform/Missing": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__price-field",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the field's 4-character text box; Figma's hugs \"0.00\"."
+  },
+  "Product Platform/Price/TEXT#2": {
+   "selector": "[data-line=\"platform\"] .ds-billing-schedule__price :is(.ds-billing-schedule__chip, .ds-billing-schedule__price-field ~ span)"
+  },
+  "Product Discount": {
+   "selector": ".ds-billing-schedule__line--discount"
+  },
+  "Product Minimum": {
+   "selector": ".ds-billing-schedule__line--minimum"
+  },
+  "Chip": {
+   "selector": ".ds-billing-schedule__chip",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system ghost xs Button (button reference); its width follows its label."
+  },
+  "Add": {
+   "selector": ".ds-billing-schedule__add"
+  },
+  "Totals": {
+   "selector": ".ds-billing-schedule__totals"
+  },
+  "Totals/TEXT": {
+   "selector": ".ds-billing-schedule__totals span"
+  },
+  "Totals/TEXT#1": {
+   "selector": ".ds-billing-schedule__totals strong"
+  }
+ }
+}

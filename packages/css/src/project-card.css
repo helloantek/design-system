@@ -1,0 +1,387 @@
+/*
+ * Project Card (Sort UI 2.0 Patterns, 6464:7762): a project in two lines that quietly unfolds. A ring with one
+ * segment per subtask coloured by its status and the number still open; the name, a status that opens a picker and
+ * the due date; the people on it. Unfolded (hover, or the name pressed) it filters and lists the subtasks with their
+ * owner; pointing at a person lights their subtasks.
+ *
+ *   <section class="ds-project-card [ds-project-card--open] [ds-project-card--done]" aria-labelledby="…">
+ *     <div class="ds-project-card__summary">
+ *       <span class="ds-project-card__ring" role="img" aria-label="3 of 5 subtasks open"><svg viewBox="0 0 30 30">
+ *         <path class="ds-project-card__segment ds-project-card__segment--done|progress|review|todo" d="…"/>…</svg>
+ *         <span class="ds-project-card__left">3</span> | <span class="ds-project-card__ring-check"><svg/></span></span>
+ *       <div class="ds-project-card__text">
+ *         <h3 class="ds-project-card__title"><button class="ds-project-card__name" aria-expanded="…">Onboarding flow</button></h3>
+ *         <div class="ds-project-card__meta">…Dropdown Menu (trigger <button class="ds-project-card__status">…Badge with
+ *           <span class="ds-project-card__chevron"><svg/></span>…</button>, menu .ds-project-card__picker)…
+ *           <span class="ds-project-card__due [ds-project-card__due--late]">Due Oct 24</span></div></div>
+ *       <ul class="ds-project-card__people"><li><button class="ds-project-card__person [--lit] [--dim]" aria-pressed="…">…Avatar (xs)…</button></li>…</ul>
+ *     </div>
+ *     <div class="ds-project-card__details" [hidden]>
+ *       <div class="ds-project-card__filters" role="group"><button class="ds-project-card__filter" aria-pressed="…">
+ *         [<span class="ds-project-card__dot ds-project-card__dot--…"></span>]To do</button>…</div>
+ *       <ul class="ds-project-card__subtasks"><li class="ds-project-card__subtask ds-project-card__subtask--… [--lit] [--dim]">
+ *         <span class="ds-project-card__mark ds-project-card__mark--…">[svg | Spinner]<span class="ds-project-card__hidden">Done</span></span>
+ *         <span class="ds-project-card__subtask-title">Welcome screen</span>…Avatar (xs)…</li>…</ul>
+ *     </div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-project-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-project-card :where(h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+  }
+
+  .ds-project-card :where(ul) {
+    list-style: none;
+  }
+
+  .ds-project-card__summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* The ring: 30 px, a segment per subtask; the number still open (or a check) in the middle. */
+  .ds-project-card__ring {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+  }
+
+  .ds-project-card__ring > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ds-project-card__segment--todo {
+    fill: var(--ds-border);
+  }
+
+  .ds-project-card__segment--progress {
+    fill: var(--ds-palette-blue-solid);
+  }
+
+  .ds-project-card__segment--review {
+    fill: var(--ds-palette-amber-solid);
+  }
+
+  .ds-project-card__segment--done {
+    fill: var(--ds-palette-green-text);
+  }
+
+  .ds-project-card__left {
+    position: relative;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-project-card__ring-check {
+    position: relative;
+    display: inline-flex;
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-project-card__ring-check > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-project-card__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-project-card__title {
+    display: flex;
+    min-width: 0;
+  }
+
+  .ds-project-card__name {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: inherit;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-project-card :where(button):focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-project-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  /* The status: a Badge that opens the picker; its chevron shows while hovered, focused or open. */
+  .ds-project-card__status {
+    display: inline-flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ds-project-card__status .ds-badge__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-project-card__chevron {
+    display: none;
+  }
+
+  .ds-project-card__chevron > svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-project-card__status:is(:hover, :focus-visible, [aria-expanded='true']) .ds-project-card__chevron {
+    display: inline-flex;
+  }
+
+  .ds-project-card__due {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ds-project-card__due--late {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-project-card__picker {
+    width: 170px;
+  }
+
+  /* The people: 20 px avatars overlapping by 6 px; pointing at one rings it and fades the others. */
+  .ds-project-card__people {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .ds-project-card__people > li + li {
+    margin-left: -6px;
+  }
+
+  .ds-project-card__person {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-full);
+    background: none;
+    cursor: pointer;
+  }
+
+  .ds-project-card__person--lit .ds-avatar__image {
+    box-shadow: inset 0 0 0 1.5px var(--ds-input);
+  }
+
+  .ds-project-card__person--dim {
+    opacity: 0.4;
+  }
+
+  .ds-project-card__details {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ds-project-card__details[hidden] {
+    display: none;
+  }
+
+  /* Filters: All with the count, then a dot per status. */
+  .ds-project-card__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .ds-project-card__filter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    margin: 0;
+    padding: var(--ds-spacing-0-5) 6px;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-project-card__filter:hover:not(:disabled),
+  .ds-project-card__filter[aria-pressed='true'] {
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-project-card__filter:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .ds-project-card__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-border);
+  }
+
+  .ds-project-card__picker .ds-project-card__dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .ds-project-card__dot--progress {
+    background-color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-project-card__dot--review {
+    background-color: var(--ds-palette-amber-solid);
+  }
+
+  .ds-project-card__dot--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  /* Subtasks: 28 px rows with the status mark, the title and the owner. */
+  .ds-project-card__subtask {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-1) 6px;
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-project-card__subtask--lit {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-project-card__subtask--dim {
+    opacity: 0.45;
+  }
+
+  .ds-project-card__subtask-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-project-card__subtask--done > .ds-project-card__subtask-title {
+    color: var(--ds-muted-foreground);
+    text-decoration: line-through;
+  }
+
+  /* 14 px status marks: a green check, a dashed amber ring (in review), an empty ring (to do); in progress is the Spinner. */
+  .ds-project-card__mark {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-project-card__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-project-card__mark--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-project-card__mark--progress {
+    width: auto;
+    height: auto;
+    color: var(--ds-palette-blue-solid);
+  }
+
+  .ds-project-card__mark--review {
+    border: 1.5px dashed var(--ds-palette-amber-solid);
+    background-color: var(--ds-palette-amber-tint);
+  }
+
+  .ds-project-card__mark--todo {
+    border: 1.5px solid var(--ds-border);
+  }
+
+  .ds-project-card__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
