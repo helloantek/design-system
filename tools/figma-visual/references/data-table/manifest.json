@@ -1,0 +1,72 @@
+{
+ "$comment": "Sort UI 2.0 pattern Data Table (6462:7476): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin; the copied note's lower edge hangs below it). renderers/data-table.tsx renders them.",
+ "component": "data-table",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6462:7476",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "table",
+   "nodeId": "6462:7479",
+   "props": {
+    "State": "Table"
+   },
+   "target": "#target .ds-data-table",
+   "nodeW": 600,
+   "nodeH": 306,
+   "viewport": {
+    "width": 616,
+    "height": 334
+   }
+  },
+  {
+   "slug": "range-copied",
+   "nodeId": "6462:7646",
+   "props": {
+    "State": "A range selected and copied"
+   },
+   "target": "#target .ds-data-table",
+   "nodeW": 600,
+   "nodeH": 306,
+   "viewport": {
+    "width": 616,
+    "height": 334
+   }
+  },
+  {
+   "slug": "editing",
+   "nodeId": "6462:7809",
+   "props": {
+    "State": "Editing a cell"
+   },
+   "target": "#target .ds-data-table",
+   "nodeW": 600,
+   "nodeH": 310,
+   "viewport": {
+    "width": 616,
+    "height": 338
+   }
+  },
+  {
+   "slug": "ticked-sorted",
+   "nodeId": "6462:7962",
+   "props": {
+    "State": "Rows ticked, sorted by Renews"
+   },
+   "target": "#target .ds-data-table",
+   "nodeW": 600,
+   "nodeH": 306,
+   "viewport": {
+    "width": 616,
+    "height": 334
+   },
+   "$why": "The draft marks Renews as sorted but keeps the rows in their first order (Mar, Jan, Aug, May, Nov). The code sorts them, so this entry renders the ticked rows unsorted: the ticks, the bulk actions and the row fills are compared; only the 12 px sort chevron is missing from the render. Sorting itself is covered by the interaction tests (Known design findings)."
+  }
+ ]
+}

@@ -261,4 +261,7 @@ export { DsBreakdownChart, DsBreakdownChartIcon, type BreakdownChartLabels, type
 export { DsCompactBreakdown, type CompactBreakdownLabels, type CompactPart, type CompactPeriod } from './lib/compact-breakdown/compact-breakdown';
 export { DsChangeSummary, type ChangeDirection, type ChangeItem, type ChangeSummaryLabels, type ChangeTone } from './lib/change-summary/change-summary';
 export { DsUsageMeter, type UsageFeature, type UsageLimit, type UsageMeterLabels, type UsagePeriod } from './lib/usage-meter/usage-meter';
+export { DsDataTable, DsDataTableIcon, type DataTableColumn, type DataTableColumnType, type DataTableLabels, type DataTableRow, type DataTableSelection, type DataTableSort } from './lib/data-table/data-table';
+export { DsBillingSchedule, type BillingDuration, type BillingLine, type BillingRepeat, type BillingScheduleLabels, type BillingTiming } from './lib/billing-schedule/billing-schedule';
+export { DsProjectCard, type ProjectCardLabels, type ProjectFilter, type ProjectPerson, type ProjectStatus, type ProjectSubtask } from './lib/project-card/project-card';
 export { DsExperimentCard, type ExperimentCardLabels, type ExperimentMetric, type ExperimentPhase, type ExperimentVariant } from './lib/experiment-card/experiment-card';

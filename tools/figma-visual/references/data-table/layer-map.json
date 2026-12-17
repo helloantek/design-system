@@ -1,0 +1,113 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-data-table.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-data-table__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-data-table__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-data-table__count"
+  },
+  "Head": {
+   "selector": ".ds-data-table__table > thead > tr"
+  },
+  "Tool": {
+   "selector": ".ds-data-table__table > thead th:nth-child(2)",
+   "skip": [
+    "g"
+   ],
+   "$why": "A table cell has no gap; the sort button inside it spaces the icon and the label (8 px)."
+  },
+  "Tool/TEXT": {
+   "selector": ".ds-data-table__table > thead th:nth-child(2) .ds-data-table__sort"
+  },
+  "Check": {
+   "selector": ".ds-data-table__table > thead th:first-child",
+   "skip": [
+    "h",
+    "g"
+   ],
+   "$why": "Figma's tick cell is 36 px inside the 40 px header row; a table cell takes its row's height. It holds only the Checkbox, so no gap."
+  },
+  "Row Figma": {
+   "selector": "[data-row=\"figma\"]"
+  },
+  "Row Figma/Cell": {
+   "selector": "[data-row=\"figma\"] > td:nth-child(2)",
+   "skip": [
+    "g"
+   ],
+   "$why": "A table cell has no gap; the name inside it spaces the logo and the text (8 px)."
+  },
+  "Row Figma/Cell/TEXT": {
+   "selector": "[data-row=\"figma\"] .ds-data-table__name"
+  },
+  "Row Figma/Cell#2/TEXT": {
+   "selector": "[data-row=\"figma\"] .ds-data-table__link"
+  },
+  "Row Figma/Cell#3/TEXT": {
+   "selector": "[data-row=\"figma\"] .ds-data-table__muted"
+  },
+  "Row Figma/Badge": {
+   "selector": "[data-row=\"figma\"] .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own (badge reference): it pads its label differently from Figma's nested Label frame, and its width follows its text."
+  },
+  "Row GitHub/Cell#1": {
+   "selector": "[data-row=\"github\"] > td:nth-child(3)",
+   "skip": [
+    "g"
+   ],
+   "$why": "A table cell has no gap; it holds one Badge."
+  },
+  "Row Notion": {
+   "selector": "[data-row=\"notion\"]"
+  },
+  "Row Notion/Cell#1": {
+   "selector": "[data-row=\"notion\"] > td:nth-child(3)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "g"
+   ],
+   "$why": "A table cell has no gap; it holds one Badge, or the editor (its 2 px frame is an inset shadow)."
+  },
+  "Row Notion/Cell#1/TEXT": {
+   "selector": "[data-row=\"notion\"] > td:nth-child(3) :is(.ds-badge__label, .ds-data-table__input)"
+  },
+  "Selection": {
+   "selector": ".ds-data-table__selection",
+   "stroke": "inset-shadow"
+  },
+  "Fill handle": {
+   "selector": ".ds-data-table__handle",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "Its white ring is drawn outside it (a spread shadow) so the handle stays 6 px; Figma strokes the 6 px square."
+  },
+  "Footer": {
+   "selector": ".ds-data-table__footer"
+  },
+  "Footer/TEXT#1": {
+   "selector": ".ds-data-table__hint"
+  },
+  "Toast": {
+   "selector": ".ds-data-table__toast",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets narrower than Figma."
+  },
+  "Toast/TEXT": {
+   "selector": ".ds-data-table__toast"
+  }
+ }
+}

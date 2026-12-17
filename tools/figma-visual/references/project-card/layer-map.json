@@ -1,0 +1,113 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-project-card.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma pads an inner Body frame (checked as Body); the card pads itself."
+  },
+  "Body": {},
+  "Summary": {
+   "selector": ".ds-project-card__summary"
+  },
+  "Ring": {
+   "selector": ".ds-project-card__ring"
+  },
+  "Ring/TEXT": {
+   "selector": ".ds-project-card__left"
+  },
+  "Text": {
+   "selector": ".ds-project-card__text"
+  },
+  "Text/TEXT": {
+   "selector": ".ds-project-card__name"
+  },
+  "Meta": {
+   "selector": ".ds-project-card__meta",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's frame hugs the badge and the date; the code's fills the column."
+  },
+  "Meta/TEXT": {
+   "selector": ".ds-project-card__meta .ds-badge__label"
+  },
+  "Badge": {
+   "selector": ".ds-project-card__meta .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own (badge reference): it pads its label differently from Figma's nested Label frame, and its width follows its text."
+  },
+  "People": {
+   "selector": ".ds-project-card__people",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma overlaps the avatars with a -6 px gap; the code with a -6 px margin on each but the first."
+  },
+  "Avatar": {
+   "selector": ".ds-project-card__person .ds-avatar__image",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Avatar (avatar reference); its ring when pointed at is an inset shadow on the picture."
+  },
+  "Filters": {
+   "selector": ".ds-project-card__filters"
+  },
+  "Filter All 5": {
+   "selector": ".ds-project-card__filter",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1 px narrower than Figma (Inter at 13 px)."
+  },
+  "Filter All 5/TEXT": {
+   "selector": ".ds-project-card__filter"
+  },
+  "Filter To do": {
+   "selector": ".ds-project-card__filter:nth-child(2)",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows its text, which Chromium sets up to 1 px narrower than Figma (Inter at 13 px)."
+  },
+  "Filter To do/TEXT": {
+   "selector": ".ds-project-card__filter:nth-child(2)"
+  },
+  "Filter To do/ELLIPSE": {
+   "selector": ".ds-project-card__filter:nth-child(2) .ds-project-card__dot"
+  },
+  "Subtasks": {
+   "selector": ".ds-project-card__subtasks"
+  },
+  "Subtask Welcome screen": {
+   "selector": ".ds-project-card__subtask"
+  },
+  "Subtask Welcome screen/TEXT": {
+   "selector": ".ds-project-card__subtask .ds-project-card__subtask-title"
+  },
+  "Subtask Invite teammates/TEXT": {
+   "selector": ".ds-project-card__subtask:nth-child(3) .ds-project-card__subtask-title"
+  },
+  "Subtask Connect a calendar": {
+   "selector": ".ds-project-card__subtask:nth-child(4)"
+  },
+  "Status done": {
+   "selector": ".ds-project-card__mark--done"
+  },
+  "Status need": {
+   "selector": ".ds-project-card__mark--review"
+  },
+  "Status todo": {
+   "selector": ".ds-project-card__mark--todo"
+  }
+ }
+}

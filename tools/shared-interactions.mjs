@@ -4918,4 +4918,113 @@ export const sharedTests = {
     await done.getByRole('button', { name: 'Undo' }).click();
     await settles(() => done.locator('.ds-experiment-card__phase').textContent(), 'Done', 'Undo takes it back');
   },
+  'data table: a click selects a cell and Shift-click grows the range; copy shows a note; a paste fills cells and Undo takes it back; double-click edits (Enter saves, Esc cancels); a header sorts; ticked rows get Delete; Add row opens an editor': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-data-table--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Design stack' });
+    await card.waitFor();
+    const grid = card.getByRole('grid');
+    const cell = (at) => grid.locator(`[data-cell="${at}"]`);
+    const text = (at) => cell(at).textContent().then((t) => t.trim());
+    await cell('1:1').click();
+    await cell('3:1').click({ modifiers: ['Shift'] });
+    await settles(() => grid.locator('[aria-selected="true"]').count(), 3, 'Shift-click grows the range to three cells');
+    assert.equal(await card.locator('.ds-data-table__hint').textContent(), 'Shift-click to grow the range');
+    assert.equal(await card.locator('.ds-data-table__selection').count(), 1);
+    await page.keyboard.press('ControlOrMeta+c');
+    await settles(() => card.getByRole('status').textContent().then((t) => t.trim()), '3 cells copied', 'copying the range');
+
+    await cell('0:0').click();
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.setData('text/plain', 'Penpot\tDesign');
+      document.querySelector('[data-cell="0:0"]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await settles(() => text('0:0'), 'Penpot', 'the paste fills the cell');
+    await card.getByRole('button', { name: 'Undo', exact: true }).click();
+    await settles(() => text('0:0'), 'Figma', 'Undo takes the paste back');
+
+    await cell('2:0').dblclick();
+    const editor = card.getByRole('textbox', { name: 'Tool of Notion' });
+    await editor.waitFor();
+    await editor.fill('Notion AI');
+    await editor.press('Enter');
+    await settles(() => text('2:0'), 'Notion AI', 'Enter saves');
+    await cell('2:0').dblclick();
+    await card.getByRole('textbox', { name: 'Tool of Notion AI' }).fill('Something else');
+    await page.keyboard.press('Escape');
+    await settles(() => text('2:0'), 'Notion AI', 'Esc cancels');
+
+    await card.getByRole('button', { name: 'Renews' }).click();
+    await settles(() => grid.locator('th[aria-sort="ascending"]').count(), 1, 'the header sorts');
+    await settles(() => grid.locator('tbody tr').first().getAttribute('data-row'), 'github', 'the soonest renewal first');
+
+    await card.getByRole('checkbox', { name: 'Select Figma' }).check();
+    await settles(() => card.locator('.ds-data-table__count').textContent().then((t) => t.trim()), '1 selected', 'a ticked row');
+    await card.getByRole('button', { name: 'Delete' }).click();
+    await settles(() => grid.locator('tbody tr').count(), 4, 'Delete removes the ticked row');
+
+    await card.getByRole('button', { name: 'Add row' }).click();
+    const added = card.locator('.ds-data-table__input');
+    await added.waitFor();
+    await added.fill('Linear');
+    await added.press('Enter');
+    await settles(() => grid.locator('tbody tr').count(), 5, 'Add row adds one');
+    await settles(() => grid.locator('tbody').textContent().then((t) => t.includes('Linear')), true, 'Enter saves the new row');
+  },
+  'billing schedule: the first invoice and the phase total add up the lines; a repeat changed in its chip updates them; a missing price empties them until typed in; a minimum with metered use reads as at least': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-billing-schedule--monthly-with-a-discount&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Create a billing schedule' });
+    await card.waitFor();
+    const totals = card.locator('.ds-billing-schedule__totals strong');
+    assert.deepEqual(await totals.allTextContents(), ['$6,124.00', '$19,249.00']);
+    assert.equal(await card.locator('[data-line="discount"] .ds-billing-schedule__note').textContent(), '10% off Platform, first 6 months');
+    await card.locator('[data-line="platform"]').getByRole('button', { name: 'Repeats: Every month' }).click();
+    await page.getByRole('menuitemradio', { name: 'Once' }).click();
+    await settles(() => totals.nth(1).textContent(), '$6,124.00', 'Platform once: the total drops to one month');
+
+    await page.goto(`${base}/iframe.html?id=patterns-billing-schedule--a-price-is-missing&viewMode=story`);
+    const missing = page.getByRole('region', { name: 'Create a billing schedule' });
+    await missing.waitFor();
+    const sums = missing.locator('.ds-billing-schedule__totals strong');
+    assert.deepEqual(await sums.allTextContents(), ['—', '—']);
+    assert.equal(await missing.locator('.ds-billing-schedule__line--missing').count(), 1);
+    const price = missing.getByRole('textbox', { name: 'Price of Platform' });
+    await price.fill('1250');
+    await price.press('Enter');
+    await settles(() => sums.nth(1).textContent(), '$19,999.00', 'typing the price fills the totals');
+    assert.equal(await missing.locator('.ds-billing-schedule__line--missing').count(), 0);
+    await missing.getByRole('button', { name: 'Add discount' }).click();
+    await settles(() => missing.locator('.ds-billing-schedule__line--discount').count(), 1, 'Add discount adds a line');
+
+    await page.goto(`${base}/iframe.html?id=patterns-billing-schedule--with-a-minimum&viewMode=story`);
+    const minimum = page.getByRole('region', { name: 'Create a billing schedule' });
+    await minimum.waitFor();
+    assert.deepEqual(await minimum.locator('.ds-billing-schedule__totals strong').allTextContents(), ['$1,250.00', '≥ $20,000.00']);
+  },
+  'project card: the ring counts the open subtasks; hovering unfolds the subtasks; pointing at a person lights theirs; a filter shows one status; the status picker changes it and a done project closes its ring with a check': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-project-card--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Onboarding flow' });
+    await card.waitFor();
+    assert.equal(await card.getByRole('img', { name: '3 of 5 subtasks open' }).count(), 1);
+    assert.equal(await card.locator('.ds-project-card__segment').count(), 5);
+    assert.equal(await card.locator('.ds-project-card__details').isVisible(), false, 'folded at first');
+    await card.hover();
+    await settles(() => card.locator('.ds-project-card__details').isVisible(), true, 'hovering unfolds it');
+    await card.getByRole('button', { name: "Show Maya's subtasks" }).hover();
+    await settles(() => card.locator('.ds-project-card__subtask--lit').count(), 2, "Maya's two subtasks light up");
+    assert.equal(await card.locator('.ds-project-card__subtask--dim').count(), 3);
+    await card.locator('.ds-project-card__filter', { hasText: 'Done' }).click();
+    await settles(() => card.locator('.ds-project-card__subtask').count(), 2, 'the Done filter');
+
+    await page.mouse.move(0, 0);
+    await card.getByRole('button', { name: 'Change status: In progress' }).click();
+    await page.getByRole('menuitemradio', { name: 'Done' }).click();
+    await settles(() => card.locator('.ds-project-card__meta .ds-badge__label').textContent().then((t) => t.trim()), 'Done', 'the picker sets the status');
+    assert.equal(await card.locator('.ds-project-card__ring-check').count(), 1, 'a done project closes its ring with a check');
+
+    const name = card.getByRole('button', { name: 'Onboarding flow' });
+    await page.mouse.move(0, 0);
+    await name.click();
+    await settles(() => name.getAttribute('aria-expanded'), 'true', 'pressing the name unfolds it');
+  },
 };

@@ -14,6 +14,7 @@
 @import './avatar.css';
 @import './away-summary.css';
 @import './badge.css';
+@import './billing-schedule.css';
 @import './breadcrumb.css';
 @import './breakdown-chart.css';
 @import './bubble.css';
@@ -34,6 +35,7 @@
 @import './context-map.css';
 @import './context-window.css';
 @import './cost-waterfall.css';
+@import './data-table.css';
 @import './date-picker.css';
 @import './decision-card.css';
 @import './decision-inbox.css';
@@ -93,6 +95,7 @@
 @import './permission-request.css';
 @import './popover.css';
 @import './progress.css';
+@import './project-card.css';
 @import './prompt-library.css';
 @import './review-center.css';
 @import './radio.css';
