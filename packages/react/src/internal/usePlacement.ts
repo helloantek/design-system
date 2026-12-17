@@ -7,7 +7,8 @@ import { computePlacement, type PopupSide } from '@helloantek/ds-core';
 // - it shifts along the side by `--popup-shift-x` / `--popup-shift-y` (the CSS adds them to `transform`) so it stays
 //   8 px from the viewport's edges;
 // - with `constrain`, it sets `--popup-max-block-size` when neither side fits its height (a list then scrolls).
-// It measures again when the page scrolls or resizes while the popup is open. The maths is ds-core's computePlacement.
+// It measures again when the page scrolls or resizes, or the popup changes width, while it is open. The maths is
+// ds-core's computePlacement.
 
 export type { PopupSide };
 
@@ -74,6 +75,31 @@ export function usePlacement(popup: RefObject<HTMLElement | null>, open: boolean
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', again);
       window.removeEventListener('scroll', again, true);
+    };
+  }, [open, preferred, popup]);
+
+  // Again when the popup's width changes while it is open (a Combobox list follows its filtered options), so a wider
+  // popup is shifted back inside the viewport. Only the width: the height changes with the cap set above.
+  useEffect(() => {
+    const el = popup.current;
+    if (!open || !el || typeof ResizeObserver === 'undefined') return;
+    let width: number | null = null;
+    let frame = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const now = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (width !== null && Math.abs(now - width) >= 0.5) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          setSide(preferred);
+          setPass((n) => n + 1);
+        });
+      }
+      width = now;
+    });
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
     };
   }, [open, preferred, popup]);
 

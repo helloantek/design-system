@@ -643,6 +643,18 @@ Object.assign(tests, {
       await inside('the Combobox list', '.ds-select__menu', 'ds-select__menu--top');
       await page.keyboard.press('Escape');
 
+      // A list wider than its short field at the right edge is shifted left; filtered down to a short option it is as
+      // wide as the field again and goes back under it.
+      const recipient = page.getByRole('combobox', { name: 'Recipient at the right edge' });
+      await recipient.click();
+      await inside('the wide Combobox list', '.ds-select__menu');
+      await recipient.pressSequentially('bo');
+      await page.waitForFunction(() => {
+        const menu = [...document.querySelectorAll('.ds-select__menu')].find((e) => !e.hidden && e.getBoundingClientRect().width);
+        return menu && Math.abs(menu.getBoundingClientRect().left - menu.offsetParent.getBoundingClientRect().left) < 1.5;
+      }, null, { timeout: 2000 });
+      await page.keyboard.press('Escape');
+
       await page.locator('.ds-date-picker button').first().click();
       await inside('the calendar', '.ds-date-picker__panel', 'ds-date-picker__panel--top');
       await page.keyboard.press('Escape');

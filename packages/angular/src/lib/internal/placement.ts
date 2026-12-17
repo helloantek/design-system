@@ -6,8 +6,8 @@ import { computePlacement, type PopupSide } from '@helloantek/ds-core';
  * ds-core's computePlacement for the maths. The popup hangs from its positioned wrapper with CSS; after each render
  * while it is open this measures it: a flip lays it out on the other side and measures again, otherwise it sets
  * `--popup-shift-x` / `--popup-shift-y` and, with `constrain`, `--popup-max-block-size` (keeping a list's scroll).
- * It measures again when the page scrolls (not the popup itself) or the window resizes. Call in an injection context;
- * returns the side the popup is on.
+ * It measures again when the page scrolls (not the popup itself), the window resizes or the popup changes width.
+ * Call in an injection context; returns the side the popup is on.
  */
 export function popupPlacement(
   popup: () => HTMLElement | undefined,
@@ -62,6 +62,32 @@ export function popupPlacement(
   };
   window.addEventListener('resize', again);
   window.addEventListener('scroll', again, true);
+
+  // Again when the popup's width changes while it is open (a Combobox list follows its filtered options), so a wider
+  // popup is shifted back inside the viewport. Only the width: the height changes with the cap set above.
+  effect((onCleanup) => {
+    const el = popup();
+    if (!open() || !el || typeof ResizeObserver === 'undefined') return;
+    let width: number | null = null;
+    let resized = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      const now = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (width !== null && Math.abs(now - width) >= 0.5) {
+        cancelAnimationFrame(resized);
+        resized = requestAnimationFrame(() => {
+          side.set(untracked(preferred));
+          pass.update((n) => n + 1);
+        });
+      }
+      width = now;
+    });
+    observer.observe(el);
+    onCleanup(() => {
+      cancelAnimationFrame(resized);
+      observer.disconnect();
+    });
+  });
+
   inject(DestroyRef).onDestroy(() => {
     cancelAnimationFrame(frame);
     window.removeEventListener('resize', again);
