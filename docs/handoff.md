@@ -2,17 +2,17 @@
 
 Where the pattern work stands and what helps the next session go fast. Read it with [backlog.md](backlog.md), [playbook.md](playbook.md) and the `figma-to-component` skill.
 
-## State (2026-12-14)
+## State (2026-12-17)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 batches 1 and 2 are coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card); batch 3 is next.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card); stage 7 is next.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
-## Next: stage 6 in three batches
+## Next: stage 7
 
-1. Done in #268: KPI Chart, Breakdown Chart, Compact Breakdown. Lines and ticks in `packages/core/src/kpi.ts`, the stacked parts (to the half pixel), shares and the largest part in `breakdown.ts`. They reuse the library Chart Tooltip, Select, Toggle Group and Usage Bar.
-2. Done in #272: Change Summary, Usage Meter, Experiment Card. Usage share, tone (amber from 80 %, red over), day bars and peaks in `packages/core/src/usage.ts`; variant bars and lift direction in `experiment.ts`. They reuse the library Toggle Group, Usage Bar, Badge, Button and Spinner.
-3. Data Table (`6462:7476`), Billing Schedule (`6463:7672`), Project Card (`6464:7762`).
+Stage 7 (Forms and onboarding, 10): Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings. Split it into three or four batches of related patterns (find each pattern's frame on the Patterns page first; the node ids are not listed here yet).
+
+Stage 6 (done): #268 KPI Chart, Breakdown Chart, Compact Breakdown (`kpi.ts`, `breakdown.ts`); #272 Change Summary, Usage Meter, Experiment Card (`usage.ts`, `experiment.ts`); #278 Data Table, Billing Schedule, Project Card (`data-table.ts`: ranges, keys, sorting, TSV copy and paste, undo history; `billing.ts`: totals, discount, missing price; `project.ts`: the ring's sectors). Batch 3 reuses Table, Checkbox, Badge, Button, Date Picker, Select, Dropdown Menu, Avatar and Spinner, and is the most recent example to copy.
 
 Stage 5 (done): #254 Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (`runs.ts`, `context-map.ts`, `fallback.ts`); #259 Judge Bracket, Root Cause Tree, Decision Tree (`bracket.ts`, `root-cause.ts`, `decision-tree.ts`); #262 Agent Ledger, Agent Recap, Away Summary, Scheduled Runs (`ledger.ts`, `recap.ts`, `schedule.ts`).
 
@@ -54,6 +54,12 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **A `button` in a table cell** keeps the browser's padding: set `padding: 0`.
 - **Absolutely positioned lines across table cells** paint under later cells' backgrounds; give the line and the marks a `z-index`.
 - **Figma's numbers do not always add up** (header counts against the cards, a stroke laid out outside). Code the consistent rule, note it under Known design findings, and use `sizeOverride` / `specOverride` with a `$why` in the manifest when the size departs on purpose.
+- **Library Table in Angular.** `ds-table` renders the `<table>` itself and forwards only `aria-label` / `aria-labelledby`; a pattern that needs a role, events or a `<colgroup>` on the table (Data Table's grid) writes the `ds-table` / `ds-table__table` markup itself, the same as React's `Table` renders it.
+- **Icons with a class of their own.** Wrap them in a `<span class="…" aria-hidden="true">` in React; Angular then uses the plain Remix constant inside the same span, with no new constants for a class.
+- **Inline content in table cells** (a Badge, a Checkbox) sits on the baseline and grows a 36 px row by 2 px: give it `vertical-align: top` (middle for the Checkbox).
+- **Rows measured after an event.** A count that is already right before the action finishes (a new empty row) lets the check pass too early; wait for the text the action writes (`settles` on it), not the count.
+- **A `<p>` holding a Dropdown Menu** nests a `<div>` in it; use a `<div>` for such a line.
+- **Drafts that contradict their own label** (Data Table "sorted" with the rows unsorted): code the label, compare the rest of the state, and say so in the entry's `$why` and under Known design findings.
 
 ## Scripts
 
