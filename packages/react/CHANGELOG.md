@@ -1,5 +1,21 @@
 # @helloantek/ds-react
 
+## 2.73.0
+
+### Minor Changes
+
+- 7ed211f: Billing Schedule (Patterns/Billing Schedule): one billing phase in a card. Its start date and length; the products with how often they repeat, their price and when they are billed; an optional discount and a minimum; the first invoice and the phase total update live ("≥" while metered use can add to it). A missing price is flagged on its row with a field to type it in and keeps the totals empty. React `BillingSchedule`, Angular `<section dsBillingSchedule>`; `billingTotals`, `billingDiscount`, `billingMissing` and `formatBillingAmount` in ds-core.
+- 7ed211f: Data Table (Patterns/Data Table): a small table that works like a spreadsheet, on the library Table. Click a cell to select it, drag or Shift-click (or Shift+arrows) for a range; double-click, Enter or typing edits in place (Enter saves, Esc cancels); copy and paste between cells as tab-separated text; undo and redo in the header; a column header sorts; tick rows for bulk Copy and Delete; Add row at the bottom. Tag columns wear the palette colours. React `DataTable`, Angular `<section dsDataTable>`; `cellRange`, `moveCell`, `sortRows`, `toTsv`, `parseTsv`, `pasteCells` and the `history*` helpers in ds-core.
+- 7ed211f: Project Card (Patterns/Project Card): a project in two lines that quietly unfolds. A ring with one segment per subtask in its status colour and the number still open; the name, a status that opens a picker and the due date (red when late); the people on it. Hovering, or pressing the name, unfolds the subtasks with their owner and filters them by status; pointing at a person lights their subtasks; a done project closes its ring in green with a check. React `ProjectCard`, Angular `<section dsProjectCard>`; `projectRing`, `projectOpen` and `projectCounts` in ds-core.
+
+### Patch Changes
+
+- 2233297: Select (and Combobox) menu: at least as wide as the field and wider when an option label needs it, up to `--select-menu-max-width` (320 px), so a short field no longer cuts names and emails or scrolls sideways (Email Draft's recipients). Option descriptions wrap at the width the labels give and never widen the menu. The menu starts at the field's start edge, so it lines up in right-to-left text too. Popups are placed again when their width changes while open, so a Combobox list that narrows or widens as it filters stays under its field and inside the window.
+- Updated dependencies [7ed211f]
+- Updated dependencies [7ed211f]
+- Updated dependencies [7ed211f]
+  - @helloantek/ds-core@2.73.0
+
 ## 2.72.0
 
 ### Minor Changes
