@@ -104,7 +104,7 @@
     color: var(--ds-foreground);
   }
 
-  /* The agents in a wrap of 278 px cards; opened, a column of agents, the links and a column of sub-agents. */
+  /* The agents in a wrap of cards at least 278 px wide that share the row (no gap left on the right); opened, a column of agents, the links and a column of sub-agents. */
   .ds-agent-fleet__body {
     margin-top: var(--ds-stroke-width-1);
     padding: var(--ds-spacing-2);
@@ -112,7 +112,7 @@
 
   .ds-agent-fleet__agents {
     display: grid;
-    grid-template-columns: repeat(auto-fill, 278px);
+    grid-template-columns: repeat(auto-fill, minmax(278px, 1fr));
     gap: var(--ds-spacing-3);
   }
 
