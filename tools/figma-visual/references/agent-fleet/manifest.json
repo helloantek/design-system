@@ -23,7 +23,22 @@
    "viewport": {
     "width": 680,
     "height": 381
-   }
+   },
+   "specOverride": {
+    "Agent Launch lead": {
+     "w": 286
+    },
+    "Agent Launch lead/Head": {
+     "w": 262
+    },
+    "Agent Launch lead/Task": {
+     "w": 262
+    },
+    "Agent Launch lead/Footer": {
+     "w": 262
+    }
+   },
+   "$why": "Figma lays the agents out in fixed 278 px cards, which leaves 16 px empty on the right of a 600 px fleet (more on wider ones); the code lets the cards share the row (at least 278 px each), so at 600 px they are 286 px."
   },
   {
    "slug": "failed",

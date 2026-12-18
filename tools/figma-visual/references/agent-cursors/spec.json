@@ -503,6 +503,45 @@
    "fw": 400,
    "color": "#008236",
    "lh": 20
+  },
+  {
+   "w": 520,
+   "h": 90,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 2,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 220,
+   "h": 110,
+   "r": 6,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 200,
+   "h": 110,
+   "r": 6,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 520,
+   "h": 90,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 2,
+   "fill": "#fafafa",
+   "stroke": "#fe9a00"
   }
  ],
  "variants": {
@@ -521,14 +560,14 @@
    "Title": 10,
    "Paragraph": 11,
    "Image row": 12,
-   "Image": 13,
+   "Image": 50,
    "Image/INSTANCE": 14,
    "Selection": 15,
    "Handle": 16,
    "Size": 17,
    "Size/TEXT": 18,
    "Rollout": 19,
-   "Code": 20,
+   "Code": 49,
    "Code/Line": 21,
    "Code/Line/TEXT": 22,
    "Cursor Writer": 23,
@@ -553,10 +592,10 @@
    "Title": 27,
    "Paragraph": 11,
    "Image row": 12,
-   "Image": 28,
+   "Image": 51,
    "Image/INSTANCE": 14,
    "Rollout": 19,
-   "Code": 20,
+   "Code": 49,
    "Code/Line": 21,
    "Code/Line/TEXT": 22,
    "Card": 29,
@@ -583,10 +622,10 @@
    "Title": 38,
    "Paragraph": 11,
    "Image row": 12,
-   "Image": 28,
+   "Image": 51,
    "Image/INSTANCE": 14,
    "Rollout": 19,
-   "Code": 39,
+   "Code": 52,
    "Code/Line": 21,
    "Code/Line/TEXT": 22,
    "Card": 40,
@@ -613,10 +652,10 @@
    "Title": 38,
    "Paragraph": 11,
    "Image row": 12,
-   "Image": 28,
+   "Image": 51,
    "Image/INSTANCE": 14,
    "Rollout": 19,
-   "Code": 20,
+   "Code": 49,
    "Code/Line": 21,
    "Code/Line/TEXT": 22
   }
