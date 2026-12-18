@@ -1,0 +1,129 @@
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+import { LayoutSimulator } from './layout/LayoutSimulator';
+
+<Meta title="Foundations/Layout" />
+
+<Title>Layout</Title>
+
+The main area and inspector share the width left by navigation. Drag the divider to resize both regions. Each grid responds to its own width.
+
+<LayoutSimulator />
+
+## How the split works
+
+Start at 1440 px with 260 px navigation. At 480 px the inspector gains two columns. At 485 px the main area drops below 696 px and its blocks stack.
+
+<div role="region" aria-label="Grid dimensions" tabIndex={0} style={{ overflowX: "auto", maxWidth: "100%" }}>
+<table>
+  <thead><tr><th>Region</th><th>Width before padding</th><th>Columns</th><th>Side padding</th><th>Gap</th></tr></thead>
+  <tbody>
+    <tr><td>Main</td><td>696 px and wider</td><td>12</td><td>24 px</td><td>16 px</td></tr>
+    <tr><td>Main</td><td>420–695 px</td><td>6</td><td>24 px</td><td>16 px</td></tr>
+    <tr><td>Main</td><td>Below 420 px</td><td>6</td><td>16 px</td><td>16 px</td></tr>
+    <tr><td>Inspector</td><td>Below 480 px</td><td>4</td><td>16 px</td><td>16 px</td></tr>
+    <tr><td>Inspector</td><td>480 px and wider</td><td>6</td><td>16 px</td><td>16 px</td></tr>
+  </tbody>
+</table>
+</div>
+
+When the center would fall below 420 px, navigation collapses to a 48 px rail first. The divider stops when no more space is available. If the window shrinks further, the inspector becomes available as an overlay. Compare **Last docked** and **Overlay** to see this change.
+
+## Keyboard and pointer
+
+- Focus the divider and use Left or Right to move it by 8 px. Hold Shift for 1 px steps.
+- Home and End select the minimum and maximum inspector widths. Enter or a double-click resets toward 360 px.
+- Escape cancels a drag or closes the overlay.
+
+The dimensions above are proposed Sort UI defaults. The [Figma grid study](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=7380-1290) and [Affect UI screens](https://www.affectui.com/screens) show the reference layouts. The colored guides are added for comparison.
+
+## Measure the available space
+
+Subtract the left and right allocations from the inner shell width. Count borders, reserved gaps, insets and scrollbars once. An overlay takes no space in the grid. In embedded views, measure the space the parent gives the shell.
+
+The [Default Sidebar](./?path=/story/components-sidebar--default) is 260 px wide with a 48 px rail. The collapsed Floating variant reserves 64 px. The 272 px allocation in some Affect UI examples includes space outside the sidebar. Keep the [Figma component](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=280-12254) at its intended width.
+
+### Resolve panel state first
+
+For a 260 px sidebar and a 360 px inspector, try these shell widths in order.
+
+- **1040 px** leaves exactly 420 px for the center. Both panels fit.
+- **1039 px** collapses navigation to 48 px. The inspector stays docked and the center grows to 631 px.
+- **828 px** leaves 420 px with the rail. This is the last docked state for this inspector width.
+- **827 px** leaves 779 px once the inspector moves out of the grid. Show a trigger to open a modal [Sheet](./?path=/story/components-sheet--sides). Keep the center width unchanged while it is open.
+
+Recalculate from the user's saved widths on each resize. Restore the requested state as space returns. Preserve an explicit close, selections and unsaved edits. Only open a modal in response to a user action.
+
+### Resize the inspector
+
+Start at 360 px. During a drag, capture the pointer and keep the outer edge fixed. Each pixel added to the inspector takes one from the center while navigation stays the same width. Update both grids as the pointer moves. Commit the preference on release.
+
+For the Default rail, limit dragging to `280 … min(640, shell width − 48 − 420)` px. If the upper bound falls below 280 px, docking is unavailable. Give the vertical separator a visible focus indicator, an accessible name and current width bounds. Offer a numeric input as an alternative to dragging.
+
+## Choose a composition
+
+At 696 px, the center has 648 px after padding. Two 316 px blocks fit with one 16 px gap. Two 360 px blocks need 784 px before padding. Keep them stacked until both fit, even on a twelve-column grid.
+
+- **Analytics** can use four equal metrics above an 8 + 4 split for a chart and breakdown. On narrow screens, stack the breakdown and move the legend below the chart.
+- **Tables** span the full row. Wrap toolbar controls and scroll wide data inside the table region. Keep row identity and actions reachable.
+- **Settings** can start with a centered form up to 696 px wide. Stack labels above fields and leave space for sticky actions.
+- **Chat** needs room for a wrapping composer. Reserve its measured height and preserve the reader's scroll position when the inspector opens.
+
+In the [Affect UI study](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=7380-1291), a 901 px viewport leaves 571 px for two cards. At 900 px, navigation collapses and four cards fit into 834 px. This behavior explains why each block should measure its own space. The 900 px breakpoint belongs to that example.
+
+## Build the two grids
+
+In Figma, use a horizontal Auto Layout shell. Set the center to Fill container and make the inspector adjustable. Apply a separate Stretch grid to each frame and match the Auto Layout padding and gaps to its guides. Keep overlays and the divider outside normal flow.
+
+In CSS, put each container query on the unpadded region and apply padding to its child. Give the center a `minmax(0, 1fr)` track between the two panel allocations. The class names below are examples.
+
+### Main region
+
+Use `.half` for blocks that fit at 316 px. Other blocks span the full row.
+
+```css
+.center {
+  container: center / inline-size;
+  min-inline-size: 0;
+}
+.content {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding-inline: var(--ds-spacing-4);
+  gap: var(--ds-spacing-4);
+}
+.content > * {
+  min-inline-size: 0;
+  grid-column: 1 / -1;
+}
+@container center (min-width: 420px) {
+  .content { padding-inline: var(--ds-spacing-6); }
+}
+@container center (min-width: 696px) {
+  .content { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .content > .half { grid-column: span 6; }
+}
+```
+
+### Inspector
+
+At 480 px the inspector can fit two 216 px values with a 16 px gap. Use `.short-value` only if labels, values and validation messages fit. Keep longer fields stacked.
+
+```css
+.inspector {
+  container: inspector / inline-size;
+  min-inline-size: 0;
+}
+.inspector-grid {
+  display: grid;
+  padding-inline: var(--ds-spacing-4);
+  gap: var(--ds-spacing-4);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.inspector-grid > * { grid-column: 1 / -1; min-inline-size: 0; }
+@container inspector (min-width: 480px) {
+  .inspector-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .inspector-grid > .short-value { grid-column: span 3; }
+}
+```
+
+Check both grids just below and at their thresholds. Record the panel state, measured widths and any content that needs to stack earlier. See [Guidelines](./?path=/docs/foundations-guidelines--docs) for tokens, interaction states and accessibility checks.
