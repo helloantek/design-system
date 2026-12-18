@@ -1,0 +1,35 @@
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+import { LayoutSimulator } from './layout/LayoutSimulator';
+
+<Meta title="Foundations/Layout" />
+
+<Title>Layout</Title>
+
+The main area and inspector share the width left by navigation. Drag the divider to resize both regions. Each grid responds to its own width.
+
+<LayoutSimulator />
+
+## How the split works
+
+Start at 1440 px with 260 px navigation. At 480 px the inspector gains two columns. At 485 px the main area drops below 696 px and its blocks stack.
+
+<table>
+  <thead><tr><th>Region</th><th>Width before padding</th><th>Columns</th><th>Side padding</th><th>Gap</th></tr></thead>
+  <tbody>
+    <tr><td>Main</td><td>696 px and wider</td><td>12</td><td>24 px</td><td>16 px</td></tr>
+    <tr><td>Main</td><td>420–695 px</td><td>6</td><td>24 px</td><td>16 px</td></tr>
+    <tr><td>Main</td><td>Below 420 px</td><td>6</td><td>16 px</td><td>16 px</td></tr>
+    <tr><td>Inspector</td><td>Below 480 px</td><td>4</td><td>16 px</td><td>16 px</td></tr>
+    <tr><td>Inspector</td><td>480 px and wider</td><td>6</td><td>16 px</td><td>16 px</td></tr>
+  </tbody>
+</table>
+
+When the center would fall below 420 px, navigation collapses to a 48 px rail first. The divider stops when no more space is available. If the window shrinks further, the inspector becomes available as an overlay. Compare **Last docked** and **Overlay** to see this change.
+
+## Keyboard and pointer
+
+- Focus the divider and use Left or Right to move it by 8 px. Hold Shift for 1 px steps.
+- Home and End select the minimum and maximum inspector widths. Enter or a double-click resets toward 360 px.
+- Escape cancels a drag or closes the overlay.
+
+The dimensions above are proposed Sort UI defaults. The [Figma grid study](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=7380-1290) and [Affect UI screens](https://www.affectui.com/screens) show the reference layouts. The colored guides are added for comparison.
