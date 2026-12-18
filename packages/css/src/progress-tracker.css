@@ -1,0 +1,218 @@
+/*
+ * Progress Tracker (Sort UI 2.0 Patterns, 6703:10216): a short onboarding checklist that shows how far you are. A
+ * count and a bar (Progress) on top, a row per step that ticks and strikes through when done, the next step offers
+ * Start; when every step is done it says so and can be put away (Dismiss), and folded it waits in a corner as a small
+ * ring (Progress circle) with the count. The header folds it. Values are Sort UI 2.0 tokens. Framework-agnostic: any
+ * markup with these classes works.
+ *
+ *   <section class="ds-progress-tracker" aria-label="Getting started">
+ *     <button class="ds-progress-tracker__header" aria-expanded="true">
+ *       <span class="ds-progress-tracker__title">Getting started</span><span class="ds-progress-tracker__spacer"></span>
+ *       <span class="ds-progress-tracker__count"><span class="ds-progress-tracker__done">2</span>/5</span></button>
+ *     <div class="ds-progress-tracker__bar">…Progress (no header)…</div>
+ *     <ul class="ds-progress-tracker__steps">
+ *       <li class="ds-progress-tracker__step [ds-progress-tracker__step--done | --next]">
+ *         <span class="ds-progress-tracker__status [ds-progress-tracker__status--done]"><svg/></span>
+ *         <span class="ds-progress-tracker__label">Connect your tools[<span class="ds-progress-tracker__hidden">, done</span>]</span>[…Outline xs Button (Start)…]</li>…
+ *     </ul>
+ *     [<div class="ds-progress-tracker__separator"></div>
+ *      <div class="ds-progress-tracker__footer"><p class="ds-progress-tracker__all-set">You’re all set.</p>
+ *        <span class="ds-progress-tracker__spacer"></span>…Ghost sm Button (Dismiss)…</div>]
+ *   </section>
+ * Folded: <section class="ds-progress-tracker ds-progress-tracker--folded"><button class="ds-progress-tracker__folded" aria-expanded="false">
+ *   …Progress circle (16 px)…<span class="ds-progress-tracker__title">…</span><span class="ds-progress-tracker__spacer"></span>
+ *   <span class="ds-progress-tracker__fraction">2/5</span><span class="ds-progress-tracker__chevron"><svg/></span></button></section>
+ */
+@layer ds.components {
+  .ds-progress-tracker {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* Folded: a 240 px bar, 36 px high, 6 px radius. */
+  .ds-progress-tracker--folded {
+    width: var(--ds-spacing-60);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-progress-tracker__header,
+  .ds-progress-tracker__folded {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* Header: 12 px above, 8 below, 16 each side. */
+  .ds-progress-tracker__header {
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-2);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ds-progress-tracker__header:focus-visible,
+  .ds-progress-tracker__folded:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ds-stroke-width-1) var(--ds-ring), 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
+  }
+
+  .ds-progress-tracker__title {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+  }
+
+  .ds-progress-tracker__spacer {
+    flex: 1 1 auto;
+  }
+
+  .ds-progress-tracker__count {
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-progress-tracker__done {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-progress-tracker__bar {
+    padding: 0 var(--ds-spacing-4) var(--ds-spacing-2);
+  }
+
+  /* Steps: 8 px at the sides and below, rows of 32 px 2 px apart. */
+  .ds-progress-tracker__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-progress-tracker__step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    height: var(--ds-spacing-8);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-progress-tracker__step--next {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-progress-tracker__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-progress-tracker__step--done .ds-progress-tracker__label {
+    color: var(--ds-muted-foreground);
+    text-decoration: line-through;
+  }
+
+  /* A step's mark: an empty 16 px ring, or (done) the green circle with a check. */
+  .ds-progress-tracker__status {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border: var(--ds-stroke-width-3) solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-progress-tracker__status--done {
+    border: 0;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-progress-tracker__status > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-progress-tracker__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  /* Footer: 8 px around, 16 px at the start. */
+  .ds-progress-tracker__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-progress-tracker__all-set {
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  /* Folded bar: 8 px above and below, 12 at the start, 8 at the end; a 16 px ring with a 2 px track. */
+  .ds-progress-tracker__folded {
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-3);
+  }
+
+  .ds-progress-tracker__folded > .ds-progress-circle {
+    --progress-circle-size: var(--ds-spacing-4);
+    --progress-circle-thickness: 12.5;
+  }
+
+  .ds-progress-tracker__fraction {
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-progress-tracker__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-progress-tracker__chevron > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Read by screen readers only (", done" after a step). */
+  .ds-progress-tracker__hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

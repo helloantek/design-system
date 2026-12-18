@@ -5027,4 +5027,63 @@ export const sharedTests = {
     await name.click();
     await settles(() => name.getAttribute('aria-expanded'), 'true', 'pressing the name unfolds it');
   },
+  'progress tracker: Start ticks the next step and moves on; the count and the bar follow; the header folds it into a small bar that opens again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-progress-tracker--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Getting started' });
+    await card.waitFor();
+    const count = card.locator('.ds-progress-tracker__count');
+    assert.equal((await count.textContent()).trim(), '2/5');
+    await card.getByRole('button', { name: 'Start', exact: true }).click();
+    await settles(() => count.textContent().then((t) => t.trim()), '3/5', 'Start ticks the step');
+    await settles(() => card.locator('.ds-progress-tracker__step--next .ds-progress-tracker__label').textContent(), 'Summarize priorities', 'the next step offers Start');
+    assert.equal(await card.getByRole('progressbar').getAttribute('aria-valuenow'), '3');
+    await card.getByRole('button', { name: 'Fold Getting started' }).click();
+    const folded = page.getByRole('button', { name: 'Open Getting started' });
+    await settles(() => folded.count(), 1, 'the header folds it');
+    assert.equal((await page.locator('.ds-progress-tracker__fraction').textContent()).trim(), '3/5');
+    await folded.click();
+    await settles(() => page.locator('.ds-progress-tracker__steps').count(), 1, 'the folded bar opens it again');
+  },
+  'setup guide: a ready task ticks and unlocks the next; a finished group strikes through and the next one opens; Edit hides a group from the count; it folds and opens again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-setup-guide--playground&viewMode=story`);
+    const guide = page.getByRole('region', { name: 'Setup guide' });
+    await guide.waitFor();
+    const count = guide.locator('.ds-setup-guide__progress .ds-setup-guide__count');
+    assert.equal(await count.textContent(), '0/6');
+    assert.equal(await guide.getByRole('button', { name: 'Invite your teammates to collaborate' }).isDisabled(), true, 'the second task waits');
+    for (const name of ['Choose a workspace name', 'Invite your teammates to collaborate', 'Connect your calendar']) {
+      const task = guide.getByRole('button', { name });
+      await settles(() => task.isDisabled(), false, `${name} is ready`);
+      await task.click();
+    }
+    await settles(() => count.textContent(), '3/6', 'the tasks count');
+    await settles(() => guide.locator('.ds-setup-guide__group--done .ds-setup-guide__group-name').textContent(), 'Set up your workspace', 'the finished group strikes through');
+    assert.equal(await guide.getByRole('button', { name: 'Set up billing' }).getAttribute('aria-expanded'), 'true', 'the next group opens');
+    await guide.getByRole('button', { name: 'Edit' }).click();
+    const account = guide.getByRole('checkbox', { name: 'Verify your account' });
+    await account.waitFor();
+    await account.uncheck();
+    await guide.getByRole('button', { name: 'Done' }).click();
+    await settles(() => count.textContent(), '3/5', 'a hidden group drops out of the count');
+    assert.equal(await guide.locator('.ds-setup-guide__group').count(), 2);
+    await guide.getByRole('button', { name: 'Fold' }).click();
+    await settles(() => guide.locator('.ds-setup-guide__folded').count(), 1, 'it folds');
+    await guide.getByRole('button', { name: 'Open' }).click();
+    await settles(() => guide.locator('.ds-setup-guide__groups').count(), 1, 'and opens again');
+  },
+  'tips panel: a tip’s action takes it (it quiets down and says what happened); the header counts it; Undo brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-tips-panel--playground&viewMode=story`);
+    const panel = page.getByRole('region', { name: 'Tips' });
+    await panel.waitFor();
+    const count = panel.locator('.ds-tips-panel__count');
+    assert.equal(await count.textContent(), '0/9 done');
+    assert.equal(await panel.locator('.ds-tips-panel__more').textContent(), '3 more below');
+    await panel.getByRole('button', { name: 'Invite', exact: true }).click();
+    await settles(() => count.textContent(), '1/9 done', 'the action takes the tip');
+    const taken = panel.locator('.ds-tips-panel__tip--taken');
+    await settles(() => taken.locator('.ds-tips-panel__text').textContent(), '3 people invited', 'it says what happened');
+    await panel.getByRole('button', { name: 'Undo: Invite your team' }).click();
+    await settles(() => count.textContent(), '0/9 done', 'Undo brings it back');
+    assert.equal(await taken.count(), 0);
+  },
 };

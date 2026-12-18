@@ -1,0 +1,45 @@
+{
+ "$comment": "Sort UI 2.0 pattern Tips Panel (6721:10510): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/tips-panel.tsx renders them.",
+ "component": "tips-panel",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6721:10510",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "fresh",
+   "nodeId": "6721:10513",
+   "props": {
+    "State": "Fresh"
+   },
+   "target": "#target .ds-tips-panel",
+   "nodeW": 640,
+   "nodeH": 434
+  },
+  {
+   "slug": "some-taken",
+   "nodeId": "6721:10621",
+   "props": {
+    "State": "Some taken"
+   },
+   "target": "#target .ds-tips-panel",
+   "nodeW": 640,
+   "nodeH": 372
+  },
+  {
+   "slug": "all-taken",
+   "nodeId": "6721:10744",
+   "props": {
+    "State": "All taken"
+   },
+   "target": "#target .ds-tips-panel",
+   "nodeW": 640,
+   "nodeH": 238
+  }
+ ]
+}

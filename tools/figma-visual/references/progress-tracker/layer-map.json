@@ -1,0 +1,72 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-progress-tracker.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-progress-tracker__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-progress-tracker__header .ds-progress-tracker__title"
+  },
+  "Count/TEXT": {
+   "selector": ".ds-progress-tracker__done"
+  },
+  "Count/TEXT#1": {
+   "selector": ".ds-progress-tracker__count"
+  },
+  "Bar": {
+   "selector": ".ds-progress-tracker__bar"
+  },
+  "Steps": {
+   "selector": ".ds-progress-tracker__steps"
+  },
+  "Step": {
+   "selector": ".ds-progress-tracker__step:nth-child(1)"
+  },
+  "Step/TEXT": {
+   "selector": ".ds-progress-tracker__step:nth-child(1) .ds-progress-tracker__label"
+  },
+  "Step#2": {
+   "selector": ".ds-progress-tracker__step:nth-child(3)"
+  },
+  "Step#2/TEXT": {
+   "selector": ".ds-progress-tracker__step:nth-child(3) .ds-progress-tracker__label"
+  },
+  "Step#2/Button": {
+   "selector": ".ds-progress-tracker__step:nth-child(3) .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Status done/ELLIPSE": {
+   "selector": ".ds-progress-tracker__status--done"
+  },
+  "Status todo/ELLIPSE": {
+   "selector": ".ds-progress-tracker__status:not(.ds-progress-tracker__status--done)"
+  },
+  "Separator": {
+   "selector": ".ds-progress-tracker__separator"
+  },
+  "Footer": {
+   "selector": ".ds-progress-tracker__footer"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-progress-tracker__all-set"
+  },
+  "Folded": {
+   "selector": ".ds-progress-tracker__folded"
+  },
+  "Folded/TEXT": {
+   "selector": ".ds-progress-tracker__folded .ds-progress-tracker__title"
+  },
+  "Folded/TEXT#1": {
+   "selector": ".ds-progress-tracker__fraction"
+  }
+ }
+}

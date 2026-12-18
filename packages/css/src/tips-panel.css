@@ -1,0 +1,185 @@
+/*
+ * Tips Panel (Sort UI 2.0 Patterns, 6721:10510): a grid of short tips for features people have not tried yet, each
+ * with one action (an Outline or Default xs Button). A tip that is taken turns into a quiet done state that says what
+ * happened, with Undo; the header counts what is done, the footer what waits below; when every tip is taken the panel
+ * says so and can be closed. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-tips-panel" aria-labelledby="t">
+ *     <div class="ds-tips-panel__header"><h3 class="ds-tips-panel__title" id="t">Tips</h3><span class="ds-tips-panel__spacer"></span>
+ *       <span class="ds-tips-panel__count">2/9 done</span></div>
+ *     <div class="ds-tips-panel__separator"></div>
+ *     <ul class="ds-tips-panel__grid">
+ *       <li class="ds-tips-panel__tip [ds-tips-panel__tip--taken]">
+ *         <div class="ds-tips-panel__name">[<span class="ds-tips-panel__check"><svg/></span>]<h4 class="ds-tips-panel__tip-title">Invite your team</h4></div>
+ *         <p class="ds-tips-panel__text">Work on projects together…  | 3 people invited</p><span class="ds-tips-panel__push"></span>
+ *         …xs Button (Invite | Undo)…</li>…
+ *     </ul>
+ *     | <div class="ds-tips-panel__done"><span class="ds-tips-panel__check ds-tips-panel__check--lg"><svg/></span>
+ *         <p class="ds-tips-panel__done-title">You have tried everything</p><p class="ds-tips-panel__done-text">…</p></div>
+ *     <div class="ds-tips-panel__separator"></div>
+ *     <div class="ds-tips-panel__footer"><p class="ds-tips-panel__more">3 more below</p><span class="ds-tips-panel__spacer"></span>…Outline sm Button (Close)…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-tips-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* Header: 12 px above and below, 16 each side. */
+  .ds-tips-panel__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-tips-panel__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-tips-panel__spacer {
+    flex: 1 1 auto;
+  }
+
+  .ds-tips-panel__count,
+  .ds-tips-panel__more {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-tips-panel__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  /* Three tips a row, 6 px apart, 8 px in; tips in a row share their height. */
+  .ds-tips-panel__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  /* A tip: 10 px in, 4 px between its parts; its button sits at the bottom. */
+  .ds-tips-panel__tip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    padding: var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  /* Figma's Spacer: it takes what the row leaves, and never less than 15 px. */
+  .ds-tips-panel__push {
+    flex: 1 0 calc(var(--ds-spacing-4) - var(--ds-stroke-width-1));
+  }
+
+  .ds-tips-panel__tip--taken {
+    background-color: var(--ds-muted);
+    box-shadow: none;
+  }
+
+  .ds-tips-panel__name {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    align-self: stretch;
+  }
+
+  .ds-tips-panel__tip-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-tips-panel__tip--taken .ds-tips-panel__tip-title {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-tips-panel__text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The green circle with a check: 14 px on a taken tip, 28 px when every tip is taken. */
+  .ds-tips-panel__check {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-tips-panel__check > svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .ds-tips-panel__check--lg {
+    width: var(--ds-spacing-7);
+    height: var(--ds-spacing-7);
+  }
+
+  .ds-tips-panel__check--lg > svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* All taken: centred, 32 px above and below, 8 px apart. */
+  .ds-tips-panel__done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-8) var(--ds-spacing-4);
+    text-align: center;
+  }
+
+  .ds-tips-panel__done-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-tips-panel__done-text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Footer: 8 px around, 16 px at the start. */
+  .ds-tips-panel__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+}

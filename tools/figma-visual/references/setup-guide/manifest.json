@@ -1,0 +1,65 @@
+{
+ "$comment": "Sort UI 2.0 pattern Setup Guide (6711:10320): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Popover shadow's margin: the guide floats). renderers/setup-guide.tsx renders them.",
+ "component": "setup-guide",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6711:10320",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "start",
+   "nodeId": "6711:10350",
+   "props": {
+    "State": "Start"
+   },
+   "target": "#target .ds-setup-guide",
+   "nodeW": 320,
+   "nodeH": 285
+  },
+  {
+   "slug": "group-done",
+   "nodeId": "6711:10419",
+   "props": {
+    "State": "A group done"
+   },
+   "target": "#target .ds-setup-guide",
+   "nodeW": 320,
+   "nodeH": 257
+  },
+  {
+   "slug": "edit",
+   "nodeId": "6711:10476",
+   "props": {
+    "State": "Edit"
+   },
+   "target": "#target .ds-setup-guide",
+   "nodeW": 320,
+   "nodeH": 197
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6711:10508",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target .ds-setup-guide",
+   "nodeW": 320,
+   "nodeH": 40
+  },
+  {
+   "slug": "all-done",
+   "nodeId": "6711:10530",
+   "props": {
+    "State": "All done"
+   },
+   "target": "#target .ds-setup-guide",
+   "nodeW": 320,
+   "nodeH": 166
+  }
+ ]
+}

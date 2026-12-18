@@ -1,0 +1,288 @@
+/*
+ * Setup Guide (Sort UI 2.0 Patterns, 6711:10320): an onboarding panel that floats in a corner of the dashboard. A bar
+ * (Progress) with how many tasks are done, then groups of tasks that open one at a time; each task unlocks the next
+ * (a locked one has a dashed ring), a finished task and a finished group strike through; Edit hides groups you do not
+ * need (Checkboxes), the panel folds into a small bar and back, and when everything is done it says so (Dismiss).
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-setup-guide [ds-setup-guide--folded]" aria-labelledby="t">
+ *     <div class="ds-setup-guide__header">
+ *       <div class="ds-setup-guide__top"><h3 class="ds-setup-guide__title" id="t">Setup guide</h3><span class="ds-setup-guide__spacer"></span>
+ *         …Ghost xs Buttons (Edit, Fold, Close) | Default xs Button (Done)…</div>
+ *       <div class="ds-setup-guide__progress">…Progress…<span class="ds-setup-guide__count">0/6</span></div>
+ *     </div>
+ *     <div class="ds-setup-guide__separator"></div>
+ *     <div class="ds-setup-guide__groups">
+ *       <div class="ds-setup-guide__group [ds-setup-guide__group--open] [ds-setup-guide__group--done]">
+ *         <button class="ds-setup-guide__group-title" aria-expanded="true">[<span class="ds-setup-guide__status ds-setup-guide__status--done"><svg/></span>]
+ *           <span class="ds-setup-guide__group-name">Set up your workspace</span><span class="ds-setup-guide__chevron"><svg/></span></button>
+ *         [<ul class="ds-setup-guide__tasks"><li><button class="ds-setup-guide__task [--done | --locked]" aria-pressed="…" [disabled]>
+ *           <span class="ds-setup-guide__status [--done | --locked]">[<svg/>]</span><span class="ds-setup-guide__task-label">…</span></button></li>…</ul>]
+ *       </div>…
+ *     </div>
+ *   </section>
+ * Edit: the groups are <label class="ds-setup-guide__pick">…Checkbox…<span class="ds-setup-guide__pick-name">…</span>
+ *   <span class="ds-setup-guide__pick-count">3 tasks</span></label>.
+ * Folded: <div class="ds-setup-guide__folded"><h3 class="ds-setup-guide__title">…</h3>…Progress…<span class="ds-setup-guide__count">4/6</span>…Ghost xs icon Button…</div>.
+ * All done: <div class="ds-setup-guide__done"><span class="ds-setup-guide__status ds-setup-guide__status--done ds-setup-guide__status--lg"><svg/></span>
+ *   <h3 class="ds-setup-guide__done-title">Setup complete</h3><p class="ds-setup-guide__done-text">…</p>…Outline sm Button (Dismiss)…</div>.
+ */
+@layer ds.components {
+  .ds-setup-guide {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: var(--ds-spacing-80);
+    max-width: 100%;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* Header: 8 px around, 16 px at the start; the buttons 2 px apart, the bar under them. */
+  .ds-setup-guide__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-setup-guide__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-6);
+  }
+
+  .ds-setup-guide__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-setup-guide__spacer {
+    flex: 1 1 auto;
+  }
+
+  /* The bar and the count, 10 px apart, 8 px short of the end. */
+  .ds-setup-guide__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding-right: var(--ds-spacing-2);
+  }
+
+  .ds-setup-guide__progress > .ds-progress,
+  .ds-setup-guide__folded > .ds-progress {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-setup-guide__count {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-setup-guide__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  /* Groups: 8 px around, 2 px apart; an open group is a muted well. */
+  .ds-setup-guide__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-setup-guide__group {
+    display: flex;
+    flex-direction: column;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-setup-guide__group--open {
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-setup-guide__group-title,
+  .ds-setup-guide__task {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    width: 100%;
+    height: var(--ds-spacing-7);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-setup-guide__group-title:focus-visible,
+  .ds-setup-guide__task:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ds-stroke-width-1) var(--ds-ring), 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
+  }
+
+  .ds-setup-guide__group-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-setup-guide__group--done .ds-setup-guide__group-name,
+  .ds-setup-guide__task--done .ds-setup-guide__task-label {
+    color: var(--ds-muted-foreground);
+    text-decoration: line-through;
+  }
+
+  .ds-setup-guide__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-setup-guide__chevron > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ds-setup-guide__tasks {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-setup-guide__task-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-setup-guide__task--locked {
+    color: var(--ds-muted-foreground);
+    cursor: default;
+  }
+
+  /* A task's mark: an empty 16 px ring, dashed while locked, or the green circle with a check (28 px when all is done). */
+  .ds-setup-guide__status {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border: var(--ds-stroke-width-3) solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-setup-guide__status--locked {
+    border-style: dashed;
+  }
+
+  .ds-setup-guide__status--done {
+    border: 0;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-setup-guide__status > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-setup-guide__status--lg {
+    width: var(--ds-spacing-7);
+    height: var(--ds-spacing-7);
+  }
+
+  .ds-setup-guide__status--lg > svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* Edit: a 36 px row per group with its Checkbox, name and number of tasks. */
+  .ds-setup-guide__pick {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    height: var(--ds-spacing-9);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+  }
+
+  .ds-setup-guide__pick-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-setup-guide__pick-count {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  /* Folded: a 40 px bar; 8 px around, 12 px at the start, its parts 10 px apart. */
+  .ds-setup-guide__folded {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-3);
+  }
+
+  /* All done: centred, 24 px above, 16 px elsewhere, 10 px apart. */
+  .ds-setup-guide__done {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-6) var(--ds-spacing-4) var(--ds-spacing-4);
+    text-align: center;
+  }
+
+  .ds-setup-guide__done-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  /* The sentence may run 12 px into the padding, as in the draft (Known design findings), so it stays on one line. */
+  .ds-setup-guide__done-text {
+    margin: 0 calc(-1 * var(--ds-spacing-3));
+    color: var(--ds-muted-foreground);
+  }
+}

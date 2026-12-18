@@ -1,0 +1,55 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-tips-panel. Figma's Row frames have no element: the grid lays the tips out in rows itself.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-tips-panel__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-tips-panel__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-tips-panel__count"
+  },
+  "Grid": {
+   "selector": ".ds-tips-panel__grid"
+  },
+  "Tip": {
+   "selector": ".ds-tips-panel__tip:nth-child(1)",
+   "stroke": "inset-shadow"
+  },
+  "Tip/Title/TEXT": {
+   "selector": ".ds-tips-panel__tip:nth-child(1) .ds-tips-panel__tip-title"
+  },
+  "Tip/TEXT#1": {
+   "selector": ".ds-tips-panel__tip:nth-child(1) .ds-tips-panel__text"
+  },
+  "Tip#1": {
+   "selector": ".ds-tips-panel__tip:nth-child(2)",
+   "stroke": "inset-shadow"
+  },
+  "Tip#1/Title/TEXT": {
+   "selector": ".ds-tips-panel__tip:nth-child(2) .ds-tips-panel__tip-title"
+  },
+  "Tip#1/TEXT#1": {
+   "selector": ".ds-tips-panel__tip:nth-child(2) .ds-tips-panel__text"
+  },
+  "Footer": {
+   "selector": ".ds-tips-panel__footer"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-tips-panel__more"
+  },
+  "All done": {
+   "selector": ".ds-tips-panel__done"
+  },
+  "All done/TEXT": {
+   "selector": ".ds-tips-panel__done-title"
+  },
+  "All done/TEXT#1": {
+   "selector": ".ds-tips-panel__done-text"
+  }
+ }
+}

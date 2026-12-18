@@ -92,3 +92,5 @@ export { billingDiscount, billingMissing, billingTotals, formatBillingAmount } f
 export type { BillingLineLike, BillingRepeat, BillingTiming, BillingTotals } from './billing.ts';
 export { PROJECT_STATUSES, projectCounts, projectOpen, projectRing } from './project.ts';
 export type { ProjectStatus, RingSegment } from './project.ts';
+export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextStep, stepsDone, tipsShown, toggleId } from './onboarding.ts';
+export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';

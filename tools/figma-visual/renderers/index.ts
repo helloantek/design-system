@@ -122,6 +122,9 @@ import { renderUsageMeter } from './usage-meter';
 import { renderProjectCard } from './project-card';
 import { renderBillingSchedule } from './billing-schedule';
 import { renderDataTable } from './data-table';
+import { renderProgressTracker } from './progress-tracker';
+import { renderSetupGuide } from './setup-guide';
+import { renderTipsPanel } from './tips-panel';
 import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
@@ -245,6 +248,9 @@ export const renderers: Record<string, Renderer> = {
   'project-card': renderProjectCard,
   'billing-schedule': renderBillingSchedule,
   'data-table': renderDataTable,
+  'progress-tracker': renderProgressTracker,
+  'setup-guide': renderSetupGuide,
+  'tips-panel': renderTipsPanel,
   'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,
