@@ -13,6 +13,7 @@ The main area and inspector share the width left by navigation. Drag the divider
 
 Start at 1440 px with 260 px navigation. At 480 px the inspector gains two columns. At 485 px the main area drops below 696 px and its blocks stack.
 
+<div role="region" aria-label="Grid dimensions" tabIndex={0} style={{ overflowX: "auto", maxWidth: "100%" }}>
 <table>
   <thead><tr><th>Region</th><th>Width before padding</th><th>Columns</th><th>Side padding</th><th>Gap</th></tr></thead>
   <tbody>
@@ -23,6 +24,7 @@ Start at 1440 px with 260 px navigation. At 480 px the inspector gains two colum
     <tr><td>Inspector</td><td>480 px and wider</td><td>6</td><td>16 px</td><td>16 px</td></tr>
   </tbody>
 </table>
+</div>
 
 When the center would fall below 420 px, navigation collapses to a 48 px rail first. The divider stops when no more space is available. If the window shrinks further, the inspector becomes available as an overlay. Compare **Last docked** and **Overlay** to see this change.
 
