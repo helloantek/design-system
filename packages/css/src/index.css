@@ -37,6 +37,7 @@
 @import './cost-waterfall.css';
 @import './data-table.css';
 @import './date-picker.css';
+@import './date-range-picker.css';
 @import './decision-card.css';
 @import './decision-inbox.css';
 @import './decision-tree.css';
@@ -51,6 +52,7 @@
 @import './fallback-chain.css';
 @import './field.css';
 @import './file-icon.css';
+@import './filter-menu.css';
 @import './icon.css';
 @import './hover-card.css';
 @import './inline-diff.css';
@@ -112,6 +114,7 @@
 @import './switch.css';
 @import './table.css';
 @import './tabs.css';
+@import './tag-input.css';
 @import './textarea.css';
 @import './thinking-loader.css';
 @import './thinking-state.css';

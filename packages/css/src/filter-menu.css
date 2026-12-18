@@ -1,0 +1,208 @@
+/*
+ * Filter Menu (Sort UI 2.0 Patterns, 6731:12018): filters for a list, table or board, grouped (stage, deal size,
+ * region) in a popover under an Outline sm "Filters" button that counts them. Every active filter is a chip on top
+ * with its own × (Badge, Secondary), Clear all drops them, each group opens to its options with checkboxes and says
+ * how many of its filters are on, and the arrow keys and Enter work it from the keyboard (a key legend in the footer).
+ * The panel is a Popover (popover.css) drawn as a card. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup
+ * with these classes works.
+ *
+ *   <div class="ds-popover">
+ *     <button class="ds-button ds-button--outline ds-button--size-sm" aria-haspopup="dialog" aria-expanded="true">
+ *       <span class="ds-button__icon">…filter…</span><span class="ds-button__label">Filters</span>[<span class="ds-button__badge">3</span>]</button>
+ *     <div class="ds-popover__content ds-popover__content--start ds-filter-menu" role="dialog" aria-labelledby="t">
+ *       <div class="ds-popover__body">
+ *         <div class="ds-filter-menu__header">
+ *           <div class="ds-filter-menu__top"><h2 class="ds-filter-menu__title" id="t">Filters</h2>…Ghost xs Button (Clear all)…</div>
+ *           <div class="ds-filter-menu__chips">…Badges (tint neutral, ds-filter-menu__chip, with ×)…</div>
+ *           | <p class="ds-filter-menu__empty">Nothing filtered – every deal is shown.</p>
+ *         </div>
+ *         <div class="ds-filter-menu__separator"></div>
+ *         <div class="ds-filter-menu__groups" role="tree" tabindex="0" aria-label="Filters" aria-activedescendant="…">
+ *           <div class="ds-filter-menu__group" role="treeitem" aria-expanded="true|false" aria-label="Stage, 1 filter" id="…">
+ *             <div class="ds-filter-menu__row ds-filter-menu__head" [data-highlighted]>
+ *               <span class="ds-filter-menu__chevron"><svg/></span><span class="ds-filter-menu__label">Stage</span>
+ *               <span class="ds-filter-menu__total">4</span><span class="ds-filter-menu__spacer"></span>[<span class="ds-filter-menu__on">1 filter</span>]</div>
+ *             [<div role="group">
+ *               <div class="ds-filter-menu__row ds-filter-menu__option" role="treeitem" aria-checked="true" id="…" [data-highlighted]>
+ *                 …CheckboxMark…<span class="ds-filter-menu__label">Qualified</span></div>…</div>]
+ *           </div>…
+ *         </div>
+ *         <div class="ds-filter-menu__separator"></div>
+ *         <div class="ds-filter-menu__footer"><kbd class="ds-kbd ds-kbd--sm">↑</kbd><kbd>↓</kbd><span>to move</span>
+ *           <span class="ds-filter-menu__spacer"></span><kbd>↵</kbd><span>to select</span></div>
+ *       </div>
+ *     </div>
+ *   </div>
+ */
+@layer ds.components {
+  /* The card: 12 px radius, card fill, the border inside and the popover shadow; 6 px under the button. */
+  .ds-popover__content.ds-filter-menu {
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-card-foreground);
+  }
+
+  .ds-popover > .ds-popover__content.ds-filter-menu:not(.ds-popover__content--top, .ds-popover__content--left, .ds-popover__content--right) {
+    top: calc(100% + var(--ds-spacing-1-5));
+  }
+
+  /* Over the Popover body's 16 px (popover.css loads after this file). */
+  .ds-popover__content.ds-filter-menu > .ds-popover__body {
+    gap: 0;
+    padding: 0;
+  }
+
+  /* Header: 12 px above, 10 below, 16 at the start and 8 at the end (the Clear all button's own padding). */
+  .ds-filter-menu__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  /* Figma "Separator": a 1 px line between the header, the groups and the footer. */
+  .ds-filter-menu__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  .ds-filter-menu__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    height: var(--ds-spacing-6);
+  }
+
+  .ds-filter-menu__title {
+    flex: 1 1 auto;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-filter-menu__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* Figma's chip is the 2.0 Badge: 6 px each side, 2 px around the label and before the 12 px ×. */
+  .ds-filter-menu__chip.ds-badge {
+    gap: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-5);
+    padding: 0 var(--ds-spacing-1-5);
+  }
+
+  .ds-filter-menu__chip.ds-badge .ds-badge__label {
+    padding: 0 var(--ds-spacing-0-5);
+  }
+
+  .ds-filter-menu__chip.ds-badge .ds-badge__remove {
+    width: 12px;
+    height: 12px;
+    background-color: transparent;
+  }
+
+  .ds-filter-menu__chip.ds-badge .ds-badge__remove > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-filter-menu__empty {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The groups: 4 px above and below, 8 px each side, 2 px apart. */
+  .ds-filter-menu__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    outline: none;
+  }
+
+  .ds-filter-menu__groups:focus-visible .ds-filter-menu__row[data-highlighted] {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-ring);
+  }
+
+  .ds-filter-menu__group {
+    display: flex;
+    flex-direction: column;
+    outline: none;
+  }
+
+  /* A row: 32 px, 8 px each side; an option starts 32 px in, its checkbox 10 px before the label. */
+  .ds-filter-menu__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    height: var(--ds-spacing-8);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ds-filter-menu__row[data-highlighted] {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-filter-menu__option {
+    gap: var(--ds-spacing-2-5);
+    padding-left: var(--ds-spacing-8);
+  }
+
+  .ds-filter-menu__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-filter-menu__chevron > svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ds-filter-menu__label {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-filter-menu__head .ds-filter-menu__label {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-filter-menu__total {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-filter-menu__spacer {
+    flex: 1 1 auto;
+  }
+
+  .ds-filter-menu__on {
+    flex-shrink: 0;
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* The key legend: 8 px above and below, 16 px each side, 13 px muted text. */
+  .ds-filter-menu__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+}

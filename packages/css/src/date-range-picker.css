@@ -1,0 +1,171 @@
+/*
+ * Date Range Picker (Sort UI 2.0 Patterns, 6721:10783): a field for a span of dates. The trigger (an Outline sm
+ * Button with the calendar icon) names the range, or the preset and the comparison; it opens a card with presets on
+ * the left (Last 30 days and the like) and two months side by side (the Calendar, Mode=range, Type=flat). Picking a
+ * start and an end selects the days between; the footer names the range and its length, Compare adds the previous
+ * period or year (a Toggle Group), and nothing changes until Apply. The card is a Popover (popover.css).
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <div class="ds-popover">
+ *     <button class="ds-button ds-button--outline ds-button--size-sm" aria-haspopup="dialog" aria-expanded="true">
+ *       <span class="ds-button__icon">…calendar…</span><span class="ds-button__label">Oct 23 – Nov 21, 2026</span>
+ *       <span class="ds-button__icon">…arrow-up-s | arrow-down-s…</span></button>
+ *     <div class="ds-popover__content ds-popover__content--start ds-date-range-picker" role="dialog" aria-label="Date range">
+ *       <div class="ds-popover__body">
+ *         <div class="ds-date-range-picker__main">
+ *           <div class="ds-date-range-picker__presets" role="group" aria-label="Presets">
+ *             <button class="ds-date-range-picker__preset" aria-pressed="true|false">Last 30 days</button>…</div>
+ *           <div class="ds-date-range-picker__separator ds-date-range-picker__separator--vertical"></div>
+ *           <div class="ds-date-range-picker__months">…Calendar (mode range, flat, two months)…</div>
+ *         </div>
+ *         <div class="ds-date-range-picker__separator"></div>
+ *         <div class="ds-date-range-picker__footer">
+ *           <p class="ds-date-range-picker__range" aria-live="polite"><span class="ds-date-range-picker__dates [ds-date-range-picker__dates--pending]">Oct 23 – Nov 21, 2026</span>
+ *             <span class="ds-date-range-picker__length">30 days · vs Sep 23 – Oct 22</span></p>  (empty while the end is missing)
+ *           <div class="ds-date-range-picker__actions"><span class="ds-date-range-picker__compare" id="c">Compare</span>
+ *             …Toggle Group (spacing 2, sm: Off, Previous period, Previous year; aria-labelledby="c")…
+ *             <span class="ds-date-range-picker__spacer"></span>…Ghost sm Button (Cancel)…Default sm Button (Apply)…</div>
+ *         </div>
+ *       </div>
+ *     </div>
+ *   </div>
+ */
+@layer ds.components {
+  /* The card: 12 px radius, card fill, the border inside and the popover shadow; 6 px under the button. */
+  .ds-popover__content.ds-date-range-picker {
+    width: auto;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-card-foreground);
+  }
+
+  .ds-popover > .ds-popover__content.ds-date-range-picker:not(.ds-popover__content--top, .ds-popover__content--left, .ds-popover__content--right) {
+    top: calc(100% + var(--ds-spacing-1-5));
+  }
+
+  /* Over the Popover body's 16 px (popover.css loads after this file). */
+  .ds-popover__content.ds-date-range-picker > .ds-popover__body {
+    gap: 0;
+    padding: 0;
+  }
+
+  .ds-date-range-picker__main {
+    display: flex;
+  }
+
+  /* Presets: 8 px around, rows of 28 px 2 px apart. */
+  .ds-date-range-picker__presets {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-date-range-picker__preset {
+    display: flex;
+    align-items: center;
+    height: var(--ds-spacing-7);
+    margin: 0;
+    padding: 0 var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .ds-date-range-picker__preset:hover {
+    color: var(--ds-foreground);
+  }
+
+  .ds-date-range-picker__preset[aria-pressed='true'] {
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-date-range-picker__preset:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ds-stroke-width-1) var(--ds-ring), 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
+  }
+
+  /* Two months 16 px apart, 8 px in. The second one ends at its grid (Known design findings: the draft runs past the card). */
+  .ds-date-range-picker__months .ds-calendar__months {
+    flex-wrap: nowrap;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-2) 0 var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-date-range-picker__months .ds-calendar__month:last-child {
+    width: calc(var(--ds-spacing-56) + var(--ds-spacing-2) + var(--ds-spacing-3));
+    padding-right: 0;
+  }
+
+  /* Days of the neighbouring month stay plain: the other month shows them in the range (as Figma draws them). */
+  .ds-date-range-picker__months .ds-calendar__cell:has(> .ds-calendar__day--outside) {
+    background-color: transparent;
+  }
+
+  .ds-date-range-picker__months .ds-calendar__cell > .ds-calendar__day--outside:not(:hover, :focus-visible),
+  .ds-date-range-picker__months .ds-calendar__cell > .ds-calendar__day--outside[aria-pressed='true'] {
+    --cal-day-bg: transparent;
+
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Figma "Separator": 1 px lines after the presets and over the footer. */
+  .ds-date-range-picker__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  .ds-date-range-picker__separator--vertical {
+    width: var(--ds-stroke-width-1);
+    height: auto;
+  }
+
+  /* Footer: the range over the actions, 6 px apart; 8 px around, 16 px at the start. */
+  .ds-date-range-picker__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+  }
+
+  .ds-date-range-picker__range {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .ds-date-range-picker__dates {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-date-range-picker__dates--pending,
+  .ds-date-range-picker__length {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-date-range-picker__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-date-range-picker__compare {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-date-range-picker__spacer {
+    flex: 1 1 auto;
+  }
+}

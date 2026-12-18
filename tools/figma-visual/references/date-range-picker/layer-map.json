@@ -1,0 +1,130 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the Closed frame (.closed) or the open card (.ds-popover__content.ds-date-range-picker).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the presets' text (Chromium sets Inter up to 1.2 px narrower than Figma) and the months; the size gate holds it within 2 px of 642 (the manifest's sizeOverride)."
+  },
+  "Button": {
+   "selector": ".ds-popover:nth-child(1) > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Button/TEXT": {
+   "selector": ".ds-popover:nth-child(1) > .ds-button .ds-button__label"
+  },
+  "Button#1": {
+   "selector": ".ds-popover:nth-child(2) > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Button#1/TEXT": {
+   "selector": ".ds-popover:nth-child(2) > .ds-button .ds-button__label"
+  },
+  "Body": {
+   "selector": ".ds-date-range-picker__main",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the card: 642 px (see the manifest's root)."
+  },
+  "Presets": {
+   "selector": ".ds-date-range-picker__presets",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the longest preset's text, which Chromium sets up to 1.2 px narrower than Figma (Inter 14 px)."
+  },
+  "Preset": {
+   "selector": ".ds-date-range-picker__preset",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the longest preset's text, which Chromium sets up to 1.2 px narrower than Figma (Inter 14 px)."
+  },
+  "Preset/TEXT": {
+   "selector": ".ds-date-range-picker__preset"
+  },
+  "Preset#3": {
+   "selector": ".ds-date-range-picker__preset:nth-child(4)",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the longest preset's text, which Chromium sets up to 1.2 px narrower than Figma (Inter 14 px)."
+  },
+  "Preset#3/TEXT": {
+   "selector": ".ds-date-range-picker__preset:nth-child(4)"
+  },
+  "Months": {
+   "selector": ".ds-date-range-picker__months .ds-calendar__months"
+  },
+  "Footer": {
+   "selector": ".ds-date-range-picker__footer",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the card: 642 px (see the manifest's root)."
+  },
+  "Range": {
+   "selector": ".ds-date-range-picker__range",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the card's footer (642 px card)."
+  },
+  "Range/TEXT": {
+   "selector": ".ds-date-range-picker__dates"
+  },
+  "Range/TEXT#1": {
+   "selector": ".ds-date-range-picker__length"
+  },
+  "Actions": {
+   "selector": ".ds-date-range-picker__actions",
+   "skip": [
+    "w"
+   ],
+   "$why": "As wide as the card's footer (642 px card)."
+  },
+  "Actions/TEXT": {
+   "selector": ".ds-date-range-picker__compare"
+  },
+  "Toggle Group": {
+   "selector": ".ds-date-range-picker__actions .ds-toggle-group",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma's Toggle Group spaces its items in an inner frame (8 px); the library's group spaces them itself (Spacing=2, 8 px)."
+  },
+  "Footer/Actions/Button": {
+   "selector": ".ds-date-range-picker__actions .ds-button",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  },
+  "Footer/Actions/Button#1": {
+   "selector": ".ds-date-range-picker__actions .ds-button:last-child",
+   "skip": [
+    "w",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius and border too); its width follows its label."
+  }
+ }
+}
