@@ -28,27 +28,12 @@
     "State": "Open"
    },
    "target": "#target .ds-popover__content",
-   "nodeW": 640,
+   "nodeW": 662,
    "nodeH": 391,
    "viewport": {
     "width": 700,
     "height": 480
-   },
-   "sizeOverride": {
-    "w": 642
-   },
-   "specOverride": {
-    "Months": {
-     "w": 524,
-     "p": [
-      8,
-      0,
-      8,
-      8
-     ]
-    }
-   },
-   "$why": "The draft's card is 640 px but its second month runs 22 px past it (2 px of its grid); the code keeps the months where Figma draws them and ends the card at the grid: 642 px (Known design findings)."
+   }
   },
   {
    "slug": "custom",
@@ -57,27 +42,12 @@
     "State": "Custom"
    },
    "target": "#target .ds-popover__content",
-   "nodeW": 640,
+   "nodeW": 662,
    "nodeH": 391,
    "viewport": {
     "width": 700,
     "height": 480
-   },
-   "sizeOverride": {
-    "w": 642
-   },
-   "specOverride": {
-    "Months": {
-     "w": 524,
-     "p": [
-      8,
-      0,
-      8,
-      8
-     ]
-    }
-   },
-   "$why": "The draft's card is 640 px but its second month runs 22 px past it (2 px of its grid); the code keeps the months where Figma draws them and ends the card at the grid: 642 px (Known design findings)."
+   }
   },
   {
    "slug": "compare",
@@ -86,27 +56,12 @@
     "State": "Compare"
    },
    "target": "#target .ds-popover__content",
-   "nodeW": 640,
+   "nodeW": 662,
    "nodeH": 391,
    "viewport": {
     "width": 700,
     "height": 480
-   },
-   "sizeOverride": {
-    "w": 642
-   },
-   "specOverride": {
-    "Months": {
-     "w": 524,
-     "p": [
-      8,
-      0,
-      8,
-      8
-     ]
-    }
-   },
-   "$why": "The draft's card is 640 px but its second month runs 22 px past it (2 px of its grid); the code keeps the months where Figma draws them and ends the card at the grid: 642 px (Known design findings)."
+   }
   }
  ]
 }

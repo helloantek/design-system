@@ -94,16 +94,11 @@
     box-shadow: 0 0 0 var(--ds-stroke-width-1) var(--ds-ring), 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
   }
 
-  /* Two months 16 px apart, 8 px in. The second one ends at its grid (Known design findings: the draft runs past the card). */
+  /* Two months 16 px apart, 8 px in. */
   .ds-date-range-picker__months .ds-calendar__months {
     flex-wrap: nowrap;
     gap: var(--ds-spacing-4);
-    padding: var(--ds-spacing-2) 0 var(--ds-spacing-2) var(--ds-spacing-2);
-  }
-
-  .ds-date-range-picker__months .ds-calendar__month:last-child {
-    width: calc(var(--ds-spacing-56) + var(--ds-spacing-2) + var(--ds-spacing-3));
-    padding-right: 0;
+    padding: var(--ds-spacing-2);
   }
 
   /* Days of the neighbouring month stay plain: the other month shows them in the range (as Figma draws them). */

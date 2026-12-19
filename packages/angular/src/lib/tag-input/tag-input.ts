@@ -33,8 +33,8 @@ export class DsTagInputIcon {
  * Figma pattern "Tag Input" (`<div dsTagInput>`): several short values in one field as chips. Type and press Enter or
  * a comma, or paste a whole list (it splits at commas, spaces and new lines). Every value is checked as it lands
  * (`validate` says why one is wrong): a wrong chip turns red, and a click on it puts it back to fix; a value typed
- * again flashes the chip already there; Backspace in the empty field removes the last chip; `max` is counted under
- * the field. The chips are Badges (Secondary, Red or Amber Tint) with the `dsTagInputIcon` and a remove button.
+ * again stays in the field in red and flashes the chip already there; Backspace in the empty field removes the last
+ * chip; `max` is counted under the field. The chips are Badges (Secondary or Red Tint) with the `dsTagInputIcon` and a remove button.
  *
  *     <div dsTagInput label="Invite people" [(values)]="people" [validate]="emailError" [max]="10" description="…">
  *       <ng-template dsTagInputIcon><svg …mail…></svg></ng-template>
@@ -84,11 +84,11 @@ export class DsTagInputIcon {
         <input
           #field
           [id]="inputId"
-          class="ds-tag-input__input"
+          [class]="duplicateAt() >= 0 ? 'ds-tag-input__input ds-tag-input__input--duplicate' : 'ds-tag-input__input'"
           [value]="text()"
           [attr.placeholder]="placeholder() ?? null"
           [attr.aria-describedby]="helpId"
-          [attr.aria-invalid]="firstError() !== null || null"
+          [attr.aria-invalid]="duplicateAt() >= 0 || firstError() !== null || null"
           (input)="onInput($event)"
           (keydown)="onKeyDown($event)"
           (paste)="onPaste($event)"
@@ -124,7 +124,7 @@ export class DsTagInput {
   readonly placeholder = input<string>();
   /** The text being typed, two-way with `[(text)]`. */
   readonly text = model('');
-  /** The value typed again: its chip flashes amber and the line under the field says so. */
+  /** The value typed again: it stays in the field in red, its chip flashes and the line under the field says so. */
   readonly duplicate = model<string | null>(null);
   readonly labels = input<Partial<TagInputLabels>>({});
 
@@ -154,7 +154,7 @@ export class DsTagInput {
     if (error !== null) return `${error} ${this.t().fix}`;
     return this.full() && this.limitText() !== undefined ? this.limitText() : this.description();
   });
-  protected readonly messageClass = computed(() => (this.duplicateAt() >= 0 ? 'ds-tag-input__message ds-tag-input__message--duplicate' : this.firstError() !== null ? 'ds-tag-input__message ds-tag-input__message--error' : 'ds-tag-input__message'));
+  protected readonly messageClass = computed(() => (this.duplicateAt() >= 0 || this.firstError() !== null ? 'ds-tag-input__message ds-tag-input__message--error' : 'ds-tag-input__message'));
 
   constructor() {
     afterRenderEffect(() => {
@@ -167,9 +167,9 @@ export class DsTagInput {
 
   protected chipClass(index: number) {
     const error = this.errors()[index] !== null;
-    const isDuplicate = index === this.duplicateAt();
-    const color = error ? 'red' : isDuplicate ? 'amber' : 'neutral';
-    return ['ds-badge', 'ds-badge--sm', `ds-badge--${color}`, 'ds-badge--tint', 'ds-tag-input__chip', isDuplicate && this.flash() > 0 && 'ds-tag-input__chip--flash'].filter(Boolean).join(' ');
+    const flashes = index === this.duplicateAt();
+    const color = error ? 'red' : 'neutral';
+    return ['ds-badge', 'ds-badge--sm', `ds-badge--${color}`, 'ds-badge--tint', 'ds-tag-input__chip', flashes && this.flash() > 0 && 'ds-tag-input__chip--flash'].filter(Boolean).join(' ');
   }
 
   protected focusField(event: MouseEvent) {

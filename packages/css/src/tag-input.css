@@ -1,21 +1,22 @@
 /*
  * Tag Input (Sort UI 2.0 Patterns, 6729:11887): several short values in one field as chips. Type and press Enter or a
  * comma, or paste a whole list; every value is checked as it lands (a wrong chip turns red and says why, a click puts
- * it back in the field to fix), a duplicate flashes the chip already there (amber), Backspace removes the last chip,
- * and a limit is counted under the field. Chips are Badges (Secondary, Red or Amber Tint) with an icon and a ×.
+ * it back in the field to fix), a duplicate stays in the field in red and flashes the chip already there, Backspace
+ * removes the last chip, and a limit is counted under the field. Chips are Badges (Secondary or Red Tint) with an icon
+ * and a ×.
  * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
  *
  *   <div class="ds-tag-input">
  *     <label class="ds-field__label" for="i">Invite people[<span class="ds-field__helper">(Optional)</span>]</label>
  *     <div class="ds-tag-input__field [ds-tag-input__field--invalid]">
- *       <span class="ds-badge ds-badge--sm ds-badge--neutral|red|amber ds-badge--tint ds-tag-input__chip [ds-tag-input__chip--flash]">
+ *       <span class="ds-badge ds-badge--sm ds-badge--neutral|red ds-badge--tint ds-tag-input__chip [ds-tag-input__chip--flash]">
  *         [<span class="ds-badge__lead"><svg/></span>]
  *         <span class="ds-badge__label">maya@acme.com | <button class="ds-tag-input__fix">jonas@acme</button></span>
  *         <button class="ds-badge__remove" aria-label="Remove maya@acme.com"><svg/></button></span>…
- *       [<input class="ds-tag-input__input" id="i" placeholder="Add more…" aria-describedby="h">]
+ *       [<input class="ds-tag-input__input [ds-tag-input__input--duplicate]" id="i" placeholder="Add more…" aria-describedby="h">]
  *     </div>
  *     <div class="ds-tag-input__help" id="h">
- *       <p class="ds-tag-input__message [ds-tag-input__message--error | --duplicate]" aria-live="polite">…</p>
+ *       <p class="ds-tag-input__message [ds-tag-input__message--error]" aria-live="polite">…</p>
  *       [<span class="ds-tag-input__count">2/10</span>]
  *     </div>
  *   </div>
@@ -137,6 +138,11 @@
     field-sizing: content;
   }
 
+  /* A value typed again stays in the field, in red, until it is changed. */
+  .ds-tag-input__input--duplicate {
+    color: var(--ds-palette-red-text);
+  }
+
   .ds-tag-input__input::placeholder {
     color: var(--ds-muted-foreground);
     opacity: 1;
@@ -157,10 +163,6 @@
 
   .ds-tag-input__message--error {
     color: var(--ds-palette-red-text);
-  }
-
-  .ds-tag-input__message--duplicate {
-    color: var(--ds-palette-amber-text);
   }
 
   .ds-tag-input__count {

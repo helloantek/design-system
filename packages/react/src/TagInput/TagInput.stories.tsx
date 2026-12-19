@@ -11,7 +11,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `The Sort UI 2.0 pattern **Tag Input** ([open in Figma](${FIGMA_URL})): several short values in one field as chips (\`values\` / \`defaultValues\` / \`onValuesChange\`). Type and press Enter or a comma, or paste a whole list: it splits at commas, spaces and new lines. Every value is checked as it lands (\`validate\` says why one is wrong): a wrong chip turns red, the line under the field says why, and a click on it puts it back to fix. A value typed again flashes the chip already there in amber; Backspace in the empty field removes the last chip; \`max\` is counted under the field (\`description\`, and \`limitText\` once it is full). Chips are Badges (Secondary, Red or Amber Tint) with \`icon\` and a remove button.
+        component: `The Sort UI 2.0 pattern **Tag Input** ([open in Figma](${FIGMA_URL})): several short values in one field as chips (\`values\` / \`defaultValues\` / \`onValuesChange\`). Type and press Enter or a comma, or paste a whole list: it splits at commas, spaces and new lines. Every value is checked as it lands (\`validate\` says why one is wrong): a wrong chip turns red, the line under the field says why, and a click on it puts it back to fix. A value typed again stays in the field in red and flashes the chip already there; Backspace in the empty field removes the last chip; \`max\` is counted under the field (\`description\`, and \`limitText\` once it is full). Chips are Badges (Secondary or Red Tint) with \`icon\` and a remove button.
 
 **When to use:** several short values in one field – email addresses to invite, labels, keywords, domains – especially lists people paste from elsewhere.
 **When not to use:** picking from a fixed list (use Combobox, which suggests as you type), or a single value (use Input).`,
@@ -54,7 +54,7 @@ export const AWrongValue: StoryObj = {
   render: () => card(<TagInput {...invite} defaultValues={['maya@acme.com', 'jonas@acme']} />),
 };
 
-/** Figma's A duplicate: the chip already there flashes. */
+/** Figma's A duplicate: the value stays in the field in red and says so. */
 export const ADuplicate: StoryObj = {
   render: () => card(<TagInput {...invite} defaultValues={PEOPLE} defaultText="jonas@acme.com" defaultDuplicate="jonas@acme.com" />),
 };

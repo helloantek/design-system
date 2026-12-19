@@ -149,7 +149,7 @@
   }
 
   .ds-filter-menu__row[data-highlighted] {
-    background-color: var(--ds-muted);
+    background-color: var(--ds-secondary);
   }
 
   .ds-filter-menu__option {

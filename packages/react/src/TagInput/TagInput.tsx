@@ -50,7 +50,7 @@ export interface TagInputProps {
   icon?: ReactNode;
   /** The text being typed (the draft's "ana@ac"). */
   defaultText?: string;
-  /** The chip of a value that was typed again: it flashes amber and the line under the field says so. */
+  /** A value typed again: it stays in the field in red, its chip flashes and the line under the field says so. */
   defaultDuplicate?: string;
   /** Texts, for other languages. */
   labels?: Partial<TagInputLabels>;
@@ -160,7 +160,8 @@ export function TagInput({
   };
 
   const message = duplicateAt >= 0 && duplicate !== null ? t.duplicate(duplicate) : firstError !== null ? `${firstError} ${t.fix}` : full && limitText !== undefined ? limitText : description;
-  const tone = duplicateAt >= 0 ? 'duplicate' : firstError !== null ? 'error' : null;
+  const isDuplicate = duplicateAt >= 0;
+  const tone = isDuplicate || firstError !== null ? 'error' : null;
 
   return (
     <div className={['ds-tag-input', className].filter(Boolean).join(' ')}>
@@ -170,14 +171,14 @@ export function TagInput({
       <div className={['ds-tag-input__field', firstError !== null && 'ds-tag-input__field--invalid'].filter(Boolean).join(' ')} onClick={(e) => e.target === e.currentTarget && inputRef.current?.focus()}>
         {values.map((value, i) => {
           const error = errors[i];
-          const isDuplicate = i === duplicateAt;
+          const flashes = i === duplicateAt;
           return (
             <Badge
-              key={`${value}-${isDuplicate ? flash : 0}`}
+              key={`${value}-${flashes ? flash : 0}`}
               variant="tint"
-              color={error !== null ? 'red' : isDuplicate ? 'amber' : 'neutral'}
+              color={error !== null ? 'red' : 'neutral'}
               icon={icon}
-              className={['ds-tag-input__chip', isDuplicate && flash > 0 && 'ds-tag-input__chip--flash'].filter(Boolean).join(' ')}
+              className={['ds-tag-input__chip', flashes && flash > 0 && 'ds-tag-input__chip--flash'].filter(Boolean).join(' ')}
               onRemove={() => remove(i)}
               removeLabel={t.remove(value)}
             >
@@ -195,11 +196,11 @@ export function TagInput({
           <input
             ref={inputRef}
             id={id}
-            className="ds-tag-input__input"
+            className={['ds-tag-input__input', isDuplicate && 'ds-tag-input__input--duplicate'].filter(Boolean).join(' ')}
             value={text}
             placeholder={placeholder}
             aria-describedby={helpId}
-            aria-invalid={firstError !== null || undefined}
+            aria-invalid={isDuplicate || firstError !== null || undefined}
             onChange={(e) => {
               const next = e.currentTarget.value;
               if (/[,]/.test(next)) commit(next);

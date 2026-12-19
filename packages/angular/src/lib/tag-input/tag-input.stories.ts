@@ -45,7 +45,7 @@ export const ValuesAsChips = story(card(invite(`[values]="PEOPLE" text="ana@ac"`
 /** Figma's A wrong value: the chip turns red and says why. */
 export const AWrongValue = story(card(invite(`[values]="WRONG"`)));
 
-/** Figma's A duplicate: the chip already there flashes. */
+/** Figma's A duplicate: the value stays in the field in red and says so. */
 export const ADuplicate = story(card(invite(`[values]="PEOPLE" text="jonas@acme.com" duplicate="jonas@acme.com"`)));
 
 /** Figma's At the limit: the field stops taking more. */

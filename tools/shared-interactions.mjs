@@ -5027,7 +5027,7 @@ export const sharedTests = {
     await name.click();
     await settles(() => name.getAttribute('aria-expanded'), 'true', 'pressing the name unfolds it');
   },
-  'tag input: Enter adds a value; a duplicate flashes its chip and says so; a pasted list splits; a wrong value turns red and a click puts it back to fix; Backspace removes the last chip; the count follows': async (page, base) => {
+  'tag input: Enter adds a value; a duplicate stays in the field in red and says so; a pasted list splits; a wrong value turns red and a click puts it back to fix; Backspace removes the last chip; the count follows': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-tag-input--playground&viewMode=story`);
     const field = page.locator('.ds-tag-input').first();
     await field.waitFor();
@@ -5042,10 +5042,12 @@ export const sharedTests = {
     await input.fill('maya@acme.com');
     await input.press(',');
     await settles(() => message.textContent(), 'maya@acme.com is already on the list.', 'a comma adds; a duplicate says so');
-    assert.equal(await field.locator('.ds-tag-input__chip.ds-badge--amber').count(), 1, 'the chip already there turns amber');
+    assert.equal(await field.locator('.ds-tag-input__input--duplicate').count(), 1, 'the value typed again stays in the field in red');
+    assert.equal(await message.getAttribute('class'), 'ds-tag-input__message ds-tag-input__message--error');
+    assert.equal(await input.getAttribute('aria-invalid'), 'true');
     assert.equal(await chips.count(), 3);
     await input.fill('');
-    await settles(() => field.locator('.ds-tag-input__chip.ds-badge--amber').count(), 0, 'typing again drops the warning');
+    await settles(() => field.locator('.ds-tag-input__input--duplicate').count(), 0, 'typing again drops the warning');
     await input.focus();
     await input.evaluate((el) => {
       const data = new DataTransfer();
