@@ -107,7 +107,7 @@ export function StepperForm({ children, step: stepProp, defaultStep = 0, onStepC
             type="button"
             variant="ghost"
             size="sm"
-            leadingIcon={<RiArrowLeftSLine aria-hidden />}
+            leadingIcon={<RiArrowLeftSLine />}
             onClick={() => {
               onBack?.(step);
               go(step - 1);

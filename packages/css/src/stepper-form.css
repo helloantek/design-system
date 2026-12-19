@@ -42,6 +42,11 @@
     padding: var(--ds-spacing-3) var(--ds-spacing-4) 0;
   }
 
+  /* Four steps share 448 px: a step's name stays on one line, as Figma draws it ("✓ WORKSPACE" fills its 106 px). */
+  .ds-stepper-form__steps .ds-stepper__label {
+    white-space: nowrap;
+  }
+
   .ds-stepper-form__body {
     display: flex;
     flex-direction: column;

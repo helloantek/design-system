@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, contentChildren, Directiv
 import { DsButton } from '../button/button';
 import { uniqueId } from '../internal/ids';
 import { riArrowLeftSLineLead, riCheckLine } from '../internal/remix';
+import { DsLeadingIcon } from '../slots/slots';
 import { DsStepper, DsStepperItem } from '../stepper/stepper';
 
 // Styles live in @helloantek/ds-css (classes ds-stepper-form*); these components render ds-react's StepperForm markup.
@@ -46,7 +47,7 @@ export class DsStepperFormStep {
 @Component({
   selector: 'form[dsStepperForm]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, DsButton, DsStepper, DsStepperItem],
+  imports: [NgTemplateOutlet, DsButton, DsLeadingIcon, DsStepper, DsStepperItem],
   host: {
     class: 'ds-stepper-form',
     novalidate: '',

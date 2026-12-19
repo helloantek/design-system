@@ -5198,4 +5198,55 @@ export const sharedTests = {
     await settles(() => count.textContent(), '0/9 done', 'Undo brings it back');
     assert.equal(await taken.count(), 0);
   },
+  'stepper form: a taken address says so in place; Continue moves on, Back keeps what was typed; Edit on the review goes back to its step; the last step turns the card into the result': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-stepper-form--playground&viewMode=story`);
+    const form = page.locator('.ds-stepper-form').first();
+    await form.waitFor();
+    const title = form.locator('.ds-stepper-form__body .ds-stepper-form__title');
+    const continueButton = form.locator('.ds-stepper-form__footer button[type="submit"]');
+    await continueButton.click();
+    await settles(() => form.locator('.ds-field__caption--error').textContent(), 'This address is taken. Try northwind-studio.', 'a taken address says so under the field');
+    assert.equal((await title.textContent()).trim(), 'Name your workspace', 'it stays on the step');
+    const url = form.getByRole('textbox', { name: 'Workspace URL' });
+    await url.fill('northwind-studio');
+    await continueButton.click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Invite your team', 'Continue moves on');
+    assert.equal(await form.locator('.ds-stepper__item--complete').count(), 1, 'the first step is done');
+    await form.getByRole('button', { name: 'Back' }).click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Name your workspace');
+    assert.equal(await url.inputValue(), 'northwind-studio', 'Back keeps what was typed');
+    await continueButton.click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Invite your team');
+    await continueButton.click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Pick a plan');
+    await form.locator('.ds-field--card').first().click();
+    await continueButton.click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Review and create');
+    await settles(() => form.locator('.ds-stepper-form__row:nth-child(3) .ds-stepper-form__value').textContent(), 'Free', 'the review names the plan picked');
+    await form.getByRole('button', { name: 'Edit plan' }).click();
+    await settles(() => title.textContent().then((t) => t.trim()), 'Pick a plan', 'Edit goes back to its step');
+    await continueButton.click();
+    await settles(() => continueButton.textContent().then((t) => t.trim()), 'Create workspace');
+    await continueButton.click();
+    await settles(() => page.locator('.ds-stepper-form__result .ds-stepper-form__title').first().textContent(), 'Northwind is ready', 'the card becomes the result');
+  },
+  'dropzone: Retry finishes a failed file, × removes one, the footer counts and Clear empties it; picked files get rows': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-dropzone--playground&viewMode=story`);
+    const zone = page.locator('.ds-dropzone').first();
+    await zone.waitFor();
+    const count = zone.locator('.ds-dropzone__count');
+    const rows = zone.locator('.ds-dropzone__file');
+    assert.equal(await count.textContent(), '2 of 4 uploaded');
+    await zone.getByRole('button', { name: 'Retry Budget-2027.xlsx' }).click();
+    await settles(() => count.textContent(), '3 of 4 uploaded', 'Retry finishes it');
+    await zone.getByRole('button', { name: 'Remove Product-Demo.mp4' }).click();
+    await settles(() => rows.count(), 3, '× removes the row');
+    await settles(() => count.textContent(), '3 of 3 uploaded');
+    await zone.locator('.ds-dropzone__input').setInputFiles([{ name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }]);
+    await settles(() => rows.count(), 4, 'a picked file gets a row');
+    await settles(() => zone.locator('.ds-dropzone__file:nth-child(4) .ds-attachment__title').textContent(), 'notes.pdf');
+    await zone.getByRole('button', { name: 'Clear' }).click();
+    await settles(() => rows.count(), 0, 'Clear empties the list');
+    assert.equal(await zone.getByRole('button', { name: 'browse' }).count(), 1, 'browse stays');
+  },
 };

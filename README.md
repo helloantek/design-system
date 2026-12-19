@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (69):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (71):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2081,6 +2081,53 @@ A pattern from the Sort UI 2.0 **Patterns** page: a grid of short tips for featu
 | Footer | "3 more below" or "Nothing left", and Close (`onClose`) | `__footer` · `__more` |
 | — | `labels` | |
 
+## Stepper Form
+
+A pattern from the Sort UI 2.0 **Patterns** page: a long setup split into steps you go through one at a time (**Stepper Form**, node `6702:10018`).
+
+```tsx
+<StepperForm step={step} onStepChange={setStep} onContinue={(at) => at !== 0 || addressIsFree} result={done && <StepperFormResult title="Northwind Studio is ready" action={<Button size="sm">Open workspace</Button>} />}>
+  <StepperFormStep label="Workspace" title="Name your workspace" description="This is where your team’s projects live.">…fields…</StepperFormStep>
+  <StepperFormStep label="Review" title="Review and create" continueLabel="Create workspace">
+    <StepperFormReview rows={[{ label: 'Plan', value: 'Team · 14-day trial', onEdit: () => setStep(2) }]} />
+  </StepperFormStep>
+</StepperForm>
+```
+
+```html
+<form dsStepperForm [(step)]="step" [canContinue]="check" (created)="done.set(true)">
+  <ng-template dsStepperFormStep label="Workspace" title="Name your workspace">…fields…</ng-template>
+</form>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Steps | The library Stepper (Style=Bar), one item per `StepperFormStep` (`label`): done ones get a check | `ds-stepper-form` · `__steps` |
+| Body | The step's `title` and `description`, then its fields: Field, Input (with the `affect.app/` prefix), Select, Choice Cards; a field checks itself in place (`slugProblem`, `freeSlug` in `@helloantek/ds-core`) | `__body` · `__heading` · `__title` · `__description` · `__fields` · `__list` · `__line` · `__choices` |
+| Review | `StepperFormReview`: a row per answer with Edit back to its step (`inviteNames`, `seatPrice`) | `__summary` · `__row` · `__key` · `__value` · `__edit` |
+| Footer | Back (Ghost sm, from the second step on, `onBack`), the step's `extraAction` ("Skip for now") and Continue (`continueLabel`, `onContinue` returns `false` to stay) | `__separator` · `__footer` · `__spacer` |
+| Done | `result`: `StepperFormResult`, a green check, what was created and where to go next | `--done` · `__result` · `__check` |
+| — | `step` / `defaultStep` / `onStepChange`, `labels` | |
+
+## Dropzone
+
+A pattern from the Sort UI 2.0 **Patterns** page: an area to drop files on or browse for them, with a row per file while they upload (**Dropzone**, node `6727:11742`).
+
+```tsx
+<Dropzone files={files} hint="PDF, PNG, JPG and more · up to 25 MB each" accept=".pdf,.png,.jpg" onFiles={upload} onRetry={retry} onRemove={remove} onCancel={cancel} onClear={clear} />
+```
+
+```html
+<div dsDropzone [files]="files()" hint="PDF, PNG, JPG and more · up to 25 MB each" (added)="upload($event)" (retried)="retry($event)" (removed)="remove($event)"></div>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Drop area | A dashed box: "Drop files here or browse" (a button that opens the file picker) and the `hint`; while files hang over it, blue with "Drop to upload 2 files" (`dragging` names them in a still picture) | `ds-dropzone` · `__top` · `__area` · `--over` · `__icon` · `__title` · `__browse` · `__hint` · `__input` |
+| Files | A row per file (`files`): the library Attachment with its File Icon, size (`formatFileSize`) or "62% · 4 s left" / "Waiting…" and a Progress bar under it; a failed one says why (`error`) and offers Retry (`retry`, `onRetry`); × removes it (`onRemove`) | `__files` · `__file` · `__progress` |
+| Footer | A blue Spinner while anything runs, a dashed amber ring when some failed, a green check when all are done; "2 of 4 uploaded" (`uploadCounts`), Cancel (`onCancel`) or Clear (`onClear`) | `__separator` · `__footer` · `__status` · `--running` · `--failed` · `--done` · `__count` · `__spacer` |
+| — | `onFiles` (check them with `fileProblem` and `acceptsFile` from `@helloantek/ds-core`), `labels` | |
+
 ## Agent Handoff
 
 A pattern from the Sort UI 2.0 **Patterns** page: agents that hand work on to each other, in relay order, with what went along and what got lost (**Agent Handoff**, node `6157:3856`).
@@ -3971,6 +4018,8 @@ These come from the Figma files, not the code:
 - Filter Menu (2.0): the key legend in the footer is the one exception to "never a key legend": it sits in a popover's footer, as in Command; the code follows Figma.
 - Progress Tracker (2.0): the open card has no control that folds it; the code makes its header a button that folds it (the folded bar opens it again).
 - Setup Guide (2.0): All done's sentence ("Your workspace, billing and account are ready.", 305 px) is wider than the 288 px its 16 px padding leaves; the code lets it run up to 12 px into the padding, as drawn, so it stays on one line. Edit counts 1/6 with a group unticked; the code keeps every group in the count while editing and drops the hidden ones after Done.
+- Stepper Form (2.0): the review's price is for every seat, the person who sets the workspace up included: 2 invites on Team (€12 a person) make €36 a month, not the draft's €24 (Tomek's call; the Figma text follows). Ghost sm buttons (Back, Skip for now, Add another) keep the library's radius 8 while Default sm is 6, as on the rest of the page.
+- Dropzone (2.0): the file rows are the library Attachment, but inside the card they are boxes of their own: radius 6 and no shadow (Radius by role; the draft had the Attachment's radius 12 and card shadow). A browser does not tell a page the names of files while they hang over it, only how many; the code says "Drop to upload 2 files" and shows names only when given (`dragging`). Retry is the Remix `refresh-line` (the draft used lucide's rotate-ccw), and the failed row's × keeps the muted colour of the others.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

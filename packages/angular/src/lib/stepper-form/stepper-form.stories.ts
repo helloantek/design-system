@@ -7,6 +7,7 @@ import { DsField } from '../field/field';
 import { DsInput } from '../input/input';
 import { riAddLineLead, riCloseLineIcon } from '../internal/remix';
 import { DsRadio, DsRadioGroup } from '../radio/radio';
+import { DsIcon, DsLeadingIcon } from '../slots/slots';
 import { DsSelect } from '../select/select';
 import { DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep } from './stepper-form';
 
@@ -33,7 +34,7 @@ const INVITES = [
 @Component({
   selector: 'ds-workspace-setup-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DsButton, DsField, DsInput, DsRadio, DsRadioGroup, DsSelect, DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep],
+  imports: [DsButton, DsIcon, DsLeadingIcon, DsField, DsInput, DsRadio, DsRadioGroup, DsSelect, DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep],
   host: { style: 'display: contents' },
   template: `
     @if (done()) {

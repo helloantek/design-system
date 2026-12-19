@@ -5,6 +5,7 @@ import { DsButton } from '../button/button';
 import { uniqueId } from '../internal/ids';
 import { riCheckLine, riCloseLineIcon, riRefreshLineIcon, riUploadCloud2Line } from '../internal/remix';
 import { DsProgress } from '../progress/progress';
+import { DsIcon } from '../slots/slots';
 import { DsSpinner } from '../spinner/spinner';
 
 // Styles live in @helloantek/ds-css (classes ds-dropzone*); this component renders ds-react's Dropzone markup. Sizes and
@@ -63,7 +64,7 @@ const LABELS: DropzoneLabels = {
 @Component({
   selector: 'div[dsDropzone]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DsAttachment, DsAttachmentAction, DsButton, DsProgress, DsSpinner],
+  imports: [DsAttachment, DsAttachmentAction, DsButton, DsIcon, DsProgress, DsSpinner],
   host: { class: 'ds-dropzone', '[attr.files]': 'null', '[attr.hint]': 'null', '[attr.accept]': 'null', '[attr.dragging]': 'null', '[attr.labels]': 'null' },
   template: `
     <div class="ds-dropzone__top">
@@ -86,7 +87,7 @@ const LABELS: DropzoneLabels = {
             <p class="ds-dropzone__hint" [id]="hintId">{{ hint() }}</p>
           }
         }
-        <input #picker class="ds-dropzone__input" type="file" multiple [attr.accept]="accept() ?? null" tabindex="-1" aria-hidden="true" (change)="picked($event)" />
+        <input #fileInput class="ds-dropzone__input" type="file" multiple [attr.accept]="accept() ?? null" tabindex="-1" aria-hidden="true" (change)="picked($event)" />
       </div>
     </div>
     @if (files().length > 0) {
@@ -145,7 +146,7 @@ export class DsDropzone {
 
   protected readonly t = computed<DropzoneLabels>(() => ({ ...LABELS, ...this.labels() }));
   protected readonly hintId = uniqueId('ds-dropzone-hint');
-  protected readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
+  protected readonly picker = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   private readonly overCount = signal<number | null>(null);
   private depth = 0;
   protected readonly hanging = computed(() => (this.dragging() !== undefined ? this.dragging()!.length : this.overCount()));
