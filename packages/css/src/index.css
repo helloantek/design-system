@@ -97,6 +97,7 @@
 @import './permission-request.css';
 @import './popover.css';
 @import './progress.css';
+@import './progress-tracker.css';
 @import './project-card.css';
 @import './prompt-library.css';
 @import './review-center.css';
@@ -105,6 +106,7 @@
 @import './scheduled-runs.css';
 @import './select.css';
 @import './separator.css';
+@import './setup-guide.css';
 @import './sheet.css';
 @import './sidebar.css';
 @import './slider.css';
@@ -118,6 +120,7 @@
 @import './textarea.css';
 @import './thinking-loader.css';
 @import './thinking-state.css';
+@import './tips-panel.css';
 @import './toggle.css';
 @import './toggle-group.css';
 @import './tool-access-map.css';

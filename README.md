@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (66):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Smart Recommendation, Tag Input, Thinking Loader, Thinking State, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (69):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2007,6 +2007,80 @@ A pattern from the Sort UI 2.0 **Patterns** page: grouped filters for a list, ta
 | Footer | The keys: ↑ ↓ to move, ↵ to select (Kbd sm) | `__footer` · `__spacer` |
 | — | `value`, `open`, `defaultActive`, `align`, `labels` | |
 
+## Progress Tracker
+
+A pattern from the Sort UI 2.0 **Patterns** page: a short onboarding checklist that shows how far you are (**Progress Tracker**, node `6703:10216`).
+
+```tsx
+<ProgressTracker title="Getting started" steps={[{ id: 'tools', label: 'Connect your tools' } /* … */]} defaultDone={['tools']} onStart={open} onDismiss={hide} />
+```
+
+```html
+<ds-progress-tracker title="Getting started" [steps]="steps" [(done)]="done" (start)="open($event)" (dismiss)="hide()" />
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `title` and the count ("2/5", `stepsDone` in `@helloantek/ds-core`); it is a button that folds the card | `ds-progress-tracker` · `__header` · `__title` · `__count` · `__done` · `__spacer` |
+| Bar | The library Progress, without its value | `__bar` |
+| Steps | A row per step: a ring, or a green check and the label struck through when done; the next one (`nextStep`) is a muted row with Start (`onStart`) | `__steps` · `__step` · `--done` · `--next` · `__status` · `--done` · `__label` · `__hidden` |
+| Footer | When every step is done: "You’re all set." and Dismiss (`onDismiss`) | `__separator` · `__footer` · `__all-set` |
+| Folded | A 240 px bar: a 16 px Progress circle, the title, "2/5" and a chevron; it opens the card again (`folded`) | `--folded` · `__folded` · `__fraction` · `__chevron` |
+| — | `done`, `labels` | |
+
+## Setup Guide
+
+A pattern from the Sort UI 2.0 **Patterns** page: an onboarding panel that floats in a corner of the dashboard (**Setup Guide**, node `6711:10320`).
+
+```tsx
+<SetupGuide
+  title="Setup guide"
+  groups={[{ id: 'workspace', title: 'Set up your workspace', tasks: [{ id: 'name', label: 'Choose a workspace name' } /* … */] } /* … */]}
+  onTask={open}
+  onClose={hide}
+/>
+```
+
+```html
+<ds-setup-guide title="Setup guide" [groups]="groups" [(done)]="done" (task)="open($event)" (close)="hide()" />
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The title, Edit, Fold and × (Ghost xs Buttons), or Done while editing; the library Progress and "0/6" (`guideProgress` in `@helloantek/ds-core`) | `ds-setup-guide` · `__header` · `__top` · `__title` · `__spacer` · `__progress` · `__count` · `__separator` |
+| Groups | One open at a time (`openGroup`; by default the first not done, `guideOpenGroup`): a muted well with its tasks; a finished group shows a check and strikes through | `__groups` · `__group` · `--open` · `--done` · `__group-title` · `__group-name` · `__chevron` |
+| Tasks | Each task unlocks the next (`guideTaskStates`): a ring when ready, a dashed ring when locked (disabled), a green check and struck through when done; pressing one marks it (`done`, `onTask`) | `__tasks` · `__task` · `--done` · `--locked` · `__task-label` · `__status` · `--done` · `--locked` |
+| Edit | A Checkbox per group with its number of tasks; unticked groups are hidden (`hidden`, `editing`) | `__pick` · `__pick-name` · `__pick-count` |
+| Folded | A 40 px bar: the title, the bar, the count and a button that opens it (`folded`) | `__folded` |
+| All done | A green check, "Setup complete", a sentence (`labels.doneText`) and Dismiss (`onDismiss`) | `__done` · `__done-title` · `__done-text` · `--lg` |
+| — | `onClose`, `labels` | |
+
+## Tips Panel
+
+A pattern from the Sort UI 2.0 **Patterns** page: a grid of short tips for features people have not tried yet (**Tips Panel**, node `6721:10510`).
+
+```tsx
+<TipsPanel
+  title="Tips"
+  tips={[{ id: 'search', title: 'Quick search', description: 'Press ⌘K to jump to any page, project or setting.', action: 'Try it', doneText: 'You found it' } /* … */]}
+  onAction={open}
+  onClose={hide}
+/>
+```
+
+```html
+<section dsTipsPanel title="Tips" [tips]="tips" [(taken)]="taken" (action)="open($event)" (close)="hide()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The title and "2/9 done" (`tipsShown` in `@helloantek/ds-core`) | `ds-tips-panel` · `__header` · `__title` · `__spacer` · `__count` · `__separator` |
+| Grid | The first `limit` tips (6), three a row, every row as tall as the tallest tip | `__grid` |
+| Tip | Title, what it does and its one action (an Outline xs Button, Default for the `primary` one, `onAction`); taken (`taken`), a grey (Secondary) tile with a green check, what happened (`doneText`) and Undo | `__tip` · `--taken` · `__name` · `__check` · `__tip-title` · `__text` · `__push` |
+| All taken | A green check, "You have tried everything" and a sentence | `__done` · `__done-title` · `__done-text` · `--lg` |
+| Footer | "3 more below" or "Nothing left", and Close (`onClose`) | `__footer` · `__more` |
+| — | `labels` | |
+
 ## Agent Handoff
 
 A pattern from the Sort UI 2.0 **Patterns** page: agents that hand work on to each other, in relay order, with what went along and what got lost (**Agent Handoff**, node `6157:3856`).
@@ -3895,6 +3969,8 @@ These come from the Figma files, not the code:
 - Date Range Picker (2.0): the draft puts the previous-month arrow on the first month and the next one on the second; the library Calendar puts both on the last month. The trigger shows the range while the comparison is off and the preset with the comparison once it is on ("Last 30 days · vs previous period"); the code follows. Days of the next month in the first month's grid stay plain, as drawn (the library Calendar would shade them inside a range).
 - Tag Input (2.0): the chips are the 2.0 Badge (12 px icon and ×, 6 px each side), not the library Badge's 16 px slots; the pattern sizes them as drawn.
 - Filter Menu (2.0): the key legend in the footer is the one exception to "never a key legend": it sits in a popover's footer, as in Command; the code follows Figma.
+- Progress Tracker (2.0): the open card has no control that folds it; the code makes its header a button that folds it (the folded bar opens it again).
+- Setup Guide (2.0): All done's sentence ("Your workspace, billing and account are ready.", 305 px) is wider than the 288 px its 16 px padding leaves; the code lets it run up to 12 px into the padding, as drawn, so it stays on one line. Edit counts 1/6 with a group unticked; the code keeps every group in the count while editing and drops the hidden ones after Done.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.

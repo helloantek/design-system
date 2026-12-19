@@ -125,6 +125,9 @@ import { renderDataTable } from './data-table';
 import { renderDateRangePicker } from './date-range-picker';
 import { renderFilterMenu } from './filter-menu';
 import { renderTagInput } from './tag-input';
+import { renderProgressTracker } from './progress-tracker';
+import { renderSetupGuide } from './setup-guide';
+import { renderTipsPanel } from './tips-panel';
 import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
@@ -251,6 +254,9 @@ export const renderers: Record<string, Renderer> = {
   'date-range-picker': renderDateRangePicker,
   'filter-menu': renderFilterMenu,
   'tag-input': renderTagInput,
+  'progress-tracker': renderProgressTracker,
+  'setup-guide': renderSetupGuide,
+  'tips-panel': renderTipsPanel,
   'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,

@@ -1,0 +1,55 @@
+{
+ "$comment": "Sort UI 2.0 pattern Progress Tracker (6703:10216): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/progress-tracker.tsx renders them.",
+ "component": "progress-tracker",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6703:10216",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "in-progress",
+   "nodeId": "6703:10219",
+   "props": {
+    "State": "In progress"
+   },
+   "target": "#target .ds-progress-tracker",
+   "nodeW": 360,
+   "nodeH": 228
+  },
+  {
+   "slug": "just-started",
+   "nodeId": "6703:10275",
+   "props": {
+    "State": "Just started"
+   },
+   "target": "#target .ds-progress-tracker",
+   "nodeW": 360,
+   "nodeH": 228
+  },
+  {
+   "slug": "all-done",
+   "nodeId": "6703:10339",
+   "props": {
+    "State": "All done"
+   },
+   "target": "#target .ds-progress-tracker",
+   "nodeW": 360,
+   "nodeH": 273
+  },
+  {
+   "slug": "folded",
+   "nodeId": "6703:10393",
+   "props": {
+    "State": "Folded"
+   },
+   "target": "#target .ds-progress-tracker",
+   "nodeW": 240,
+   "nodeH": 36
+  }
+ ]
+}

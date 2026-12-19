@@ -1,0 +1,74 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-setup-guide.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-setup-guide__header"
+  },
+  "Top": {
+   "selector": ".ds-setup-guide__top"
+  },
+  "Top/TEXT": {
+   "selector": ".ds-setup-guide__top .ds-setup-guide__title"
+  },
+  "Progress row": {
+   "selector": ".ds-setup-guide__progress"
+  },
+  "Progress row/TEXT": {
+   "selector": ".ds-setup-guide__progress .ds-setup-guide__count"
+  },
+  "Separator": {
+   "selector": ".ds-setup-guide__separator"
+  },
+  "Groups": {
+   "selector": ".ds-setup-guide__groups"
+  },
+  "Group": {
+   "selector": ".ds-setup-guide__groups > :nth-child(1)"
+  },
+  "Group/Title": {
+   "selector": ".ds-setup-guide__groups > :nth-child(1) .ds-setup-guide__group-title"
+  },
+  "Group/Title/TEXT": {
+   "selector": ".ds-setup-guide__groups > :nth-child(1) .ds-setup-guide__group-name"
+  },
+  "Group#1": {
+   "selector": ".ds-setup-guide__groups > :nth-child(2)"
+  },
+  "Group#1/Title/TEXT": {
+   "selector": ".ds-setup-guide__groups > :nth-child(2) .ds-setup-guide__group-name"
+  },
+  "Task": {
+   "selector": ".ds-setup-guide__task"
+  },
+  "Task/TEXT": {
+   "selector": ".ds-setup-guide__task-label"
+  },
+  "Task#1/TEXT": {
+   "selector": ".ds-setup-guide__tasks > li:nth-child(2) .ds-setup-guide__task-label"
+  },
+  "Status locked/ELLIPSE": {
+   "selector": ".ds-setup-guide__status--locked"
+  },
+  "Folded": {
+   "selector": ".ds-setup-guide__folded"
+  },
+  "Folded/TEXT": {
+   "selector": ".ds-setup-guide__folded .ds-setup-guide__title"
+  },
+  "Folded/TEXT#1": {
+   "selector": ".ds-setup-guide__folded .ds-setup-guide__count"
+  },
+  "Done": {
+   "selector": ".ds-setup-guide__done"
+  },
+  "Done/TEXT": {
+   "selector": ".ds-setup-guide__done-title"
+  },
+  "Done/TEXT#1": {
+   "selector": ".ds-setup-guide__done-text"
+  }
+ }
+}
