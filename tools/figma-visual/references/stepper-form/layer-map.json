@@ -1,0 +1,68 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-stepper-form.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Steps": {
+   "selector": ".ds-stepper-form__steps"
+  },
+  "Body": {
+   "selector": ".ds-stepper-form__body"
+  },
+  "Heading": {
+   "selector": ".ds-stepper-form__heading"
+  },
+  "Heading/TEXT": {
+   "selector": ".ds-stepper-form__title"
+  },
+  "Heading/TEXT#1": {
+   "selector": ".ds-stepper-form__description"
+  },
+  "Separator": {
+   "selector": ".ds-stepper-form__separator"
+  },
+  "Footer": {
+   "selector": ".ds-stepper-form__footer"
+  },
+  "Fields": {
+   "selector": ".ds-stepper-form__fields"
+  },
+  "Invites": {
+   "selector": ".ds-stepper-form__list"
+  },
+  "Invite": {
+   "selector": ".ds-stepper-form__line"
+  },
+  "Plans": {
+   "selector": ".ds-stepper-form__choices > .ds-fieldset__fields"
+  },
+  "Summary": {
+   "selector": ".ds-stepper-form__summary"
+  },
+  "Row Workspace": {
+   "selector": ".ds-stepper-form__row:nth-child(1)"
+  },
+  "Row Team": {
+   "selector": ".ds-stepper-form__row:nth-child(2)"
+  },
+  "Row Team/TEXT": {
+   "selector": ".ds-stepper-form__row:nth-child(2) .ds-stepper-form__key"
+  },
+  "Row Team/TEXT#1": {
+   "selector": ".ds-stepper-form__row:nth-child(2) .ds-stepper-form__value"
+  },
+  "Done": {
+   "selector": ".ds-stepper-form__result"
+  },
+  "Done/TEXT": {
+   "selector": ".ds-stepper-form__result .ds-stepper-form__title"
+  },
+  "Done/TEXT#1": {
+   "selector": ".ds-stepper-form__result .ds-stepper-form__description"
+  },
+  "Status done": {
+   "selector": ".ds-stepper-form__check"
+  }
+ }
+}

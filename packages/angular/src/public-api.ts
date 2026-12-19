@@ -271,3 +271,5 @@ export { DsFilterMenu, type FilterMenuGroup, type FilterMenuLabels, type FilterM
 export { DsProgressTracker, type ProgressTrackerLabels, type ProgressTrackerStep } from './lib/progress-tracker/progress-tracker';
 export { DsSetupGuide, type SetupGuideGroup, type SetupGuideLabels, type SetupGuideTask } from './lib/setup-guide/setup-guide';
 export { DsTipsPanel, type TipsPanelLabels, type TipsPanelTip } from './lib/tips-panel/tips-panel';
+export { DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep, type StepperFormLabels, type StepperFormReviewRow } from './lib/stepper-form/stepper-form';
+export { DsDropzone, type DropzoneFile, type DropzoneLabels } from './lib/dropzone/dropzone';

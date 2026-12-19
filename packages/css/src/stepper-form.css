@@ -1,0 +1,196 @@
+/*
+ * Stepper Form (Sort UI 2.0 Patterns, 6702:10018): a long setup split into steps you go through one at a time. A
+ * Stepper (Style=Bar) on top fills in as you go, each step asks only for what it needs and checks it in place, Back
+ * keeps what was typed, the last step reviews everything (with Edit back to each step) before anything is created, and
+ * then the card becomes the result. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <form class="ds-stepper-form" aria-labelledby="t">
+ *     <div class="ds-stepper-form__steps">…Stepper (Style=Bar)…</div>
+ *     <div class="ds-stepper-form__body">
+ *       <div class="ds-stepper-form__heading"><h3 class="ds-stepper-form__title" id="t">Name your workspace</h3>
+ *         <p class="ds-stepper-form__description">…</p></div>
+ *       …the step's fields (Field, Input, Select, Choice Cards) | <dl class="ds-stepper-form__summary">
+ *         <div class="ds-stepper-form__row"><dt class="ds-stepper-form__key">Workspace</dt><dd class="ds-stepper-form__value">…</dd>
+ *         <dd class="ds-stepper-form__edit">…Ghost xs Button (Edit)…</dd></div>…</dl>
+ *     </div>
+ *     <div class="ds-stepper-form__separator"></div>
+ *     <div class="ds-stepper-form__footer">[…Ghost sm Button (Back)…]<span class="ds-stepper-form__spacer"></span>[…extra…]…Default sm Button (Continue)…</div>
+ *   </form>
+ *   | <section class="ds-stepper-form ds-stepper-form--done"><div class="ds-stepper-form__result" role="status">
+ *       <span class="ds-stepper-form__check"><svg/></span><h3 class="ds-stepper-form__title">…</h3>
+ *       <p class="ds-stepper-form__description">…</p>…Default sm Button…</div></section>
+ */
+@layer ds.components {
+  .ds-stepper-form {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* The Stepper: 12 px from the top, 16 each side. */
+  .ds-stepper-form__steps {
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) 0;
+  }
+
+  .ds-stepper-form__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-4);
+  }
+
+  .ds-stepper-form__heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-stepper-form__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-base);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-base--line-height);
+  }
+
+  .ds-stepper-form__description {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* A step's fields: 12 px apart; rows of fields (invites) and choices (plans) 8 px apart. */
+  .ds-stepper-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-stepper-form__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-stepper-form__line {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-stepper-form__line > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-stepper-form__line > .ds-select {
+    flex: 0 0 112px;
+  }
+
+  /* The plans (a Radio Group of Choice Cards): its name is for screen readers only; the cards sit right under the heading. */
+  .ds-stepper-form__choices > .ds-fieldset__legend {
+    position: absolute;
+    float: none;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-stepper-form__choices > .ds-fieldset__fields {
+    margin-top: 0;
+  }
+
+  .ds-stepper-form__body > .ds-button {
+    align-self: flex-start;
+  }
+
+  /* The review: rows 2 px apart, 6 px in; the key a column of 84 px, the value the rest, Edit at the end. */
+  .ds-stepper-form__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+  }
+
+  .ds-stepper-form__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-1-5) 0;
+  }
+
+  .ds-stepper-form__key {
+    flex: 0 0 84px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-stepper-form__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-stepper-form__edit {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  .ds-stepper-form__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  /* The footer: 8 px in; Back at the start, the way on at the end. */
+  .ds-stepper-form__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-stepper-form__spacer {
+    flex: 1 1 auto;
+  }
+
+  /* Done: the card becomes the result, centred, 32 px from the top and 24 elsewhere. */
+  .ds-stepper-form__result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-8) var(--ds-spacing-6) var(--ds-spacing-6);
+    text-align: center;
+  }
+
+  .ds-stepper-form__check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-stepper-form__check > svg {
+    width: var(--ds-spacing-6);
+    height: var(--ds-spacing-6);
+  }
+}

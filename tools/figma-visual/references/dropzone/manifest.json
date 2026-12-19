@@ -1,0 +1,55 @@
+{
+ "$comment": "Sort UI 2.0 pattern Dropzone (6727:11742): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/dropzone.tsx renders them.",
+ "component": "dropzone",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6727:11742",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "empty",
+   "nodeId": "6727:11745",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-dropzone",
+   "nodeW": 460,
+   "nodeH": 128
+  },
+  {
+   "slug": "dragging",
+   "nodeId": "6727:11756",
+   "props": {
+    "State": "Dragging over"
+   },
+   "target": "#target .ds-dropzone",
+   "nodeW": 460,
+   "nodeH": 128
+  },
+  {
+   "slug": "uploading",
+   "nodeId": "6727:11768",
+   "props": {
+    "State": "Uploading"
+   },
+   "target": "#target .ds-dropzone",
+   "nodeW": 460,
+   "nodeH": 419
+  },
+  {
+   "slug": "some-failed",
+   "nodeId": "6727:11911",
+   "props": {
+    "State": "Some failed"
+   },
+   "target": "#target .ds-dropzone",
+   "nodeW": 460,
+   "nodeH": 403
+  }
+ ]
+}

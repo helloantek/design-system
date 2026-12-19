@@ -128,6 +128,8 @@ import { renderTagInput } from './tag-input';
 import { renderProgressTracker } from './progress-tracker';
 import { renderSetupGuide } from './setup-guide';
 import { renderTipsPanel } from './tips-panel';
+import { renderStepperForm } from './stepper-form';
+import { renderDropzone } from './dropzone';
 import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
@@ -257,6 +259,8 @@ export const renderers: Record<string, Renderer> = {
   'progress-tracker': renderProgressTracker,
   'setup-guide': renderSetupGuide,
   'tips-panel': renderTipsPanel,
+  'stepper-form': renderStepperForm,
+  dropzone: renderDropzone,
   'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,

@@ -1,0 +1,42 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-dropzone.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Top": {
+   "selector": ".ds-dropzone__top"
+  },
+  "Drop area": {
+   "selector": ".ds-dropzone__area",
+   "stroke": "outline"
+  },
+  "Drop area/TEXT": {
+   "selector": ".ds-dropzone__title"
+  },
+  "Drop area/TEXT#1": {
+   "selector": ".ds-dropzone__hint"
+  },
+  "Files": {
+   "selector": ".ds-dropzone__files"
+  },
+  "File": {
+   "selector": ".ds-dropzone__file:nth-child(1)"
+  },
+  "File#2": {
+   "selector": ".ds-dropzone__file:nth-child(3)"
+  },
+  "Progress row": {
+   "selector": ".ds-dropzone__progress"
+  },
+  "Separator": {
+   "selector": ".ds-dropzone__separator"
+  },
+  "Footer": {
+   "selector": ".ds-dropzone__footer"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-dropzone__count"
+  }
+ }
+}
