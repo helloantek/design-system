@@ -5027,4 +5027,116 @@ export const sharedTests = {
     await name.click();
     await settles(() => name.getAttribute('aria-expanded'), 'true', 'pressing the name unfolds it');
   },
+  'tag input: Enter adds a value; a duplicate stays in the field in red and says so; a pasted list splits; a wrong value turns red and a click puts it back to fix; Backspace removes the last chip; the count follows': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-tag-input--playground&viewMode=story`);
+    const field = page.locator('.ds-tag-input').first();
+    await field.waitFor();
+    const input = page.getByRole('textbox', { name: 'Invite people' });
+    const chips = field.locator('.ds-tag-input__chip');
+    const count = field.locator('.ds-tag-input__count');
+    const message = field.locator('.ds-tag-input__message');
+    await input.fill('ana@acme.com');
+    await input.press('Enter');
+    await settles(() => chips.count(), 3, 'Enter adds the value');
+    await settles(() => count.textContent(), '3/10');
+    await input.fill('maya@acme.com');
+    await input.press(',');
+    await settles(() => message.textContent(), 'maya@acme.com is already on the list.', 'a comma adds; a duplicate says so');
+    assert.equal(await field.locator('.ds-tag-input__input--duplicate').count(), 1, 'the value typed again stays in the field in red');
+    assert.equal(await message.getAttribute('class'), 'ds-tag-input__message ds-tag-input__message--error');
+    assert.equal(await input.getAttribute('aria-invalid'), 'true');
+    assert.equal(await chips.count(), 3);
+    await input.fill('');
+    await settles(() => field.locator('.ds-tag-input__input--duplicate').count(), 0, 'typing again drops the warning');
+    await input.focus();
+    await input.evaluate((el) => {
+      const data = new DataTransfer();
+      data.setData('text/plain', 'lea@acme.com, omar@acme\nkim@acme.com');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await settles(() => chips.count(), 6, 'a pasted list splits into chips');
+    await settles(() => message.textContent(), 'omar@acme is not a full email address. Click it to fix.', 'a wrong value says why');
+    assert.equal(await field.locator('.ds-tag-input__field--invalid').count(), 1);
+    await page.getByRole('button', { name: 'Fix omar@acme' }).click();
+    await settles(() => input.inputValue(), 'omar@acme', 'a click puts the value back to fix');
+    await settles(() => chips.count(), 5);
+    await input.fill('');
+    await input.press('Backspace');
+    await settles(() => chips.count(), 4, 'Backspace in the empty field removes the last chip');
+    await settles(() => count.textContent(), '4/10');
+    await page.getByRole('button', { name: 'Remove maya@acme.com' }).click();
+    await settles(() => count.textContent(), '3/10', 'a chip’s × removes it');
+  },
+  'filter menu: the button counts the filters; an option ticks and turns into a chip; a chip’s × and Clear all drop them; the groups work from the keyboard': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-filter-menu--playground&viewMode=story`);
+    const trigger = page.locator('.ds-popover > .ds-button');
+    await trigger.waitFor();
+    assert.equal(await trigger.locator('.ds-button__badge').textContent(), '3');
+    await trigger.click();
+    const card = page.getByRole('dialog', { name: 'Filters' });
+    await card.waitFor();
+    const chips = card.locator('.ds-filter-menu__chip');
+    assert.equal(await chips.count(), 3);
+    const proposal = card.getByRole('treeitem', { name: 'Proposal sent' });
+    await proposal.click();
+    await settles(() => proposal.getAttribute('aria-checked'), 'true', 'clicking an option ticks it');
+    await settles(() => chips.count(), 4, 'and adds its chip');
+    await settles(() => trigger.locator('.ds-button__badge').textContent(), '4', 'the button counts it');
+    assert.equal(await card.locator('.ds-filter-menu__head').first().locator('.ds-filter-menu__on').textContent(), '2 filters');
+    await card.getByRole('button', { name: 'Remove DACH' }).click();
+    await settles(() => chips.count(), 3, 'a chip’s × drops its filter');
+
+    await page.mouse.move(0, 0);
+    const tree = card.getByRole('tree');
+    await tree.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    const newLead = card.getByRole('treeitem', { name: 'New lead' });
+    await settles(() => newLead.getAttribute('data-highlighted'), 'true', 'Down moves to the first option');
+    await page.keyboard.press('Enter');
+    await settles(() => newLead.getAttribute('aria-checked'), 'true', 'Enter ticks it');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => card.locator('.ds-filter-menu__option').count(), 0, 'Left goes to the group, then closes it');
+    await page.keyboard.press('End');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => card.getByRole('treeitem', { name: 'Nordics' }).count(), 1, 'Right opens a group');
+    await card.getByRole('button', { name: 'Clear all' }).click();
+    await settles(() => chips.count(), 0, 'Clear all drops every filter');
+    assert.equal(await card.locator('.ds-filter-menu__empty').count(), 1);
+    assert.equal(await trigger.locator('.ds-button__badge').count(), 0);
+  },
+  'date range picker: a preset selects its days; Compare names the previous period; nothing changes until Apply; two days make a custom range; Cancel drops it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-date-range-picker--playground&viewMode=story`);
+    const trigger = page.locator('.ds-popover > .ds-button');
+    await trigger.waitFor();
+    assert.equal((await trigger.textContent()).trim(), 'Oct 23 – Nov 21, 2026');
+    await trigger.click();
+    const card = page.getByRole('dialog', { name: 'Date range' });
+    await card.waitFor();
+    const dates = card.locator('.ds-date-range-picker__dates');
+    const length = card.locator('.ds-date-range-picker__length');
+    assert.equal(await card.getByRole('button', { name: 'Last 30 days' }).getAttribute('aria-pressed'), 'true');
+    await card.getByRole('button', { name: 'Last 7 days' }).click();
+    await settles(() => dates.textContent(), 'Nov 15 – Nov 21, 2026', 'a preset selects its days');
+    await settles(() => length.textContent(), '7 days');
+    await card.getByRole('button', { name: 'Previous period' }).click();
+    await settles(() => length.textContent(), '7 days · vs Nov 8 – Nov 14', 'Compare names the previous period');
+    assert.equal((await trigger.textContent()).trim(), 'Nov 15 – Nov 21, 2026');
+    await card.getByRole('button', { name: 'Apply' }).click();
+    await settles(() => trigger.textContent().then((t) => t.trim()), 'Last 7 days · vs previous period', 'Apply closes it and names the preset and the comparison');
+
+    await trigger.click();
+    await card.waitFor();
+    const day = (iso) => card.locator(`.ds-calendar__day:not([data-outside])[data-day="${iso}"]`);
+    await day('2026-11-05').click();
+    await settles(() => dates.textContent(), 'Nov 5 – pick an end date', 'the first day starts the range');
+    assert.equal(await card.getByRole('button', { name: 'Apply' }).isDisabled(), true, 'Apply waits for the end');
+    assert.equal(await card.getByRole('button', { name: 'Custom' }).getAttribute('aria-pressed'), 'true');
+    await day('2026-11-12').click();
+    await settles(() => dates.textContent(), 'Nov 5 – Nov 12, 2026', 'the second day ends it');
+    await settles(() => length.textContent(), '8 days · vs Oct 28 – Nov 4');
+    await card.getByRole('button', { name: 'Cancel' }).click();
+    await settles(() => trigger.textContent().then((t) => t.trim()), 'Last 7 days · vs previous period', 'Cancel drops the draft');
+  },
 };
