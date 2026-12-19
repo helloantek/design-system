@@ -1,5 +1,26 @@
 # @helloantek/ds-angular
 
+## 2.74.0
+
+### Minor Changes
+
+- 96f1b9d: Date Range Picker (Patterns/Date Range Picker): a field for a span of dates. The trigger names the range, or the preset and the comparison; it opens a card with presets on the left (Last 30 days and the like) and two months side by side (the Calendar). Picking a start and an end selects the days between, the footer names the range and its length, Compare adds the previous period or year, and nothing changes until Apply. React `DateRangePicker`, Angular `<ds-date-range-picker>`; `DATE_RANGE_PRESETS`, `dateRangePreset`, `dateRangePresetOf`, `dateRangeDays`, `dateRangeComparison`, `dateRangePick` and `formatDateRange` in ds-core.
+- 96f1b9d: Filter Menu (Patterns/Filter Menu): grouped filters for a list, table or board in a card under an Outline Filters button that counts them. Every active filter is a chip with its own ×, Clear all drops them, each group opens to its options with checkboxes and says how many of its filters are on; the groups are a tree worked with the arrow keys and Enter. React `FilterMenu`, Angular `<ds-filter-menu>`; `filterCount`, `filterChips`, `filterRows`, `filterRowKey` and `toggleFilter` in ds-core.
+- c27e1d9: Progress Tracker (Patterns/Progress Tracker): a short onboarding checklist that shows how far you are. A count and a bar on top, a row per step that ticks and strikes through when done, Start on the next step; when every step is done it says so and offers Dismiss; the header folds it into a small bar with a ring and the count. React `ProgressTracker`, Angular `<ds-progress-tracker>`; `stepsDone`, `nextStep` and `toggleId` in ds-core.
+- c27e1d9: Setup Guide (Patterns/Setup Guide): an onboarding panel for a corner of the dashboard. A bar with how many tasks are done, then groups of tasks that open one at a time; each task unlocks the next (locked ones have a dashed ring), a finished task and group strike through and the next group opens; Edit hides groups you do not need; it folds into a small bar and back, and says when everything is done. React `SetupGuide`, Angular `<ds-setup-guide>`; `guideTaskStates`, `guideGroupDone`, `guideOpenGroup` and `guideProgress` in ds-core.
+- 96f1b9d: Tag Input (Patterns/Tag Input): several short values in one field as chips. Enter or a comma adds a value, a pasted list splits at commas, spaces and new lines; a wrong value turns red and says why (a click puts it back to fix), a duplicate stays in the field in red and flashes the chip already there, Backspace removes the last chip, and a limit is counted under the field. React `TagInput`, Angular `<div dsTagInput>`; `splitTags`, `addTags`, `tagIndex` and `looksLikeEmail` in ds-core.
+- c27e1d9: Tips Panel (Patterns/Tips Panel): a grid of short tips for features people have not tried yet, each with one action. A taken tip turns into a quiet done state that says what happened, with Undo; the header counts what is done and the footer what waits below; when every tip is taken the panel says so. React `TipsPanel`, Angular `<section dsTipsPanel>`; `tipsShown` in ds-core.
+
+### Patch Changes
+
+- Updated dependencies [96f1b9d]
+- Updated dependencies [96f1b9d]
+- Updated dependencies [c27e1d9]
+- Updated dependencies [c27e1d9]
+- Updated dependencies [96f1b9d]
+- Updated dependencies [c27e1d9]
+  - @helloantek/ds-core@2.74.0
+
 ## 2.73.0
 
 ### Minor Changes
