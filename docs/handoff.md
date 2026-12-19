@@ -2,17 +2,27 @@
 
 Where the pattern work stands and what helps the next session go fast. Read it with [backlog.md](backlog.md), [playbook.md](playbook.md) and the `figma-to-component` skill.
 
-## State (2026-12-17)
+## State (2026-12-19)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card); stage 7 is next.
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is 6 / 10 (#281, #284).
+- #283 brought in Tomek's token refresh (dark `card` #0a0a0a and `secondary` #1e1e1e, light `muted` #fafafa) and re-exported the references.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
 ## Next: stage 7
 
-Stage 7 (Forms and onboarding, 10): Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings. Split it into three or four batches of related patterns (find each pattern's frame on the Patterns page first; the node ids are not listed here yet).
+Stage 7 (Forms and onboarding, 10), in four batches (pattern frame ids on the Patterns page):
 
-Stage 6 (done): #268 KPI Chart, Breakdown Chart, Compact Breakdown (`kpi.ts`, `breakdown.ts`); #272 Change Summary, Usage Meter, Experiment Card (`usage.ts`, `experiment.ts`); #278 Data Table, Billing Schedule, Project Card (`data-table.ts`: ranges, keys, sorting, TSV copy and paste, undo history; `billing.ts`: totals, discount, missing price; `project.ts`: the ring's sectors). Batch 3 reuses Table, Checkbox, Badge, Button, Date Picker, Select, Dropdown Menu, Avatar and Spinner, and is the most recent example to copy.
+| Batch | Patterns | State |
+|---|---|---|
+| 1 | Date Range Picker `6721:10783`, Tag Input `6729:11887`, Filter Menu `6731:12018` | #281 (`date-range.ts`, `tags.ts`, `filters.ts`) |
+| 2 | Progress Tracker `6703:10216`, Setup Guide `6711:10320`, Tips Panel `6721:10510` | #284 (`onboarding.ts`) |
+| 3 | Stepper Form `6702:10018`, Dropzone `6727:11742` | next |
+| 4 | Integration Picker `6734:12138`, Integration Settings `6736:12241` | |
+
+Batch 2 reuses Progress, Button, the Checkbox mark and Separator, and is the most recent example to copy. Batch 3 builds on Stepper (Style=Bar), Field, Input, Input Group, Select, Choice Card, Attachment, File Icon and Progress.
+
+Stage 6 (done): #268 KPI Chart, Breakdown Chart, Compact Breakdown (`kpi.ts`, `breakdown.ts`); #272 Change Summary, Usage Meter, Experiment Card (`usage.ts`, `experiment.ts`); #278 Data Table, Billing Schedule, Project Card (`data-table.ts`, `billing.ts`, `project.ts`).
 
 Stage 5 (done): #254 Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain (`runs.ts`, `context-map.ts`, `fallback.ts`); #259 Judge Bracket, Root Cause Tree, Decision Tree (`bracket.ts`, `root-cause.ts`, `decision-tree.ts`); #262 Agent Ledger, Agent Recap, Away Summary, Scheduled Runs (`ledger.ts`, `recap.ts`, `schedule.ts`).
 
@@ -60,6 +70,11 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Rows measured after an event.** A count that is already right before the action finishes (a new empty row) lets the check pass too early; wait for the text the action writes (`settles` on it), not the count.
 - **A `<p>` holding a Dropdown Menu** nests a `<div>` in it; use a `<div>` for such a line.
 - **Drafts that contradict their own label** (Data Table "sorted" with the rows unsorted): code the label, compare the rest of the state, and say so in the entry's `$why` and under Known design findings.
+- **Cards with a popover shadow** (Surface/Popover: Setup Guide, the Date Range Picker and Filter Menu cards) come back from `get_screenshot` 24 px wider and 24 px taller; crop them 12 px in from the left and 2 from the top. Triggers drawn without a shadow need no crop.
+- **Popover padding in a pattern.** `popover.css` loads after pattern files that sort before it (`date-range-picker.css`, `filter-menu.css`), so a pattern's padding on `.ds-popover__body` needs a selector of higher specificity.
+- **Angular `ds-checkbox`** cannot take `aria-labelledby`, and `dsBadge` cannot take an icon from a template: write that markup by hand, the same as React renders it (Setup Guide, Tag Input).
+- **A token refresh from Figma** changes many references at once: import with `import-sort-ui-2.mjs` (it checks the export's checksum), then update every `spec.json` value bound to the changed variable (check each layer's binding in Figma, not only its old hex) and re-run the whole visual set.
+- **`export-spec.js` on text layers** fails on paths that step into a TEXT node; add `if (!('findAll' in node)) return null;` to its `find`.
 
 ## Scripts
 
