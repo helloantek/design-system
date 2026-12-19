@@ -122,6 +122,9 @@ import { renderUsageMeter } from './usage-meter';
 import { renderProjectCard } from './project-card';
 import { renderBillingSchedule } from './billing-schedule';
 import { renderDataTable } from './data-table';
+import { renderDateRangePicker } from './date-range-picker';
+import { renderFilterMenu } from './filter-menu';
+import { renderTagInput } from './tag-input';
 import { renderProgressTracker } from './progress-tracker';
 import { renderSetupGuide } from './setup-guide';
 import { renderTipsPanel } from './tips-panel';
@@ -248,6 +251,9 @@ export const renderers: Record<string, Renderer> = {
   'project-card': renderProjectCard,
   'billing-schedule': renderBillingSchedule,
   'data-table': renderDataTable,
+  'date-range-picker': renderDateRangePicker,
+  'filter-menu': renderFilterMenu,
+  'tag-input': renderTagInput,
   'progress-tracker': renderProgressTracker,
   'setup-guide': renderSetupGuide,
   'tips-panel': renderTipsPanel,

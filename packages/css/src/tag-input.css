@@ -1,0 +1,172 @@
+/*
+ * Tag Input (Sort UI 2.0 Patterns, 6729:11887): several short values in one field as chips. Type and press Enter or a
+ * comma, or paste a whole list; every value is checked as it lands (a wrong chip turns red and says why, a click puts
+ * it back in the field to fix), a duplicate stays in the field in red and flashes the chip already there, Backspace
+ * removes the last chip, and a limit is counted under the field. Chips are Badges (Secondary or Red Tint) with an icon
+ * and a ×.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <div class="ds-tag-input">
+ *     <label class="ds-field__label" for="i">Invite people[<span class="ds-field__helper">(Optional)</span>]</label>
+ *     <div class="ds-tag-input__field [ds-tag-input__field--invalid]">
+ *       <span class="ds-badge ds-badge--sm ds-badge--neutral|red ds-badge--tint ds-tag-input__chip [ds-tag-input__chip--flash]">
+ *         [<span class="ds-badge__lead"><svg/></span>]
+ *         <span class="ds-badge__label">maya@acme.com | <button class="ds-tag-input__fix">jonas@acme</button></span>
+ *         <button class="ds-badge__remove" aria-label="Remove maya@acme.com"><svg/></button></span>…
+ *       [<input class="ds-tag-input__input [ds-tag-input__input--duplicate]" id="i" placeholder="Add more…" aria-describedby="h">]
+ *     </div>
+ *     <div class="ds-tag-input__help" id="h">
+ *       <p class="ds-tag-input__message [ds-tag-input__message--error]" aria-live="polite">…</p>
+ *       [<span class="ds-tag-input__count">2/10</span>]
+ *     </div>
+ *   </div>
+ */
+@layer ds.components {
+  /* The label, the field and the help line, 6 px apart. */
+  .ds-tag-input {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* The field: chips and the text wrap in rows 6 px apart, 6 px from the top, bottom and start, 8 px from the end. */
+  .ds-tag-input__field {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-height: var(--ds-spacing-8);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2) var(--ds-spacing-1-5) var(--ds-spacing-1-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-background);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-input);
+    cursor: text;
+  }
+
+  .ds-tag-input__field:focus-within {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-ring), 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
+  }
+
+  .ds-tag-input__field--invalid,
+  .ds-tag-input__field--invalid:focus-within {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-solid);
+  }
+
+  /* Figma's chip is the 2.0 Badge: 6 px each side, a 12 px icon and ×, 2 px between them and around the label. */
+  .ds-tag-input__chip.ds-badge {
+    gap: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-5);
+    padding: 0 var(--ds-spacing-1-5);
+    cursor: default;
+  }
+
+  .ds-tag-input__chip.ds-badge .ds-badge__lead {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ds-tag-input__chip.ds-badge .ds-badge__label {
+    padding: 0 var(--ds-spacing-0-5);
+  }
+
+  .ds-tag-input__chip.ds-badge .ds-badge__remove {
+    width: 12px;
+    height: 12px;
+    background-color: transparent;
+  }
+
+  .ds-tag-input__chip.ds-badge .ds-badge__remove > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* A duplicate flashes the chip already there. */
+  .ds-tag-input__chip--flash {
+    animation: ds-tag-input-flash 0.6s ease-out 2;
+  }
+
+  @keyframes ds-tag-input-flash {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-tag-input__chip--flash {
+      animation: none;
+    }
+  }
+
+  /* A wrong chip's label is a button: a click puts the value back in the field to fix. */
+  .ds-tag-input__fix {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-tag-input__fix:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ds-border-highlight);
+  }
+
+  /* The text being typed: at least 64 px, as wide as its text, taking the rest of the row (or a row of its own). */
+  .ds-tag-input__input {
+    flex: 1 0 auto;
+    min-width: var(--ds-spacing-16);
+    height: var(--ds-spacing-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    field-sizing: content;
+  }
+
+  /* A value typed again stays in the field, in red, until it is changed. */
+  .ds-tag-input__input--duplicate {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-tag-input__input::placeholder {
+    color: var(--ds-muted-foreground);
+    opacity: 1;
+  }
+
+  /* The help line: the hint (or what went wrong) and the count at the end, 8 px apart. */
+  .ds-tag-input__help {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-tag-input__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .ds-tag-input__message--error {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-tag-input__count {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+}

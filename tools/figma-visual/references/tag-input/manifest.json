@@ -1,0 +1,55 @@
+{
+ "$comment": "Sort UI 2.0 pattern Tag Input (6729:11887): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/tag-input.tsx renders them.",
+ "component": "tag-input",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6729:11887",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "chips",
+   "nodeId": "6729:11973",
+   "props": {
+    "State": "Values as chips"
+   },
+   "target": "#target .tag-card",
+   "nodeW": 420,
+   "nodeH": 220
+  },
+  {
+   "slug": "wrong",
+   "nodeId": "6729:12016",
+   "props": {
+    "State": "A wrong value"
+   },
+   "target": "#target .tag-card",
+   "nodeW": 420,
+   "nodeH": 116
+  },
+  {
+   "slug": "duplicate",
+   "nodeId": "6729:12059",
+   "props": {
+    "State": "A duplicate"
+   },
+   "target": "#target .tag-card",
+   "nodeW": 420,
+   "nodeH": 142
+  },
+  {
+   "slug": "limit",
+   "nodeId": "6729:12171",
+   "props": {
+    "State": "At the limit"
+   },
+   "target": "#target .tag-card",
+   "nodeW": 420,
+   "nodeH": 220
+  }
+ ]
+}

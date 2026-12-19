@@ -265,6 +265,9 @@ export { DsDataTable, DsDataTableIcon, type DataTableColumn, type DataTableColum
 export { DsBillingSchedule, type BillingDuration, type BillingLine, type BillingRepeat, type BillingScheduleLabels, type BillingTiming } from './lib/billing-schedule/billing-schedule';
 export { DsProjectCard, type ProjectCardLabels, type ProjectFilter, type ProjectPerson, type ProjectStatus, type ProjectSubtask } from './lib/project-card/project-card';
 export { DsExperimentCard, type ExperimentCardLabels, type ExperimentMetric, type ExperimentPhase, type ExperimentVariant } from './lib/experiment-card/experiment-card';
+export { DsDateRangePicker, type DateRangeCompare, type DateRangePickerLabels, type DateRangePreset } from './lib/date-range-picker/date-range-picker';
+export { DsTagInput, DsTagInputIcon, type TagInputLabels } from './lib/tag-input/tag-input';
+export { DsFilterMenu, type FilterMenuGroup, type FilterMenuLabels, type FilterMenuOption, type FilterMenuValue } from './lib/filter-menu/filter-menu';
 export { DsProgressTracker, type ProgressTrackerLabels, type ProgressTrackerStep } from './lib/progress-tracker/progress-tracker';
 export { DsSetupGuide, type SetupGuideGroup, type SetupGuideLabels, type SetupGuideTask } from './lib/setup-guide/setup-guide';
 export { DsTipsPanel, type TipsPanelLabels, type TipsPanelTip } from './lib/tips-panel/tips-panel';

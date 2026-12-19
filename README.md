@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (66):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (69):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1930,6 +1930,82 @@ A pattern from the Sort UI 2.0 **Patterns** page: a project in two lines that qu
 | People | Avatars overlapping by 6 px; pointing at one (`person`) rings it and lights its subtasks | `__people` · `__person` · `--lit` · `--dim` |
 | Unfolded | Filters (All and each status, `filter`) and a row per subtask with its status mark (a check, the Spinner, a dashed amber ring, an empty ring) and its owner | `__details` · `__filters` · `__filter` · `__dot` · `__subtasks` · `__subtask` · `--lit` · `--dim` · `__mark` · `__subtask-title` |
 | — | `labels`, for other languages | |
+
+## Date Range Picker
+
+A pattern from the Sort UI 2.0 **Patterns** page: a field for a span of dates (**Date Range Picker**, node `6721:10783`).
+
+```tsx
+<DateRangePicker defaultValue={{ from: new Date(2026, 9, 23), to: new Date(2026, 10, 21) }} defaultCompare="off" onValueChange={setRange} />
+```
+
+```html
+<ds-date-range-picker [(value)]="range" [(compare)]="compare" />
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Trigger | An Outline sm Button with the calendar icon: the range ("Oct 23 – Nov 21, 2026"), or the preset and the comparison ("Last 30 days · vs previous period") | `ds-popover` · `ds-button` |
+| Card | A Popover drawn as a card, 6 px under the trigger at its start | `ds-date-range-picker` · `__main` · `__separator` · `--vertical` |
+| Presets | Today, Yesterday, Last 7, 30 and 90 days, This month, Last month, This quarter, Year to date, Custom (`presets`, counted from `today`; `dateRangePreset` and `dateRangePresetOf` in `@helloantek/ds-core`) | `__presets` · `__preset` |
+| Months | The Calendar (Mode=range, Type=flat), two months side by side; a day after the start ends the range, one before it starts again (`dateRangePick`) | `__months` |
+| Footer | The range and its length (`formatDateRange`, `dateRangeDays`), "pick an end date" while it waits; Compare (Off, Previous period, Previous year; `dateRangeComparison`) as a Toggle Group; Cancel and Apply: nothing changes until Apply | `__footer` · `__range` · `__dates` · `--pending` · `__length` · `__actions` · `__compare` · `__spacer` |
+| — | `value` / `compare` (applied), `open`, `defaultDraft` / `defaultDraftCompare`, `locale`, `labels` | |
+
+## Tag Input
+
+A pattern from the Sort UI 2.0 **Patterns** page: several short values in one field as chips (**Tag Input**, node `6729:11887`).
+
+```tsx
+<TagInput
+  label="Invite people"
+  icon={<RiMailLine />}
+  defaultValues={['maya@acme.com', 'jonas@acme.com']}
+  validate={(v) => (looksLikeEmail(v) ? null : `${v} is not a full email address.`)}
+  max={10}
+  description="Paste a whole list – commas, spaces or new lines."
+  limitText="That is the most you can invite at once."
+  placeholder="Add more…"
+/>
+```
+
+```html
+<div dsTagInput label="Invite people" [(values)]="people" [validate]="emailError" [max]="10" description="…" placeholder="Add more…">
+  <ng-template dsTagInputIcon><svg …></svg></ng-template>
+</div>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Field Label | The `label` (and `helper`, "(Optional)"), a Field Label | `ds-tag-input` · `ds-field__label` |
+| Tag field | The chips and the text being typed; Enter or a comma adds, a pasted list splits at commas, spaces and new lines (`splitTags`, `addTags` in `@helloantek/ds-core`), Backspace in the empty field removes the last chip; red when a value is wrong; a value typed again stays in it in red | `__field` · `--invalid` · `__input` · `--duplicate` |
+| Badge | A chip per value: Secondary Tint with `icon` and a ×; Red when `validate` says why (its label is a button that puts it back to fix); the chip of a value typed again flashes | `__chip` · `--flash` · `__fix` |
+| Help | The hint (`description`, `limitText` once `max` is reached) or what went wrong, and the count ("2/10") | `__help` · `__message` · `--error` · `__count` |
+| — | `values`, `defaultText`, `defaultDuplicate`, `labels` | |
+
+## Filter Menu
+
+A pattern from the Sort UI 2.0 **Patterns** page: grouped filters for a list, table or board (**Filter Menu**, node `6731:12018`).
+
+```tsx
+<FilterMenu
+  groups={[{ id: 'stage', label: 'Stage', options: [{ value: 'new', label: 'New lead' } /* … */] } /* … */]}
+  defaultValue={{ stage: ['qualified'], region: ['dach'] }}
+  onValueChange={setFilters}
+/>
+```
+
+```html
+<ds-filter-menu [groups]="groups" [(value)]="filters" [(openGroup)]="group" />
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Button | An Outline sm "Filters" Button with the filter icon and the count (`filterCount` in `@helloantek/ds-core`) | `ds-popover` · `ds-button` · `ds-button__badge` |
+| Header | "Filters", Clear all (off when nothing is on), a chip per filter with its own × (`filterChips`; an option's `chip` text), or "Nothing filtered" | `ds-filter-menu` · `__header` · `__top` · `__title` · `__chips` · `__chip` · `__empty` · `__separator` |
+| Groups | A tree with one Tab stop: a header per group (chevron, name, number of options, "2 filters" in blue) and, for the open one (`openGroup`), its options with checkboxes; Up and Down move, Right and Left open and close, Enter or Space opens a group or ticks an option (`filterRows`, `toggleFilter`) | `__groups` · `__group` · `__row` · `__head` · `__option` · `__chevron` · `__label` · `__total` · `__on` |
+| Footer | The keys: ↑ ↓ to move, ↵ to select (Kbd sm) | `__footer` · `__spacer` |
+| — | `value`, `open`, `defaultActive`, `align`, `labels` | |
 
 ## Progress Tracker
 
@@ -3890,6 +3966,9 @@ These come from the Figma files, not the code:
 - Data Table (2.0): Rows ticked, sorted by Renews marks the column as sorted but keeps the rows in their first order (Mar, Jan, Aug, May, Nov); the code sorts them (descending: Nov first), and the visual check compares that state's ticks without the sort. The links lose their underline in Editing a cell and in Rows ticked; the code underlines them always. "drive.google.com" runs past its 132 px cell; the code ends it in an ellipsis. The editing row grows to 40 px (the frame inside the cell), as drawn.
 - Billing Schedule (2.0): in With a minimum the API usage row is 71 px, not 66 (an empty text beside "Metered" sits on the baseline), and the Add row pads 16 px on the right instead of 8; the code keeps 66 and 8. The same state offers Add minimum's place to nothing and no Add discount although there is none; the code offers Add discount whenever there is no discount and a product to discount. The minimum reads "/ year" for a 12-month phase; the code writes a per-phase price as the duration's `per` ("year" for 12 months).
 - Project Card (2.0): Overdue draws the in-review subtask's segment grey; the code keeps the ring in the subtasks' status colours in every state. The filter chips and the lit subtask rows have square corners; the code rounds them (4 and 6 px, radius by role). The status Badge shows its chevron only in Status picker open; the code shows it while the badge is hovered, focused or open.
+- Date Range Picker (2.0): the draft puts the previous-month arrow on the first month and the next one on the second; the library Calendar puts both on the last month. The trigger shows the range while the comparison is off and the preset with the comparison once it is on ("Last 30 days · vs previous period"); the code follows. Days of the next month in the first month's grid stay plain, as drawn (the library Calendar would shade them inside a range).
+- Tag Input (2.0): the chips are the 2.0 Badge (12 px icon and ×, 6 px each side), not the library Badge's 16 px slots; the pattern sizes them as drawn.
+- Filter Menu (2.0): the key legend in the footer is the one exception to "never a key legend": it sits in a popover's footer, as in Command; the code follows Figma.
 - Progress Tracker (2.0): the open card has no control that folds it; the code makes its header a button that folds it (the folded bar opens it again).
 - Setup Guide (2.0): All done's sentence ("Your workspace, billing and account are ready.", 305 px) is wider than the 288 px its 16 px padding leaves; the code lets it run up to 12 px into the padding, as drawn, so it stays on one line. Edit counts 1/6 with a group unticked; the code keeps every group in the count while editing and drops the hidden ones after Done.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.

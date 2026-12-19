@@ -1,0 +1,67 @@
+{
+ "$comment": "Sort UI 2.0 pattern Date Range Picker (6721:10783): the Closed frame with its two triggers (cropped without the buttons' shadow) and the open card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Popover shadow's margin). renderers/date-range-picker.tsx renders them.",
+ "component": "date-range-picker",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6721:10783",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "closed",
+   "nodeId": "6721:10786",
+   "props": {
+    "State": "Closed"
+   },
+   "target": "#target .closed",
+   "nodeW": 263,
+   "nodeH": 64
+  },
+  {
+   "slug": "open",
+   "nodeId": "6721:10823",
+   "props": {
+    "State": "Open"
+   },
+   "target": "#target .ds-popover__content",
+   "nodeW": 662,
+   "nodeH": 391,
+   "viewport": {
+    "width": 700,
+    "height": 480
+   }
+  },
+  {
+   "slug": "custom",
+   "nodeId": "6721:11335",
+   "props": {
+    "State": "Custom"
+   },
+   "target": "#target .ds-popover__content",
+   "nodeW": 662,
+   "nodeH": 391,
+   "viewport": {
+    "width": 700,
+    "height": 480
+   }
+  },
+  {
+   "slug": "compare",
+   "nodeId": "6721:11765",
+   "props": {
+    "State": "Compare"
+   },
+   "target": "#target .ds-popover__content",
+   "nodeW": 662,
+   "nodeH": 391,
+   "viewport": {
+    "width": 700,
+    "height": 480
+   }
+  }
+ ]
+}

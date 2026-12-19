@@ -92,5 +92,11 @@ export { billingDiscount, billingMissing, billingTotals, formatBillingAmount } f
 export type { BillingLineLike, BillingRepeat, BillingTiming, BillingTotals } from './billing.ts';
 export { PROJECT_STATUSES, projectCounts, projectOpen, projectRing } from './project.ts';
 export type { ProjectStatus, RingSegment } from './project.ts';
+export { DATE_RANGE_PRESETS, dateRangeComparison, dateRangeDays, dateRangePick, dateRangePreset, dateRangePresetOf, formatDateRange } from './date-range.ts';
+export type { DateRangeCompare, DateRangePreset, DayRangeLike } from './date-range.ts';
+export { addTags, looksLikeEmail, splitTags, tagIndex } from './tags.ts';
+export type { TagsAdded } from './tags.ts';
+export { filterChips, filterCount, filterRowKey, filterRows, toggleFilter } from './filters.ts';
+export type { FilterGroupLike, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
 export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextStep, stepsDone, tipsShown, toggleId } from './onboarding.ts';
 export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';

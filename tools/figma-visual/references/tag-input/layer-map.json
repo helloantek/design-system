@@ -1,0 +1,57 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the card (.tag-card, the draft's frame around the fields).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Body": {
+   "selector": ".tag-body"
+  },
+  "Tag Input": {
+   "selector": ".ds-tag-input"
+  },
+  "Field Label/TEXT": {
+   "selector": ".ds-field__label"
+  },
+  "Tag field": {
+   "selector": ".ds-tag-input__field",
+   "stroke": "inset-shadow"
+  },
+  "Badge": {
+   "selector": ".ds-tag-input__chip",
+   "skip": [
+    "w"
+   ],
+   "$why": "A chip's width follows its text, which Chromium sets up to 1 px wider or narrower than Figma (Inter 12 px medium)."
+  },
+  "Badge/TEXT": {
+   "selector": ".ds-tag-input__chip .ds-badge__label"
+  },
+  "Badge#1": {
+   "selector": ".ds-tag-input__chip:nth-child(2)",
+   "skip": [
+    "w"
+   ],
+   "$why": "A chip's width follows its text, which Chromium sets up to 1 px wider or narrower than Figma (Inter 12 px medium)."
+  },
+  "Badge#1/TEXT": {
+   "selector": ".ds-tag-input__chip:nth-child(2) .ds-badge__label"
+  },
+  "Help": {
+   "selector": ".ds-tag-input__help"
+  },
+  "Help/TEXT": {
+   "selector": ".ds-tag-input__message"
+  },
+  "Help/TEXT#1": {
+   "selector": ".ds-tag-input__count"
+  },
+  "Tag Input#1/Tag field": {
+   "selector": ".ds-tag-input:nth-child(2) .ds-tag-input__field",
+   "stroke": "inset-shadow"
+  },
+  "Tag Input#1/Help/TEXT": {
+   "selector": ".ds-tag-input:nth-child(2) .ds-tag-input__message"
+  }
+ }
+}
