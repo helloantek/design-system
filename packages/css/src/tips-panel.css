@@ -69,10 +69,11 @@
     background-color: var(--ds-border);
   }
 
-  /* Three tips a row, 6 px apart, 8 px in; tips in a row share their height. */
+  /* Three tips a row, 6 px apart, 8 px in; every row as tall as the tallest tip. */
   .ds-tips-panel__grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: var(--ds-spacing-1-5);
     margin: 0;
     padding: var(--ds-spacing-2);
@@ -92,13 +93,13 @@
     box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
   }
 
-  /* Figma's Spacer: it takes what the row leaves, and never less than 15 px. */
+  /* Figma's Spacer: it takes what the row leaves, and never less than 25 px. */
   .ds-tips-panel__push {
-    flex: 1 0 calc(var(--ds-spacing-4) - var(--ds-stroke-width-1));
+    flex: 1 0 calc(var(--ds-spacing-6) + var(--ds-stroke-width-1));
   }
 
   .ds-tips-panel__tip--taken {
-    background-color: var(--ds-muted);
+    background-color: var(--ds-secondary);
     box-shadow: none;
   }
 
