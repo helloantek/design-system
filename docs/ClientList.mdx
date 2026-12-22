@@ -1,0 +1,57 @@
+import { Meta, Story, Title } from '@storybook/addon-docs/blocks';
+import * as Clients from '../packages/react/src/DataTable/ClientList.stories';
+
+<Meta of={Clients} name="Usage guide" />
+
+<Title>Data table · Client list</Title>
+
+Use this pattern to find a client, compare records and reassign an account. For spreadsheet tasks such as editing cells or pasting a range, use the [editable Data Table](./?path=/story/patterns-data-table--playground).
+
+[Open the full workspace](./?path=/story/patterns-data-table--client-list) to test narrow layouts and both themes. All records are fictional. Changes last until you reset the example or leave the page.
+
+<Story of={Clients.ClientList} />
+
+## Find a client and change the owner
+
+1. Open **Filters**, expand **Owner** and choose **Ada Chen**. The four matching clients appear immediately. Add another owner to widen the search or choose a status to narrow it.
+2. Select **Aster Labs** to inspect the record. Select **Edit owner**, type “Maya”, pick **Maya Patel** and save.
+3. Three clients remain. The confirmation explains why the edited record disappeared. Remove the owner filter to find it again.
+4. To update several clients together, tick their checkboxes and choose **Assign owner**. Check the names in the sheet before saving.
+
+**Selection scope** — The header checkbox selects this page only. Search, filtering, sorting and pagination clear selection. They never assign an owner to a hidden row.
+
+**Filter behavior** — The [Filter Menu](./?path=/story/patterns-filter-menu--playground) applies changes immediately. Escape dismisses the menu and keeps the filters. An explicit “Apply filters” action is appropriate for a separate draft workflow where each query is expensive.
+
+## Inspect without losing context
+
+Use the full workspace to compare widths. Measure the space available after navigation. In a product shell, collapse navigation to a 48 px rail before giving up a docked inspector. Storybook manages its own sidebar, so this example starts inside the remaining space.
+
+- **780 px and wider** fits a 360 px inspector and at least 420 px of results. Drag the divider to share space. It stops at 280 px on one end and the smaller of 640 px or the available width minus 420 px on the other.
+- **Below the required width**, choose the client name to open a modal sheet. Resizing alone never opens a modal. Restore the docked layout when it fits again.
+- **At 480 px** the inspector goes from four to six tracks. Short values can share a row. The table occupies the full main grid and scrolls horizontally within its own region.
+
+Choose **Set inspector width** to enter a value in pixels. With the divider focused, Left and Right move it by 8 px, or 1 px with Shift. Home and End reach the limits. Enter or double-click resets toward 360 px. Escape cancels a drag. In the filter tree, use arrow keys to navigate, then Enter or Space to toggle an option.
+
+## Check the states
+
+Change **Example state** to start a fresh scenario. Reset restores the original clients.
+
+- **First use** offers Add client. A search with no matches offers a way to clear the query and filters.
+- **Loading** holds the pending state for review. **Load error** offers Retry.
+- **Save error** fails the first save. The sheet stays open with the chosen owner. Try saving again.
+- **Read only** keeps search, sorting and inspection available while removing selection and editing.
+
+## Do and don’t
+
+- **Do** distinguish selecting a row for a bulk action from opening a record. **Don’t** assign both actions to a click anywhere in the row.
+- **Do** show the scope of a bulk change and identify the affected clients. **Don’t** assume that “Select this page” includes all results.
+- **Do** keep focus on the initiating control after editing. If it disappears, focus the results heading. **Don’t** silently remove a record from a filtered list.
+- **Do** keep status text visible in both themes. **Don’t** make color the only signal.
+
+## Implementation notes for developers and AI agents
+
+Compose [Table](./?path=/story/components-table--toolbar-and-pagination), Filter Menu, Pagination, Checkbox, Combobox and [Sheet](./?path=/story/components-sheet--sides). Use stable record IDs for changes. Apply search and filters before sorting, then paginate. Clamp the current page when the last visible row leaves the results.
+
+Keep the example data local. For a service-backed implementation, enforce permissions on the server, prevent duplicate saves and announce success only after confirmation. Check keyboard focus, both themes, long names and narrow screens.
+
+The [Figma Data Table](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6462-7476) defines the editable spreadsheet. The [Figma Filter Menu](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6731-12018) defines the grouped choices and chips. This client workflow is a proposed composition for Sort UI. See also the [Affect UI CRM screen](https://www.affectui.com/screens/crm).

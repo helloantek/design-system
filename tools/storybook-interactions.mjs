@@ -920,6 +920,53 @@ Object.assign(tests, {
     await page.waitForURL(/path=\/docs\/components-checkbox--docs/);
     assert.equal(await page.evaluate(() => localStorage.getItem('ds-framework')), 'react');
   },
+  'client list: the last filtered row can leave the result and focus returns to the heading': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-data-table--client-list&viewMode=story');
+    const list = page.locator('.client-list');
+    const button = (name) => list.getByRole('button', { name, exact: true });
+    await list.getByRole('searchbox').fill('Aster');
+    await button('Filters').click();
+    await list.getByRole('treeitem', { name: /^Owner/ }).click();
+    await list.getByRole('treeitem', { name: 'Ada Chen' }).click();
+    await page.keyboard.press('Escape');
+    await button('Edit owner for Aster Labs').click();
+    await list.getByRole('combobox', { name: 'Owner' }).click();
+    await list.getByRole('option', { name: 'Maya Patel' }).click();
+    await button('Save owner').click();
+    await list.getByText('No clients match your filters').waitFor();
+    await list.locator('h2:focus').waitFor();
+    assert.match(await list.locator('.cl-message').innerText(), /no longer matches/);
+    await button('Clear search and filters').click();
+    assert.match(await list.getByRole('row').filter({ hasText: 'Aster Labs' }).innerText(), /Maya Patel/);
+  },
+  'client list: checkboxes cover one page and resizing never opens a modal': async () => {
+    const viewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.goto('http://localhost:6008/iframe.html?id=patterns-data-table--client-list&viewMode=story');
+      const list = page.locator('.client-list');
+      await list.getByRole('checkbox', { name: 'Select this page' }).click();
+      await list.getByText('6 selected').waitFor();
+      await list.getByRole('button', { name: 'Page 2' }).click();
+      assert.equal(await list.getByRole('checkbox', { checked: true }).count(), 0);
+      await list.getByRole('button', { name: 'Page 1' }).click();
+      const trigger = list.getByRole('button', { name: 'Aster Labs', exact: true });
+      await trigger.click();
+      const divider = list.getByRole('separator', { name: 'Inspector width' });
+      await divider.press('ArrowLeft');
+      assert.equal(await divider.getAttribute('aria-valuenow'), '368');
+      await page.setViewportSize({ width: 787, height: 800 });
+      await divider.waitFor({ state: 'hidden' });
+      assert.equal(await list.getByRole('dialog').count(), 0);
+      await trigger.click();
+      await list.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await list.getByRole('dialog').waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+    } finally {
+      await page.setViewportSize(viewport);
+    }
+  },
   'storybook: every component has a Docs page whose stories show their code': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-button--docs&viewMode=docs');
     await page.locator('#storybook-docs button', { hasText: 'Show code' }).first().click();
