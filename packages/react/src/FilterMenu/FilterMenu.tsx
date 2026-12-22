@@ -84,6 +84,9 @@ export interface FilterMenuProps {
 const rowKeyOf = (active: string) => (active.includes(':') ? `o:${active}` : `g:${active}`);
 
 /**
+ * @deprecated Replaced by `FilterBar` (Patterns → Filter Bar), the filters in a bar above the list; Filter Menu will be
+ * removed in the next major version.
+ *
  * Filters for a list, table or board, grouped (stage, deal size, region) in a card under an Outline "Filters" button
  * that counts them. Every active filter is a chip on top with its own ×, Clear all drops them, each group opens to its
  * options with checkboxes and says how many of its filters are on. The groups are a tree: Up and Down move, Right

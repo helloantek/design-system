@@ -53,6 +53,8 @@
 @import './fallback-chain.css';
 @import './field.css';
 @import './file-icon.css';
+@import './filter-bar.css';
+@import './filter-chip.css';
 @import './filter-menu.css';
 @import './icon.css';
 @import './hover-card.css';

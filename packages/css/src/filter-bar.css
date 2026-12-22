@@ -1,0 +1,289 @@
+/*
+ * Filter Bar (Sort UI 2.0 Patterns, 7889:13183): filters for a list or table, in a bar above it. Saved views as tabs
+ * (Tabs) with an Add view button and, when the filters no longer match the view, Cancel and Save view; a search
+ * (a Button while empty, an Input while it has a phrase); one Filter Chip per field that is filtered, which opens its values (is / is not, a search, checkboxes) in a
+ * popover; Add filter, which lists the fields and opens the picked one's values; Clear all with the number of
+ * fields on (Button badge); then the list itself, or an empty result with a way out, and the number of items under it. The panels are
+ * Popovers (popover.css) drawn as cards. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these
+ * classes works.
+ *
+ *   <section class="ds-filter-bar" aria-label="Deals">
+ *     <div class="ds-filter-bar__toolbar">
+ *       …Tabs (ds-filter-bar__views)… …Ghost sm icon-only Button (Add view)…
+ *       [<div class="ds-filter-bar__view-actions">…Ghost sm Button (Cancel)… …Outline sm Button (Save view)…</div>]   (on the first view)
+ *       [<div class="ds-filter-bar__view-actions">…Ghost sm Button (Cancel)… …Ghost sm Button (Save as new view)… …Outline sm Button (Save)…</div>]   (on another)
+ *       Add view and Save view / Save as new view open a Popover (ds-filter-bar__name) that names the new view:
+ *         <form class="ds-filter-bar__name-form">…Input…<div class="ds-popover__actions">…Cancel… …Save…</div></form>
+ *     </div>
+ *     <div class="ds-filter-bar__separator"></div>
+ *     <div class="ds-filter-bar__bar" role="group" aria-label="Filters">
+ *       …Ghost icon-only Button (Search)… | …Input type=search with a Ghost action × (ds-filter-bar__search)…
+ *       <div class="ds-popover">…Filter Chip (trigger)…
+ *         <div class="ds-popover__content ds-popover__content--start ds-filter-bar__panel" role="dialog" aria-labelledby="t">
+ *           <div class="ds-popover__body">
+ *             <div class="ds-filter-bar__head"><h2 class="ds-filter-bar__title" id="t">Stage</h2>…Toggle Group sm (is / is not)…</div>
+ *             <div class="ds-filter-bar__find">…Input (role=combobox)…</div>
+ *             <div class="ds-filter-bar__list" role="listbox" aria-multiselectable="true">
+ *               <div class="ds-filter-bar__row ds-filter-bar__option" role="option" aria-selected="true" [data-highlighted]>
+ *                 …CheckboxMark…<span class="ds-filter-bar__label">Qualified</span></div>…</div>
+ *             <div class="ds-filter-bar__separator"></div>
+ *             <div class="ds-filter-bar__footer">…Kbd ↑ ↓…<span>to move</span><span class="ds-filter-bar__spacer"></span>…Kbd ↵…<span>to select</span></div>
+ *           </div></div></div>…
+ *       <div class="ds-popover">…Ghost sm Button (Add filter)…
+ *         <div class="ds-popover__content ds-popover__content--start ds-filter-bar__panel ds-filter-bar__panel--fields" role="dialog">
+ *           <div class="ds-popover__body"><div class="ds-filter-bar__find">…Input (role=combobox)…</div>
+ *             <div class="ds-filter-bar__list" role="listbox">
+ *               <div class="ds-filter-bar__row ds-filter-bar__field" role="option" [data-highlighted]><span class="ds-filter-bar__label">Owner</span>
+ *                 <span class="ds-filter-bar__spacer"></span>[<span class="ds-filter-bar__in-use">in use</span>]<span class="ds-filter-bar__chevron"><svg/></span></div>…
+ *           </div></div></div>
+ *       <span class="ds-filter-bar__spacer"></span>…Ghost sm Button (Clear all, badge = fields on, plus the search)…
+ *     </div>
+ *     <div class="ds-filter-bar__separator"></div>
+ *     <div class="ds-filter-bar__content">…the list… | <div class="ds-filter-bar__empty">
+ *       <p class="ds-filter-bar__empty-title">No deals match these filters</p><p class="ds-filter-bar__empty-text">…</p>…Outline sm Button…</div></div>
+ *     [<div class="ds-filter-bar__separator"></div><p class="ds-filter-bar__result" role="status">3 of 148 deals</p>]
+ *   </section>
+ */
+@layer ds.components {
+  /* The card: card fill, 12 px radius, a 1 px border inside that takes its place in the layout (as in Figma). */
+  .ds-filter-bar {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* Views: 8 px all round, 8 px apart; in a narrow bar the actions go under the tabs. */
+  .ds-filter-bar__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-filter-bar__view-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin-inline-start: auto;
+  }
+
+  /* More views than fit: the tabs scroll sideways. */
+  .ds-filter-bar__views > .ds-tabs-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ds-filter-bar__views > .ds-tabs-list > * {
+    flex-shrink: 0;
+  }
+
+  /* The filters: 8 px above and below, 12 px each side, 6 px apart, wrapping into a second row 6 px under the first. */
+  .ds-filter-bar__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+  }
+
+  /* Naming a new view: the field, then Cancel and Save at the end, 12 px under it. */
+  .ds-filter-bar__name-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-filter-bar__name-form > .ds-popover__actions {
+    justify-content: flex-end;
+  }
+
+  /* The search, first in the bar: a Ghost icon-only Button while empty, this field (160 px) while it has a phrase. */
+  .ds-filter-bar__search {
+    flex: 0 0 auto;
+    width: 160px;
+  }
+
+  /* Its own × (the browsers' differ, or are missing): the trailing icon's colour. */
+  .ds-filter-bar__search .ds-input__native::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .ds-filter-bar__search .ds-input__action:not(:hover, :focus-visible) {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-filter-bar__spacer {
+    flex: 1 1 auto;
+  }
+
+  /* The number of items, under the list. */
+  .ds-filter-bar__result {
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-filter-bar__separator {
+    flex-shrink: 0;
+    height: var(--ds-stroke-width-1);
+    background-color: var(--ds-border);
+  }
+
+  .ds-filter-bar__content {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+  }
+
+  /* The number of items comes after it. */
+  .ds-filter-bar__content:not(:last-child) {
+    border-radius: 0;
+  }
+
+  /* An empty result: 40 px above and below, centred, 8 px apart. */
+  .ds-filter-bar__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-10) var(--ds-spacing-4);
+    text-align: center;
+  }
+
+  .ds-filter-bar__empty-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-filter-bar__empty-text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The panels: cards (12 px radius, card fill, border inside, popover shadow) 4 px under the chip or Add filter. */
+  .ds-popover__content.ds-filter-bar__panel {
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-card-foreground);
+  }
+
+  /* Over the Popover body's 16 px (popover.css loads after this file): only the 1 px border, which Figma lays out. */
+  .ds-popover__content.ds-filter-bar__panel > .ds-popover__body {
+    gap: 0;
+    padding: var(--ds-stroke-width-1);
+  }
+
+  /* A field's values: its name and is / is not, 8 px above and below, 12 px each side. */
+  .ds-filter-bar__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+  }
+
+  .ds-filter-bar__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  /* The search in a panel: 8 px each side (4 px all round at the top of the field list). */
+  .ds-filter-bar__find {
+    padding: 0 var(--ds-spacing-2);
+  }
+
+  .ds-filter-bar__panel--fields .ds-filter-bar__find {
+    padding: var(--ds-spacing-1);
+  }
+
+  .ds-filter-bar__list {
+    display: flex;
+    flex-direction: column;
+    max-height: 288px;
+    padding: var(--ds-spacing-1);
+    overflow-y: auto;
+    outline: none;
+  }
+
+  /* A row: 32 px, 8 px each side; an option's checkbox 10 px before its label. */
+  .ds-filter-bar__row {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    height: var(--ds-spacing-8);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-foreground);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ds-filter-bar__option {
+    gap: var(--ds-spacing-2-5);
+  }
+
+  .ds-filter-bar__row[data-highlighted] {
+    background-color: var(--ds-accent);
+  }
+
+  .ds-filter-bar__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-filter-bar__in-use {
+    flex-shrink: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-filter-bar__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-filter-bar__chevron > svg {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-filter-bar__nothing {
+    padding: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The key legend: 8 px above and below, 16 px each side, 13 px muted text. */
+  .ds-filter-bar__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+}

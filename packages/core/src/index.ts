@@ -1,7 +1,7 @@
 export { computePlacement, isVertical, OPPOSITE, POPUP_MARGIN, POPUP_MIN_BLOCK_SIZE } from './placement.ts';
 export type { Box, PlacementInput, PlacementResult, PopupSide } from './placement.ts';
 export { firstEnabled, lastEnabled, moveEnabled, pageEnabled, PAGE_SIZE, Typeahead } from './list.ts';
-export { revealInList } from './dom.ts';
+export { onLeave, revealInList } from './dom.ts';
 export { contextCells, formatTokens } from './tokens.ts';
 export { paginationRange } from './pagination.ts';
 export { addDays, addMonths, calendarDay, calendarKeyTarget, calendarWeekdays, calendarWeeks, dayBefore, isoDay, monthsBetween, sameDay, sameMonth, startOfMonth } from './calendar.ts';
@@ -96,8 +96,8 @@ export { DATE_RANGE_PRESETS, dateRangeComparison, dateRangeDays, dateRangePick, 
 export type { DateRangeCompare, DateRangePreset, DayRangeLike } from './date-range.ts';
 export { addTags, looksLikeEmail, splitTags, tagIndex } from './tags.ts';
 export type { TagsAdded } from './tags.ts';
-export { filterChips, filterCount, filterRowKey, filterRows, toggleFilter } from './filters.ts';
-export type { FilterGroupLike, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
+export { clearFilterField, filterChips, filterCount, filterFieldChips, filterFieldCount, filterRowKey, filterRows, matchesFilters, matchFilterLabels, sameFilters, toggleFilter } from './filters.ts';
+export type { FilterFieldChip, FilterFieldLike, FilterGroupLike, FilterOperator, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
 export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextStep, stepsDone, tipsShown, toggleId } from './onboarding.ts';
 export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';
 export { addressProblem, integrationGroups, integrationInFocus, integrationMove, maskKey, settingsChanged, suggestAddress } from './integrations.ts';

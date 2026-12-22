@@ -1043,10 +1043,12 @@ Object.assign(tests, {
     await page.goto('http://localhost:6008/iframe.html?id=patterns-data-table--client-list&viewMode=story');
     const list = page.locator('.client-list');
     const button = (name) => list.getByRole('button', { name, exact: true });
-    await list.getByRole('searchbox').fill('Aster');
-    await button('Filters').click();
-    await list.getByRole('treeitem', { name: /^Owner/ }).click();
-    await list.getByRole('treeitem', { name: 'Ada Chen' }).click();
+    await button('Search clients').click();
+    await list.getByRole('searchbox', { name: 'Search clients' }).fill('Aster');
+    await button('Add filter').click();
+    await list.getByRole('dialog', { name: 'Add filter' }).getByRole('option', { name: 'Owner' }).click();
+    await list.getByRole('dialog', { name: 'Owner' }).getByRole('option', { name: 'Ada Chen' }).click();
+    await list.getByText('1 client', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await button('Edit owner for Aster Labs').click();
     // Filtering during the sheet's entrance must keep the options aligned with the field.
@@ -1058,7 +1060,8 @@ Object.assign(tests, {
     await list.getByText('No clients match your filters').waitFor();
     await list.locator('h2:focus').waitFor();
     assert.match(await list.locator('.cl-message').innerText(), /no longer matches/);
-    await button('Clear search and filters').click();
+    await button('Clear all filters').click();
+    await list.getByText('1–6 of 16 clients').waitFor();
     assert.match(await list.getByRole('row').filter({ hasText: 'Aster Labs' }).innerText(), /Maya Patel/);
   },
   'client list: checkboxes cover one page and resizing never opens a modal': async () => {

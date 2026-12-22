@@ -1,0 +1,30 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the chip (#target > .ds-filter-chip).",
+ "layers": {
+  "root": {
+   "stroke": "outline",
+   "skip": [
+    "w"
+   ],
+   "$why": "The chip's width follows its text, which the browser lays out a little differently from Figma; pixels and the size check compare it."
+  },
+  "Field": {
+   "selector": ".ds-filter-chip__field"
+  },
+  "Values": {
+   "selector": ".ds-filter-chip__values"
+  },
+  "Remove": {
+   "selector": ".ds-filter-chip__remove"
+  },
+  "Remove/INSTANCE": {
+   "selector": ".ds-filter-chip__remove svg"
+  },
+  "Open": {
+   "selector": ".ds-filter-chip__chevron"
+  },
+  "Open/INSTANCE": {
+   "selector": ".ds-filter-chip__chevron svg"
+  }
+ }
+}

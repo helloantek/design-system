@@ -1,0 +1,45 @@
+{
+ "$comment": "Sort UI 2.0 component Filter Chip (7889:13377), its three states (1x PNG, get_screenshot). renderers/filter-chip.tsx renders them.",
+ "component": "filter-chip",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "7889:13377",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "applied",
+   "nodeId": "7889:13359",
+   "props": {
+    "State": "Applied"
+   },
+   "target": "#target > .ds-filter-chip",
+   "nodeW": 237,
+   "nodeH": 28
+  },
+  {
+   "slug": "open",
+   "nodeId": "7889:13365",
+   "props": {
+    "State": "Open"
+   },
+   "target": "#target > .ds-filter-chip",
+   "nodeW": 237,
+   "nodeH": 28
+  },
+  {
+   "slug": "empty",
+   "nodeId": "7889:13371",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target > .ds-filter-chip",
+   "nodeW": 85,
+   "nodeH": 28
+  }
+ ]
+}

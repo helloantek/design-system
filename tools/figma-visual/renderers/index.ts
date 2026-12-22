@@ -123,7 +123,8 @@ import { renderProjectCard } from './project-card';
 import { renderBillingSchedule } from './billing-schedule';
 import { renderDataTable } from './data-table';
 import { renderDateRangePicker } from './date-range-picker';
-import { renderFilterMenu } from './filter-menu';
+import { renderFilterBar } from './filter-bar';
+import { renderFilterChip } from './filter-chip';
 import { renderTagInput } from './tag-input';
 import { renderProgressTracker } from './progress-tracker';
 import { renderSetupGuide } from './setup-guide';
@@ -256,7 +257,8 @@ export const renderers: Record<string, Renderer> = {
   'billing-schedule': renderBillingSchedule,
   'data-table': renderDataTable,
   'date-range-picker': renderDateRangePicker,
-  'filter-menu': renderFilterMenu,
+  'filter-bar': renderFilterBar,
+  'filter-chip': renderFilterChip,
   'tag-input': renderTagInput,
   'progress-tracker': renderProgressTracker,
   'setup-guide': renderSetupGuide,

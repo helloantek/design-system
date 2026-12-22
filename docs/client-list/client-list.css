@@ -4,12 +4,12 @@
   font: 400 var(--ds-text-sm)/var(--ds-text-sm--line-height) var(--ds-font-sans), sans-serif;
   container: demo / inline-size;
 }
-.cl-controls, .cl-toolbar, .cl-top, .cl-filters, .cl-bulk, .cl-owner, .cl-footer, .cl-panel-head {
+.cl-controls, .cl-top, .cl-bulk, .cl-owner, .cl-footer, .cl-panel-head {
   display: flex;
   align-items: center;
   gap: var(--ds-spacing-2);
 }
-.cl-controls, .cl-footer, .cl-message, .cl-main > p, .cl-details dt {
+.cl-controls, .cl-message, .cl-main > p, .cl-details dt {
   color: var(--ds-muted-foreground);
   font-size: var(--ds-text-xs);
 }
@@ -23,19 +23,16 @@
 .cl-controls > button, .cl-top > button { margin-left: auto; }
 .cl-shell { display: flex; align-items: stretch; min-height: 470px; }
 .cl-main { flex: 1; min-width: 0; container: results / inline-size; }
-.cl-main > :is(.cl-top, .cl-toolbar, .cl-bulk, .cl-filters, .cl-footer, .cl-message, p) {
+.cl-main > :is(.cl-top, .ds-filter-bar, .cl-footer, .cl-message, p) {
   margin: 0 24px 16px;
-  flex-wrap: wrap;
 }
-.cl-main > .cl-top { margin-top: 24px; }
+.cl-main > .cl-top { margin-top: 24px; flex-wrap: wrap; }
 .cl-top h2, .cl-panel-head h3 { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .cl-top h2 { font-size: var(--ds-text-xl); line-height: var(--ds-text-xl--line-height); letter-spacing: -.025em; }
 .cl-panel-head h3 { margin-right: auto; font-size: var(--ds-text-lg); line-height: var(--ds-text-lg--line-height); }
-.cl-main .cl-toolbar > :first-child { flex: 1; min-width: 120px; max-width: 320px; }
-.cl-main .cl-toolbar { justify-content: space-between; }
-.cl-main .cl-bulk { background: var(--ds-muted); border-radius: var(--ds-radius-lg); padding: 8px; }
+/* The bulk actions sit between the filters and the column headers, inside the card. */
+.cl-main .cl-bulk { flex-wrap: wrap; background: var(--ds-muted); border-bottom: 1px solid var(--ds-border); padding: 8px; }
 .cl-bulk > span { margin-right: auto; padding-left: 4px; }
-.cl-main > .ds-table { margin-inline: 23px; }
 .cl-name {
   display: block;
   max-width: 20ch;
@@ -52,7 +49,7 @@
 }
 .cl-name:hover, .cl-name[aria-expanded=true] { text-decoration: underline; text-underline-offset: 3px; }
 .cl-name:focus-visible, .cl-top h2:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.cl-main > .cl-footer { margin-top: 16px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.cl-main > .cl-footer { justify-content: flex-end; }
 .cl-panel { position: relative; flex: none; container: inspector / inline-size; background: var(--ds-card); }
 .cl-panel-head { justify-content: space-between; padding: 24px 16px 0; }
 .cl-divider {
@@ -80,8 +77,7 @@
   .cl-details dl > div { grid-column: span 3; }
 }
 @container results (width < 420px) {
-  .cl-main > :is(.cl-top, .cl-toolbar, .cl-bulk, .cl-filters, .cl-footer, .cl-message, p) { margin-inline: 16px; }
-  .cl-main > .ds-table { margin-inline: 15px; }
+  .cl-main > :is(.cl-top, .ds-filter-bar, .cl-footer, .cl-message, p) { margin-inline: 16px; }
   .cl-name { max-width: 15ch; }
 }
 @container demo (width < 420px) {

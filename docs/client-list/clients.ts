@@ -1,3 +1,5 @@
+import type { FilterBarField, FilterBarView } from '@helloantek/ds-react';
+
 export const owners = ['Ada Chen', 'Elias Berg', 'Maya Patel', 'Noah Silva'];
 export const statuses = ['Active', 'In review', 'Paused'] as const;
 
@@ -11,11 +13,17 @@ export interface Client {
 }
 
 export const options = (values: readonly string[]) => values.map(value => ({ value, label: value }));
-export const filters = [
-  { id: 'owner', label: 'Owner', options: options(owners) },
-  { id: 'status', label: 'Status', options: options(statuses) },
-  { id: 'region', label: 'Region', options: options(['Europe', 'North America', 'Asia Pacific']) },
-] as const;
+export const filters: FilterBarField[] = [
+  { id: 'owner', label: 'Owner', search: 'Search owners', options: options(owners) },
+  { id: 'status', label: 'Status', search: 'Search statuses', options: options(statuses) },
+  { id: 'region', label: 'Region', search: 'Search regions', options: options(['Europe', 'North America', 'Asia Pacific']) },
+];
+
+export const savedViews: FilterBarView[] = [
+  { id: 'all', label: 'All clients' },
+  { id: 'review', label: 'In review', value: { status: ['In review'] } },
+  { id: 'europe', label: 'Active in Europe', value: { status: ['Active'], region: ['Europe'] } },
+];
 
 const records: [string, string, Client['status'], string, string][] = [
   ['Aster Labs', 'Ada Chen', 'Active', '2026-12-18', 'Europe'],
