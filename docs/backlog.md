@@ -33,7 +33,7 @@ All patterns are drawn first, stage by stage, and coded afterwards in the same s
 | 4. Many agents (13) | Agent Inbox, Agent Fleet, Agent Tree, Agent Lanes, Agent Queue, Fan-out Grid, Delegate Board, Collaboration Stream, Agent Cursors, Conflict Radar, Agent Findings, Agent Graph, Tool Access Map | 13 / 13 (accepted) | 13 / 13 |
 | 5. Runs, costs and causes (11) | Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain, Judge Bracket, Root Cause Tree, Decision Tree, Agent Ledger, Agent Recap, Away Summary, Scheduled Runs | 11 / 11 (accepted) | 11 / 11 |
 | 6. Data and SaaS (9) | KPI Chart, Breakdown Chart, Compact Breakdown, Change Summary, Usage Meter, Experiment Card, Data Table, Billing Schedule, Project Card | 9 / 9 (accepted) | 9 / 9 |
-| 7. Forms and onboarding (10) | Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings | 10 / 10 (accepted) | 6 / 10 |
+| 7. Forms and onboarding (10) | Stepper Form, Progress Tracker, Setup Guide, Tips Panel, Date Range Picker, Dropzone, Tag Input, Filter Menu, Integration Picker, Integration Settings | 10 / 10 (accepted) | 10 / 10 |
 | 8. People and messages (5) | Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu | 5 / 5 (accepted) | 0 / 5 |
 
 **After every pattern is coded:** interactive previews. Each component gets a Preview story at the top of its page: one instance that walks through the whole flow (every action does something, the data moves on, Reset starts over), as on affectUI. The Figma states stay below it for the visual check. Each page also gets Keyboard, Accessibility and Responsive sections, and definition-of-done.md asks for both.
