@@ -36,14 +36,14 @@
 .forms-profile nav button { justify-content: space-between; }
 .forms-profile :is(h2,h3) { font-weight: 500; letter-spacing: -.015em; }
 .forms-profile h3 { margin: 0; font-size: var(--ds-text-base); line-height: var(--ds-text-base--line-height); }
-.forms-profile section + section { border-top: 1px solid var(--ds-border); margin-top: 24px; padding-top: 24px; }
+.forms-profile nav .ds-button__badge { margin-left: auto; }
 .forms-profile .ds-card { min-width: 0; container: profile / inline-size; }
 .forms-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .forms-footer {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  margin: 24px 0 0 auto;
+  margin: 24px 0 0 232px;
   max-width: 696px;
   background: var(--ds-background);
   border-top: 1px solid var(--ds-border);
@@ -55,6 +55,7 @@
 .forms-footer .forms-actions > span { color: var(--ds-muted-foreground); font-size: var(--ds-text-xs); }
 @container forms (width < 940px) {
   .forms-long { max-width: 696px; }
+  .forms-footer { margin-left: 0; }
   .forms-profile { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .forms-profile nav { position: static; display: flex; flex-wrap: wrap; }
   .forms-profile nav h2 { width: 100%; margin-bottom: 4px; }

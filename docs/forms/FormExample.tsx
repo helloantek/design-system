@@ -11,7 +11,30 @@ import './forms.css';
 
 const stepNames = ['Company', 'Contact', 'Review'];
 const stepFields = [sections.company, sections.contact, sections.review];
-const profileFields = [...sections.company, ...sections.address, ...sections.contact];
+const categories = [
+  {
+    title: 'Company', keys: [...sections.company, 'reference'],
+    render: (fields: Fields) => <>
+      <CompanyFields {...fields} />
+      <Field label="Client reference" helper="(optional)">
+        <Input value={fields.data.reference} onChange={event => fields.update('reference', event.target.value)} />
+      </Field>
+    </>,
+  },
+  { title: 'Registered address', keys: sections.address, render: (fields: Fields) => <AddressFields {...fields} /> },
+  { title: 'Primary contact', keys: sections.contact, render: (fields: Fields) => <ContactFields {...fields} /> },
+  {
+    title: 'Preferences', keys: ['updates', 'notes'],
+    render: ({ data, update }: Fields) => <>
+      <Switch label="Monthly email summary" caption="Send a monthly account summary to the primary contact."
+        checked={data.updates} onCheckedChange={value => update('updates', value)} />
+      <Field label="Internal notes" helper="(optional)">
+        <Textarea rows={3} value={data.notes} onChange={event => update('notes', event.target.value)} />
+      </Field>
+    </>,
+  },
+] as const;
+const profileFields = categories.flatMap(category => [...category.keys]);
 const titles = { short: 'Contact added', long: 'Profile saved', steps: 'Verification submitted' };
 
 export function FormExample({ kind }: { kind: Kind }) {
@@ -22,6 +45,7 @@ export function FormExample({ kind }: { kind: Kind }) {
   const [saved, setSaved] = useState(initial);
   const [data, setData] = useState(initial);
   const [touched, setTouched] = useState<(keyof Draft)[]>([]);
+  const [category, setCategory] = useState(0);
   const [step, setStep] = useState(0);
   const [editing, setEditing] = useState(false);
   const [fail, setFail] = useState(false);
@@ -30,7 +54,9 @@ export function FormExample({ kind }: { kind: Kind }) {
   const footer = useRef<HTMLDivElement>(null);
   const timer = useRef<number | null>(null);
   const saving = phase === 'saving';
-  const dirty = (Object.keys(data) as (keyof Draft)[]).some(key => data[key] !== saved[key]);
+  const changed = (key: keyof Draft) => data[key] !== saved[key];
+  const changedCategories = categories.filter(group => group.keys.some(changed)).length;
+  const dirty = long ? changedCategories > 0 : (Object.keys(data) as (keyof Draft)[]).some(changed);
   const fields: readonly (keyof Draft)[] = stepped ? stepFields[step] : long ? profileFields : ['name', 'email'];
 
   useEffect(() => () => {
@@ -54,7 +80,8 @@ export function FormExample({ kind }: { kind: Kind }) {
     });
   }
 
-  function reset(values: Draft) {
+  function reset(values: Draft, nextCategory = category) {
+    setCategory(nextCategory);
     setSaved(values);
     setData(values);
     setStep(0);
@@ -88,7 +115,10 @@ export function FormExample({ kind }: { kind: Kind }) {
   function submit() {
     if (timer.current !== null || (long && !dirty)) return false;
     setTouched([...fields]);
-    if (Object.keys(issues(data, fields)).length) {
+    const errors = issues(data, fields);
+    if (Object.keys(errors).length) {
+      // Only the active category is mounted. Reveal the first invalid field before focusing it.
+      if (long) setCategory(categories.findIndex(group => group.keys.some(key => errors[key])));
       focus('form input[aria-invalid="true"]');
       return false;
     }
@@ -137,7 +167,7 @@ export function FormExample({ kind }: { kind: Kind }) {
               focus('form input');
             }}>Fill example</Button>
           )}
-          <Button size="sm" variant="ghost" leadingIcon={<RiRefreshLine />} disabled={saving} onClick={() => reset(initial)}>Reset</Button>
+          <Button size="sm" variant="ghost" leadingIcon={<RiRefreshLine />} disabled={saving} onClick={() => reset(initial, 0)}>Reset</Button>
         </div>
       </div>
       <div className={'forms-stage forms-' + kind}>
@@ -174,7 +204,7 @@ export function FormExample({ kind }: { kind: Kind }) {
           ) : (
             <form noValidate onFocusCapture={event => reveal(event.target)} aria-label={long ? 'Client profile' : 'Add contact'} onSubmit={event => { event.preventDefault(); submit(); }}>
               {long ? (
-                <Profile fields={props} />
+                <Profile fields={props} active={category} onSelect={setCategory} />
               ) : (
                 <Card>
                   <CardHeader title="Add contact" description="Add a primary contact for Aster Labs." />
@@ -191,7 +221,8 @@ export function FormExample({ kind }: { kind: Kind }) {
               {long && <div ref={footer} className="forms-footer">
                 {failure}
                 <div className="forms-actions">
-                  <span>{dirty ? 'Unsaved changes' : 'Up to date'}</span>
+                  <span role="status">{changedCategories > 1 ? `Unsaved changes in ${changedCategories} categories` :
+                    dirty ? 'Unsaved changes' : 'Up to date'}</span>
                   <Button variant="outline" disabled={!dirty || saving} onClick={cancel}>Cancel</Button>
                   <Button type="submit" disabled={!dirty || saving}>{action}</Button>
                 </div>
@@ -202,7 +233,7 @@ export function FormExample({ kind }: { kind: Kind }) {
         <div role="status" className="forms-status">{saving && <><Spinner decorative /> {stepped ? 'Submitting…' : 'Saving…'}</>}</div>
       </div>
       <AlertDialog open={discard} onOpenChange={setDiscard} title="Discard changes?"
-        description={long ? 'The profile will return to its last saved values.' : 'The name and email you entered will be cleared.'}>
+        description={long ? 'All categories will return to their last saved values.' : 'The name and email you entered will be cleared.'}>
         <AlertDialogCancel>Keep editing</AlertDialogCancel>
         <AlertDialogAction variant="destructive" onClick={() => reset(saved)}>Discard changes</AlertDialogAction>
       </AlertDialog>
@@ -210,48 +241,33 @@ export function FormExample({ kind }: { kind: Kind }) {
   );
 }
 
-function Profile({ fields }: { fields: Fields }) {
+function Profile({ fields, active, onSelect }: { fields: Fields; active: number; onSelect: (index: number) => void }) {
   const id = useId();
-  const [active, setActive] = useState(0);
-  const { data, update } = fields;
-  const groups = [
-    { title: 'Company', content: <>
-      <CompanyFields {...fields} />
-      <Field label="Client reference" helper="(optional)">
-        <Input value={data.reference} onChange={event => update('reference', event.target.value)} />
-      </Field>
-    </> },
-    { title: 'Registered address', content: <AddressFields {...fields} /> },
-    { title: 'Primary contact', content: <ContactFields {...fields} /> },
-    { title: 'Preferences', content: <>
-      <Switch label="Monthly email summary" caption="Send a monthly account summary to the primary contact."
-        checked={data.updates} onCheckedChange={value => update('updates', value)} />
-      <Field label="Internal notes" helper="(optional)">
-        <Textarea rows={3} value={data.notes} onChange={event => update('notes', event.target.value)} />
-      </Field>
-    </> },
-  ];
+  const heading = useRef<HTMLHeadingElement>(null);
   return (
     <div className="forms-profile">
-      <nav aria-label="Profile sections">
+      <nav aria-label="Profile categories">
         <h2>Client profile</h2>
-        {groups.map(({ title }, index) => (
-          <Button key={title} variant={index === active ? 'secondary' : 'ghost'}
-            aria-current={index === active ? 'location' : undefined} trailingIcon={<RiArrowRightSLine />} onClick={() => {
-            const heading = document.getElementById(id + index);
-            heading?.focus({ preventScroll: true });
-            heading?.scrollIntoView({ block: 'start' });
-          }}>{title}</Button>
-        ))}
+        {categories.map(({ title, keys }, index) => {
+          const invalid = keys.some(key => fields.errors[key]);
+          return (
+            <Button key={title} variant={index === active ? 'secondary' : 'ghost'}
+              aria-current={index === active ? 'location' : undefined} aria-controls={id}
+              aria-description={invalid ? 'Contains errors' : undefined}
+              badge={invalid ? <span aria-hidden>!</span> : undefined}
+              trailingIcon={<RiArrowRightSLine />} onClick={() => {
+                onSelect(index);
+                requestAnimationFrame(() => heading.current?.focus());
+              }}>{title}</Button>
+          );
+        })}
       </nav>
       <Card>
         <CardContent>
-          {groups.map(({ title, content }, index) => (
-            <section key={title} onFocusCapture={() => setActive(index)} className="forms-fields" aria-labelledby={id + index}>
-              <h3 id={id + index} tabIndex={-1}>{title}</h3>
-              {content}
-            </section>
-          ))}
+          <section id={id} className="forms-fields" aria-labelledby={id + '-title'}>
+            <h3 key={active} ref={heading} id={id + '-title'} tabIndex={-1}>{categories[active].title}</h3>
+            {categories[active].render(fields)}
+          </section>
         </CardContent>
       </Card>
     </div>
