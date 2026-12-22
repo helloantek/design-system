@@ -1,0 +1,57 @@
+import { Meta, Story, Title } from '@storybook/addon-docs/blocks';
+import * as Forms from '../packages/react/src/Playground/Forms.stories';
+
+<Meta of={Forms} />
+
+<Title>Forms</Title>
+
+Choose a form by how people complete the task. Use the same field labels, validation messages and focus behavior across layouts.
+
+- [Short form](./?path=/story/patterns-forms--short-form) — add a contact with a name and a work email.
+- [Long form](./?path=/story/patterns-forms--long-form) — update a client profile in any order and save the changes together.
+- [Multi-step form](./?path=/story/patterns-forms--multi-step-form) — verify a company, choose a contact method and review the current answers before submitting.
+
+## Try company verification
+
+Choose **Fill example** on each of the first two steps or type fictional details. On Review, edit a section and return. Turn on **Fail next save** to test recovery. These controls belong to the demo. All changes stay in memory and Reset restores the initial data.
+
+<Story of={Forms.MultiStepForm} />
+
+## Short form · Add a contact
+
+Keep the two fields together. Give both visible labels and use the email example as a format hint. Let people submit with Enter. On an incomplete submission, explain what to correct under the field and focus the first issue.
+
+**Try it.** Enter a name, type “alex” in Work email and press Tab. Correct the email. Choose Cancel, then Keep editing. Both entries should remain. Discard changes clears the unsaved contact.
+
+## Long form · Update a client profile
+
+Use one form with a heading for each group of related fields. People can jump directly to the section they need. The navigation moves above the form on narrower screens. At less than 520 px of card width, the city and postal code stack.
+
+Keep the actions visible during editing. Show when values differ from the last save. Keep the active field and its error clear of the action bar, including at 200% zoom. Save all sections together. On cancel, offer to restore the most recently saved values.
+
+**Try it.** Jump to Primary contact and choose Phone. Leave the new field empty and save. Correct the error, save again and reopen the profile. Change one value and discard the change. The saved version should return.
+
+## Multi-step form · Verify a company
+
+Use the [Stepper Form](./?path=/story/patterns-stepper-form--playground) when later actions depend on earlier answers and the user needs a final review. Follow the [Figma stepper pattern](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6702-10018) for progress, Back, review and completion.
+
+1. **Company** collects a registered name and a country. The country must come from the available options.
+2. **Contact** collects a name, a work email and a contact method. Phone reveals a required number. Choosing Email removes that requirement.
+3. **Review** shows the current answers. Edit opens the relevant section. Return to review checks that section and skips the other completed step. Any change clears the previous confirmation.
+
+The progress bar becomes a text label below 420 px of available width. The step count, actions and order stay the same. Back preserves the draft and allows movement without validation.
+
+## Do and don’t
+
+- **Do** check changed fields on blur and validate the active section on Continue. **Don’t** report errors for steps the user has yet to reach.
+- **Do** associate each hint or correction with its control. **Don’t** rely on a toast or color to explain what to fix.
+- **Do** protect unsaved changes and explain what discarding them will restore. **Don’t** ask for confirmation when there are no edits.
+- **Do** keep the draft during a failed save. **Don’t** clear the form until the operation succeeds.
+
+## Implementation and review
+
+Use [Field](./?path=/story/components-field--validation) for label and error associations. Keep the draft outside individual steps. Validate the selected country, skip hidden fields and exclude inactive values from the submitted payload. Disable duplicate submissions while waiting. Announce success or failure and restore focus to a useful control.
+
+**For developers and AI agents** — reuse the form components and semantic tokens. The screen widths, sample countries and validation checks here are example choices. Replace the simulated delay with the product service and its validation rules. Never send demonstration data to a live endpoint.
+
+**Before handoff** — complete each flow using only the keyboard. Check both themes, a 320 px viewport and long labels. Test Back, edit after review, discard, retry and repeated submission. Compare the [single-page sign-up example](./?path=/story/playground-form--sign-up) for additional field types.
