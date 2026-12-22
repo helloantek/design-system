@@ -1,0 +1,79 @@
+import { Meta, Title } from '@storybook/addon-docs/blocks';
+import { ColorRoles, TypeRoles, SpacingRoles, RadiusScale } from './guidelines/TokenExamples';
+
+<Meta title="Foundations/Guidelines" />
+
+<Title>Guidelines</Title>
+
+Start with the task and choose the matching [Figma component or pattern](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6084-1290). Figma defines the target. Check the local story for implemented states and record any gaps.
+
+The samples below read Theme 1 values from the token package. The suggested uses and layout thresholds are recommendations for product teams.
+
+## Choose colors by role
+
+Bind the matching [Figma variable](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=3129-105590). In CSS, use the semantic variable such as `var(--ds-card)`. Compare the values below when diagnosing a theme difference.
+
+<ColorRoles />
+
+- Pair a surface with its foreground, such as `card` and `card-foreground`. Card and popover look identical in light mode but use different surfaces in dark mode.
+- Use `sidebar-*` for navigation, `input` for field boundaries and `ring` for focus. Preserve the component's state styles.
+- Reserve `chart-1` through `chart-6` for data. Keep series colors stable across filters and include markers, patterns or labels.
+- Check contrast on the rendered surface, including overlays. Use a destructive action for a consequential change. Explain invalid values in text alongside the field.
+
+[Explore all color tokens](./?path=/story/foundations-sort-ui-2-0--colors)
+
+## Type, spacing and shape
+
+### Typography
+
+Use Inter for body text and headings and Geist Mono for code and identifiers. The font weight tokens include 400, 500, 540, 600 and 700. Pair each size with its matching line height, for example `--ds-text-sm` and `--ds-text-sm--line-height`.
+
+<TypeRoles />
+
+[Explore typography](./?path=/story/foundations-sort-ui-2-0--typography)
+
+### Spacing
+
+Start with the 4 px base and half steps. Use tighter spacing for related elements and more space between groups. Keep each component's internal padding intact.
+
+<SpacingRoles />
+
+### Corner radius
+
+Preserve the radius of the target component. Check the token value before translating a utility class from another library. Use `radius-full` for a pill or circle.
+
+<RadiusScale />
+
+[Explore shapes and dimensions](./?path=/story/foundations-sort-ui-2-0--shapes)
+
+## Layout
+
+[Open the layout simulator and implementation guide](./?path=/docs/foundations-layout--docs) to test the grid, resize the inspector or compare an Affect UI screenshot.
+
+1. Reserve space for docked panels. When the center would drop below 420 px, collapse navigation to a 48 px rail first. Keep the inspector docked if it still fits.
+2. Measure the unpadded center. Use 12 columns from 696 px and 6 below. Measure the inspector separately. Its grid switches from 4 to 6 at 480 px.
+3. Check how the content fits. A twelve-column layout can still need a full-width chart. Give cards, fields and tables their own rules for wrapping and stacking.
+
+## Actions and forms
+
+### Choose the action
+
+Emphasize one primary action per decision area. Start with `default` for the main action, `outline` or `secondary` for an alternative and `ghost` for a quiet contextual command. Use `destructive` for “Delete client”.
+
+Give an icon-only action an accessible name. Add a tooltip when the meaning needs explanation. Keep icons consistent within a surface. Compare [Button variants](./?path=/story/components-button--all-variants), [icon-only buttons](./?path=/story/components-button--icon-only) and [Remix and Lucide](./?path=/story/playground-remix-and-lucide--side-by-side) before choosing.
+
+### Help the user finish a form
+
+Keep labels visible and put format examples below the label. Validate after an edited field loses focus or when the user continues. Keep entered values, associate the error with the field and focus the first blocking issue after failed submission.
+
+For example, show “Enter an email address such as alex@example.com” beside the email field. During submission prevent duplicate requests and show “Saving…”. Restore the action after failure. Explain the effect of discarding unsaved changes.
+
+[Try field validation](./?path=/story/components-field--validation) · [Test the sign-up form](./?path=/story/playground-form--sign-up)
+
+## States and accessibility
+
+- **Data.** Cover loading, success, first use, filtered emptiness, error and lack of access. Distinguish an unknown value from zero. Compare [empty table states](./?path=/story/components-table--empty-state).
+- **Controls.** Check rest, hover, visible focus, activation, disabled and selection where applicable. Keep Tab order aligned with the task and preserve arrow behavior inside composite controls.
+- **Panels.** Keep focus inside a modal. Escape closes the topmost layer first. Return focus to the trigger or a logical successor if it disappears. Let focus move between a docked panel and the main page. Try [Sheet](./?path=/story/components-sheet--sides) and [Drawer](./?path=/story/components-drawer--directions).
+- **Announcements.** Expose names, states, errors and results to assistive technology. For streaming responses, announce meaningful stages and completion.
+- **Review.** Test both themes, 200% zoom, reduced motion and touch. Check the hit area and distance between adjacent compact actions.
