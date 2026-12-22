@@ -1,0 +1,69 @@
+{
+ "$comment": "Sort UI 2.0 pattern Integration Picker (6734:12138): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Popover shadow's margin). renderers/integration-picker.tsx renders them.",
+ "component": "integration-picker",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6734:12138",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "connected",
+   "nodeId": "6734:12141",
+   "props": {
+    "State": "A connected service in focus"
+   },
+   "target": "#target .ds-integration-picker",
+   "nodeW": 680,
+   "nodeH": 530,
+   "viewport": {
+    "width": 760,
+    "height": 610
+   },
+   "specOverride": {
+    "App Notion": {
+     "fill": "#f5f5f5"
+    }
+   },
+   "$why": "Design decision (stage 7 batch 4): the service in focus uses secondary, the system's highlighted item, not the draft's muted."
+  },
+  {
+   "slug": "not-connected",
+   "nodeId": "6734:12297",
+   "props": {
+    "State": "One not connected yet"
+   },
+   "target": "#target .ds-integration-picker",
+   "nodeW": 680,
+   "nodeH": 530,
+   "viewport": {
+    "width": 760,
+    "height": 610
+   },
+   "specOverride": {
+    "App Figma": {
+     "fill": "#f5f5f5"
+    }
+   },
+   "$why": "Design decision (stage 7 batch 4): the service in focus uses secondary, the system's highlighted item, not the draft's muted."
+  },
+  {
+   "slug": "no-match",
+   "nodeId": "6734:12436",
+   "props": {
+    "State": "No match"
+   },
+   "target": "#target .ds-integration-picker",
+   "nodeW": 680,
+   "nodeH": 218,
+   "viewport": {
+    "width": 760,
+    "height": 298
+   }
+  }
+ ]
+}

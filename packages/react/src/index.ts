@@ -81,6 +81,8 @@ export * from './HoverCard';
 export * from './InlineDiff';
 export * from './Input';
 export * from './InputOTP';
+export * from './IntegrationPicker';
+export * from './IntegrationSettings';
 export * from './Item';
 export * from './JudgeBracket';
 export * from './Kbd';

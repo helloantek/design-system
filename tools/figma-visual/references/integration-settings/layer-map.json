@@ -1,0 +1,168 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-integration-settings.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-integration-settings__header"
+  },
+  "Header/Tile": {
+   "selector": ".ds-integration-settings__tile",
+   "stroke": "inset-shadow"
+  },
+  "Header/Tile/VECTOR": {
+   "selector": ".ds-integration-settings__tile svg",
+   "fill": "color"
+  },
+  "Header/Name": {
+   "selector": ".ds-integration-settings__name"
+  },
+  "Header/Title": {
+   "selector": ".ds-integration-settings__heading",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's row hugs the title and the badge; here it fills the column."
+  },
+  "Header/Title/TEXT": {
+   "selector": ".ds-integration-settings__title"
+  },
+  "Header/Badge": {
+   "selector": ".ds-integration-settings__heading .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "Header/Badge/TEXT": {
+   "selector": ".ds-integration-settings__heading .ds-badge__label"
+  },
+  "Header/Name/TEXT#2": {
+   "selector": ".ds-integration-settings__status"
+  },
+  "Section": {
+   "selector": ".ds-integration-settings__section:nth-child(2)",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the section's top border, 1 px of its height (the card's height is checked)."
+  },
+  "Section#1": {
+   "selector": ".ds-integration-settings__section:nth-child(3)",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the section's top border, 1 px of its height (the card's height is checked)."
+  },
+  "Section#2": {
+   "selector": ".ds-integration-settings__section:nth-child(4)",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the section's top border, 1 px of its height (the card's height is checked)."
+  },
+  "Token": {
+   "selector": ".ds-integration-settings__key"
+  },
+  "Token/Input Group": {
+   "selector": ".ds-integration-settings__key .ds-input",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r",
+    "w"
+   ],
+   "$why": "A design-system Input, checked on its own: the radius is the system's one control radius (8 px). Its width is what the button leaves."
+  },
+  "Token/Input Group/TEXT": {
+   "selector": ".ds-integration-settings__key .ds-input__native"
+  },
+  "Token/Button": {
+   "selector": ".ds-integration-settings__key .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius too); its width follows its label."
+  },
+  "Token/Button/TEXT": {
+   "selector": ".ds-integration-settings__key .ds-button__label"
+  },
+  "Section#1/Input Group": {
+   "selector": ".ds-integration-settings__section:nth-child(3) .ds-input",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r"
+   ],
+   "$why": "A design-system Input, checked on its own: the radius is the system's one control radius (8 px)."
+  },
+  "Section#1/Input Group/TEXT": {
+   "selector": ".ds-integration-settings__section:nth-child(3) .ds-input__affix"
+  },
+  "Section#1/Input Group/TEXT#1": {
+   "selector": ".ds-integration-settings__section:nth-child(3) .ds-input__native",
+   "skip": [
+    "color"
+   ],
+   "$why": "An invalid Input turns its value red (Figma's Input Filled + Invalid; its Input Group keeps it black, see the README)."
+  },
+  "Section#2/Select": {
+   "selector": ".ds-integration-settings__section:nth-child(4) .ds-select__trigger",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Select, checked on its own: the radius is the system's one control radius (8 px), the padding sits on the trigger instead of its parts."
+  },
+  "Section#2/Select/TEXT": {
+   "selector": ".ds-integration-settings__section:nth-child(4) .ds-select__value"
+  },
+  "Section/TEXT": {
+   "selector": ".ds-integration-settings__section .ds-field__label"
+  },
+  "Section/Description": {
+   "selector": ".ds-integration-settings__section:nth-child(2) .ds-field__caption"
+  },
+  "Section#1/Description": {
+   "selector": ".ds-integration-settings__section:nth-child(3) .ds-field__caption"
+  },
+  "Section#1/Error": {
+   "selector": ".ds-integration-settings__section:nth-child(3) .ds-field__caption--error"
+  },
+  "Save bar": {
+   "selector": ".ds-integration-settings__save",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the section's top border, 1 px of its height (the card's height is checked)."
+  },
+  "Save bar/TEXT": {
+   "selector": ".ds-integration-settings__message"
+  },
+  "Save bar/Button": {
+   "selector": ".ds-integration-settings__save .ds-button",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius too); its width follows its label."
+  },
+  "Save bar/Button/TEXT": {
+   "selector": ".ds-integration-settings__save .ds-button__label"
+  },
+  "Save bar/Button#1": {
+   "selector": ".ds-integration-settings__save .ds-button:last-child",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius too); its width follows its label."
+  },
+  "Save bar/Button#1/TEXT": {
+   "selector": ".ds-integration-settings__save .ds-button:last-child .ds-button__label"
+  }
+ }
+}

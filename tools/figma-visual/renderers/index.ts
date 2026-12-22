@@ -131,6 +131,8 @@ import { renderSetupGuide } from './setup-guide';
 import { renderTipsPanel } from './tips-panel';
 import { renderStepperForm } from './stepper-form';
 import { renderDropzone } from './dropzone';
+import { renderIntegrationPicker } from './integration-picker';
+import { renderIntegrationSettings } from './integration-settings';
 import { renderExperimentCard } from './experiment-card';
 import { renderScheduledRuns } from './scheduled-runs';
 
@@ -263,6 +265,8 @@ export const renderers: Record<string, Renderer> = {
   'tips-panel': renderTipsPanel,
   'stepper-form': renderStepperForm,
   dropzone: renderDropzone,
+  'integration-picker': renderIntegrationPicker,
+  'integration-settings': renderIntegrationSettings,
   'experiment-card': renderExperimentCard,
   'scheduled-runs': renderScheduledRuns,
   'decision-tree': renderDecisionTree,
