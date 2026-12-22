@@ -1,0 +1,125 @@
+/*
+ * Integration Settings (Sort UI 2.0 Patterns, 6736:12241): the settings card of one connected service. Its logo, name
+ * and when it was connected, with a switch that pauses it; a section per setting (Field); a change brings up a save bar
+ * with Discard and Save, a wrong value holds Save back, and a paused service keeps its settings but greys them out.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <form class="ds-integration-settings [ds-integration-settings--paused]" aria-labelledby="t" tabindex="-1">
+ *     <div class="ds-integration-settings__header"><span class="ds-integration-settings__tile"><svg/></span>
+ *       <div class="ds-integration-settings__name"><div class="ds-integration-settings__heading"><h3 class="ds-integration-settings__title" id="t">Slack workspace</h3>[…Badge (tint neutral)…]</div>
+ *         <p class="ds-integration-settings__status">Connected on March 4, 2026 at 09:12</p></div>…Switch…</div>
+ *     <div class="ds-integration-settings__section">…Field [<div class="ds-integration-settings__key">…Input…Outline Button (Regenerate)…</div>]…</div>…
+ *     [<div class="ds-integration-settings__save"><p class="ds-integration-settings__message" role="status">Unsaved changes</p>…Ghost sm Button (Discard)…Default sm Button (Save)…</div>]
+ *   </form>
+ */
+@layer ds.components {
+  .ds-integration-settings {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    border-radius: var(--ds-radius-xl);
+    outline: none;
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-integration-settings__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-3) var(--ds-spacing-3);
+  }
+
+  .ds-integration-settings__tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-9);
+    height: var(--ds-spacing-9);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-integration-settings__tile > svg {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  .ds-integration-settings__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-integration-settings__heading {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-integration-settings__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-integration-settings__status {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-integration-settings--paused .ds-integration-settings__status {
+    color: var(--ds-palette-orange-text);
+  }
+
+  /* A setting per section, past a line. */
+  .ds-integration-settings__section {
+    padding: var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-integration-settings__key {
+    display: flex;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-integration-settings__key > .ds-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* The save bar fills the card's bottom, inside its border and corners. */
+  .ds-integration-settings__save {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+    background-color: var(--ds-muted);
+    box-shadow:
+      inset var(--ds-stroke-width-1) 0 0 var(--ds-border),
+      inset calc(-1 * var(--ds-stroke-width-1)) calc(-1 * var(--ds-stroke-width-1)) 0 var(--ds-border);
+  }
+
+  .ds-integration-settings__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+}

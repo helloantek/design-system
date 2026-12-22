@@ -271,3 +271,5 @@ export { DsFilterMenu, type FilterMenuGroup, type FilterMenuLabels, type FilterM
 export { DsProgressTracker, type ProgressTrackerLabels, type ProgressTrackerStep } from './lib/progress-tracker/progress-tracker';
 export { DsSetupGuide, type SetupGuideGroup, type SetupGuideLabels, type SetupGuideTask } from './lib/setup-guide/setup-guide';
 export { DsTipsPanel, type TipsPanelLabels, type TipsPanelTip } from './lib/tips-panel/tips-panel';
+export { DsIntegrationPicker, DsIntegrationPickerIcon, type Integration, type IntegrationPickerLabels } from './lib/integration-picker/integration-picker';
+export { DsIntegrationSettings, DsIntegrationSettingsKey, DsIntegrationSettingsSection, type IntegrationSettingsLabels } from './lib/integration-settings/integration-settings';

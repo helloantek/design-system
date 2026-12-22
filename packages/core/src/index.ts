@@ -100,3 +100,5 @@ export { filterChips, filterCount, filterRowKey, filterRows, toggleFilter } from
 export type { FilterGroupLike, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
 export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextStep, stepsDone, tipsShown, toggleId } from './onboarding.ts';
 export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';
+export { addressProblem, integrationGroups, integrationInFocus, integrationMove, maskKey, settingsChanged, suggestAddress } from './integrations.ts';
+export type { AddressProblem, IntegrationLike } from './integrations.ts';
