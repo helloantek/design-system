@@ -247,6 +247,7 @@ export function FilterBar({
   const searchField = useRef<HTMLInputElement>(null);
   const searchButton = useRef<HTMLButtonElement>(null);
   const backToButton = useRef(false);
+  const addButton = useRef<HTMLButtonElement>(null);
   const [uView, setUView] = useState(defaultView ?? views?.[0]?.id ?? '');
   const view = viewProp ?? uView;
   const [uOpen, setUOpen] = useState<string | null>(defaultOpenField);
@@ -343,16 +344,19 @@ export function FilterBar({
     backToButton.current = false;
   }, [searching]);
 
+  // The × and Clear all go away with what they clear: the focus moves to Add filter, which is always there.
   const removeField = (field: string) => {
     setValue(clearFilterField(value, field));
     if (exclude.includes(field)) setExclude(exclude.filter((f) => f !== field));
     if (openField === field) setOpenField(null);
+    addButton.current?.focus();
   };
   const clearAll = () => {
     setValue({});
     if (exclude.length) setExclude([]);
     if (query) setQuery('');
     setOpenField(null);
+    addButton.current?.focus();
   };
   const pick = (field: string) => {
     setAdding(false);
@@ -587,9 +591,8 @@ export function FilterBar({
               </TabsList>
             </Tabs>
             {saveViews && namePopover('add', <Button variant="ghost" size="sm" icon={<RiAddLine />} aria-label={t.addView} />)}
-            <span className="ds-filter-bar__spacer" />
             {dirty && (
-              <>
+              <div className="ds-filter-bar__view-actions">
                 <Button variant="ghost" size="sm" onClick={() => selectView(view)}>
                   {t.cancel}
                 </Button>
@@ -604,7 +607,7 @@ export function FilterBar({
                       </Button>
                     </>
                   ))}
-              </>
+              </div>
             )}
           </div>
           <div className="ds-filter-bar__separator" aria-hidden />
@@ -680,7 +683,7 @@ export function FilterBar({
           open={adding}
           onOpenChange={setAdding}
           trigger={
-            <Button variant="ghost" size="sm" leadingIcon={<RiAddLine />}>
+            <Button ref={addButton} variant="ghost" size="sm" leadingIcon={<RiAddLine />}>
               {t.addFilter}
             </Button>
           }

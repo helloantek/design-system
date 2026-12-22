@@ -9,9 +9,9 @@
  *
  *   <section class="ds-filter-bar" aria-label="Deals">
  *     <div class="ds-filter-bar__toolbar">
- *       …Tabs (ds-filter-bar__views)… …Ghost sm icon-only Button (Add view)… <span class="ds-filter-bar__spacer"></span>
- *       […Ghost sm Button (Cancel)… …Outline sm Button (Save view)…]   (on the first view)
- *       […Ghost sm Button (Cancel)… …Ghost sm Button (Save as new view)… …Outline sm Button (Save)…]   (on another)
+ *       …Tabs (ds-filter-bar__views)… …Ghost sm icon-only Button (Add view)…
+ *       [<div class="ds-filter-bar__view-actions">…Ghost sm Button (Cancel)… …Outline sm Button (Save view)…</div>]   (on the first view)
+ *       [<div class="ds-filter-bar__view-actions">…Ghost sm Button (Cancel)… …Ghost sm Button (Save as new view)… …Outline sm Button (Save)…</div>]   (on another)
  *       Add view and Save view / Save as new view open a Popover (ds-filter-bar__name) that names the new view:
  *         <form class="ds-filter-bar__name-form">…Input…<div class="ds-popover__actions">…Cancel… …Save…</div></form>
  *     </div>
@@ -62,12 +62,30 @@
     letter-spacing: -0.005em;
   }
 
-  /* Views: 8 px all round, 8 px apart. */
+  /* Views: 8 px all round, 8 px apart; in a narrow bar the actions go under the tabs. */
   .ds-filter-bar__toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ds-spacing-2);
     padding: var(--ds-spacing-2);
+  }
+
+  .ds-filter-bar__view-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin-inline-start: auto;
+  }
+
+  /* More views than fit: the tabs scroll sideways. */
+  .ds-filter-bar__views > .ds-tabs-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ds-filter-bar__views > .ds-tabs-list > * {
+    flex-shrink: 0;
   }
 
   /* The filters: 8 px above and below, 12 px each side, 6 px apart, wrapping into a second row 6 px under the first. */

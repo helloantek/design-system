@@ -13,14 +13,15 @@ Use this pattern to find a client, compare records and reassign an account. For 
 
 ## Find a client and change the owner
 
-1. Open **Filters**, expand **Owner** and choose **Ada Chen**. The four matching clients appear immediately. Add another owner to widen the search or choose a status to narrow it.
+1. Select **Add filter**, pick **Owner** and tick **Ada Chen**. The four matching clients appear immediately and the filter stays in the bar as “Owner is Ada Chen”. Tick another owner to widen the list or add a status to narrow it.
 2. Select **Aster Labs** to inspect the record. Select **Edit owner**, type “Maya”, pick **Maya Patel** and save.
-3. Three clients remain. The confirmation explains why the edited record disappeared. Remove the owner filter to find it again.
+3. Three clients remain. The confirmation explains why the edited record disappeared. Remove the owner filter with its × to find it again.
 4. To update several clients together, tick their checkboxes and choose **Assign owner**. Check the names in the sheet before saving.
+5. To come back to the same list later, select **Save view** and name it. The view keeps the filters and the search and opens as a tab.
 
 **Selection scope** — The header checkbox selects this page only. Search, filtering, sorting and pagination clear selection. They never assign an owner to a hidden row.
 
-**Filter behavior** — The [Filter Menu](./?path=/story/patterns-filter-menu--playground) applies changes immediately. Escape dismisses the menu and keeps the filters. An explicit “Apply filters” action is appropriate for a separate draft workflow where each query is expensive.
+**Filter behavior** — The [Filter Bar](./?path=/story/patterns-filter-bar--playground) applies changes immediately. Escape closes a filter’s values and keeps what is ticked. Search is the magnifier at the start of the bar; it stays open while it has a phrase. The number of clients is under the table. An explicit “Apply filters” action is appropriate for a separate draft workflow where each query is expensive.
 
 ## Inspect without losing context
 
@@ -36,7 +37,7 @@ Choose **Set inspector width** to enter a value in pixels. With the divider focu
 
 Change **Example state** to start a fresh scenario. Reset restores the original clients.
 
-- **First use** offers Add client. A search with no matches offers a way to clear the query and filters.
+- **First use** offers Add client. A search with no matches offers a way to clear the search and filters.
 - **Loading** holds the pending state for review. **Load error** offers Retry.
 - **Save error** fails the first save. The sheet stays open with the chosen owner. Try saving again.
 - **Read only** keeps search, sorting and inspection available while removing selection and editing.
@@ -50,8 +51,8 @@ Change **Example state** to start a fresh scenario. Reset restores the original 
 
 ## Implementation notes for developers and AI agents
 
-Compose [Table](./?path=/story/components-table--toolbar-and-pagination), Filter Menu, Pagination, Checkbox, Combobox and [Sheet](./?path=/story/components-sheet--sides). Use stable record IDs for changes. Apply search and filters before sorting, then paginate. Clamp the current page when the last visible row leaves the results.
+Compose [Table](./?path=/story/components-table--toolbar-and-pagination), [Filter Bar](./?path=/story/patterns-filter-bar--playground), Pagination, Checkbox, Combobox and [Sheet](./?path=/story/components-sheet--sides). Use stable record IDs for changes. Apply search and filters before sorting, then paginate. Clamp the current page when the last visible row leaves the results.
 
 Keep the example data local. For a service-backed implementation, enforce permissions on the server, prevent duplicate saves and announce success only after confirmation. Check keyboard focus, both themes, long names and narrow screens.
 
-The [Figma Data Table](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6462-7476) defines the editable spreadsheet. The [Figma Filter Menu](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6731-12018) defines the grouped choices and chips. This client workflow is a proposed composition for Sort UI. See also the [Affect UI CRM screen](https://www.affectui.com/screens/crm).
+The [Figma Data Table](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=6462-7476) defines the editable spreadsheet. The [Figma Filter Bar](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw/Sort-UI-2.0?node-id=7889-13183) defines the views, search, chips and count. This client workflow is a proposed composition for Sort UI. See also the [Affect UI CRM screen](https://www.affectui.com/screens/crm).

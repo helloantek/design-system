@@ -176,18 +176,19 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
             <ng-container *ngTemplateOutlet="nameForm; context: { $implicit: 'add' }" />
           </div>
         }
-        <span class="ds-filter-bar__spacer"></span>
         @if (dirty()) {
-          <button type="button" dsButton variant="ghost" size="sm" (click)="selectView(view())">{{ t().cancel }}</button>
-          @if (saveViews()) {
-            <div dsPopover align="end" panelClass="ds-filter-bar__name" [title]="t().saveAsView" [description]="keeps()" [open]="naming() === 'save'" (openChange)="openNaming($event ? 'save' : null)">
-              <button type="button" dsButton dsPopoverTrigger [variant]="fixedView() ? 'outline' : 'ghost'" size="sm">{{ fixedView() ? t().saveView : t().saveAsView }}</button>
-              <ng-container *ngTemplateOutlet="nameForm; context: { $implicit: 'save' }" />
-            </div>
-            @if (!fixedView()) {
-              <button type="button" dsButton variant="outline" size="sm" (click)="updateView()">{{ t().save }}</button>
+          <div class="ds-filter-bar__view-actions">
+            <button type="button" dsButton variant="ghost" size="sm" (click)="selectView(view())">{{ t().cancel }}</button>
+            @if (saveViews()) {
+              <div dsPopover align="end" panelClass="ds-filter-bar__name" [title]="t().saveAsView" [description]="keeps()" [open]="naming() === 'save'" (openChange)="openNaming($event ? 'save' : null)">
+                <button type="button" dsButton dsPopoverTrigger [variant]="fixedView() ? 'outline' : 'ghost'" size="sm">{{ fixedView() ? t().saveView : t().saveAsView }}</button>
+                <ng-container *ngTemplateOutlet="nameForm; context: { $implicit: 'save' }" />
+              </div>
+              @if (!fixedView()) {
+                <button type="button" dsButton variant="outline" size="sm" (click)="updateView()">{{ t().save }}</button>
+              }
             }
-          }
+          </div>
         }
         <ng-template #nameForm let-from>
           <form class="ds-filter-bar__name-form" (submit)="createView($event)">
@@ -340,7 +341,7 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
         </div>
       }
       <div dsPopover align="start" width="240px" panelClass="ds-filter-bar__panel ds-filter-bar__panel--fields" [aria-label]="t().addFilter" [open]="adding()" (openChange)="setAdding($event)">
-        <button type="button" dsButton dsPopoverTrigger variant="ghost" size="sm">${riAddLineLead}{{ t().addFilter }}</button>
+        <button #addButton type="button" dsButton dsPopoverTrigger variant="ghost" size="sm">${riAddLineLead}{{ t().addFilter }}</button>
         <div class="ds-filter-bar__find">
           <div class="ds-field ds-field--default">
             <div class="ds-input ds-input--default" (mousedown)="focusInput($event)">
@@ -489,6 +490,7 @@ export class DsFilterBar {
   private readonly searchField = computed(() => this.searchRef()?.nativeElement);
   private readonly searchButton = viewChild('searchButton', { read: ElementRef<HTMLButtonElement> });
   private backToButton = false;
+  private readonly addButton = viewChild.required('addButton', { read: ElementRef<HTMLButtonElement> });
 
   constructor() {
     // Opening the search moves the focus into it; leaving it empty folds it back into the button.
@@ -631,10 +633,12 @@ export class DsFilterBar {
     this.query.set('');
   }
 
+  // The × and Clear all go away with what they clear: the focus moves to Add filter, which is always there.
   protected removeField(field: string) {
     this.value.set(clearFilterField(this.value(), field));
     if (this.exclude().includes(field)) this.exclude.set(this.exclude().filter((f) => f !== field));
     if (this.openField() === field) this.setOpenField(null);
+    this.addButton().nativeElement.focus();
   }
 
   protected clearAll() {
@@ -642,6 +646,7 @@ export class DsFilterBar {
     if (this.exclude().length) this.exclude.set([]);
     if (this.query()) this.query.set('');
     this.setOpenField(null);
+    this.addButton().nativeElement.focus();
   }
 
   protected pick(field: string) {

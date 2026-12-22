@@ -5094,6 +5094,7 @@ export const sharedTests = {
     await settles(() => nameField.getAttribute('aria-invalid'), 'true', 'a taken name is refused');
     assert.equal(await save.isDisabled(), true);
     await nameField.fill('DACH pipeline');
+    await settles(() => save.isDisabled(), false, 'a new name can be saved');
     await page.keyboard.press('Enter');
     await settles(() => naming.isVisible(), false, 'Enter saves the view');
     await settles(() => tabs.count(), 4, 'the new view is a tab');
@@ -5113,6 +5114,7 @@ export const sharedTests = {
     await settles(() => nameField.evaluate((el) => el === document.activeElement), true, 'the name field takes the focus');
     assert.equal(await nameField.inputValue(), '', 'and starts empty');
     await page.keyboard.type('Helvetia');
+    await settles(() => save.isDisabled(), false, 'a new name can be saved');
     await page.keyboard.press('Enter');
     await settles(() => tabs.count(), 5);
     await page.getByRole('tab', { name: 'DACH pipeline' }).click();
@@ -5243,6 +5245,7 @@ export const sharedTests = {
     const clear = bar.getByRole('button', { name: /^Clear all/ });
     await settles(() => clear.locator('.ds-button__badge').textContent(), '1', 'Clear all counts the fields on');
     await bar.getByRole('button', { name: 'Remove Stage' }).click();
+    await settles(() => bar.getByRole('button', { name: 'Add filter' }).evaluate((el) => el === document.activeElement), true, 'the × gives the focus to Add filter');
     await settles(() => chips.count(), 0, 'the chip’s × removes the filter');
     await settles(() => result.textContent(), '5 of 5');
 
@@ -5256,6 +5259,7 @@ export const sharedTests = {
     await settles(() => chips.count(), 1, 'Cancel loads the view’s filters again');
     await clear.click();
     await settles(() => chips.count(), 0, 'Clear all drops every filter');
+    await settles(() => bar.getByRole('button', { name: 'Add filter' }).evaluate((el) => el === document.activeElement), true, 'and gives the focus to Add filter');
 
     // Add filter from the keyboard: the search narrows the fields, Enter picks one.
     await bar.getByRole('button', { name: 'Add filter' }).click();

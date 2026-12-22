@@ -14,3 +14,5 @@ New component Filter Chip (Components/Filter Chip): Applied, Open and Empty. Rea
 Filter Menu (React `FilterMenu`, Angular `<ds-filter-menu>`) is deprecated and leaves Storybook; it will be removed in the next major.
 
 Angular Tabs: a tab added to an `@for` after the first render no longer throws (NG0950).
+
+Filter Bar: in a narrow bar the view's actions go under the tabs, and more views than fit scroll sideways; a chip's × and Clear all give the focus to Add filter.

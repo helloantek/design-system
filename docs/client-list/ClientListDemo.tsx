@@ -1,12 +1,12 @@
 /// <reference types="vite/client" />
 import { useRef, useState } from 'react';
-import { filterChips, toggleFilter } from '@helloantek/ds-core';
-import { RiAddLine, RiBuildingLine, RiEditLine, RiRefreshLine, RiSearchLine, RiCloseLine } from '@remixicon/react';
+import { matchesFilters } from '@helloantek/ds-core';
+import { RiAddLine, RiBuildingLine, RiEditLine, RiRefreshLine, RiCloseLine } from '@remixicon/react';
 import {
-  Avatar, Badge, Button, Checkbox, Combobox, Empty, FilterMenu, Input, Pagination, Select, Sheet, Spinner,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type FilterMenuValue,
+  Avatar, Badge, Button, Checkbox, Combobox, Empty, FilterBar, Input, Pagination, Select, Sheet, Spinner,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type FilterBarValue,
 } from '@helloantek/ds-react';
-import { filters, lastContact, options, owners, seed, type Client } from './clients';
+import { filters, lastContact, options, owners, seed, savedViews, type Client } from './clients';
 import { Inspector, useInspector } from './Inspector';
 import './client-list.css';
 
@@ -36,8 +36,10 @@ export function ClientListDemo() {
 function Workspace({ scenario }: { scenario: string }) {
   const [clients, setClients] = useState(scenario === 'First use' ? [] : seed);
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState<FilterMenuValue>({});
-  const chips = filterChips(filters, active);
+  const [active, setActive] = useState<FilterBarValue>({});
+  const [exclude, setExclude] = useState<string[]>([]);
+  const [views, setViews] = useState(savedViews);
+  const [view, setView] = useState(savedViews[0].id);
   const [sort, setSort] = useState<{ key: Column; ascending: boolean }>({ key: 'name', ascending: true });
   const [page, setPage] = useState(1);
   const [checked, setChecked] = useState<number[]>([]);
@@ -57,7 +59,7 @@ function Workspace({ scenario }: { scenario: string }) {
   const loading = scenario === 'Loading';
 
   const matches = (client: Client) => client.name.toLowerCase().includes(query.trim().toLowerCase())
-    && filters.every(({ id }) => !active[id]?.length || active[id].includes(client[id]));
+    && matchesFilters({ ...client, id: String(client.id) }, active, exclude);
   const results = clients.filter(matches).sort((a, b) =>
     (sort.ascending ? 1 : -1) * a[sort.key].localeCompare(b[sort.key], 'en'));
   const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
@@ -73,9 +75,11 @@ function Workspace({ scenario }: { scenario: string }) {
     setMessage('');
   }
 
-  function clear() {
+  function showAll() {
     setQuery('');
     setActive({});
+    setExclude([]);
+    setView(savedViews[0].id);
     changePage();
     heading.current?.focus();
   }
@@ -101,7 +105,7 @@ function Workspace({ scenario }: { scenario: string }) {
       needsFocus.current = !clients.length;
       setClients([client, ...clients]);
       setSort({ key: 'name', ascending: true });
-      clear();
+      showAll();
       const rank = clients.filter(c => c.name.localeCompare(client.name, 'en') < 0).length;
       setPage(1 + Math.floor(rank / pageSize));
       setMessage(client.name + ' added.');
@@ -128,7 +132,6 @@ function Workspace({ scenario }: { scenario: string }) {
       <section className="cl-main" aria-label="Client workspace">
         <div className="cl-top">
           <h2 tabIndex={-1} ref={heading}>Clients</h2>
-          {!loading && !loadError && <Badge variant="tint">{count}</Badge>}
           {!loading && !loadError && !readOnly && !!clients.length && add}
         </div>
         {readOnly && <p>You can view clients but cannot change ownership.</p>}
@@ -136,31 +139,25 @@ function Workspace({ scenario }: { scenario: string }) {
         {loading ? <Empty title="Loading clients…" media={<Spinner decorative />} role="status" /> :
           loadError ? <Empty title="We couldn’t load clients" actions={<Button onClick={() => setLoadError(false)}>Retry</Button>} /> :
           !clients.length ? <Empty icon={<RiBuildingLine />} title="No clients yet" actions={add} /> : <>
-            <div className="cl-toolbar">
-              <Input type="search" aria-label="Search clients" placeholder="Search clients" leadIcon={<RiSearchLine />}
-                value={query} onChange={event => { setQuery(event.target.value); changePage(); }} />
-              <FilterMenu groups={[...filters]} value={active} align="end" labels={{ empty: 'No filters applied.' }}
-                onValueChange={value => { setActive(value); changePage(); }} />
-            </div>
-            {chips.length > 0 && (
-              <div className="cl-filters">
-                {chips.map(({ group, option, label }) => (
-                  <Badge key={group + option} variant="tint" removeLabel={'Remove ' + label} onRemove={() => {
-                    setActive(toggleFilter(active, group, option));
-                    changePage();
-                  }}>{label}</Badge>
-                ))}
-                <Button variant="ghost" size="xs" onClick={() => { setActive({}); changePage(); }}>Clear filters</Button>
-              </div>
-            )}
+            <FilterBar aria-label="Clients" fields={filters} saveViews
+              views={views} onViewsChange={setViews} view={view} onViewChange={setView}
+              value={active} onValueChange={value => { setActive(value); changePage(); }}
+              exclude={exclude} onExcludeChange={value => { setExclude(value); changePage(); }}
+              query={query} onQueryChange={value => { setQuery(value); changePage(); }}
+              result={count === 1 ? '1 client' : count ? `${offset + 1}–${offset + rows.length} of ${count} clients` : `0 of ${clients.length} clients`}
+              empty={count === 0}
+              labels={{
+                search: 'Search clients',
+                emptyTitle: 'No clients match your filters',
+                emptyText: n => `${n} ${n === 1 ? 'filter hides' : 'filters hide'} all ${clients.length} clients. Remove one, or clear them all.`,
+              }}>
             {checked.length > 0 && <div className="cl-bulk">
               <span>{checked.length} selected</span>
               <Button size="sm" variant="outline" onClick={() => edit(rows.filter(row => checked.includes(row.id)))}>Assign owner</Button>
               <Button size="sm" variant="ghost" aria-label="Clear selection" icon={<RiCloseLine />} onClick={() => setChecked([])} />
             </div>}
-            {count === 0 ? <Empty title="No clients match your filters" description="Try another name or remove a filter."
-              actions={<Button variant="outline" onClick={clear}>Clear search and filters</Button>} /> : <>
-              <Table variant="card" aria-label="Clients">
+            {count > 0 && <>
+              <Table aria-label="Clients">
                 <TableHeader>
                   <TableRow>
                     {!readOnly && <TableHead fit><Checkbox aria-label="Select this page" checked={checked.length === rows.length}
@@ -192,13 +189,13 @@ function Workspace({ scenario }: { scenario: string }) {
                   ))}
                 </TableBody>
               </Table>
-              <div className="cl-footer">
-                <span>{offset + 1}–{offset + rows.length} of {count}</span>
-                {pageCount > 1 && <Pagination page={current} pageCount={pageCount} onPageChange={changePage} />}
-              </div>
             </>}
+            </FilterBar>
+            {pageCount > 1 && <div className="cl-footer">
+              <Pagination page={current} pageCount={pageCount} onPageChange={changePage} />
+            </div>}
           </>}
-        <div role="status" className="cl-message">{message || (query || chips.length ? count + ' matching clients' : '')}</div>
+        <div role="status" className="cl-message">{message}</div>
       </section>
       <Inspector panel={panel} client={inspected} heading={heading} edit={readOnly ? undefined : client => edit([client])} />
       <Sheet open={!!targets} onOpenChange={open => { if (!open) setTargets(null); }}
