@@ -24,6 +24,26 @@ const open = async (id, args = '') => {
 };
 
 const tests = {
+  'layout docs: the two grids switch independently and the overlay returns focus': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=foundations-layout--docs&viewMode=docs');
+    const study = page.locator('.layout-study');
+    await study.getByRole('button', { name: '4 → 6', exact: true }).click();
+    const divider = study.getByRole('separator', { name: 'Inspector width' });
+    const dimensions = () => study.locator('.layout-stats b').allTextContents();
+    assert.deepEqual(await dimensions(), ['1440', '260', '700', '12', '480', '6']);
+    await divider.press('Shift+ArrowRight');
+    assert.deepEqual(await dimensions(), ['1440', '260', '701', '12', '479', '4']);
+    await divider.press('ArrowLeft');
+    assert.deepEqual(await dimensions(), ['1440', '260', '693', '6', '487', '6']);
+    await study.getByRole('button', { name: 'Overlay', exact: true }).click();
+    const trigger = study.getByRole('button', { name: 'Open inspector' });
+    await trigger.click();
+    const dialog = study.getByRole('dialog');
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+  },
   'avatar: badges and ring sit where Figma puts them; names and fallback': async () => {
     // Status Badges: size and position per size and shape (x, y relative to the avatar), as in Sort UI 1.3; ring 2 px outside.
     const figma = [
@@ -70,6 +90,105 @@ const tests = {
     assert.equal(boxes.length, 3);
     assert.equal(Math.round(boxes[1] - boxes[0]), 24, 'default: 32 px avatars overlap by 8 px');
     assert.equal(await group.getByRole('img', { name: 'and 3 more' }).textContent(), '+3');
+  },
+  'forms: a failed contact save preserves both fields and allows a retry': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--short-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const save = demo.getByRole('button', { name: 'Add contact' });
+    await save.click();
+    await demo.locator('input[aria-invalid="true"]:focus').waitFor();
+    assert.equal(await demo.locator('input[aria-invalid="true"]').count(), 2);
+    await demo.getByRole('button', { name: 'Fill example' }).click();
+    await demo.getByRole('switch', { name: 'Fail next save' }).check();
+    await save.click();
+    await demo.locator('[role="alert"]:focus').waitFor();
+    assert.equal(await demo.getByLabel('Full name').inputValue(), 'Maya Patel');
+    assert.equal(await demo.getByLabel('Work email').inputValue(), 'maya@example.com');
+    await save.click();
+    await demo.getByText('Contact added').waitFor();
+  },
+  'forms: profile categories share one draft and reveal errors in other views before saving': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--long-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const click = (name) => demo.getByRole('button', { name, exact: true }).click();
+    await demo.getByLabel('Client reference').fill('BL-75');
+    await click('Registered address');
+    assert.equal(await demo.getByLabel('Client reference').count(), 0);
+    await demo.getByLabel('City or town').fill('Gdynia');
+    await click('Primary contact');
+    await demo.getByRole('radio', { name: 'Phone' }).check();
+    await click('Preferences');
+    await demo.getByLabel('Internal notes').fill('Call on Monday');
+    await click('Save changes');
+    await demo.locator('input[type="tel"][aria-invalid="true"]:focus').waitFor();
+    assert.equal(await demo.getByRole('button', { name: 'Primary contact' }).getAttribute('aria-current'), 'location');
+    await demo.getByLabel('Phone number').fill('+48 555 234 678');
+    await click('Save changes');
+    await click('Edit profile');
+    assert.equal(await demo.getByLabel('Phone number').inputValue(), '+48 555 234 678');
+    await click('Company');
+    assert.equal(await demo.getByLabel('Client reference').inputValue(), 'BL-75');
+    await click('Registered address');
+    assert.equal(await demo.getByLabel('City or town').inputValue(), 'Gdynia');
+    await click('Preferences');
+    assert.equal(await demo.getByLabel('Internal notes').inputValue(), 'Call on Monday');
+  },
+  'forms: keyboard navigation and discarding a draft across profile categories on mobile': async () => {
+    const viewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ width: 390, height: 650 });
+      await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--long-form&viewMode=story');
+      const demo = page.locator('.forms-example');
+      const button = (name) => demo.getByRole('button', { name, exact: true });
+      await button('Registered address').press('Enter');
+      await demo.locator('h3:focus').waitFor();
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => {
+        const input = document.activeElement;
+        const footer = document.querySelector('.forms-footer');
+        return input?.getAttribute('autocomplete') === 'street-address'
+          && input.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top;
+      });
+      await demo.getByLabel('Street address').fill('1 Harbour Road');
+      await button('Primary contact').click();
+      const email = demo.getByLabel('Work email');
+      await email.fill('ameera@example.com');
+      await button('Cancel').click();
+      await button('Keep editing').click();
+      assert.equal(await email.inputValue(), 'ameera@example.com');
+      await button('Cancel').click();
+      await button('Discard changes').click();
+      assert.equal(await email.inputValue(), 'maya@example.com');
+      await button('Registered address').click();
+      assert.equal(await demo.getByLabel('Street address').inputValue(), '12 Parkowa');
+    } finally {
+      await page.setViewportSize(viewport);
+    }
+  },
+  'forms: Back retains the draft and editing after review requires fresh confirmation': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--multi-step-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const click = (name) => demo.getByRole('button', { name, exact: true }).click();
+    await click('Fill example');
+    await click('Continue');
+    await click('Fill example');
+    await click('Back');
+    assert.equal(await demo.getByLabel('Registered name').inputValue(), 'Aster Labs');
+    await click('Continue');
+    assert.equal(await demo.getByLabel('Full name').inputValue(), 'Maya Patel');
+    await click('Continue');
+    const confirmation = demo.getByRole('checkbox', { name: /I confirm/ });
+    await confirmation.check();
+    await click('Edit company');
+    await demo.getByLabel('Registered name').fill('Birch Studio');
+    await click('Return to review');
+    assert.equal(await confirmation.isChecked(), false);
+    await click('Submit verification');
+    await demo.locator('input[type="checkbox"][aria-invalid="true"]:focus').waitFor();
+    await confirmation.check();
+    await click('Submit verification');
+    await demo.getByText('Verification submitted').waitFor();
+    await demo.getByText('Birch Studio').waitFor();
   },
   'playground form: validation, submitted data (with the start date, the invite code and the reminder slider) and reset': async () => {
     await open('playground-form--sign-up');
@@ -919,6 +1038,56 @@ Object.assign(tests, {
     await framework.getByRole('button', { name: 'React' }).click();
     await page.waitForURL(/path=\/docs\/components-checkbox--docs/);
     assert.equal(await page.evaluate(() => localStorage.getItem('ds-framework')), 'react');
+  },
+  'client list: the last filtered row can leave the result and focus returns to the heading': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-data-table--client-list&viewMode=story');
+    const list = page.locator('.client-list');
+    const button = (name) => list.getByRole('button', { name, exact: true });
+    await list.getByRole('searchbox').fill('Aster');
+    await button('Filters').click();
+    await list.getByRole('treeitem', { name: /^Owner/ }).click();
+    await list.getByRole('treeitem', { name: 'Ada Chen' }).click();
+    await page.keyboard.press('Escape');
+    await button('Edit owner for Aster Labs').click();
+    // Filtering during the sheet's entrance must keep the options aligned with the field.
+    const owner = list.getByRole('combobox', { name: 'Owner' });
+    await owner.fill('May');
+    const option = list.getByRole('option', { name: 'Maya Patel' });
+    await option.click();
+    await button('Save owner').click();
+    await list.getByText('No clients match your filters').waitFor();
+    await list.locator('h2:focus').waitFor();
+    assert.match(await list.locator('.cl-message').innerText(), /no longer matches/);
+    await button('Clear search and filters').click();
+    assert.match(await list.getByRole('row').filter({ hasText: 'Aster Labs' }).innerText(), /Maya Patel/);
+  },
+  'client list: checkboxes cover one page and resizing never opens a modal': async () => {
+    const viewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.goto('http://localhost:6008/iframe.html?id=patterns-data-table--client-list&viewMode=story');
+      const list = page.locator('.client-list');
+      await list.getByRole('checkbox', { name: 'Select this page' }).click();
+      await list.getByText('6 selected').waitFor();
+      await list.getByRole('button', { name: 'Page 2' }).click();
+      assert.equal(await list.getByRole('checkbox', { checked: true }).count(), 0);
+      await list.getByRole('button', { name: 'Page 1' }).click();
+      const trigger = list.getByRole('button', { name: 'Aster Labs', exact: true });
+      await trigger.click();
+      const divider = list.getByRole('separator', { name: 'Inspector width' });
+      await divider.press('ArrowLeft');
+      assert.equal(await divider.getAttribute('aria-valuenow'), '368');
+      await page.setViewportSize({ width: 787, height: 800 });
+      await divider.waitFor({ state: 'hidden' });
+      assert.equal(await list.getByRole('dialog').count(), 0);
+      await trigger.click();
+      await list.getByRole('dialog').waitFor();
+      await page.keyboard.press('Escape');
+      await list.getByRole('dialog').waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+    } finally {
+      await page.setViewportSize(viewport);
+    }
   },
   'storybook: every component has a Docs page whose stories show their code': async () => {
     await page.goto('http://localhost:6008/iframe.html?id=components-button--docs&viewMode=docs');
