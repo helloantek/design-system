@@ -48,6 +48,8 @@ export interface FilterBarView {
   value?: FilterBarValue;
   /** The view's fields with the operator "is not". */
   exclude?: string[];
+  /** The view's search text. */
+  query?: string;
 }
 
 export interface FilterBarLabels {
@@ -61,6 +63,16 @@ export interface FilterBarLabels {
   addView: string;
   cancel: string;
   saveView: string;
+  /** Saves the filters as a new view (on a saved view, next to Save; the title of the naming popover). */
+  saveAsView: string;
+  /** Saves the filters into the selected view. */
+  save: string;
+  /** The name field of a new view. */
+  viewName: string;
+  /** Under the name field when another view has the name. */
+  nameTaken: string;
+  /** Under the title of the naming popover: what the new view keeps. */
+  keeps: (filters: number, query: string) => string;
   clearAll: string;
   is: string;
   isNot: string;
@@ -74,7 +86,7 @@ export interface FilterBarLabels {
   noMatch: string;
   remove: (field: string) => string;
   emptyTitle: string;
-  /** Under the title of an empty result, with the number of fields on. */
+  /** Under the title of an empty result, with the number of fields on (a search counts as one). */
   emptyText: (count: number) => string;
   clearFilters: string;
   up: string;
@@ -92,6 +104,14 @@ const LABELS: FilterBarLabels = {
   addView: 'Add view',
   cancel: 'Cancel',
   saveView: 'Save view',
+  saveAsView: 'Save as new view',
+  save: 'Save',
+  viewName: 'View name',
+  nameTaken: 'A view with this name already exists',
+  keeps: (filters, query) => {
+    const parts = [filters > 0 && `${filters} ${filters === 1 ? 'filter' : 'filters'}`, query && `the search “${query}”`].filter(Boolean);
+    return parts.length ? `Keeps ${parts.join(' and ')}.` : 'Starts with no filters or search.';
+  },
   clearAll: 'Clear all',
   is: 'is',
   isNot: 'is not',
@@ -124,15 +144,24 @@ export interface FilterBarProps {
   query?: string;
   defaultQuery?: string;
   onQueryChange?: (query: string) => void;
-  /** Saved views, as tabs above the filters. */
+  /** Saved views, as tabs above the filters; leave out (with `defaultViews`) for uncontrolled. */
   views?: FilterBarView[];
+  defaultViews?: FilterBarView[];
+  /** The views after one is made or saved: keep them (and store them) here. */
+  onViewsChange?: (views: FilterBarView[]) => void;
   view?: string;
   defaultView?: string;
   onViewChange?: (view: string) => void;
-  /** Shows Add view (a + after the tabs). */
-  onAddView?: () => void;
-  /** Save view, offered when the filters no longer match the view. */
-  onSaveView?: (view: string, value: FilterBarValue, exclude: string[]) => void;
+  /**
+   * Lets people make and save views: Add view (a + after the tabs) and, when the filters no longer match the view,
+   * Save view. Both name a new view with the filters and the search that are on. The first view ("All") is never overwritten; on any
+   * other, Save keeps the filters in it and Save as new view makes another.
+   */
+  saveViews?: boolean;
+  /** Starts with a new view being named, from Add view ('add') or Save view ('save'). */
+  defaultNaming?: 'add' | 'save' | null;
+  /** The name typed so far, with `defaultNaming`. */
+  defaultViewName?: string;
   /** The field whose values show (`null` for none). */
   openField?: string | null;
   defaultOpenField?: string | null;
@@ -143,7 +172,7 @@ export interface FilterBarProps {
   onAddingChange?: (adding: boolean) => void;
   /** The row the keys start from in the open panel (an option value, or a field id in Add filter). */
   defaultActive?: string;
-  /** The result count after the filters ("3 of 148"). */
+  /** The number of items, under the list ("3 of 148 deals"). */
   result?: ReactNode;
   /** Nothing matches: a line under the list says so, with Clear all filters. */
   empty?: boolean;
@@ -160,8 +189,9 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
 /**
  * Filters for a list or table, in a bar above it: saved views as tabs, a search, one Filter Chip per field that is
  * filtered ("Stage is Qualified, Proposal sent"). A chip opens its values (is / is not, a search, checkboxes, applied at
- * once); Add filter lists the fields and opens the picked one's values; Clear all says how many fields are on; Save view
- * keeps the set when it no longer matches the view. In a panel the search keeps the focus: Up and Down move, Enter
+ * once); Add filter lists the fields and opens the picked one's values; Clear all says how many are on, the search included;
+ * Save view keeps the filters and the search when they no longer match the view; `result` is the number of items, under
+ * the list. In a panel the search keeps the focus: Up and Down move, Enter
  * ticks an option or picks a field, Escape closes.
  */
 export function FilterBar({
@@ -175,12 +205,15 @@ export function FilterBar({
   query: queryProp,
   defaultQuery = '',
   onQueryChange,
-  views,
+  views: viewsProp,
+  defaultViews,
+  onViewsChange,
   view: viewProp,
   defaultView,
   onViewChange,
-  onAddView,
-  onSaveView,
+  saveViews = false,
+  defaultNaming = null,
+  defaultViewName = '',
   openField: openFieldProp,
   defaultOpenField = null,
   onOpenFieldChange,
@@ -203,6 +236,8 @@ export function FilterBar({
   const exclude = excludeProp ?? uExclude;
   const [uQuery, setUQuery] = useState(defaultQuery);
   const query = queryProp ?? uQuery;
+  const [uViews, setUViews] = useState(defaultViews);
+  const views = viewsProp ?? uViews;
   const [uView, setUView] = useState(defaultView ?? views?.[0]?.id ?? '');
   const view = viewProp ?? uView;
   const [uOpen, setUOpen] = useState<string | null>(defaultOpenField);
@@ -241,15 +276,44 @@ export function FilterBar({
     setActive(null);
   };
   const current = views?.find((v) => v.id === view);
+  const phrase = query.trim();
   const selectView = (next: string) => {
     if (viewProp === undefined) setUView(next);
     onViewChange?.(next);
     const v = views?.find((x) => x.id === next);
     setValue(v?.value ?? {});
     setExclude(v?.exclude ?? []);
+    setQuery(v?.query ?? '');
   };
-  const dirty = current !== undefined && !sameFilters(value, current.value ?? {}, exclude, current.exclude ?? []);
-  const count = filterFieldCount(value);
+  // Naming a new view: from Add view ('add') or Save view ('save'), each with its own popover.
+  const [naming, setNaming] = useState<'add' | 'save' | null>(defaultNaming);
+  const [name, setName] = useState(defaultViewName);
+  const setViews = (next: FilterBarView[]) => {
+    if (viewsProp === undefined) setUViews(next);
+    onViewsChange?.(next);
+  };
+  const openNaming = (from: 'add' | 'save' | null) => {
+    setNaming(from);
+    setName('');
+  };
+  const taken = views?.some((v) => v.label.trim().toLowerCase() === name.trim().toLowerCase()) ?? false;
+  const createView = () => {
+    const label = name.trim();
+    if (!label || taken) return;
+    const ids = new Set(views?.map((v) => v.id));
+    const stem = safe(label.toLowerCase()).replace(/_+/g, '-') || 'view';
+    let next = stem;
+    for (let i = 2; ids.has(next); i++) next = `${stem}-${i}`;
+    setViews([...(views ?? []), { id: next, label, value, exclude, query: phrase }]);
+    if (viewProp === undefined) setUView(next);
+    onViewChange?.(next);
+    openNaming(null);
+  };
+  const updateView = () => setViews((views ?? []).map((v) => (v.id === view ? { ...v, value, exclude, query: phrase } : v)));
+  const fixedView = views?.[0]?.id === view;
+  const dirty = current !== undefined && (!sameFilters(value, current.value ?? {}, exclude, current.exclude ?? []) || phrase !== (current.query ?? '').trim());
+  // Clear all counts the fields that are on, and the search as one more.
+  const count = filterFieldCount(value) + (phrase ? 1 : 0);
   const chips = filterFieldChips(fields, value, exclude, picked ?? (openField !== null && !value[openField]?.length ? openField : null));
 
   // A field picked from Add filter: its values open with the focus in their search.
@@ -268,6 +332,7 @@ export function FilterBar({
   const clearAll = () => {
     setValue({});
     if (exclude.length) setExclude([]);
+    if (query) setQuery('');
     setOpenField(null);
   };
   const pick = (field: string) => {
@@ -446,6 +511,46 @@ export function FilterBar({
     );
   };
 
+  const namePopover = (from: 'add' | 'save', trigger: Parameters<typeof Popover>[0]['trigger']) => (
+    <Popover
+      align="end"
+      className="ds-filter-bar__name"
+      title={t.saveAsView}
+      description={t.keeps(filterFieldCount(value), phrase)}
+      open={naming === from}
+      onOpenChange={(open) => {
+        openNaming(open ? from : null);
+      }}
+      trigger={trigger}
+    >
+      <form
+        className="ds-filter-bar__name-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          createView();
+        }}
+      >
+        <Input
+          id={`${id}-name-${from}`}
+          aria-label={t.viewName}
+          placeholder={t.viewName}
+          value={naming === from ? name : ''}
+          onChange={(event) => setName(event.target.value)}
+          error={naming === from && name.trim() && taken ? t.nameTaken : undefined}
+          autoComplete="off"
+        />
+        <div className="ds-popover__actions">
+          <Button type="button" variant="ghost" size="sm" onClick={() => openNaming(null)}>
+            {t.cancel}
+          </Button>
+          <Button type="submit" size="sm" disabled={!name.trim() || taken}>
+            {t.save}
+          </Button>
+        </div>
+      </form>
+    </Popover>
+  );
+
   const opLabel = (op: FilterOperator) => (op === 'is' ? t.is : t.isNot);
 
   return (
@@ -462,18 +567,24 @@ export function FilterBar({
                 ))}
               </TabsList>
             </Tabs>
-            {onAddView && <Button variant="ghost" size="sm" icon={<RiAddLine />} aria-label={t.addView} onClick={onAddView} />}
+            {saveViews && namePopover('add', <Button variant="ghost" size="sm" icon={<RiAddLine />} aria-label={t.addView} />)}
             <span className="ds-filter-bar__spacer" />
             {dirty && (
               <>
                 <Button variant="ghost" size="sm" onClick={() => selectView(view)}>
                   {t.cancel}
                 </Button>
-                {onSaveView && (
-                  <Button variant="outline" size="sm" onClick={() => onSaveView(view, value, exclude)}>
-                    {t.saveView}
-                  </Button>
-                )}
+                {saveViews &&
+                  (fixedView ? (
+                    namePopover('save', <Button variant="outline" size="sm">{t.saveView}</Button>)
+                  ) : (
+                    <>
+                      {namePopover('save', <Button variant="ghost" size="sm">{t.saveAsView}</Button>)}
+                      <Button variant="outline" size="sm" onClick={updateView}>
+                        {t.save}
+                      </Button>
+                    </>
+                  ))}
               </>
             )}
           </div>
@@ -523,11 +634,6 @@ export function FilterBar({
           {fieldsPanel()}
         </Popover>
         <span className="ds-filter-bar__spacer" />
-        {result !== undefined && (
-          <span className="ds-filter-bar__result" role="status">
-            {result}
-          </span>
-        )}
         {count > 0 && (
           <Button variant="ghost" size="sm" badge={count} onClick={clearAll}>
             {t.clearAll}
@@ -547,6 +653,14 @@ export function FilterBar({
           </div>
         )}
       </div>
+      {result !== undefined && (
+        <>
+          <div className="ds-filter-bar__separator" aria-hidden />
+          <p className="ds-filter-bar__result" role="status">
+            {result}
+          </p>
+        </>
+      )}
     </section>
   );
 }

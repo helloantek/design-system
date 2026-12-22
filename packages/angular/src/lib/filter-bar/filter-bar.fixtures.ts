@@ -101,7 +101,7 @@ export class DemoDeals {
 
 /**
  * The bar over the deals its filters keep. `live`: the result follows the filters and the search (Playground) and
- * Save view writes the view; otherwise it is the still state's "N of 148", as in Figma.
+ * Save view writes the view; otherwise it is the still state's "N of 148 deals", as in Figma.
  */
 @Component({
   selector: 'ds-demo-filter-bar',
@@ -114,7 +114,9 @@ export class DemoDeals {
       aria-label="Deals"
       saveViews
       [fields]="fields()"
-      [views]="views()"
+      [(views)]="views"
+      [naming]="naming()"
+      [viewName]="viewName()"
       [labels]="labels"
       [(value)]="value"
       [(exclude)]="exclude"
@@ -125,7 +127,6 @@ export class DemoDeals {
       [active]="active()"
       [result]="result()"
       [empty]="shown().length === 0"
-      (saveView)="save($event.view)"
     >
       <ds-demo-deals [deals]="shown()" />
     </section>
@@ -135,25 +136,23 @@ export class DemoFilterBar {
   readonly fields = input<FilterBarField[]>(DEAL_FIELDS);
   readonly initialValue = input<FilterBarValue>({});
   readonly initialExclude = input<string[]>([]);
+  readonly initialQuery = input('');
   readonly view = input('');
   readonly openField = input<string | null>(null);
   readonly adding = input(false);
   readonly active = input<string | null>(null);
   readonly live = input(false);
+  readonly naming = input<'add' | 'save' | null>(null);
+  readonly viewName = input('');
   protected readonly labels = DEAL_LABELS;
   protected readonly views = linkedSignal(() => DEAL_VIEWS);
   protected readonly value = linkedSignal(() => this.initialValue());
   protected readonly exclude = linkedSignal(() => this.initialExclude());
-  protected readonly query = linkedSignal(() => '');
-  private readonly still = computed(() => filterDeals(this.initialValue(), this.initialExclude()));
+  protected readonly query = linkedSignal(() => this.initialQuery());
+  private readonly still = computed(() => filterDeals(this.initialValue(), this.initialExclude(), this.initialQuery()));
   protected readonly shown = computed(() => (this.live() ? filterDeals(this.value(), this.exclude(), this.query()) : this.still()));
   protected readonly result = computed(() => {
     if (this.live()) return `${this.shown().length} of ${DEALS.length}`;
-    return Object.values(this.initialValue()).length ? `${this.still().length} of 148` : '148 deals';
+    return Object.values(this.initialValue()).length || this.initialQuery() ? `${this.still().length} of 148 deals` : '148 deals';
   });
-
-  protected save(view: string) {
-    if (!this.live()) return;
-    this.views.set(this.views().map((v) => (v.id === view ? { ...v, value: this.value(), exclude: this.exclude() } : v)));
-  }
 }

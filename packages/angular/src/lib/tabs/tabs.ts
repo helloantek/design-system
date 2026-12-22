@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ApplicationRef, ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, contentChild, contentChildren, effect, forwardRef, inject, input, model, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, Directive, ElementRef, booleanAttribute, computed, contentChild, contentChildren, effect, forwardRef, inject, input, model, signal, type OnInit } from '@angular/core';
 import { uniqueId } from '../internal/ids';
 
 // Styles live in @helloantek/ds-css (ds-tabs*); these components render ds-react's Tabs markup. WAI-ARIA tabs: a
@@ -117,7 +117,7 @@ export class DsTabsIcon {}
     }
   `,
 })
-export class DsTabsTrigger {
+export class DsTabsTrigger implements OnInit {
   /** The value this tab selects; its `dsTabsContent` has the same value. */
   readonly value = input.required<string>();
   /** Figma "Count": a number after the label (muted). */
@@ -128,12 +128,19 @@ export class DsTabsTrigger {
   readonly description = input<string>();
   readonly disabled = input(false, { transform: booleanAttribute });
 
+  /** Whether `value` is set: the list sees a tab added in an `@for` before its inputs are. */
+  readonly ready = signal(false);
+
   protected readonly tabs = inject(DsTabs);
   private readonly list = inject(forwardRef(() => DsTabsList), { optional: true });
   protected readonly iconSlot = contentChild(DsTabsIcon);
   protected readonly selected = computed(() => this.tabs.value() === this.value());
   protected readonly tabStop = computed(() => (this.list ? this.list.tabValue() === this.value() : this.selected()));
   protected readonly layout = computed(() => (this.description() !== undefined ? 'icon-top' : this.eyebrow() !== undefined ? 'eyebrow' : 'inline'));
+
+  ngOnInit() {
+    this.ready.set(true);
+  }
 }
 
 /** Figma "Tabs List": the row (or column) of tabs. Name it (`aria-label`) when the page has more than one. */
@@ -162,7 +169,7 @@ export class DsTabsList {
   private readonly triggers = contentChildren(DsTabsTrigger);
   /** One Tab stop: the selected tab, or the first enabled tab when none is selected. */
   readonly tabValue = computed(() => {
-    const triggers = this.triggers();
+    const triggers = this.triggers().filter((t) => t.ready());
     const value = this.tabs.value();
     return triggers.some((t) => t.value() === value && !t.disabled()) ? value : triggers.find((t) => !t.disabled())?.value();
   });

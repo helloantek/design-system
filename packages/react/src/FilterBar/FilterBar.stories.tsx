@@ -10,7 +10,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})): filters for a list or table, in a bar above it. Saved \`views\` are tabs; a view loads its filters, and when they no longer match, **Cancel** and **Save view** (\`onSaveView\`) appear. The search (\`query\`) sits in the same bar. Every field that is filtered (\`value\`) is a **Filter Chip** — "Stage is Qualified, Proposal sent" — that opens its values: **is / is not** (\`exclude\`), a search and checkboxes, applied at once; its × removes it. **Add filter** lists the fields (with a search) and opens the picked one's values. **Clear all** shows how many fields are on. \`empty\` says when nothing matches, with a way out. \`pinned\` fields keep their chip while empty: an option for lists where some filters must always show (off by default). In a panel the focus stays in its search: Up and Down move, Enter ticks an option or picks a field, Escape closes.
+        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})): filters for a list or table, in a bar above it. Saved \`views\` are tabs; a view loads its filters, and when they no longer match, **Cancel** and **Save view** appear. With \`saveViews\`, **Add view** (+) and **Save view** name a new view with the filters and the search that are on, and it opens as a tab; on a saved view, **Save** keeps the filters in it and **Save as new view** makes another. The views change through \`onViewsChange\` (or stay inside with \`defaultViews\`); the first view is never overwritten. The search (\`query\`) sits in the same bar. Every field that is filtered (\`value\`) is a **Filter Chip** — "Stage is Qualified, Proposal sent" — that opens its values: **is / is not** (\`exclude\`), a search and checkboxes, applied at once; its × removes it. **Add filter** lists the fields (with a search) and opens the picked one's values. **Clear all** shows how many are on, the search included. \`result\` is the number of items, under the list. \`empty\` says when nothing matches, with a way out. \`pinned\` fields keep their chip while empty: an option for lists where some filters must always show (off by default). In a panel the focus stays in its search: Up and Down move, Enter ticks an option or picks a field, Escape closes.
 
 **When to use:** a list or table people come back to and narrow by several fields (stage, owner, region, close date), where the active filters must stay visible next to the results and the same sets are used again.
 **When not to use:** one field with a few options (a Toggle Group or Tabs is lighter), a short list nobody filters twice, or a free-text search only (use a search field).`,
@@ -22,21 +22,21 @@ const meta = {
 export default meta;
 
 const box = (node: ReactNode, height = 360) => <div style={{ width: 720, minHeight: height }}>{node}</div>;
-const base = { fields: DEAL_FIELDS, views: DEAL_VIEWS, labels: DEAL_LABELS, onAddView: () => {}, onSaveView: () => {}, 'aria-label': 'Deals' } satisfies Partial<FilterBarProps>;
+const base = { fields: DEAL_FIELDS, defaultViews: DEAL_VIEWS, labels: DEAL_LABELS, saveViews: true, 'aria-label': 'Deals' } satisfies Partial<FilterBarProps>;
 
-/** A still state of the bar over the deals its filters keep (as in Figma, "of 148"). */
+/** A still state of the bar over the deals its filters keep (as in Figma, "of 148 deals"). */
 function Still(props: Partial<FilterBarProps> & { rows?: number }) {
   const { rows, ...rest } = props;
-  const deals = filterDeals(rest.defaultValue ?? {}, rest.defaultExclude ?? []).slice(0, rows);
+  const deals = filterDeals(rest.defaultValue ?? {}, rest.defaultExclude ?? [], rest.defaultQuery).slice(0, rows);
   const count = Object.values(rest.defaultValue ?? {}).length;
   return (
-    <FilterBar {...base} result={count ? `${deals.length} of 148` : '148 deals'} empty={deals.length === 0} {...rest}>
+    <FilterBar {...base} result={count || rest.defaultQuery ? `${deals.length} of 148 deals` : '148 deals'} empty={deals.length === 0} {...rest}>
       <DealsTable deals={deals} />
     </FilterBar>
   );
 }
 
-/** Pick a view, search, add filters, open a chip, switch is / is not, remove chips, Clear all, save the view. */
+/** Pick a view, search, add filters, open a chip, switch is / is not, remove chips, Clear all, save the filters as a new view (it opens as a tab), or into a saved view. */
 export const Playground: StoryObj = {
   render: function Render() {
     const [value, setValue] = useState<FilterBarValue>({});
@@ -54,7 +54,7 @@ export const Playground: StoryObj = {
         onExcludeChange={setExclude}
         query={query}
         onQueryChange={setQuery}
-        onSaveView={(view) => setViews(views.map((v) => (v.id === view ? { ...v, value, exclude } : v)))}
+        onViewsChange={setViews}
         result={`${deals.length} of ${DEALS.length}`}
         empty={deals.length === 0}
       >
@@ -84,6 +84,17 @@ export const NoResults: StoryObj = { render: () => box(<Still defaultValue={FILT
 export const SavedView: StoryObj = {
   render: () => box(<Still defaultView="closing" defaultValue={DEAL_VIEWS[2].value} defaultExclude={DEAL_VIEWS[2].exclude} />),
 };
+
+/** Save view on the first view: name the new view; it opens as a tab with the filters. */
+export const NameView: StoryObj = { render: () => box(<Still defaultValue={FILTERS_ON} defaultNaming="save" defaultViewName="DACH pipeline" />, 400) };
+
+/** Filters and a search together: Save view keeps both. */
+export const FiltersAndSearch: StoryObj = {
+  render: () => box(<Still defaultValue={FILTERS_ON} defaultQuery="helvetia" defaultNaming="save" defaultViewName="DACH pipeline" />, 400),
+};
+
+/** On a saved view: Save keeps the filters in it, Save as new view makes another. */
+export const SaveIntoView: StoryObj = { render: () => box(<Still defaultView="mine" defaultValue={FILTERS_ON} />) };
 
 /** Figma's Optional: pinned fields (`pinned`) stay in the bar, empty or not. */
 export const PinnedFields: StoryObj = { render: () => box(<Still fields={PINNED_FIELDS} defaultView="mine" defaultValue={DEAL_VIEWS[1].value} />) };

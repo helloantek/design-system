@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, afterNextRender, booleanAttribute, computed, effect, input, model, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, input, model, signal } from '@angular/core';
 import {
   clearFilterField,
   filterFieldChips,
@@ -48,13 +49,8 @@ export interface FilterBarView {
   value?: FilterBarValue;
   /** The view's fields with the operator "is not". */
   exclude?: string[];
-}
-
-/** What `(saveView)` gives: the view and the filters to keep in it. */
-export interface FilterBarSave {
-  view: string;
-  value: FilterBarValue;
-  exclude: string[];
+  /** The view's search text. */
+  query?: string;
 }
 
 export interface FilterBarLabels {
@@ -65,6 +61,11 @@ export interface FilterBarLabels {
   addView: string;
   cancel: string;
   saveView: string;
+  saveAsView: string;
+  save: string;
+  viewName: string;
+  nameTaken: string;
+  keeps: (filters: number, query: string) => string;
   clearAll: string;
   is: string;
   isNot: string;
@@ -91,6 +92,14 @@ const LABELS: FilterBarLabels = {
   addView: 'Add view',
   cancel: 'Cancel',
   saveView: 'Save view',
+  saveAsView: 'Save as new view',
+  save: 'Save',
+  viewName: 'View name',
+  nameTaken: 'A view with this name already exists',
+  keeps: (filters, query) => {
+    const parts = [filters > 0 && `${filters} ${filters === 1 ? 'filter' : 'filters'}`, query && `the search “${query}”`].filter(Boolean);
+    return parts.length ? `Keeps ${parts.join(' and ')}.` : 'Starts with no filters or search.';
+  },
   clearAll: 'Clear all',
   is: 'is',
   isNot: 'is not',
@@ -113,22 +122,23 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
 
 /**
  * Figma pattern "Filter Bar" (`<section dsFilterBar>`): filters for a list or table, in a bar above it. Saved
- * `[views]` are tabs (`[(view)]`); a view loads its filters, and when they no longer match, Cancel and Save view
- * (`saveViews`, `(saveView)`) appear. The search (`[(query)]`) sits in the same bar. Every field that is filtered
+ * `[(views)]` are tabs (`[(view)]`); a view loads its filters, and when they no longer match, Cancel and Save view
+ * appear. With `saveViews`, Add view and Save view name a new view with the filters that are on (on a saved view,
+ * Save keeps them in it); the views change through `[(views)]`. The search (`[(query)]`) sits in the same bar. Every field that is filtered
  * (`[(value)]`) is a Filter Chip that opens its values (`[(openField)]`): is / is not (`[(exclude)]`), a search and
  * checkboxes, applied at once; its × removes it. Add filter (`[(adding)]`) lists the fields and opens the picked one's
  * values. Clear all shows how many fields are on. `empty` says when nothing matches, with a way out. The content is
  * the list the filters apply to. In a panel the focus stays in its search: Up and Down move, Enter ticks an option
  * or picks a field, Escape closes.
  *
- *     <section dsFilterBar aria-label="Deals" [fields]="fields" [views]="views" [(value)]="filters" [result]="'3 of 148'">
+ *     <section dsFilterBar aria-label="Deals" [fields]="fields" [views]="views" [(value)]="filters" [result]="'3 of 148 deals'">
  *       <ds-table>…</ds-table>
  *     </section>
  */
 @Component({
   selector: 'section[dsFilterBar]',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DsButton, DsIcon, DsKbd, DsLeadingIcon, DsPopover, DsPopoverTrigger, DsTabs, DsTabsList, DsTabsTrigger, DsToggle, DsToggleGroup],
+  imports: [NgTemplateOutlet, DsButton, DsIcon, DsKbd, DsLeadingIcon, DsPopover, DsPopoverTrigger, DsTabs, DsTabsList, DsTabsTrigger, DsToggle, DsToggleGroup],
   host: {
     class: 'ds-filter-bar',
     '[attr.fields]': 'null',
@@ -143,12 +153,14 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
     '[attr.result]': 'null',
     '[attr.empty]': 'null',
     '[attr.saveViews]': 'null',
+    '[attr.naming]': 'null',
+    '[attr.viewName]': 'null',
     '[attr.labels]': 'null',
   },
   template: `
     @if (views(); as views) {
       <div class="ds-filter-bar__toolbar">
-        <div dsTabs class="ds-filter-bar__views" [value]="tabsValue()" (valueChange)="selectView($event)">
+        <div dsTabs class="ds-filter-bar__views" [value]="view()" (valueChange)="selectView($event)">
           <div dsTabsList [aria-label]="t().views">
             @for (v of views; track v.id) {
               <button dsTabsTrigger [value]="v.id">{{ v.label }}</button>
@@ -156,15 +168,54 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
           </div>
         </div>
         @if (saveViews()) {
-          <button type="button" dsButton variant="ghost" size="sm" [attr.aria-label]="t().addView" (click)="addView.emit()">${riAddLineIcon}</button>
+          <div dsPopover align="end" panelClass="ds-filter-bar__name" [title]="t().saveAsView" [description]="keeps()" [open]="naming() === 'add'" (openChange)="openNaming($event ? 'add' : null)">
+            <button type="button" dsButton dsPopoverTrigger variant="ghost" size="sm" [attr.aria-label]="t().addView">${riAddLineIcon}</button>
+            <ng-container *ngTemplateOutlet="nameForm; context: { $implicit: 'add' }" />
+          </div>
         }
         <span class="ds-filter-bar__spacer"></span>
         @if (dirty()) {
           <button type="button" dsButton variant="ghost" size="sm" (click)="selectView(view())">{{ t().cancel }}</button>
           @if (saveViews()) {
-            <button type="button" dsButton variant="outline" size="sm" (click)="saveView.emit({ view: view(), value: value(), exclude: exclude() })">{{ t().saveView }}</button>
+            <div dsPopover align="end" panelClass="ds-filter-bar__name" [title]="t().saveAsView" [description]="keeps()" [open]="naming() === 'save'" (openChange)="openNaming($event ? 'save' : null)">
+              <button type="button" dsButton dsPopoverTrigger [variant]="fixedView() ? 'outline' : 'ghost'" size="sm">{{ fixedView() ? t().saveView : t().saveAsView }}</button>
+              <ng-container *ngTemplateOutlet="nameForm; context: { $implicit: 'save' }" />
+            </div>
+            @if (!fixedView()) {
+              <button type="button" dsButton variant="outline" size="sm" (click)="updateView()">{{ t().save }}</button>
+            }
           }
         }
+        <ng-template #nameForm let-from>
+          <form class="ds-filter-bar__name-form" (submit)="createView($event)">
+            <div class="ds-field ds-field--default">
+              <div [class]="naming() === from && nameError() ? 'ds-input ds-input--default ds-input--invalid' : 'ds-input ds-input--default'" (mousedown)="focusInput($event)">
+                <div class="ds-input__control">
+                  <div class="ds-input__main">
+                    <input
+                      [id]="id + '-name-' + from"
+                      class="ds-input__native"
+                      [attr.aria-invalid]="naming() === from && nameError() ? 'true' : null"
+                      [attr.aria-describedby]="naming() === from && nameError() ? id + '-name-' + from + '-caption' : null"
+                      [attr.aria-label]="t().viewName"
+                      [attr.placeholder]="t().viewName"
+                      [value]="naming() === from ? name() : ''"
+                      autocomplete="off"
+                      (input)="name.set($any($event.target).value)"
+                    />
+                  </div>
+                </div>
+              </div>
+              @if (naming() === from && nameError()) {
+                <p [id]="id + '-name-' + from + '-caption'" class="ds-field__caption ds-field__caption--error">{{ t().nameTaken }}</p>
+              }
+            </div>
+            <div class="ds-popover__actions">
+              <button type="button" dsButton variant="ghost" size="sm" (click)="openNaming(null)">{{ t().cancel }}</button>
+              <button type="submit" dsButton size="sm" [disabled]="!name().trim() || taken()">{{ t().save }}</button>
+            </div>
+          </form>
+        </ng-template>
       </div>
       <div class="ds-filter-bar__separator" aria-hidden="true"></div>
     }
@@ -328,9 +379,6 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
         </div>
       </div>
       <span class="ds-filter-bar__spacer"></span>
-      @if (result() !== undefined) {
-        <span class="ds-filter-bar__result" role="status">{{ result() }}</span>
-      }
       @if (count() > 0) {
         <button type="button" dsButton variant="ghost" size="sm" [badge]="count()" (click)="clearAll()">{{ t().clearAll }}</button>
       }
@@ -346,6 +394,10 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
         </div>
       }
     </div>
+    @if (result() !== undefined) {
+      <div class="ds-filter-bar__separator" aria-hidden="true"></div>
+      <p class="ds-filter-bar__result" role="status">{{ result() }}</p>
+    }
   `,
 })
 export class DsFilterBar {
@@ -356,8 +408,8 @@ export class DsFilterBar {
   readonly exclude = model<string[]>([]);
   /** The search text, two-way with `[(query)]`. */
   readonly query = model('');
-  /** Saved views, as tabs above the filters. */
-  readonly views = input<FilterBarView[]>();
+  /** Saved views, as tabs above the filters, two-way with `[(views)]`: a view made or saved lands here. */
+  readonly views = model<FilterBarView[] | undefined>(undefined);
   /** The selected view, two-way with `[(view)]` (default: the first). */
   readonly view = model('');
   /** The field whose values show, two-way with `[(openField)]`; `null` for none. */
@@ -366,17 +418,21 @@ export class DsFilterBar {
   readonly adding = model(false);
   /** The row the keys start from in the open panel (an option value, or a field id in Add filter). */
   readonly active = model<string | null>(null);
-  /** The result count after the filters ("3 of 148"). */
+  /** The number of items, under the list ("3 of 148 deals"). */
   readonly result = input<string>();
   /** Nothing matches: a line under the list says so, with Clear all filters. */
   readonly empty = input(false, { transform: booleanAttribute });
-  /** Shows Add view and Save view (`(addView)`, `(saveView)`). */
+  /**
+   * Lets people make and save views: Add view (a + after the tabs) and, when the filters no longer match the view,
+   * Save view. Both name a new view with the filters and the search that are on. The first view ("All") is never overwritten; on any
+   * other, Save keeps the filters in it and Save as new view makes another.
+   */
   readonly saveViews = input(false, { transform: booleanAttribute });
+  /** A new view being named, from Add view ('add') or Save view ('save'), two-way with `[(naming)]`. */
+  readonly naming = model<'add' | 'save' | null>(null);
+  /** The name typed for the new view, two-way with `[(viewName)]`. */
+  readonly name = model('', { alias: 'viewName' });
   readonly labels = input<Partial<FilterBarLabels>>({});
-  /** Add view (the + after the tabs) was pressed. */
-  readonly addView = output<void>();
-  /** Save view was pressed, with the filters to keep in the view. */
-  readonly saveView = output<FilterBarSave>();
 
   protected readonly t = computed<FilterBarLabels>(() => ({ ...LABELS, ...this.labels() }));
   protected readonly id = uniqueId('ds-filter-bar');
@@ -385,12 +441,22 @@ export class DsFilterBar {
   private readonly picked = signal<string | null>(null);
   protected readonly find = signal('');
 
+  private readonly phrase = computed(() => this.query().trim());
   private readonly currentView = computed(() => this.views()?.find((v) => v.id === this.view()));
   protected readonly dirty = computed(() => {
     const view = this.currentView();
-    return view !== undefined && !sameFilters(this.value(), view.value ?? {}, this.exclude(), view.exclude ?? []);
+    return view !== undefined && (!sameFilters(this.value(), view.value ?? {}, this.exclude(), view.exclude ?? []) || this.phrase() !== (view.query ?? '').trim());
   });
-  protected readonly count = computed(() => filterFieldCount(this.value()));
+  /** The first view ("All") is never overwritten: Save view names a new one. */
+  protected readonly fixedView = computed(() => this.views()?.[0]?.id === this.view());
+  protected readonly taken = computed(() => {
+    const name = this.name().trim().toLowerCase();
+    return this.views()?.some((v) => v.label.trim().toLowerCase() === name) ?? false;
+  });
+  protected readonly nameError = computed(() => this.name().trim() !== '' && this.taken());
+  /** Clear all counts the fields that are on, and the search as one more. */
+  protected readonly count = computed(() => filterFieldCount(this.value()) + (this.phrase() ? 1 : 0));
+  protected readonly keeps = computed(() => this.t().keeps(filterFieldCount(this.value()), this.phrase()));
   protected readonly chips = computed(() => {
     const open = this.openField();
     return filterFieldChips(this.fields(), this.value(), this.exclude(), this.picked() ?? (open !== null && !this.value()[open]?.length ? open : null));
@@ -403,13 +469,7 @@ export class DsFilterBar {
     return [...matched.filter((f) => !inUse.has(f.id)), ...matched.filter((f) => inUse.has(f.id))];
   });
 
-  // The tab list reads its triggers' values to find its Tab stop; the triggers of an @for get theirs one by one, so
-  // the first render selects the first tab (which needs no other trigger's value) and the view takes over after it.
-  private readonly rendered = signal(false);
-  protected readonly tabsValue = computed(() => (this.rendered() ? this.view() : (this.views()?.[0]?.id ?? '')));
-
   constructor() {
-    afterNextRender(() => this.rendered.set(true));
     // Without a view, the first one is selected.
     effect(() => {
       const views = this.views();
@@ -474,11 +534,35 @@ export class DsFilterBar {
     this.exclude.set(next === 'is not' ? [...exclude, chip.field] : exclude.filter((f) => f !== chip.field));
   }
 
+  protected openNaming(from: 'add' | 'save' | null) {
+    this.naming.set(from);
+    this.name.set('');
+  }
+
+  protected createView(event: Event) {
+    event.preventDefault();
+    const label = this.name().trim();
+    if (!label || this.taken()) return;
+    const views = this.views() ?? [];
+    const ids = new Set(views.map((v) => v.id));
+    const stem = safe(label.toLowerCase()).replace(/_+/g, '-') || 'view';
+    let next = stem;
+    for (let i = 2; ids.has(next); i++) next = `${stem}-${i}`;
+    this.views.set([...views, { id: next, label, value: this.value(), exclude: this.exclude(), query: this.phrase() }]);
+    this.view.set(next);
+    this.openNaming(null);
+  }
+
+  protected updateView() {
+    this.views.set((this.views() ?? []).map((v) => (v.id === this.view() ? { ...v, value: this.value(), exclude: this.exclude(), query: this.phrase() } : v)));
+  }
+
   protected selectView(next: string) {
     this.view.set(next);
     const view = this.views()?.find((v) => v.id === next);
     this.value.set(view?.value ?? {});
     this.exclude.set(view?.exclude ?? []);
+    this.query.set(view?.query ?? '');
   }
 
   private setOpenField(next: string | null) {
@@ -509,6 +593,7 @@ export class DsFilterBar {
   protected clearAll() {
     this.value.set({});
     if (this.exclude().length) this.exclude.set([]);
+    if (this.query()) this.query.set('');
     this.setOpenField(null);
   }
 

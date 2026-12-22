@@ -10,7 +10,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})) for Angular: \`<section dsFilterBar>\` with the same markup and \`ds-filter-bar\` / \`ds-filter-chip\` classes as the React FilterBar. \`[fields]\` are the fields and their options; \`[(value)]\` the filters that are on, \`[(exclude)]\` the fields with "is not", \`[(query)]\` the search, \`[views]\` and \`[(view)]\` the saved views, \`[(openField)]\` the chip whose values show and \`[(adding)]\` Add filter's list. \`saveViews\` shows Add view and Save view (\`(addView)\`, \`(saveView)\`); \`result\` is the count after the filters and \`empty\` the line for no results. The content is the list.`,
+        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})) for Angular: \`<section dsFilterBar>\` with the same markup and \`ds-filter-bar\` / \`ds-filter-chip\` classes as the React FilterBar. \`[fields]\` are the fields and their options; \`[(value)]\` the filters that are on, \`[(exclude)]\` the fields with "is not", \`[(query)]\` the search, \`[(views)]\` and \`[(view)]\` the saved views, \`[(openField)]\` the chip whose values show and \`[(adding)]\` Add filter's list. \`saveViews\` shows Add view and Save view, which name a new view with the filters and the search that are on (on a saved view, Save keeps them in it); \`result\` is the number of items, under the list, and \`empty\` the line for no results. The content is the list.`,
       },
     },
   },
@@ -42,6 +42,15 @@ export const NoResults = story(box(`[initialValue]="FILTERS_NONE"`));
 
 /** Figma's Saved view: its filters load as chips, nothing to save. */
 export const SavedView = story(box(`view="closing" [initialValue]="DEAL_VIEWS[2].value" [initialExclude]="DEAL_VIEWS[2].exclude"`));
+
+/** Save view on the first view: name the new view; it opens as a tab with the filters. */
+export const NameView = story(box(`[initialValue]="FILTERS_ON" naming="save" viewName="DACH pipeline"`, 400));
+
+/** Filters and a search together: Save view keeps both. */
+export const FiltersAndSearch = story(box(`[initialValue]="FILTERS_ON" initialQuery="helvetia" naming="save" viewName="DACH pipeline"`, 400));
+
+/** On a saved view: Save keeps the filters in it, Save as new view makes another. */
+export const SaveIntoView = story(box(`view="mine" [initialValue]="FILTERS_ON"`));
 
 /** Figma's Optional: pinned fields stay in the bar, empty or not. */
 export const PinnedFields = story(box(`[fields]="PINNED_FIELDS" view="mine" [initialValue]="DEAL_VIEWS[1].value"`));

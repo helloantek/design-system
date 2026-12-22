@@ -2,7 +2,7 @@ import { FilterBar, type FilterBarProps } from '@helloantek/ds-react';
 import { DEAL_FIELDS, DEAL_LABELS, DEAL_VIEWS, DealsTable, FILTERS_NONE, FILTERS_ON, PINNED_FIELDS, filterDeals } from '../../../packages/react/src/FilterBar/FilterBar.fixtures';
 import type { Renderer } from './types';
 
-/** A still state of the bar over the deals its filters keep, "N of 148" as in Figma. */
+/** A still state of the bar over the deals its filters keep, "N of 148 deals" as in Figma. */
 function Still(props: Partial<FilterBarProps>) {
   const deals = filterDeals(props.defaultValue ?? {}, props.defaultExclude ?? []);
   const count = Object.values(props.defaultValue ?? {}).length;
@@ -11,10 +11,9 @@ function Still(props: Partial<FilterBarProps>) {
       fields={DEAL_FIELDS}
       views={DEAL_VIEWS}
       labels={DEAL_LABELS}
-      onAddView={() => {}}
-      onSaveView={() => {}}
+      saveViews
       aria-label="Deals"
-      result={count ? `${deals.length} of 148` : '148 deals'}
+      result={count ? `${deals.length} of 148 deals` : '148 deals'}
       empty={deals.length === 0}
       {...props}
     >

@@ -5067,6 +5067,79 @@ export const sharedTests = {
     await page.getByRole('button', { name: 'Remove maya@acme.com' }).click();
     await settles(() => count.textContent(), '3/10', 'a chip’s × removes it');
   },
+  'filter bar: Save view names a new view that opens as a tab; a taken name is refused; on a saved view Save keeps the filters in it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-filter-bar--playground&viewMode=story`);
+    const bar = page.locator('.ds-filter-bar__bar');
+    await bar.waitFor();
+    const result = page.locator('.ds-filter-bar__result');
+    const tabs = page.getByRole('tab');
+    assert.equal(await tabs.count(), 3);
+
+    // On the first view, Save view names a new one.
+    await bar.getByRole('button', { name: 'Add filter' }).click();
+    await page.getByRole('dialog', { name: 'Add filter' }).getByRole('option', { name: 'Region' }).click();
+    const region = page.getByRole('dialog', { name: 'Region' });
+    await region.getByRole('option', { name: 'DACH' }).click();
+    await page.keyboard.press('Escape');
+    await settles(() => result.textContent(), '3 of 5');
+    await settles(() => page.getByRole('button', { name: 'Save', exact: true }).count(), 0, 'the first view is never overwritten');
+    await page.getByRole('button', { name: 'Save view' }).click();
+    const naming = page.getByRole('dialog', { name: 'Save as new view' });
+    await naming.waitFor();
+    const nameField = naming.getByRole('textbox', { name: 'View name' });
+    await settles(() => nameField.evaluate((el) => el === document.activeElement), true, 'the name field takes the focus');
+    const save = naming.getByRole('button', { name: 'Save', exact: true });
+    assert.equal(await save.isDisabled(), true, 'Save waits for a name');
+    await page.keyboard.type('my deals');
+    await settles(() => nameField.getAttribute('aria-invalid'), 'true', 'a taken name is refused');
+    assert.equal(await save.isDisabled(), true);
+    await nameField.fill('DACH pipeline');
+    await page.keyboard.press('Enter');
+    await settles(() => naming.isVisible(), false, 'Enter saves the view');
+    await settles(() => tabs.count(), 4, 'the new view is a tab');
+    await settles(() => page.getByRole('tab', { name: 'DACH pipeline' }).getAttribute('aria-selected'), 'true', 'and it is selected');
+    await settles(() => page.getByRole('button', { name: 'Cancel' }).count(), 0, 'nothing to save: the view keeps the filters');
+
+    // A search alone also changes the view, is counted, and is saved with the filters.
+    const search = page.getByRole('searchbox', { name: 'Search deals' });
+    await search.fill('helvetia');
+    await settles(() => result.textContent(), '1 of 5');
+    await settles(() => bar.getByRole('button', { name: /^Clear all/ }).locator('.ds-button__badge').textContent(), '2', 'the search counts as one more');
+    await page.getByRole('button', { name: 'Save as new view' }).click();
+    await naming.waitFor();
+    await settles(() => naming.locator('.ds-popover__description').textContent(), 'Keeps 1 filter and the search “helvetia”.');
+    await page.keyboard.type('Helvetia');
+    await page.keyboard.press('Enter');
+    await settles(() => tabs.count(), 5);
+    await page.getByRole('tab', { name: 'DACH pipeline' }).click();
+    await settles(() => search.inputValue(), '', 'a view loads its own search');
+    await page.getByRole('tab', { name: 'Helvetia' }).click();
+    await settles(() => search.inputValue(), 'helvetia', 'the saved view loads its search');
+    await settles(() => result.textContent(), '1 of 5');
+
+    // Another view loads its own filters; the new one gives them back.
+    await page.getByRole('tab', { name: 'All deals' }).click();
+    await settles(() => result.textContent(), '5 of 5');
+    await page.getByRole('tab', { name: 'DACH pipeline' }).click();
+    await settles(() => result.textContent(), '3 of 5', 'the saved view loads its filters');
+
+    // On a saved view: Save keeps the new filters in it.
+    await bar.getByRole('button', { name: 'Remove Region' }).click();
+    await settles(() => page.getByRole('button', { name: 'Save as new view' }).count(), 1, 'on a saved view, Save as new view and Save');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await settles(() => page.getByRole('button', { name: 'Cancel' }).count(), 0, 'Save keeps the filters in the view');
+    await page.getByRole('tab', { name: 'All deals' }).click();
+    await page.getByRole('tab', { name: 'DACH pipeline' }).click();
+    await settles(() => result.textContent(), '5 of 5', 'the view now has no filters');
+
+    // Add view (+) names a view too; Escape closes it without one.
+    await page.getByRole('button', { name: 'Add view' }).click();
+    await naming.waitFor();
+    await page.keyboard.press('Escape');
+    await settles(() => naming.isVisible(), false);
+    assert.equal(await tabs.count(), 5);
+  },
+
   'filter bar: Add filter opens a field’s values; ticks apply at once as a chip; is / is not, the chip’s ×, Clear all and Cancel; the panels work from the keyboard': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-filter-bar--playground&viewMode=story`);
     const bar = page.locator('.ds-filter-bar__bar');

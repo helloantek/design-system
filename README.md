@@ -1991,15 +1991,16 @@ A pattern from the Sort UI 2.0 **Patterns** page: filters for a list or table, i
 <FilterBar
   aria-label="Deals"
   fields={[{ id: 'stage', label: 'Stage', search: 'Search stages', options: [{ value: 'qualified', label: 'Qualified' } /* … */] } /* … */]}
-  views={[{ id: 'all', label: 'All deals' }, { id: 'mine', label: 'My deals', value: { owner: ['ana'] } }]}
+  views={views}
+  onViewsChange={setViews}
+  saveViews
   value={filters}
   onValueChange={setFilters}
   exclude={notFields}
   onExcludeChange={setNotFields}
   query={query}
   onQueryChange={setQuery}
-  onSaveView={(view, value, exclude) => save(view, value, exclude)}
-  result="3 of 148"
+  result="3 of 148 deals"
   empty={rows.length === 0}
 >
   <Table>…</Table>
@@ -2007,7 +2008,7 @@ A pattern from the Sort UI 2.0 **Patterns** page: filters for a list or table, i
 ```
 
 ```html
-<section dsFilterBar aria-label="Deals" saveViews [fields]="fields" [views]="views" [(value)]="filters" [(exclude)]="notFields" [(query)]="query" [result]="'3 of 148'" (saveView)="save($event)">
+<section dsFilterBar aria-label="Deals" saveViews [fields]="fields" [(views)]="views" [(value)]="filters" [(exclude)]="notFields" [(query)]="query" [result]="'3 of 148 deals'">
   <ds-table>…</ds-table>
 </section>
 ```
@@ -2015,8 +2016,9 @@ A pattern from the Sort UI 2.0 **Patterns** page: filters for a list or table, i
 | Figma | React | CSS class |
 |---|---|---|
 | List | The card: the toolbar, the bar, then the list (`children`) | `ds-filter-bar` · `__separator` · `__content` |
-| Toolbar | Saved `views` as Tabs (a view loads its `value` and `exclude`), Add view (`onAddView`), and Cancel and Save view (`onSaveView`) once the filters no longer match the view (`sameFilters` in `@helloantek/ds-core`) | `__toolbar` · `__views` · `__spacer` |
-| Filter bar | The search (`query`), a Filter Chip per field that is filtered (`filterFieldChips`), Add filter, the `result` and Clear all with the number of fields on (`filterFieldCount`); it wraps | `__bar` · `__search` · `__result` |
+| Toolbar | Saved `views` as Tabs (a view loads its `value`, `exclude` and `query`), and Cancel and Save view once the filters no longer match the view (`sameFilters` in `@helloantek/ds-core`). With `saveViews`, Add view and Save view name a new view with the filters and the search that are on (a Popover that says what it keeps); on a saved view Save keeps them in it and Save as new view makes another; the first view is never overwritten. The views change through `onViewsChange` / `[(views)]` | `__toolbar` · `__views` · `__spacer` · `__name` · `__name-form` |
+| Filter bar | The search (`query`), a Filter Chip per field that is filtered (`filterFieldChips`), Add filter and Clear all with the number of fields on (`filterFieldCount`), a search counting as one more; it wraps | `__bar` · `__search` |
+| List footer | The number of items (`result`), under the list | `__result` |
 | Values popover | A chip's values (`openField`): the field, is / is not (`exclude`), a search (`matchFilterLabels`, accent-insensitive) and checkboxes, applied at once (`toggleFilter`); Up and Down move and Enter ticks with the focus in the search; ↑ ↓ ↵ legend | `__panel` · `__head` · `__title` · `__find` · `__list` · `__row` · `__option` · `__label` · `__nothing` · `__footer` |
 | Field picker | Add filter (`adding`): a search over the fields, fields in use last and marked "in use"; picking one opens its values with the focus in their search | `__panel--fields` · `__field` · `__in-use` · `__chevron` |
 | Empty | With `empty`: "No … match these filters", how many filters hide them, and Clear all filters | `__empty` · `__empty-title` · `__empty-text` |

@@ -363,6 +363,26 @@
     cursor: not-allowed;
   }
 
+  /*
+   * A search's clear button (type="search"): the browser draws its own, blue in Chrome. Drawn instead as the Figma
+   * trailing icon, Icons/System/Line/close at 16 px in the icon colour, darker when hovered.
+   */
+  .ds-input__native::-webkit-search-cancel-button {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    margin: 0;
+    background-color: var(--input-icon);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  .ds-input__native::-webkit-search-cancel-button:hover {
+    background-color: var(--ds-foreground);
+  }
+
   /* Figma "Leading icon" / "Trailing icon". */
   .ds-input__icon {
     display: inline-flex;

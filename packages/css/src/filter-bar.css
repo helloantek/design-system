@@ -2,15 +2,18 @@
  * Filter Bar (Sort UI 2.0 Patterns, 7889:13183): filters for a list or table, in a bar above it. Saved views as tabs
  * (Tabs) with an Add view button and, when the filters no longer match the view, Cancel and Save view; a search
  * (Input); one Filter Chip per field that is filtered, which opens its values (is / is not, a search, checkboxes) in a
- * popover; Add filter, which lists the fields and opens the picked one's values; the result count; Clear all with the
- * number of fields on (Button badge); then the list itself, or an empty result with a way out. The panels are
+ * popover; Add filter, which lists the fields and opens the picked one's values; Clear all with the number of
+ * fields on (Button badge); then the list itself, or an empty result with a way out, and the number of items under it. The panels are
  * Popovers (popover.css) drawn as cards. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these
  * classes works.
  *
  *   <section class="ds-filter-bar" aria-label="Deals">
  *     <div class="ds-filter-bar__toolbar">
  *       …Tabs (ds-filter-bar__views)… …Ghost sm icon-only Button (Add view)… <span class="ds-filter-bar__spacer"></span>
- *       […Ghost sm Button (Cancel)… …Outline sm Button (Save view)…]
+ *       […Ghost sm Button (Cancel)… …Outline sm Button (Save view)…]   (on the first view)
+ *       […Ghost sm Button (Cancel)… …Ghost sm Button (Save as new view)… …Outline sm Button (Save)…]   (on another)
+ *       Add view and Save view / Save as new view open a Popover (ds-filter-bar__name) that names the new view:
+ *         <form class="ds-filter-bar__name-form">…Input…<div class="ds-popover__actions">…Cancel… …Save…</div></form>
  *     </div>
  *     <div class="ds-filter-bar__separator"></div>
  *     <div class="ds-filter-bar__bar" role="group" aria-label="Filters">
@@ -33,12 +36,12 @@
  *               <div class="ds-filter-bar__row ds-filter-bar__field" role="option" [data-highlighted]><span class="ds-filter-bar__label">Owner</span>
  *                 <span class="ds-filter-bar__spacer"></span>[<span class="ds-filter-bar__in-use">in use</span>]<span class="ds-filter-bar__chevron"><svg/></span></div>…
  *           </div></div></div>
- *       <span class="ds-filter-bar__spacer"></span><span class="ds-filter-bar__result">3 of 148</span>
- *       …Ghost sm Button (Clear all, badge = fields on)…
+ *       <span class="ds-filter-bar__spacer"></span>…Ghost sm Button (Clear all, badge = fields on, plus the search)…
  *     </div>
  *     <div class="ds-filter-bar__separator"></div>
  *     <div class="ds-filter-bar__content">…the list… | <div class="ds-filter-bar__empty">
  *       <p class="ds-filter-bar__empty-title">No deals match these filters</p><p class="ds-filter-bar__empty-text">…</p>…Outline sm Button…</div></div>
+ *     [<div class="ds-filter-bar__separator"></div><p class="ds-filter-bar__result" role="status">3 of 148 deals</p>]
  *   </section>
  */
 @layer ds.components {
@@ -76,6 +79,17 @@
     padding: var(--ds-spacing-2) var(--ds-spacing-3);
   }
 
+  /* Naming a new view: the field, then Cancel and Save at the end, 12 px under it. */
+  .ds-filter-bar__name-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-filter-bar__name-form > .ds-popover__actions {
+    justify-content: flex-end;
+  }
+
   .ds-filter-bar__search {
     flex: 0 0 auto;
     width: 200px;
@@ -85,11 +99,13 @@
     flex: 1 1 auto;
   }
 
+  /* The number of items, under the list. */
   .ds-filter-bar__result {
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
     color: var(--ds-muted-foreground);
     font-size: var(--ds-text-xs);
     line-height: var(--ds-text-xs--line-height);
-    white-space: nowrap;
   }
 
   .ds-filter-bar__separator {
@@ -102,6 +118,11 @@
     min-width: 0;
     overflow: hidden;
     border-radius: 0 0 var(--ds-radius-xl) var(--ds-radius-xl);
+  }
+
+  /* The number of items comes after it. */
+  .ds-filter-bar__content:not(:last-child) {
+    border-radius: 0;
   }
 
   /* An empty result: 40 px above and below, centred, 8 px apart. */
