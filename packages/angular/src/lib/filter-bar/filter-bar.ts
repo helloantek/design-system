@@ -1,10 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, effect, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, computed, effect, input, model, signal, untracked, viewChild } from '@angular/core';
 import {
   clearFilterField,
   filterFieldChips,
   filterFieldCount,
   matchFilterLabels,
+  onLeave,
   sameFilters,
   toggleFilter,
   type FilterFieldChip,
@@ -12,7 +13,7 @@ import {
 } from '@helloantek/ds-core';
 import { DsButton } from '../button/button';
 import { uniqueId } from '../internal/ids';
-import { riAddLineIcon, riAddLineLead, riArrowDownLine, riArrowDownSLine, riArrowRightSLine, riArrowUpLine, riCloseLineHidden, riCornerDownLeftLine, riSearchLine } from '../internal/remix';
+import { riAddLineIcon, riAddLineLead, riArrowDownLine, riArrowDownSLine, riArrowRightSLine, riArrowUpLine, riCloseLineHidden, riCornerDownLeftLine, riSearchLine, riSearchLineIcon } from '../internal/remix';
 import { DsKbd } from '../kbd/kbd';
 import { DsPopover, DsPopoverTrigger } from '../popover/popover';
 import { DsIcon, DsLeadingIcon } from '../slots/slots';
@@ -57,6 +58,7 @@ export interface FilterBarLabels {
   filters: string;
   views: string;
   search: string;
+  clearSearch: string;
   addFilter: string;
   addView: string;
   cancel: string;
@@ -88,6 +90,7 @@ const LABELS: FilterBarLabels = {
   filters: 'Filters',
   views: 'Views',
   search: 'Search',
+  clearSearch: 'Clear search',
   addFilter: 'Add filter',
   addView: 'Add view',
   cancel: 'Cancel',
@@ -124,7 +127,7 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
  * Figma pattern "Filter Bar" (`<section dsFilterBar>`): filters for a list or table, in a bar above it. Saved
  * `[(views)]` are tabs (`[(view)]`); a view loads its filters, and when they no longer match, Cancel and Save view
  * appear. With `saveViews`, Add view and Save view name a new view with the filters that are on (on a saved view,
- * Save keeps them in it); the views change through `[(views)]`. The search (`[(query)]`) sits in the same bar. Every field that is filtered
+ * Save keeps them in it); the views change through `[(views)]`. The search (`[(query)]`) is first in the bar: a button while it is empty, a field while it has a phrase. Every field that is filtered
  * (`[(value)]`) is a Filter Chip that opens its values (`[(openField)]`): is / is not (`[(exclude)]`), a search and
  * checkboxes, applied at once; its × removes it. Add filter (`[(adding)]`) lists the fields and opens the picked one's
  * values. Clear all shows how many fields are on. `empty` says when nothing matches, with a way out. The content is
@@ -220,24 +223,34 @@ const safe = (s: string) => s.replace(/[^\w-]/g, '_');
       <div class="ds-filter-bar__separator" aria-hidden="true"></div>
     }
     <div class="ds-filter-bar__bar" role="group" [attr.aria-label]="t().filters">
-      <div class="ds-field ds-field--default ds-filter-bar__search">
-        <div class="ds-input ds-input--default" (mousedown)="focusInput($event)">
-          <div class="ds-input__control">
-            <div class="ds-input__main">
-              <span class="ds-input__icon" aria-hidden="true">${riSearchLine}</span>
-              <input
-                type="search"
-                [id]="id + '-search'"
-                class="ds-input__native"
-                [attr.placeholder]="t().search"
-                [attr.aria-label]="t().search"
-                [value]="query()"
-                (input)="query.set($any($event.target).value)"
-              />
+      @if (searching() || query()) {
+        <div class="ds-field ds-field--default ds-filter-bar__search">
+          <div class="ds-input ds-input--default" (mousedown)="focusInput($event)">
+            <div class="ds-input__control">
+              <div class="ds-input__main">
+                <span class="ds-input__icon" aria-hidden="true">${riSearchLine}</span>
+                <input
+                  #searchField
+                  type="search"
+                  [id]="id + '-search'"
+                  class="ds-input__native"
+                  [attr.placeholder]="t().search"
+                  [attr.aria-label]="t().search"
+                  [value]="query()"
+                  (input)="query.set($any($event.target).value)"
+                  (focus)="searching.set(true)"
+                  (keydown.escape)="escapeSearch($event)"
+                />
+              </div>
             </div>
+            @if (query()) {
+              <button type="button" class="ds-input__action ds-input__action--ghost" [attr.aria-label]="t().clearSearch" (click)="clearSearch()">${riCloseLineHidden}</button>
+            }
           </div>
         </div>
-      </div>
+      } @else {
+        <button #searchButton type="button" dsButton variant="ghost" [attr.aria-label]="t().search" (click)="searching.set(true)">${riSearchLineIcon}</button>
+      }
       @for (chip of chips(); track chip.field) {
         <div dsPopover align="start" width="260px" panelClass="ds-filter-bar__panel" [aria-label]="chip.label" [open]="openField() === chip.field" (openChange)="chipOpen(chip.field, $event)">
           <ng-container ngProjectAs="[dsPopoverTrigger]"><span [class]="chipClass(chip)">
@@ -469,7 +482,29 @@ export class DsFilterBar {
     return [...matched.filter((f) => !inUse.has(f.id)), ...matched.filter((f) => inUse.has(f.id))];
   });
 
+  /** The search is a button while it is empty, and a field while it has a phrase or the focus. */
+  protected readonly searching = signal(false);
+  private readonly searchRef = viewChild<ElementRef<HTMLInputElement>>('searchField');
+  // The element itself: a view query gives a new ElementRef when the view changes, which would focus the field again.
+  private readonly searchField = computed(() => this.searchRef()?.nativeElement);
+  private readonly searchButton = viewChild('searchButton', { read: ElementRef<HTMLButtonElement> });
+  private backToButton = false;
+
   constructor() {
+    // Opening the search moves the focus into it; leaving it empty folds it back into the button.
+    effect((onCleanup) => {
+      const field = this.searchField();
+      if (!this.searching() || !field) return;
+      // Untracked: the focus runs listeners (Popover's focusin) that read signals of their own.
+      untracked(() => field.focus());
+      onCleanup(onLeave(field, () => this.searching.set(false)));
+    });
+    effect(() => {
+      const button = this.searchButton()?.nativeElement;
+      if (!button || !this.backToButton) return;
+      this.backToButton = false;
+      untracked(() => button.focus());
+    });
     // Without a view, the first one is selected.
     effect(() => {
       const views = this.views();
@@ -582,6 +617,18 @@ export class DsFilterBar {
     this.adding.set(next);
     this.find.set('');
     this.active.set(null);
+  }
+
+  protected escapeSearch(event: Event) {
+    event.preventDefault();
+    if (this.query()) return this.query.set('');
+    this.backToButton = true;
+    this.searching.set(false);
+  }
+
+  protected clearSearch() {
+    this.searchField()?.focus();
+    this.query.set('');
   }
 
   protected removeField(field: string) {

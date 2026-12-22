@@ -1,7 +1,7 @@
 /*
  * Filter Bar (Sort UI 2.0 Patterns, 7889:13183): filters for a list or table, in a bar above it. Saved views as tabs
  * (Tabs) with an Add view button and, when the filters no longer match the view, Cancel and Save view; a search
- * (Input); one Filter Chip per field that is filtered, which opens its values (is / is not, a search, checkboxes) in a
+ * (a Button while empty, an Input while it has a phrase); one Filter Chip per field that is filtered, which opens its values (is / is not, a search, checkboxes) in a
  * popover; Add filter, which lists the fields and opens the picked one's values; Clear all with the number of
  * fields on (Button badge); then the list itself, or an empty result with a way out, and the number of items under it. The panels are
  * Popovers (popover.css) drawn as cards. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these
@@ -17,7 +17,7 @@
  *     </div>
  *     <div class="ds-filter-bar__separator"></div>
  *     <div class="ds-filter-bar__bar" role="group" aria-label="Filters">
- *       …Input type=search (ds-filter-bar__search)…
+ *       …Ghost icon-only Button (Search)… | …Input type=search with a Ghost action × (ds-filter-bar__search)…
  *       <div class="ds-popover">…Filter Chip (trigger)…
  *         <div class="ds-popover__content ds-popover__content--start ds-filter-bar__panel" role="dialog" aria-labelledby="t">
  *           <div class="ds-popover__body">
@@ -62,15 +62,15 @@
     letter-spacing: -0.005em;
   }
 
-  /* Views: 8 px above and below, 12 px each side, 8 px apart. */
+  /* Views: 8 px all round, 8 px apart. */
   .ds-filter-bar__toolbar {
     display: flex;
     align-items: center;
     gap: var(--ds-spacing-2);
-    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    padding: var(--ds-spacing-2);
   }
 
-  /* The filters: as the toolbar, 6 px apart, wrapping into a second row 6 px under the first. */
+  /* The filters: 8 px above and below, 12 px each side, 6 px apart, wrapping into a second row 6 px under the first. */
   .ds-filter-bar__bar {
     display: flex;
     flex-wrap: wrap;
@@ -90,9 +90,19 @@
     justify-content: flex-end;
   }
 
+  /* The search, first in the bar: a Ghost icon-only Button while empty, this field (160 px) while it has a phrase. */
   .ds-filter-bar__search {
     flex: 0 0 auto;
-    width: 200px;
+    width: 160px;
+  }
+
+  /* Its own × (the browsers' differ, or are missing): the trailing icon's colour. */
+  .ds-filter-bar__search .ds-input__native::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .ds-filter-bar__search .ds-input__action:not(:hover, :focus-visible) {
+    color: var(--ds-muted-foreground);
   }
 
   .ds-filter-bar__spacer {
@@ -178,13 +188,13 @@
     line-height: var(--ds-text-sm--line-height);
   }
 
-  /* The search in a panel: 8 px each side (and 8 above and below at the top of the field list). */
+  /* The search in a panel: 8 px each side (4 px all round at the top of the field list). */
   .ds-filter-bar__find {
     padding: 0 var(--ds-spacing-2);
   }
 
   .ds-filter-bar__panel--fields .ds-filter-bar__find {
-    padding: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1);
   }
 
   .ds-filter-bar__list {

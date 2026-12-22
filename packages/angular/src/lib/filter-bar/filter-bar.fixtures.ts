@@ -35,6 +35,7 @@ export const DEAL_VIEWS: FilterBarView[] = [
 ];
 
 export const FILTERS_ON: FilterBarValue = { stage: ['qualified', 'proposal-sent'], region: ['dach'] };
+export const FILTERS_SEARCH: FilterBarValue = { stage: ['qualified'], region: ['dach'] };
 export const FILTERS_NONE: FilterBarValue = { stage: ['won'], region: ['apac'], owner: ['ana-ruiz'] };
 
 export interface Deal {

@@ -2,7 +2,7 @@
  "layers": [
   {
    "w": 720,
-   "h": 320,
+   "h": 356,
    "r": 12,
    "p": [
     0,
@@ -19,9 +19,9 @@
    "h": 48,
    "p": [
     8,
-    12,
     8,
-    12
+    8,
+    8
    ],
    "g": 8
   },
@@ -48,8 +48,31 @@
    "lh": 20
   },
   {
+   "w": 718,
+   "h": 36,
+   "p": [
+    8,
+    12,
+    8,
+    12
+   ],
+   "g": 0
+  },
+  {
+   "w": 32,
+   "h": 32,
+   "r": 8,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
    "w": 720,
-   "h": 282,
+   "h": 284,
    "r": 12,
    "p": [
     0,
@@ -62,15 +85,46 @@
    "stroke": "#0a0a0a1a"
   },
   {
-   "w": 718,
-   "h": 82,
+   "w": 720,
+   "h": 212,
+   "r": 12,
    "p": [
-    8,
-    12,
-    8,
-    12
+    0,
+    0,
+    0,
+    0
    ],
-   "g": 6
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 160,
+   "h": 32,
+   "r": 8,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#73737306",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 720,
+   "h": 341,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
   },
   {
    "w": 260,
@@ -160,7 +214,7 @@
   },
   {
    "w": 240,
-   "h": 250,
+   "h": 242,
    "r": 12,
    "p": [
     0,
@@ -174,12 +228,12 @@
   },
   {
    "w": 238,
-   "h": 48,
+   "h": 40,
    "p": [
-    8,
-    8,
-    8,
-    8
+    4,
+    4,
+    4,
+    4
    ],
    "g": 0
   },
@@ -208,9 +262,9 @@
    "fill": "#73737314"
   },
   {
-   "w": 720,
-   "h": 338,
-   "r": 12,
+   "w": 288,
+   "h": 188,
+   "r": 14,
    "p": [
     0,
     0,
@@ -220,6 +274,51 @@
    "g": 0,
    "fill": "#ffffff",
    "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 288,
+   "h": 100,
+   "p": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "g": 4
+  },
+  {
+   "fs": 16,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 24
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 288,
+   "h": 88,
+   "p": [
+    0,
+    16,
+    16,
+    16
+   ],
+   "g": 12
+  },
+  {
+   "w": 256,
+   "h": 28,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
   }
  ],
  "variants": {
@@ -228,54 +327,90 @@
    "Toolbar": 1,
    "Filter bar": 2,
    "Separator": 3,
-   "Result count": 4
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
   },
   "7892:13592": {
-   "root": 5,
+   "root": 7,
    "Toolbar": 1,
-   "Filter bar": 6,
+   "Filter bar": 2,
    "Separator": 3,
-   "Result count": 4
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
+  },
+  "7960:14747": {
+   "root": 7,
+   "Toolbar": 1,
+   "Filter bar": 2,
+   "Separator": 3,
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
+  },
+  "7892:14832": {
+   "root": 7,
+   "Toolbar": 1,
+   "Filter bar": 2,
+   "Separator": 3,
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
+  },
+  "7894:15001": {
+   "root": 7,
+   "Toolbar": 1,
+   "Filter bar": 2,
+   "Separator": 3,
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
+  },
+  "7997:14853": {
+   "root": 8,
+   "Toolbar": 1,
+   "Filter bar": 2,
+   "Separator": 3,
+   "Result count": 4,
+   "List footer": 5,
+   "Search": 9
+  },
+  "7892:14658": {
+   "root": 10,
+   "Toolbar": 1,
+   "Filter bar": 2,
+   "Separator": 3,
+   "Result count": 4,
+   "List footer": 5,
+   "Search button": 6
   },
   "7892:14212": {
-   "root": 7,
-   "Separator": 8,
-   "Header": 9,
-   "Header/TEXT": 10,
-   "Search wrap": 11,
-   "Options": 12,
-   "Option": 13,
-   "Option/TEXT": 14,
-   "Footer": 15,
+   "root": 11,
+   "Separator": 12,
+   "Header": 13,
+   "Header/TEXT": 14,
+   "Search wrap": 15,
+   "Options": 16,
+   "Option": 17,
+   "Option/TEXT": 18,
+   "Footer": 19,
    "Footer/TEXT": 4
   },
   "7892:14607": {
-   "root": 16,
-   "Search wrap": 17,
-   "Fields": 18,
-   "Field Owner": 19,
-   "Field Owner/TEXT": 14
-  },
-  "7892:14658": {
    "root": 20,
-   "Toolbar": 1,
-   "Filter bar": 6,
-   "Separator": 3,
-   "Result count": 4
+   "Search wrap": 21,
+   "Fields": 22,
+   "Field Owner": 23,
+   "Field Owner/TEXT": 18
   },
-  "7892:14832": {
-   "root": 5,
-   "Toolbar": 1,
-   "Filter bar": 6,
-   "Separator": 3,
-   "Result count": 4
-  },
-  "7894:15001": {
-   "root": 5,
-   "Toolbar": 1,
-   "Filter bar": 6,
-   "Separator": 3,
-   "Result count": 4
+  "7997:15131": {
+   "Naming popover": 24,
+   "header": 25,
+   "Title": 26,
+   "Description": 27,
+   "content": 28,
+   "Actions": 29
   }
  }
 }

@@ -34,6 +34,8 @@ export const DEAL_VIEWS: FilterBarView[] = [
 
 /** Figma's "Filters on": two stages in DACH. */
 export const FILTERS_ON: FilterBarValue = { stage: ['qualified', 'proposal-sent'], region: ['dach'] };
+/** Figma's "Search": one stage in DACH, with the search "helvetia". */
+export const FILTERS_SEARCH: FilterBarValue = { stage: ['qualified'], region: ['dach'] };
 /** Figma's "No results": won deals in APAC for Ana Ruiz. */
 export const FILTERS_NONE: FilterBarValue = { stage: ['won'], region: ['apac'], owner: ['ana-ruiz'] };
 

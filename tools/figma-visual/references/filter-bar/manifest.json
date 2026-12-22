@@ -1,5 +1,5 @@
 {
- "$comment": "Sort UI 2.0 pattern Filter Bar (7889:13183): the List card of each state (1x PNG, get_screenshot), and the two open panels (a chip's values, Add filter's fields) cropped to the card without the Surface/Popover shadow (2 px above, 12 px each side, 22 px below). renderers/filter-bar.tsx renders them.",
+ "$comment": "Sort UI 2.0 pattern Filter Bar (7889:13183): the List card of each state (1x PNG, get_screenshot), and the three open panels (a chip's values, Add filter's fields, Save view's name) cropped to the card without the Surface/Popover shadow (2 px above, 12 px each side, 22 px below; 1 px more for the naming popover, whose border is outside). renderers/filter-bar.tsx renders them.",
  "component": "filter-bar",
  "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
  "componentSet": "7889:13183",
@@ -19,14 +19,14 @@
    },
    "target": "#target .ds-filter-bar",
    "nodeW": 720,
-   "nodeH": 320,
+   "nodeH": 356,
    "viewport": {
     "width": 760,
     "height": 500
    },
    "sizeOverride": {
     "w": 720,
-    "h": 326
+    "h": 362
    },
    "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height. With five rows the drift down the rows passes the tint threshold, so pixels are not gated here; the same bar is compared in every other state.",
    "pixels": false
@@ -39,14 +39,33 @@
    },
    "target": "#target .ds-filter-bar",
    "nodeW": 720,
-   "nodeH": 282,
+   "nodeH": 284,
    "viewport": {
     "width": 760,
     "height": 500
    },
    "sizeOverride": {
     "w": 720,
-    "h": 286
+    "h": 288
+   },
+   "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height."
+  },
+  {
+   "slug": "search",
+   "nodeId": "7997:14853",
+   "props": {
+    "State": "Search"
+   },
+   "target": "#target .ds-filter-bar",
+   "nodeW": 720,
+   "nodeH": 212,
+   "viewport": {
+    "width": 760,
+    "height": 500
+   },
+   "sizeOverride": {
+    "w": 720,
+    "h": 213
    },
    "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height."
   },
@@ -72,11 +91,44 @@
    },
    "target": "#target .ds-filter-bar__panel--fields",
    "nodeW": 240,
-   "nodeH": 250,
+   "nodeH": 242,
    "viewport": {
     "width": 760,
     "height": 560
    }
+  },
+  {
+   "slug": "save-view-panel",
+   "nodeId": "7997:15131",
+   "props": {
+    "State": "Save view"
+   },
+   "target": "#target .ds-filter-bar__name:not([hidden])",
+   "nodeW": 288,
+   "nodeH": 188,
+   "viewport": {
+    "width": 760,
+    "height": 560
+   }
+  },
+  {
+   "slug": "on-saved-view",
+   "nodeId": "7960:14747",
+   "props": {
+    "State": "On a saved view"
+   },
+   "target": "#target .ds-filter-bar",
+   "nodeW": 720,
+   "nodeH": 284,
+   "viewport": {
+    "width": 760,
+    "height": 500
+   },
+   "sizeOverride": {
+    "w": 720,
+    "h": 288
+   },
+   "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height."
   },
   {
    "slug": "no-results",
@@ -86,7 +138,7 @@
    },
    "target": "#target .ds-filter-bar",
    "nodeW": 720,
-   "nodeH": 338,
+   "nodeH": 341,
    "viewport": {
     "width": 760,
     "height": 500
@@ -100,14 +152,14 @@
    },
    "target": "#target .ds-filter-bar",
    "nodeW": 720,
-   "nodeH": 282,
+   "nodeH": 284,
    "viewport": {
     "width": 760,
     "height": 500
    },
    "sizeOverride": {
     "w": 720,
-    "h": 286
+    "h": 288
    },
    "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height."
   },
@@ -119,14 +171,14 @@
    },
    "target": "#target .ds-filter-bar",
    "nodeW": 720,
-   "nodeH": 282,
+   "nodeH": 284,
    "viewport": {
     "width": 760,
     "height": 500
    },
    "sizeOverride": {
     "w": 720,
-    "h": 286
+    "h": 288
    },
    "$why": "The list under the bar is the Table component, whose body rows are 37.17 px (36 + its 1 px line, and the tint Badge is 21.17 px tall), while Figma's Table Row is 36 px with the line drawn over it: a Table difference that predates this pattern (Known design findings). The card is checked at the code's height."
   }

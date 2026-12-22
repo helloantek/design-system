@@ -3,17 +3,18 @@ import {
   filterFieldChips,
   filterFieldCount,
   matchFilterLabels,
+  onLeave,
   sameFilters,
   toggleFilter,
   type FilterFieldChip,
   type FilterOperator,
 } from '@helloantek/ds-core';
-import { RiAddLine, RiArrowDownLine, RiArrowRightSLine, RiArrowUpLine, RiCornerDownLeftLine, RiSearchLine } from '@remixicon/react';
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { RiAddLine, RiArrowDownLine, RiArrowRightSLine, RiArrowUpLine, RiCloseLine, RiCornerDownLeftLine, RiSearchLine } from '@remixicon/react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { CheckboxMark } from '../Checkbox/Checkbox';
 import { FilterChip } from '../FilterChip';
-import { Input } from '../Input';
+import { Input, InputAction } from '../Input';
 import { Kbd } from '../Kbd';
 import { Popover } from '../Popover';
 import { Tabs, TabsList, TabsTrigger } from '../Tabs';
@@ -59,6 +60,8 @@ export interface FilterBarLabels {
   views: string;
   /** The list's search. */
   search: string;
+  /** The × in the search. */
+  clearSearch: string;
   addFilter: string;
   addView: string;
   cancel: string;
@@ -100,6 +103,7 @@ const LABELS: FilterBarLabels = {
   filters: 'Filters',
   views: 'Views',
   search: 'Search',
+  clearSearch: 'Clear search',
   addFilter: 'Add filter',
   addView: 'Add view',
   cancel: 'Cancel',
@@ -187,12 +191,12 @@ export interface FilterBarProps {
 const safe = (s: string) => s.replace(/[^\w-]/g, '_');
 
 /**
- * Filters for a list or table, in a bar above it: saved views as tabs, a search, one Filter Chip per field that is
- * filtered ("Stage is Qualified, Proposal sent"). A chip opens its values (is / is not, a search, checkboxes, applied at
- * once); Add filter lists the fields and opens the picked one's values; Clear all says how many are on, the search included;
- * Save view keeps the filters and the search when they no longer match the view; `result` is the number of items, under
- * the list. In a panel the search keeps the focus: Up and Down move, Enter
- * ticks an option or picks a field, Escape closes.
+ * Filters for a list or table, in a bar above it: saved views as tabs, a search (a button while it is empty, a field
+ * while it has a phrase), one Filter Chip per field that is filtered ("Stage is Qualified, Proposal sent"). A chip
+ * opens its values (is / is not, a search, checkboxes, applied at once); Add filter lists the fields and opens the
+ * picked one's values; Clear all says how many are on, the search included; Save view keeps the filters and the
+ * search when they no longer match the view; `result` is the number of items, under the list. In a panel the search
+ * keeps the focus: Up and Down move, Enter ticks an option or picks a field, Escape closes.
  */
 export function FilterBar({
   fields,
@@ -238,6 +242,11 @@ export function FilterBar({
   const query = queryProp ?? uQuery;
   const [uViews, setUViews] = useState(defaultViews);
   const views = viewsProp ?? uViews;
+  // The search is a button while it is empty, and a field while it has a phrase or the focus.
+  const [searching, setSearching] = useState(false);
+  const searchField = useRef<HTMLInputElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const backToButton = useRef(false);
   const [uView, setUView] = useState(defaultView ?? views?.[0]?.id ?? '');
   const view = viewProp ?? uView;
   const [uOpen, setUOpen] = useState<string | null>(defaultOpenField);
@@ -323,6 +332,16 @@ export function FilterBar({
     setFocusField(null);
     return () => cancelAnimationFrame(frame);
   }, [focusField, id]);
+
+  // Opening the search moves the focus into it; leaving it empty folds it back into the button.
+  useEffect(() => {
+    if (searching && searchField.current) {
+      searchField.current.focus();
+      return onLeave(searchField.current, () => setSearching(false));
+    }
+    if (backToButton.current) searchButton.current?.focus();
+    backToButton.current = false;
+  }, [searching]);
 
   const removeField = (field: string) => {
     setValue(clearFilterField(value, field));
@@ -592,7 +611,42 @@ export function FilterBar({
         </>
       )}
       <div className="ds-filter-bar__bar" role="group" aria-label={t.filters}>
-        <Input type="search" className="ds-filter-bar__search" leadIcon={<RiSearchLine />} placeholder={t.search} aria-label={t.search} value={query} onChange={(event) => setQuery(event.target.value)} />
+        {searching || query ? (
+          <Input
+            ref={searchField}
+            type="search"
+            className="ds-filter-bar__search"
+            leadIcon={<RiSearchLine />}
+            placeholder={t.search}
+            aria-label={t.search}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            onFocus={() => setSearching(true)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return;
+              event.preventDefault();
+              if (query) return setQuery('');
+              backToButton.current = true;
+              setSearching(false);
+            }}
+            action={
+              query && (
+                <InputAction
+                  variant="ghost"
+                  aria-label={t.clearSearch}
+                  onClick={() => {
+                    searchField.current?.focus();
+                    setQuery('');
+                  }}
+                >
+                  <RiCloseLine aria-hidden />
+                </InputAction>
+              )
+            }
+          />
+        ) : (
+          <Button ref={searchButton} variant="ghost" icon={<RiSearchLine />} aria-label={t.search} onClick={() => setSearching(true)} />
+        )}
         {chips.map((chip) => (
           <Popover
             key={chip.field}

@@ -5102,17 +5102,21 @@ export const sharedTests = {
 
     // A search alone also changes the view, is counted, and is saved with the filters.
     const search = page.getByRole('searchbox', { name: 'Search deals' });
+    const open = bar.getByRole('button', { name: 'Search deals' });
+    await open.click();
     await search.fill('helvetia');
     await settles(() => result.textContent(), '1 of 5');
     await settles(() => bar.getByRole('button', { name: /^Clear all/ }).locator('.ds-button__badge').textContent(), '2', 'the search counts as one more');
     await page.getByRole('button', { name: 'Save as new view' }).click();
     await naming.waitFor();
     await settles(() => naming.locator('.ds-popover__description').textContent(), 'Keeps 1 filter and the search “helvetia”.');
+    await settles(() => nameField.evaluate((el) => el === document.activeElement), true, 'the name field takes the focus');
+    assert.equal(await nameField.inputValue(), '', 'and starts empty');
     await page.keyboard.type('Helvetia');
     await page.keyboard.press('Enter');
     await settles(() => tabs.count(), 5);
     await page.getByRole('tab', { name: 'DACH pipeline' }).click();
-    await settles(() => search.inputValue(), '', 'a view loads its own search');
+    await settles(() => open.count(), 1, 'a view loads its own search: here none, so it is a button again');
     await page.getByRole('tab', { name: 'Helvetia' }).click();
     await settles(() => search.inputValue(), 'helvetia', 'the saved view loads its search');
     await settles(() => result.textContent(), '1 of 5');
@@ -5135,9 +5139,61 @@ export const sharedTests = {
     // Add view (+) names a view too; Escape closes it without one.
     await page.getByRole('button', { name: 'Add view' }).click();
     await naming.waitFor();
+    await settles(() => nameField.evaluate((el) => el === document.activeElement), true, 'the name field takes the focus');
     await page.keyboard.press('Escape');
-    await settles(() => naming.isVisible(), false);
+    await settles(() => naming.isVisible(), false, 'Escape closes it');
     assert.equal(await tabs.count(), 5);
+  },
+
+  'filter bar: the search is a button until it is used; the phrase is edited in its field; × and Escape clear it; an empty one folds away without losing a click': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-filter-bar--playground&viewMode=story`);
+    const bar = page.locator('.ds-filter-bar__bar');
+    await bar.waitFor();
+    const result = page.locator('.ds-filter-bar__result');
+    const open = bar.getByRole('button', { name: 'Search deals' });
+    const search = bar.getByRole('searchbox', { name: 'Search deals' });
+    const focused = (locator) => locator.evaluate((el) => el === document.activeElement);
+    assert.equal(await search.count(), 0);
+    await open.click();
+    await settles(() => focused(search), true, 'the button becomes the field, with the focus in it');
+
+    // The phrase stays in the field, where it is edited.
+    await page.keyboard.type('helvetia');
+    await settles(() => result.textContent(), '1 of 5');
+    await page.keyboard.press('Tab');
+    const clear = bar.getByRole('button', { name: 'Clear search' });
+    await settles(() => focused(clear), true, 'Tab reaches the ×');
+    await page.keyboard.press('Tab');
+    await settles(() => search.inputValue(), 'helvetia', 'the field stays while it has a phrase');
+    await search.click();
+    await search.fill('nord');
+    await settles(() => result.textContent(), '1 of 5');
+    await clear.click();
+    await settles(() => result.textContent(), '5 of 5');
+    await settles(() => focused(search), true, 'the × keeps the focus in the field');
+    await settles(() => clear.count(), 0);
+
+    // Escape clears a phrase, then folds the field into the button.
+    await page.keyboard.type('nord');
+    await page.keyboard.press('Escape');
+    await settles(() => search.inputValue(), '');
+    await page.keyboard.press('Escape');
+    await settles(() => focused(open), true, 'the focus goes back to the button');
+
+    // Leaving an empty field folds it; a click on the button next to it still lands.
+    await page.keyboard.press('Enter');
+    await settles(() => focused(search), true);
+    await page.keyboard.press('Tab');
+    await settles(() => search.count(), 0, 'Tab out of an empty field folds it');
+    await open.click();
+    await settles(() => focused(search), true);
+    const add = await bar.getByRole('button', { name: 'Add filter' }).boundingBox();
+    await page.mouse.move(add.x + add.width - 8, add.y + add.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(100);
+    await page.mouse.up();
+    await page.getByRole('dialog', { name: 'Add filter' }).waitFor();
+    await settles(() => search.count(), 0, 'and the field has folded');
   },
 
   'filter bar: Add filter opens a field’s values; ticks apply at once as a chip; is / is not, the chip’s ×, Clear all and Cancel; the panels work from the keyboard': async (page, base) => {

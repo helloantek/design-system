@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import { FilterBar, type FilterBarProps, type FilterBarValue } from './FilterBar';
-import { DEAL_FIELDS, DEAL_LABELS, DEAL_VIEWS, DEALS, DealsTable, FILTERS_NONE, FILTERS_ON, PINNED_FIELDS, filterDeals } from './FilterBar.fixtures';
+import { DEAL_FIELDS, DEAL_LABELS, DEAL_VIEWS, DEALS, DealsTable, FILTERS_NONE, FILTERS_ON, FILTERS_SEARCH, PINNED_FIELDS, filterDeals } from './FilterBar.fixtures';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=7889-13183';
 
@@ -10,7 +10,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})): filters for a list or table, in a bar above it. Saved \`views\` are tabs; a view loads its filters, and when they no longer match, **Cancel** and **Save view** appear. With \`saveViews\`, **Add view** (+) and **Save view** name a new view with the filters and the search that are on, and it opens as a tab; on a saved view, **Save** keeps the filters in it and **Save as new view** makes another. The views change through \`onViewsChange\` (or stay inside with \`defaultViews\`); the first view is never overwritten. The search (\`query\`) sits in the same bar. Every field that is filtered (\`value\`) is a **Filter Chip** — "Stage is Qualified, Proposal sent" — that opens its values: **is / is not** (\`exclude\`), a search and checkboxes, applied at once; its × removes it. **Add filter** lists the fields (with a search) and opens the picked one's values. **Clear all** shows how many are on, the search included. \`result\` is the number of items, under the list. \`empty\` says when nothing matches, with a way out. \`pinned\` fields keep their chip while empty: an option for lists where some filters must always show (off by default). In a panel the focus stays in its search: Up and Down move, Enter ticks an option or picks a field, Escape closes.
+        component: `The Sort UI 2.0 pattern **Filter Bar** ([open in Figma](${FIGMA_URL})): filters for a list or table, in a bar above it. Saved \`views\` are tabs; a view loads its filters, and when they no longer match, **Cancel** and **Save view** appear. With \`saveViews\`, **Add view** (+) and **Save view** name a new view with the filters and the search that are on, and it opens as a tab; on a saved view, **Save** keeps the filters in it and **Save as new view** makes another. The views change through \`onViewsChange\` (or stay inside with \`defaultViews\`); the first view is never overwritten. The search (\`query\`) is first in the bar: a magnifier button while it is empty, a field while it has a phrase or the focus, so the phrase is read and edited in one place; its × or Escape clears it. Every field that is filtered (\`value\`) is a **Filter Chip** — "Stage is Qualified, Proposal sent" — that opens its values: **is / is not** (\`exclude\`), a search and checkboxes, applied at once; its × removes it. **Add filter** lists the fields (with a search) and opens the picked one's values. **Clear all** shows how many are on, the search included. \`result\` is the number of items, under the list. \`empty\` says when nothing matches, with a way out. \`pinned\` fields keep their chip while empty: an option for lists where some filters must always show (off by default). In a panel the focus stays in its search: Up and Down move, Enter ticks an option or picks a field, Escape closes.
 
 **When to use:** a list or table people come back to and narrow by several fields (stage, owner, region, close date), where the active filters must stay visible next to the results and the same sets are used again.
 **When not to use:** one field with a few options (a Toggle Group or Tabs is lighter), a short list nobody filters twice, or a free-text search only (use a search field).`,
@@ -65,7 +65,7 @@ export const Playground: StoryObj = {
   },
 };
 
-/** Figma's Default: views as tabs, a search, Add filter. */
+/** Figma's Default: views as tabs, the search as a button, Add filter. */
 export const Default: StoryObj = { render: () => box(<Still />) };
 
 /** Figma's Filters on: one chip per field, Save view appears. */
@@ -85,15 +85,18 @@ export const SavedView: StoryObj = {
   render: () => box(<Still defaultView="closing" defaultValue={DEAL_VIEWS[2].value} defaultExclude={DEAL_VIEWS[2].exclude} />),
 };
 
+/** Figma's Search: the phrase stays in its field, next to the chips. */
+export const Search: StoryObj = { render: () => box(<Still defaultValue={FILTERS_SEARCH} defaultQuery="helvetia" />) };
+
 /** Save view on the first view: name the new view; it opens as a tab with the filters. */
 export const NameView: StoryObj = { render: () => box(<Still defaultValue={FILTERS_ON} defaultNaming="save" defaultViewName="DACH pipeline" />, 400) };
 
-/** Filters and a search together: Save view keeps both. */
+/** Figma's Save view: the new view keeps the filters and the search. */
 export const FiltersAndSearch: StoryObj = {
-  render: () => box(<Still defaultValue={FILTERS_ON} defaultQuery="helvetia" defaultNaming="save" defaultViewName="DACH pipeline" />, 400),
+  render: () => box(<Still defaultValue={FILTERS_SEARCH} defaultQuery="helvetia" defaultNaming="save" defaultViewName="DACH pipeline" />, 400),
 };
 
-/** On a saved view: Save keeps the filters in it, Save as new view makes another. */
+/** Figma's On a saved view: Save keeps the filters in it, Save as new view makes another. */
 export const SaveIntoView: StoryObj = { render: () => box(<Still defaultView="mine" defaultValue={FILTERS_ON} />) };
 
 /** Figma's Optional: pinned fields (`pinned`) stay in the bar, empty or not. */
