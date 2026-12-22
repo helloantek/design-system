@@ -24,6 +24,26 @@ const open = async (id, args = '') => {
 };
 
 const tests = {
+  'layout docs: the two grids switch independently and the overlay returns focus': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=foundations-layout--docs&viewMode=docs');
+    const study = page.locator('.layout-study');
+    await study.getByRole('button', { name: '4 → 6', exact: true }).click();
+    const divider = study.getByRole('separator', { name: 'Inspector width' });
+    const dimensions = () => study.locator('.layout-stats b').allTextContents();
+    assert.deepEqual(await dimensions(), ['1440', '260', '700', '12', '480', '6']);
+    await divider.press('Shift+ArrowRight');
+    assert.deepEqual(await dimensions(), ['1440', '260', '701', '12', '479', '4']);
+    await divider.press('ArrowLeft');
+    assert.deepEqual(await dimensions(), ['1440', '260', '693', '6', '487', '6']);
+    await study.getByRole('button', { name: 'Overlay', exact: true }).click();
+    const trigger = study.getByRole('button', { name: 'Open inspector' });
+    await trigger.click();
+    const dialog = study.getByRole('dialog');
+    await dialog.waitFor();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+  },
   'avatar: badges and ring sit where Figma puts them; names and fallback': async () => {
     // Status Badges: size and position per size and shape (x, y relative to the avatar), as in Sort UI 1.3; ring 2 px outside.
     const figma = [

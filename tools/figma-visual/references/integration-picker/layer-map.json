@@ -1,0 +1,193 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-integration-picker.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Search": {
+   "selector": ".ds-integration-picker__search"
+  },
+  "Search/Button": {
+   "selector": ".ds-integration-picker__search .ds-button"
+  },
+  "Search/Badge": {
+   "selector": ".ds-integration-picker__search .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "Search/Badge/TEXT": {
+   "selector": ".ds-integration-picker__search .ds-badge__label"
+  },
+  "Search/TEXT#1": {
+   "selector": ".ds-integration-picker__input",
+   "text": "placeholder-if-empty"
+  },
+  "Separator": {
+   "selector": ".ds-integration-picker__separator"
+  },
+  "Body": {
+   "selector": ".ds-integration-picker__body"
+  },
+  "List": {
+   "selector": ".ds-integration-picker__list"
+  },
+  "Command Group Heading": {
+   "selector": ".ds-command__heading"
+  },
+  "Command Group Heading/TEXT": {
+   "selector": ".ds-command__heading"
+  },
+  "App Notion": {
+   "selector": ".ds-integration-picker__row:has(.remixicon):nth-child(2)"
+  },
+  "App Slack": {
+   "selector": ".ds-integration-picker__group:first-child .ds-integration-picker__row:nth-child(3)"
+  },
+  "App Figma": {
+   "selector": ".ds-integration-picker__group:last-child .ds-integration-picker__row:nth-child(2)"
+  },
+  "App Notion/Tile": {
+   "selector": ".ds-integration-picker__tile",
+   "stroke": "inset-shadow"
+  },
+  "App Notion/Tile/VECTOR": {
+   "selector": ".ds-integration-picker__tile svg",
+   "fill": "color"
+  },
+  "App Notion/Text/TEXT": {
+   "selector": ".ds-integration-picker__name"
+  },
+  "App Notion/Text/TEXT#1": {
+   "selector": ".ds-integration-picker__category"
+  },
+  "No match": {
+   "selector": ".ds-integration-picker__empty"
+  },
+  "No match/TEXT": {
+   "selector": ".ds-integration-picker__empty-title"
+  },
+  "No match/TEXT#1": {
+   "selector": ".ds-integration-picker__empty-text"
+  },
+  "No match/Button": {
+   "selector": ".ds-integration-picker__empty .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius too); its width follows its label."
+  },
+  "No match/Button/TEXT": {
+   "selector": ".ds-integration-picker__empty .ds-button__label"
+  },
+  "Detail": {
+   "selector": ".ds-integration-picker__detail",
+   "skip": [
+    "w",
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the panel's left border (1 px of its width), and the panel is as tall as the list so that line runs all the way."
+  },
+  "Empty detail": {
+   "selector": ".ds-integration-picker__detail",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The same panel without content: its left border is Figma's separator, its padding shows nothing."
+  },
+  "Hero": {
+   "selector": ".ds-integration-picker__hero"
+  },
+  "Hero/Tile": {
+   "selector": ".ds-integration-picker__logo--app"
+  },
+  "Hero/Tile/VECTOR": {
+   "selector": ".ds-integration-picker__logo--app svg",
+   "fill": "color"
+  },
+  "Hero/Tile#1": {
+   "selector": ".ds-integration-picker__logo:last-child",
+   "stroke": "inset-shadow"
+  },
+  "Hero/Tile#1/VECTOR": {
+   "selector": ".ds-integration-picker__logo:last-child svg",
+   "fill": "color"
+  },
+  "Hero/VECTOR#1": {
+   "selector": ".ds-integration-picker__link svg",
+   "fill": "color"
+  },
+  "About": {
+   "selector": ".ds-integration-picker__about"
+  },
+  "About/Title": {
+   "selector": ".ds-integration-picker__heading"
+  },
+  "About/Title/TEXT": {
+   "selector": ".ds-integration-picker__title"
+  },
+  "About/Meta": {
+   "selector": ".ds-integration-picker__meta"
+  },
+  "About/Meta/TEXT": {
+   "selector": ".ds-integration-picker__meta > span:first-child"
+  },
+  "About/Meta/Badge": {
+   "selector": ".ds-integration-picker__meta .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "About/Meta/Badge/TEXT": {
+   "selector": ".ds-integration-picker__meta .ds-badge__label"
+  },
+  "Feature": {
+   "selector": ".ds-integration-picker__feature"
+  },
+  "Feature/VECTOR": {
+   "selector": ".ds-integration-picker__check svg",
+   "fill": "color"
+  },
+  "Feature/TEXT": {
+   "selector": ".ds-integration-picker__feature"
+  },
+  "Actions": {
+   "selector": ".ds-integration-picker__actions"
+  },
+  "Actions/Button": {
+   "selector": ".ds-integration-picker__actions .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "A design-system Button, checked on its own (its radius too); its width follows its label."
+  },
+  "Actions/Button/TEXT": {
+   "selector": ".ds-integration-picker__actions .ds-button__label"
+  },
+  "Footer": {
+   "selector": ".ds-integration-picker__footer"
+  },
+  "Footer/ELLIPSE": {
+   "selector": ".ds-integration-picker__dot"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-integration-picker__footer > span:nth-child(2)"
+  },
+  "Footer/TEXT#1": {
+   "selector": ".ds-integration-picker__legend > span"
+  },
+  "Footer/Kbd": {
+   "selector": ".ds-integration-picker__legend .ds-kbd"
+  }
+ }
+}
