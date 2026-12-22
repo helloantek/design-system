@@ -5067,44 +5067,78 @@ export const sharedTests = {
     await page.getByRole('button', { name: 'Remove maya@acme.com' }).click();
     await settles(() => count.textContent(), '3/10', 'a chip’s × removes it');
   },
-  'filter menu: the button counts the filters; an option ticks and turns into a chip; a chip’s × and Clear all drop them; the groups work from the keyboard': async (page, base) => {
-    await page.goto(`${base}/iframe.html?id=patterns-filter-menu--playground&viewMode=story`);
-    const trigger = page.locator('.ds-popover > .ds-button');
-    await trigger.waitFor();
-    assert.equal(await trigger.locator('.ds-button__badge').textContent(), '3');
-    await trigger.click();
-    const card = page.getByRole('dialog', { name: 'Filters' });
-    await card.waitFor();
-    const chips = card.locator('.ds-filter-menu__chip');
-    assert.equal(await chips.count(), 3);
-    const proposal = card.getByRole('treeitem', { name: 'Proposal sent' });
-    await proposal.click();
-    await settles(() => proposal.getAttribute('aria-checked'), 'true', 'clicking an option ticks it');
-    await settles(() => chips.count(), 4, 'and adds its chip');
-    await settles(() => trigger.locator('.ds-button__badge').textContent(), '4', 'the button counts it');
-    assert.equal(await card.locator('.ds-filter-menu__head').first().locator('.ds-filter-menu__on').textContent(), '2 filters');
-    await card.getByRole('button', { name: 'Remove DACH' }).click();
-    await settles(() => chips.count(), 3, 'a chip’s × drops its filter');
+  'filter bar: Add filter opens a field’s values; ticks apply at once as a chip; is / is not, the chip’s ×, Clear all and Cancel; the panels work from the keyboard': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-filter-bar--playground&viewMode=story`);
+    const bar = page.locator('.ds-filter-bar__bar');
+    await bar.waitFor();
+    const result = page.locator('.ds-filter-bar__result');
+    const chips = bar.locator('.ds-filter-chip');
+    assert.equal(await result.textContent(), '5 of 5');
+    assert.equal(await chips.count(), 0);
+    assert.equal(await bar.getByRole('button', { name: /^Clear all/ }).count(), 0, 'Clear all only shows with filters on');
 
-    await page.mouse.move(0, 0);
-    const tree = card.getByRole('tree');
-    await tree.focus();
+    // Add filter → a field → its values, focus in their search.
+    await bar.getByRole('button', { name: 'Add filter' }).click();
+    const fields = page.getByRole('dialog', { name: 'Add filter' });
+    await fields.waitFor();
+    await fields.getByRole('option', { name: 'Stage' }).click();
+    const stage = page.getByRole('dialog', { name: 'Stage' });
+    await stage.waitFor();
+    const find = stage.getByRole('combobox', { name: 'Search stages' });
+    await settles(() => find.evaluate((el) => el === document.activeElement), true, 'a picked field opens with the focus in its search');
+    await settles(() => chips.count(), 1, 'a picked field has a chip before it has a value');
+
+    // Keys: Down, Enter ticks; the chip and the result follow at once.
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
-    const newLead = card.getByRole('treeitem', { name: 'New lead' });
-    await settles(() => newLead.getAttribute('data-highlighted'), 'true', 'Down moves to the first option');
+    const qualified = stage.getByRole('option', { name: 'Qualified' });
+    await settles(() => qualified.getAttribute('data-highlighted'), 'true', 'Down moves through the options');
     await page.keyboard.press('Enter');
-    await settles(() => newLead.getAttribute('aria-checked'), 'true', 'Enter ticks it');
-    await page.keyboard.press('ArrowLeft');
-    await page.keyboard.press('ArrowLeft');
-    await settles(() => card.locator('.ds-filter-menu__option').count(), 0, 'Left goes to the group, then closes it');
-    await page.keyboard.press('End');
-    await page.keyboard.press('ArrowRight');
-    await settles(() => card.getByRole('treeitem', { name: 'Nordics' }).count(), 1, 'Right opens a group');
-    await card.getByRole('button', { name: 'Clear all' }).click();
+    await settles(() => qualified.getAttribute('aria-selected'), 'true', 'Enter ticks an option');
+    await settles(() => result.textContent(), '2 of 5', 'the filter applies at once');
+    const chipText = () => chips.first().evaluate((el) => [...el.querySelectorAll('.ds-filter-chip__field, .ds-filter-chip__values')].map((x) => x.textContent).join(' ').trim());
+    await settles(chipText, 'Stage is Qualified', 'the chip names the field, operator and values');
+    await stage.getByRole('option', { name: 'Proposal sent' }).click();
+    await settles(() => result.textContent(), '3 of 5', 'a click ticks another option');
+    await page.keyboard.type('neg');
+    await settles(() => stage.getByRole('option').count(), 1, 'the search keeps the matching options');
+
+    // is not
+    await stage.getByRole('button', { name: 'is not' }).click();
+    await settles(() => result.textContent(), '2 of 5', '“is not” drops the matching rows');
+    await page.keyboard.press('Escape');
+    await settles(() => stage.isVisible(), false, 'Escape closes the values');
+    await settles(() => chips.first().locator('.ds-filter-chip__field').textContent(), 'Stage is not');
+
+    // The count on Clear all, the chip’s ×, Cancel and Clear all.
+    const clear = bar.getByRole('button', { name: /^Clear all/ });
+    await settles(() => clear.locator('.ds-button__badge').textContent(), '1', 'Clear all counts the fields on');
+    await bar.getByRole('button', { name: 'Remove Stage' }).click();
+    await settles(() => chips.count(), 0, 'the chip’s × removes the filter');
+    await settles(() => result.textContent(), '5 of 5');
+
+    await page.getByRole('tab', { name: 'My deals' }).click();
+    await settles(chipText, 'Owner is Ana Ruiz', 'a view loads its filters');
+    await settles(() => result.textContent(), '3 of 5');
+    await settles(() => page.getByRole('button', { name: 'Save view' }).count(), 0, 'nothing to save while the filters match the view');
+    await bar.getByRole('button', { name: 'Remove Owner' }).click();
+    await settles(() => page.getByRole('button', { name: 'Cancel' }).count(), 1, 'Cancel and Save view appear when they no longer match');
+    await page.getByRole('button', { name: 'Cancel' }).click();
+    await settles(() => chips.count(), 1, 'Cancel loads the view’s filters again');
+    await clear.click();
     await settles(() => chips.count(), 0, 'Clear all drops every filter');
-    assert.equal(await card.locator('.ds-filter-menu__empty').count(), 1);
-    assert.equal(await trigger.locator('.ds-button__badge').count(), 0);
+
+    // Add filter from the keyboard: the search narrows the fields, Enter picks one.
+    await bar.getByRole('button', { name: 'Add filter' }).click();
+    await fields.waitFor();
+    const filterBy = fields.getByRole('combobox', { name: 'Filter by…' });
+    await settles(() => filterBy.evaluate((el) => el === document.activeElement), true, 'Add filter opens with the focus in its search');
+    await page.keyboard.type('reg');
+    await settles(() => fields.getByRole('option').count(), 1);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'Region' }).waitFor();
+    await settles(chipText, 'Region is', 'Enter picks the field and opens its values');
   },
   'date range picker: a preset selects its days; Compare names the previous period; nothing changes until Apply; two days make a custom range; Cancel drops it': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-date-range-picker--playground&viewMode=story`);

@@ -1,0 +1,146 @@
+/*
+ * Filter Chip — Sort UI 2.0 component "Filter Chip" (node 7889:13377) on page "Filter Chip": one active filter in a
+ * Filter Bar. The field and its operator in muted text ("Stage is"), the values in medium ("Qualified, Proposal
+ * sent"), and a × that removes the filter. State=Open while its values show (a 1 px ring), State=Empty for a pinned
+ * field with no value yet (a dashed line and a chevron). Values are Sort UI 2.0 tokens. Framework-agnostic: any
+ * markup with these classes works.
+ *
+ *   <span class="ds-filter-chip [ds-filter-chip--open | ds-filter-chip--empty]">
+ *     <button type="button" class="ds-filter-chip__button" aria-haspopup="dialog" aria-expanded="false">
+ *       <span class="ds-filter-chip__field">Stage is</span>
+ *       <span class="ds-filter-chip__values">Qualified, Proposal sent</span>
+ *       [<span class="ds-filter-chip__chevron"><svg/></span>]                      (Empty)
+ *     </button>
+ *     [<button type="button" class="ds-filter-chip__remove" aria-label="Remove Stage"><svg/></button>]
+ *   </span>
+ */
+@layer ds.components {
+  /* 28 px high, 8 px before the text, 4 px between the parts, 2 px after the 24 px ×; secondary fill, 8 px radius. */
+  .ds-filter-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    max-width: 100%;
+    height: var(--ds-spacing-7);
+    padding: 0 var(--ds-spacing-0-5) 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-md);
+    background-color: var(--ds-secondary);
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    vertical-align: middle;
+  }
+
+  /* Figma State=Open: a 1 px ring inside (an inset outline, so the focus ring's box-shadow can sit over it). */
+  .ds-filter-chip--open,
+  .ds-filter-chip:has(> .ds-filter-chip__button[aria-expanded='true']) {
+    outline: var(--ds-stroke-width-1) solid var(--ds-ring);
+    outline-offset: calc(var(--ds-stroke-width-1) * -1);
+  }
+
+  /* Figma State=Empty: no fill, a dashed border line inside, 8 px after the chevron. */
+  .ds-filter-chip--empty {
+    padding-right: var(--ds-spacing-2);
+    outline: var(--ds-stroke-width-1) dashed var(--ds-border);
+    outline-offset: calc(var(--ds-stroke-width-1) * -1);
+    background-color: transparent;
+  }
+
+  .ds-filter-chip__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  /* The whole chip shows the focus ring: the button's own box is only its text. */
+  .ds-filter-chip:has(> .ds-filter-chip__button:focus-visible) {
+    box-shadow:
+      inset 0 0 0 var(--ds-stroke-width-1) var(--ds-ring),
+      0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
+  }
+
+  .ds-filter-chip__field {
+    flex-shrink: 0;
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-filter-chip--empty .ds-filter-chip__field {
+    color: var(--ds-foreground);
+  }
+
+  .ds-filter-chip__values {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-filter-chip__values:empty {
+    display: none;
+  }
+
+  /* The × (24 px target, 14 px icon) and the Empty chevron (14 px). */
+  .ds-filter-chip__remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-6);
+    height: var(--ds-spacing-6);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-foreground);
+    cursor: pointer;
+  }
+
+  .ds-filter-chip__remove:hover {
+    background-color: var(--ds-bg-state-ghost-hover);
+  }
+
+  .ds-filter-chip__remove:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-border-highlight);
+  }
+
+  /* Figma "Open": a 16 × 24 area around the 14 px chevron. */
+  .ds-filter-chip__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-6);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-foreground);
+  }
+
+  :is(.ds-filter-chip__remove, .ds-filter-chip__chevron) > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  @media (forced-colors: active) {
+    .ds-filter-chip {
+      outline: 1px solid CanvasText;
+    }
+  }
+}

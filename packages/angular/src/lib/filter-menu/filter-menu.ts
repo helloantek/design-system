@@ -66,6 +66,8 @@ const rowKeyOf = (active: string) => (active.includes(':') ? `o:${active}` : `g:
  * Space opens a group or switches an option.
  *
  *     <ds-filter-menu [groups]="groups" [(value)]="filters" [(openGroup)]="group" />
+ *
+ * @deprecated Replaced by the Filter Bar pattern (`<section dsFilterBar>`) and Filter Chip; removed in the next major.
  */
 @Component({
   selector: 'ds-filter-menu',

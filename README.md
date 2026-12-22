@@ -60,8 +60,8 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
-- **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (71):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
+- **Patterns (71):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -1983,29 +1983,45 @@ A pattern from the Sort UI 2.0 **Patterns** page: several short values in one fi
 | Help | The hint (`description`, `limitText` once `max` is reached) or what went wrong, and the count ("2/10") | `__help` · `__message` · `--error` · `__count` |
 | — | `values`, `defaultText`, `defaultDuplicate`, `labels` | |
 
-## Filter Menu
+## Filter Bar
 
-A pattern from the Sort UI 2.0 **Patterns** page: grouped filters for a list, table or board (**Filter Menu**, node `6731:12018`).
+A pattern from the Sort UI 2.0 **Patterns** page: filters for a list or table, in a bar above it, as in Shopify Admin (**Filter Bar**, node `7889:13183`). It replaces Filter Menu, which stays exported as deprecated until the next major.
 
 ```tsx
-<FilterMenu
-  groups={[{ id: 'stage', label: 'Stage', options: [{ value: 'new', label: 'New lead' } /* … */] } /* … */]}
-  defaultValue={{ stage: ['qualified'], region: ['dach'] }}
+<FilterBar
+  aria-label="Deals"
+  fields={[{ id: 'stage', label: 'Stage', search: 'Search stages', options: [{ value: 'qualified', label: 'Qualified' } /* … */] } /* … */]}
+  views={[{ id: 'all', label: 'All deals' }, { id: 'mine', label: 'My deals', value: { owner: ['ana'] } }]}
+  value={filters}
   onValueChange={setFilters}
-/>
+  exclude={notFields}
+  onExcludeChange={setNotFields}
+  query={query}
+  onQueryChange={setQuery}
+  onSaveView={(view, value, exclude) => save(view, value, exclude)}
+  result="3 of 148"
+  empty={rows.length === 0}
+>
+  <Table>…</Table>
+</FilterBar>
 ```
 
 ```html
-<ds-filter-menu [groups]="groups" [(value)]="filters" [(openGroup)]="group" />
+<section dsFilterBar aria-label="Deals" saveViews [fields]="fields" [views]="views" [(value)]="filters" [(exclude)]="notFields" [(query)]="query" [result]="'3 of 148'" (saveView)="save($event)">
+  <ds-table>…</ds-table>
+</section>
 ```
 
 | Figma | React | CSS class |
 |---|---|---|
-| Button | An Outline sm "Filters" Button with the filter icon and the count (`filterCount` in `@helloantek/ds-core`) | `ds-popover` · `ds-button` · `ds-button__badge` |
-| Header | "Filters", Clear all (off when nothing is on), a chip per filter with its own × (`filterChips`; an option's `chip` text), or "Nothing filtered" | `ds-filter-menu` · `__header` · `__top` · `__title` · `__chips` · `__chip` · `__empty` · `__separator` |
-| Groups | A tree with one Tab stop: a header per group (chevron, name, number of options, "2 filters" in blue) and, for the open one (`openGroup`), its options with checkboxes; Up and Down move, Right and Left open and close, Enter or Space opens a group or ticks an option (`filterRows`, `toggleFilter`) | `__groups` · `__group` · `__row` · `__head` · `__option` · `__chevron` · `__label` · `__total` · `__on` |
-| Footer | The keys: ↑ ↓ to move, ↵ to select (Kbd sm) | `__footer` · `__spacer` |
-| — | `value`, `open`, `defaultActive`, `align`, `labels` | |
+| List | The card: the toolbar, the bar, then the list (`children`) | `ds-filter-bar` · `__separator` · `__content` |
+| Toolbar | Saved `views` as Tabs (a view loads its `value` and `exclude`), Add view (`onAddView`), and Cancel and Save view (`onSaveView`) once the filters no longer match the view (`sameFilters` in `@helloantek/ds-core`) | `__toolbar` · `__views` · `__spacer` |
+| Filter bar | The search (`query`), a Filter Chip per field that is filtered (`filterFieldChips`), Add filter, the `result` and Clear all with the number of fields on (`filterFieldCount`); it wraps | `__bar` · `__search` · `__result` |
+| Values popover | A chip's values (`openField`): the field, is / is not (`exclude`), a search (`matchFilterLabels`, accent-insensitive) and checkboxes, applied at once (`toggleFilter`); Up and Down move and Enter ticks with the focus in the search; ↑ ↓ ↵ legend | `__panel` · `__head` · `__title` · `__find` · `__list` · `__row` · `__option` · `__label` · `__nothing` · `__footer` |
+| Field picker | Add filter (`adding`): a search over the fields, fields in use last and marked "in use"; picking one opens its values with the focus in their search | `__panel--fields` · `__field` · `__in-use` · `__chevron` |
+| Empty | With `empty`: "No … match these filters", how many filters hide them, and Clear all filters | `__empty` · `__empty-title` · `__empty-text` |
+| Optional pinned | A field with `pinned` keeps an Empty chip in the bar with no value (off by default) | `ds-filter-chip--empty` |
+| — | `defaultActive`, `labels`; `matchesFilters(row, value, exclude)` in `@helloantek/ds-core` keeps the rows a set of filters lets through | |
 
 ## Progress Tracker
 
@@ -2415,6 +2431,27 @@ A file's type as a small illustration: Sort UI 2.0 **File Icons** (Variant).
 | — | `fileIconFor(name)`: the variant for a file name's extension, `file` when unknown | — |
 
 The outline is the control-border token (`ds-file-icon__outline`), so it follows the scheme; each icon's gradient and mask ids are unique, so the same icon can appear many times on a page. Attachment shows the File Icon for its title when it has no `icon`.
+
+## Filter Chip
+
+Sort UI 2.0 **Filter Chip** (node `7889:13377`): one active filter in a Filter Bar.
+
+```tsx
+<FilterChip field="Stage is" values="Qualified, Proposal sent" onRemove={remove} removeLabel="Remove Stage" />
+```
+
+```html
+<span dsFilterChip field="Stage is" values="Qualified, Proposal sent" removable removeLabel="Remove Stage" (remove)="remove()"></span>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Field | `field`: the field and its operator, muted | `ds-filter-chip` · `__button` · `__field` |
+| Values | `values`, medium; long lists end in an ellipsis | `__values` |
+| State | `state`: `applied`, `open` (a 1 px ring; also from the button's `aria-expanded`), `empty` (dashed, a chevron instead of the ×) | `--open` · `--empty` · `__chevron` |
+| Remove | The × (`onRemove`, named by `removeLabel`) | `__remove` |
+
+The chip is a button: give it to a Popover as its trigger (the Filter Bar does).
 
 ## Attachment
 
@@ -4015,7 +4052,7 @@ These come from the Figma files, not the code:
 - Project Card (2.0): Overdue draws the in-review subtask's segment grey; the code keeps the ring in the subtasks' status colours in every state. The filter chips and the lit subtask rows have square corners; the code rounds them (4 and 6 px, radius by role). The status Badge shows its chevron only in Status picker open; the code shows it while the badge is hovered, focused or open.
 - Date Range Picker (2.0): the draft puts the previous-month arrow on the first month and the next one on the second; the library Calendar puts both on the last month. The trigger shows the range while the comparison is off and the preset with the comparison once it is on ("Last 30 days · vs previous period"); the code follows. Days of the next month in the first month's grid stay plain, as drawn (the library Calendar would shade them inside a range).
 - Tag Input (2.0): the chips are the 2.0 Badge (12 px icon and ×, 6 px each side), not the library Badge's 16 px slots; the pattern sizes them as drawn.
-- Filter Menu (2.0): the key legend in the footer is the one exception to "never a key legend": it sits in a popover's footer, as in Command; the code follows Figma.
+- Filter Bar (2.0): the open chip's 1 px ring (`ring` on `secondary`, 2.6:1 in light) is under 3:1; kept as drawn until the contrast of every active control (inputs, dropdowns, chips) is raised together. The draft's tables use the Figma Table Row (36 px with the line drawn over it), while the code's Table rows are 37 px plus the tint Badge's fraction; the visual check compares the cards at the code's height. The key legend in the panels' footers is the exception to "never a key legend", as in Command.
 - Progress Tracker (2.0): the open card has no control that folds it; the code makes its header a button that folds it (the folded bar opens it again).
 - Setup Guide (2.0): All done's sentence ("Your workspace, billing and account are ready.", 305 px) is wider than the 288 px its 16 px padding leaves; the code lets it run up to 12 px into the padding, as drawn, so it stays on one line. Edit counts 1/6 with a group unticked; the code keeps every group in the count while editing and drops the hidden ones after Done.
 - Stepper Form (2.0): the review's price is for every seat, the person who sets the workspace up included (2 invites on Team at €12 a person make €36 a month). Ghost sm buttons (Back, Skip for now, Add another) keep the library's radius 8 while Default sm is 6, as on the rest of the page.

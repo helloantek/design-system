@@ -1,0 +1,58 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the List card (.ds-filter-bar) or an open panel (.ds-filter-bar__panel).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "h",
+    "p"
+   ],
+   "$why": "h: the List card holds the Table component, whose rows are 37.17 px where Figma's Table Row is 36 (manifest sizeOverride, Known design findings). p: Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card, and on a panel's body."
+  },
+  "Toolbar": {
+   "selector": ".ds-filter-bar__toolbar"
+  },
+  "Filter bar": {
+   "selector": ".ds-filter-bar__bar"
+  },
+  "Separator": {
+   "selector": ".ds-filter-bar__separator"
+  },
+  "Result count": {
+   "selector": ".ds-filter-bar__result"
+  },
+  "Header": {
+   "selector": ".ds-filter-bar__head"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-filter-bar__title"
+  },
+  "Search wrap": {
+   "selector": ".ds-filter-bar__find"
+  },
+  "Options": {
+   "selector": ".ds-filter-bar__list"
+  },
+  "Option": {
+   "selector": ".ds-filter-bar__option"
+  },
+  "Option/TEXT": {
+   "selector": ".ds-filter-bar__option .ds-filter-bar__label"
+  },
+  "Footer": {
+   "selector": ".ds-filter-bar__footer"
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-filter-bar__footer > span:not(.ds-kbd):not(.ds-filter-bar__spacer)"
+  },
+  "Fields": {
+   "selector": ".ds-filter-bar__list"
+  },
+  "Field Owner": {
+   "selector": ".ds-filter-bar__field[data-highlighted]"
+  },
+  "Field Owner/TEXT": {
+   "selector": ".ds-filter-bar__field .ds-filter-bar__label"
+  }
+ }
+}

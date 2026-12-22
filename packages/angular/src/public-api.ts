@@ -267,6 +267,8 @@ export { DsProjectCard, type ProjectCardLabels, type ProjectFilter, type Project
 export { DsExperimentCard, type ExperimentCardLabels, type ExperimentMetric, type ExperimentPhase, type ExperimentVariant } from './lib/experiment-card/experiment-card';
 export { DsDateRangePicker, type DateRangeCompare, type DateRangePickerLabels, type DateRangePreset } from './lib/date-range-picker/date-range-picker';
 export { DsTagInput, DsTagInputIcon, type TagInputLabels } from './lib/tag-input/tag-input';
+export { DsFilterBar, type FilterBarField, type FilterBarLabels, type FilterBarOption, type FilterBarSave, type FilterBarValue, type FilterBarView } from './lib/filter-bar/filter-bar';
+export { DsFilterChip, type FilterChipState } from './lib/filter-chip/filter-chip';
 export { DsFilterMenu, type FilterMenuGroup, type FilterMenuLabels, type FilterMenuOption, type FilterMenuValue } from './lib/filter-menu/filter-menu';
 export { DsProgressTracker, type ProgressTrackerLabels, type ProgressTrackerStep } from './lib/progress-tracker/progress-tracker';
 export { DsSetupGuide, type SetupGuideGroup, type SetupGuideLabels, type SetupGuideTask } from './lib/setup-guide/setup-guide';

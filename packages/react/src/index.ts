@@ -74,6 +74,8 @@ export * from './ExperimentCard';
 export * from './FallbackChain';
 export * from './Field';
 export * from './FileIcon';
+export * from './FilterBar';
+export * from './FilterChip';
 export * from './FilterMenu';
 export * from './HoverCard';
 export * from './InlineDiff';

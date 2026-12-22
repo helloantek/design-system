@@ -70,10 +70,14 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Rows measured after an event.** A count that is already right before the action finishes (a new empty row) lets the check pass too early; wait for the text the action writes (`settles` on it), not the count.
 - **A `<p>` holding a Dropdown Menu** nests a `<div>` in it; use a `<div>` for such a line.
 - **Drafts that contradict their own label** (Data Table "sorted" with the rows unsorted): code the label, compare the rest of the state, and say so in the entry's `$why` and under Known design findings.
-- **Cards with a popover shadow** (Surface/Popover: Setup Guide, the Date Range Picker and Filter Menu cards) come back from `get_screenshot` 24 px wider and 24 px taller; crop them 12 px in from the left and 2 from the top. Triggers drawn without a shadow need no crop.
-- **Popover padding in a pattern.** `popover.css` loads after pattern files that sort before it (`date-range-picker.css`, `filter-menu.css`), so a pattern's padding on `.ds-popover__body` needs a selector of higher specificity.
+- **Cards with a popover shadow** (Surface/Popover: Setup Guide, the Date Range Picker cards, Filter Bar's panels) come back from `get_screenshot` 24 px wider and 24 px taller; crop them 12 px in from the left and 2 from the top. Triggers drawn without a shadow need no crop.
+- **Popover padding in a pattern.** `popover.css` loads after pattern files that sort before it (`date-range-picker.css`, `filter-bar.css`), so a pattern's padding on `.ds-popover__body` needs a selector of higher specificity.
 - **Angular `ds-checkbox`** cannot take `aria-labelledby`, and `dsBadge` cannot take an icon from a template: write that markup by hand, the same as React renders it (Setup Guide, Tag Input).
 - **A token refresh from Figma** changes many references at once: import with `import-sort-ui-2.mjs` (it checks the export's checksum), then update every `spec.json` value bound to the changed variable (check each layer's binding in Figma, not only its old hex) and re-run the whole visual set.
+- **Strokes laid out in Figma.** A frame with `strokesIncludedInLayout` (a card's border, a panel's) lays its children 1 px in from each edge; CSS draws the border as an inset shadow, so give the box 1 px padding (Filter Bar's card and panels). On a chip that changes state, turn it off in Figma instead, so the chip does not grow when its ring appears.
+- **Wrapped auto layout in Figma** can size a row to its shorter children (a 32 px search in a row of 28 px chips overflowed by 2 px); fix the instance's height in Figma before exporting the references.
+- **Angular Tabs in `@for` with a later tab selected** read the other triggers' values before they are set (NG0950); Filter Bar selects the first tab on the first render and the view after it.
+- **A Popover trigger inside a wrapper** (a Filter Chip's inner button): in Angular wrap the chip in `<ng-container ngProjectAs="[dsPopoverTrigger]">` and put `dsPopoverTrigger` on the button; `ngProjectAs` on the element itself is rendered as an attribute.
 - **`export-spec.js` on text layers** fails on paths that step into a TEXT node; add `if (!('findAll' in node)) return null;` to its `find`.
 
 ## Scripts

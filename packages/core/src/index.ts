@@ -96,8 +96,8 @@ export { DATE_RANGE_PRESETS, dateRangeComparison, dateRangeDays, dateRangePick, 
 export type { DateRangeCompare, DateRangePreset, DayRangeLike } from './date-range.ts';
 export { addTags, looksLikeEmail, splitTags, tagIndex } from './tags.ts';
 export type { TagsAdded } from './tags.ts';
-export { filterChips, filterCount, filterRowKey, filterRows, toggleFilter } from './filters.ts';
-export type { FilterGroupLike, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
+export { clearFilterField, filterChips, filterCount, filterFieldChips, filterFieldCount, filterRowKey, filterRows, matchesFilters, matchFilterLabels, sameFilters, toggleFilter } from './filters.ts';
+export type { FilterFieldChip, FilterFieldLike, FilterGroupLike, FilterOperator, FilterOptionLike, FilterRow, FilterValue } from './filters.ts';
 export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextStep, stepsDone, tipsShown, toggleId } from './onboarding.ts';
 export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';
 export { filledInvites, freeSlug, inviteNames, nameFromEmail, seatPrice, slugify, slugProblem } from './stepper-form.ts';
