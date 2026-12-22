@@ -1,0 +1,75 @@
+{
+ "$comment": "Sort UI 2.0 pattern Stepper Form (6702:10018): the Card of each state frame (1x PNG, get_screenshot, cropped to the card without its shadow margin). renderers/stepper-form.tsx renders them.",
+ "component": "stepper-form",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6702:10018",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "step-1",
+   "nodeId": "6702:10111",
+   "props": {
+    "State": "Step 1"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 341
+  },
+  {
+   "slug": "invalid",
+   "nodeId": "6702:10223",
+   "props": {
+    "State": "Invalid"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 341
+  },
+  {
+   "slug": "step-2",
+   "nodeId": "6702:10349",
+   "props": {
+    "State": "Step 2"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 337
+  },
+  {
+   "slug": "step-3",
+   "nodeId": "6702:10426",
+   "props": {
+    "State": "Step 3"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 425
+  },
+  {
+   "slug": "review",
+   "nodeId": "6702:10519",
+   "props": {
+    "State": "Review"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 309
+  },
+  {
+   "slug": "done",
+   "nodeId": "6702:10553",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-stepper-form",
+   "nodeW": 480,
+   "nodeH": 196
+  }
+ ]
+}

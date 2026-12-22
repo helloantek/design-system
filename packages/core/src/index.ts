@@ -102,3 +102,7 @@ export { guideGroupDone, guideOpenGroup, guideProgress, guideTaskStates, nextSte
 export type { GuideTaskState, OnboardingGroupLike, OnboardingStepLike } from './onboarding.ts';
 export { addressProblem, integrationGroups, integrationInFocus, integrationMove, maskKey, settingsChanged, suggestAddress } from './integrations.ts';
 export type { AddressProblem, IntegrationLike } from './integrations.ts';
+export { filledInvites, freeSlug, inviteNames, nameFromEmail, seatPrice, slugify, slugProblem } from './stepper-form.ts';
+export type { InviteLike, SlugProblem } from './stepper-form.ts';
+export { acceptsFile, fileProblem, formatFileSize, megabytes, secondsLeft, uploadCounts, uploadPercent } from './uploads.ts';
+export type { FileProblem, UploadCounts, UploadLike, UploadStatus } from './uploads.ts';

@@ -273,3 +273,5 @@ export { DsSetupGuide, type SetupGuideGroup, type SetupGuideLabels, type SetupGu
 export { DsTipsPanel, type TipsPanelLabels, type TipsPanelTip } from './lib/tips-panel/tips-panel';
 export { DsIntegrationPicker, DsIntegrationPickerIcon, type Integration, type IntegrationPickerLabels } from './lib/integration-picker/integration-picker';
 export { DsIntegrationSettings, DsIntegrationSettingsKey, DsIntegrationSettingsSection, type IntegrationSettingsLabels } from './lib/integration-settings/integration-settings';
+export { DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep, type StepperFormLabels, type StepperFormReviewRow } from './lib/stepper-form/stepper-form';
+export { DsDropzone, type DropzoneFile, type DropzoneLabels } from './lib/dropzone/dropzone';
