@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (60):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (71):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (73):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Menu, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2128,6 +2128,68 @@ A pattern from the Sort UI 2.0 **Patterns** page: an area to drop files on or br
 | Footer | A blue Spinner while anything runs, a dashed amber ring when some failed, a green check when all are done; "2 of 4 uploaded" (`uploadCounts`), Cancel (`onCancel`) or Clear (`onClear`) | `__separator` · `__footer` · `__status` · `--running` · `--failed` · `--done` · `__count` · `__spacer` |
 | — | `onFiles` (check them with `fileProblem` and `acceptsFile` from `@helloantek/ds-core`), `labels` | |
 
+## Integration Picker
+
+A pattern from the Sort UI 2.0 **Patterns** page: the integrations page of a command menu, to browse, connect and disconnect services (**Integration Picker**, node `6734:12138`).
+
+```tsx
+<IntegrationPicker
+  appName="Acme"
+  appIcon={<RiSparkling2Fill />}
+  integrations={[{ id: 'notion', name: 'Notion', icon: <RiNotionFill />, category: 'Docs & wiki', connected: true, site: 'notion.so', description: 'Turn notes and pages into tasks.', features: ['Two-way status sync'] }]}
+  onConnectedChange={(id, connected) => (connected ? connect(id) : disconnect(id))}
+  onBack={back}
+  onExplore={explore}
+  onRequest={request}
+/>
+```
+
+```html
+<section dsIntegrationPicker appName="Acme" [integrations]="integrations()" backButton explorable requestable (connectedChange)="change($event.id, $event.connected)" (back)="back()" (explore)="explore($event)" (request)="request($event)">
+  <ng-template dsIntegrationPickerIcon="app"><svg …></svg></ng-template>
+  <ng-template dsIntegrationPickerIcon="notion"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Search | Back (`onBack`), the "Integrations" Badge, the search (`query` / `defaultQuery` / `onQueryChange`; it looks through names, categories and `keywords`) and ⌘/ (Ctrl+/), which goes back to it | `ds-integration-picker` · `__search` · `__input` · `__separator` |
+| List | `integrations`, connected ones first (`integrationGroups` in `@helloantek/ds-core`), each with its logo, `name` and `category`. The focus stays in the search: Up and Down move, Enter connects or disconnects, a click picks one (`active` / `defaultActive` / `onActiveChange`) | `__body` · `__list` · `__group` · `__row` · `__tile` · `__text` · `__name` · `__category` |
+| Detail | Your logo and the service's, `site`, `description` and `features`; connected, a Switch, a Badge and Explore integration (`onExplore`); not connected, Connect. Both call `onConnectedChange`; the service moves once its `connected` changes | `__detail` · `__hero` · `__logo` · `__logo--app` · `__link` · `__link--connected` · `__about` · `__heading` · `__title` · `__meta` · `__description` · `__features` · `__feature` · `__check` · `__actions` |
+| No match | What was searched for and Request an integration (`onRequest`) | `__empty` · `__empty-title` · `__empty-text` |
+| Footer | A dot (green when something is connected), "3 of 7 connected" and the keys | `__footer` · `__dot` · `__dot--none` · `__spacer` · `__legend` |
+| — | `labels` | |
+
+## Integration Settings
+
+A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
+
+```tsx
+<IntegrationSettings icon={<RiSlackFill />} title="Slack workspace" badge="128 channels" status="Connected on March 4, 2026 at 09:12" paused={paused} onPausedChange={setPaused} changed={settingsChanged(saved, draft)} problem={error && 'Fix the address to save'} onSave={save} onDiscard={() => setDraft(saved)}>
+  <IntegrationSettingsSection>
+    <Field label="Workspace address" error={error} disabled={paused}>
+      <Input prefix="https://" value={draft.address} onChange={…} />
+    </Field>
+  </IntegrationSettingsSection>
+</IntegrationSettings>
+```
+
+```html
+<form dsIntegrationSettings heading="Slack workspace" badge="128 channels" status="Connected on March 4, 2026 at 09:12" [paused]="paused()" (pausedChange)="paused.set($event)" [changed]="changed()" [problem]="problem()" (save)="save()" (discard)="discard()">
+  <svg dsIcon …></svg>
+  <div dsIntegrationSettingsSection>
+    <div dsField label="Workspace address" [error]="error()" [disabled]="paused()"><ds-input prefix="https://" [(value)]="address" /></div>
+  </div>
+</form>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The logo (`icon`), `title` (Angular `heading`), a `badge`, `status` and a Switch that pauses the service (`paused`, `onPausedChange`; the status turns orange) | `ds-integration-settings` · `--paused` · `__header` · `__tile` · `__name` · `__heading` · `__title` · `__status` |
+| Section | An `IntegrationSettingsSection` per setting, with a Field in it (`disabled` while paused); `IntegrationSettingsKey` puts a button next to a key (`maskKey` in `@helloantek/ds-core` hides it) | `__section` · `__key` |
+| Save bar | Shown while something is `changed` (`settingsChanged`): "Unsaved changes", Discard (`onDiscard`) and Save (`onSave`, also Enter in a field). A `problem` takes the text's place and holds Save back (`addressProblem`, `suggestAddress`) | `__save` · `__message` |
+| — | `labels` | |
+
 ## Agent Handoff
 
 A pattern from the Sort UI 2.0 **Patterns** page: agents that hand work on to each other, in relay order, with what went along and what got lost (**Agent Handoff**, node `6157:3856`).
@@ -4020,6 +4082,8 @@ These come from the Figma files, not the code:
 - Setup Guide (2.0): All done's sentence ("Your workspace, billing and account are ready.", 305 px) is wider than the 288 px its 16 px padding leaves; the code lets it run up to 12 px into the padding, as drawn, so it stays on one line. Edit counts 1/6 with a group unticked; the code keeps every group in the count while editing and drops the hidden ones after Done.
 - Stepper Form (2.0): the review's price is for every seat, the person who sets the workspace up included (2 invites on Team at €12 a person make €36 a month). Ghost sm buttons (Back, Skip for now, Add another) keep the library's radius 8 while Default sm is 6, as on the rest of the page.
 - Dropzone (2.0): the file rows are the library Attachment, but inside the card they are boxes of their own: radius 6 and no shadow (Radius by role), overridden in the pattern. A browser does not tell a page the names of files while they hang over it, only how many; the code says "Drop to upload 2 files" and shows names only when given (`dragging`). Retry is the Remix `refresh-line` (the draft used lucide's rotate-ccw), and the failed row's × keeps the muted colour of the others.
+- Integration Picker (2.0): the service in focus is filled with `muted` in the draft; the code uses `secondary`, the system's highlighted item (Tomek's decision). A service that is not connected has both a switch and Connect; the code keeps only Connect (Tomek's decision). The ⌘/ hint is one key with both symbols; the code draws a Kbd Group, ⌘ as the Remix `command` icon and "/" (Tomek's decision). The draft writes details only for Notion and Figma.
+- Integration Settings (2.0): the paused status is amber in the draft; the code uses orange (Tomek's decision). Figma's wrong address keeps its value black; the library Input turns it red. Ghost sm Discard keeps the library's radius 8 next to Save's 6, as on the rest of the page.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
 - Agent Steering (2.0): the Writing frame draws the note field with a 1.5 px grey stroke; the code gives the focused field the Input's focus (the ring colour and a 2 px ring). Figma's Spinner is a 16 px ring drawn rotated, so the rail of the step at work is 17.3 px wide; the code's Spinner is 16 px.
