@@ -930,8 +930,11 @@ Object.assign(tests, {
     await list.getByRole('treeitem', { name: 'Ada Chen' }).click();
     await page.keyboard.press('Escape');
     await button('Edit owner for Aster Labs').click();
-    await list.getByRole('combobox', { name: 'Owner' }).click();
-    await list.getByRole('option', { name: 'Maya Patel' }).click();
+    // Filtering during the sheet's entrance must keep the options aligned with the field.
+    const owner = list.getByRole('combobox', { name: 'Owner' });
+    await owner.fill('May');
+    const option = list.getByRole('option', { name: 'Maya Patel' });
+    await option.click();
     await button('Save owner').click();
     await list.getByText('No clients match your filters').waitFor();
     await list.locator('h2:focus').waitFor();

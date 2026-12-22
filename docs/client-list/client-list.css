@@ -88,3 +88,7 @@
   .cl-controls { padding-inline: 16px; }
   .cl-controls > span { display: none; }
 }
+
+/* These menus already match the inset field width. While the sheet slides in, a viewport-based
+   horizontal correction would leave a menu outside the sheet after the animation finishes. */
+.cl-fields .ds-select__menu { transform: translateY(var(--popup-shift-y, 0px)); }
