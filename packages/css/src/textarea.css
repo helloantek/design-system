@@ -37,7 +37,7 @@
     margin: 0;
     padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
     border: 0;
-    /* 8 px like Input (Figma draws 10 px; the design system uses one control radius, see the README). */
+    /* 8 px like Input (radius/md). */
     border-radius: var(--ds-radius-md);
     outline: none;
     background-color: var(--textarea-bg);

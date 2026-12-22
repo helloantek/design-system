@@ -31,7 +31,15 @@
    "nodeW": 224,
    "nodeH": 280,
    "pixels": false,
-   "$why": "The reactions are emoji: Figma renders Apple Color Emoji, the browser its own emoji font, so pixels cannot match; the spec check compares the menu, the row and the 32 px reaction items."
+   "$why": "The reactions are emoji: Figma renders Apple Color Emoji, the browser its own emoji font, so pixels cannot match; the spec check compares the menu, the row and the 32 px reaction items. The reactions are 10 px in Figma; the code draws them 8 px like the menu items, which sit in the same 4 px padding of a 12 px menu (12 \u2212 4 = 8).",
+   "specOverride": {
+    "Reaction \ud83d\udc4d": {
+     "r": 8
+    },
+    "Add reaction": {
+     "r": 8
+    }
+   }
   }
  ]
 }

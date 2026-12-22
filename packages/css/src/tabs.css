@@ -39,7 +39,9 @@
     gap: var(--ds-spacing-4);
   }
 
-  /* Figma "Tabs List": 2 px around the triggers; Default draws a fill-2 track with radius 10. */
+  /* Figma "Tabs List": 2 px around the triggers; Default draws a fill-2 track with radius 8 (like Button and Input).
+     The triggers are 8 px; a selected or focused one takes 8 − 2 = 6 px, so it follows the track's corner (Secondary
+     too, though it has no track). */
   .ds-tabs-list {
     --tabs-height: var(--ds-spacing-7);
     --tabs-pad-x: var(--ds-spacing-2);
@@ -47,13 +49,15 @@
     --tabs-active-bg: var(--ds-raised);
     --tabs-active-shadow: var(--ds-shadow-xs);
     --tabs-radius: var(--ds-radius-md);
+    --tabs-active-radius: var(--ds-radius-sm);
+    --tabs-focus-radius: var(--ds-radius-sm);
 
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     max-width: 100%;
     padding: var(--ds-spacing-0-5);
-    border-radius: var(--ds-radius-lg);
+    border-radius: var(--ds-radius-md);
     background-color: var(--ds-fill-2);
     font-family: var(--ds-font-sans);
     letter-spacing: -0.005em;
@@ -81,6 +85,8 @@
     --tabs-active-bg: transparent;
     --tabs-active-shadow: 0 0 #0000;
     --tabs-radius: 0;
+    --tabs-active-radius: 0;
+    --tabs-focus-radius: 0;
 
     border-radius: 0;
   }
@@ -175,6 +181,7 @@
     --tabs-bg: var(--tabs-active-bg);
     --tabs-shadow: var(--tabs-active-shadow);
 
+    border-radius: var(--tabs-active-radius);
     color: var(--ds-foreground);
   }
 
@@ -202,6 +209,7 @@
     --tabs-ring: 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
 
     z-index: 1;
+    border-radius: var(--tabs-focus-radius);
   }
 
   .ds-tabs__trigger:focus-visible:not([aria-selected='true']) {
