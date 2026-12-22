@@ -2,25 +2,28 @@
 
 Where the pattern work stands and what helps the next session go fast. Read it with [backlog.md](backlog.md), [playbook.md](playbook.md) and the `figma-to-component` skill.
 
-## State (2026-12-19)
+## State (2026-12-22)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is 6 / 10 (#281, #284).
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is coded (#281, #284, #286, #289).
 - #283 brought in Tomek's token refresh (dark `card` #0a0a0a and `secondary` #1e1e1e, light `muted` #fafafa) and re-exported the references.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
-## Next: stage 7
+## Next: stage 8
 
-Stage 7 (Forms and onboarding, 10), in four batches (pattern frame ids on the Patterns page):
+Stage 8 (People and messages, 5), the last stage drawn so far. Pattern frame ids on the Patterns page, with the library parts the drafts use:
 
-| Batch | Patterns | State |
+| Pattern | Frame | Built from |
 |---|---|---|
-| 1 | Date Range Picker `6721:10783`, Tag Input `6729:11887`, Filter Menu `6731:12018` | #281 (`date-range.ts`, `tags.ts`, `filters.ts`) |
-| 2 | Progress Tracker `6703:10216`, Setup Guide `6711:10320`, Tips Panel `6721:10510` | #284 (`onboarding.ts`) |
-| 3 | Stepper Form `6702:10018`, Dropzone `6727:11742` | next |
-| 4 | Integration Picker `6734:12138`, Integration Settings `6736:12241` | |
+| Comment Thread | `6749:12545` | Avatar, Badge, Button, Input, Spinner |
+| Comments Panel | `6752:12729` | Tabs, Avatar, Badge, Button, Input, Spinner |
+| Notification Stack | `6754:12802` | Avatar, Badge, Button |
+| Reaction Bar | `6757:12888` | Avatar |
+| Profile Menu | `6760:12964` | Dropdown Menu (User Profile), Avatar, Badge, Progress |
 
-Batch 2 reuses Progress, Button, the Checkbox mark and Separator, and is the most recent example to copy. Batch 3 builds on Stepper (Style=Bar), Field, Input, Input Group, Select, Choice Card, Attachment, File Icon and Progress.
+Suggested batches: Comment Thread with Comments Panel (they share the comments), then Notification Stack, Reaction Bar and Profile Menu. Those three have no layer named `Card`; find their state frames first. The Integration patterns (#289) are the most recent example to copy.
+
+Stage 7 (done): #281 Date Range Picker, Tag Input, Filter Menu (`date-range.ts`, `tags.ts`, `filters.ts`); #284 Progress Tracker, Setup Guide, Tips Panel (`onboarding.ts`); #286 Stepper Form, Dropzone (`stepper-form.ts`, `uploads.ts`); #289 Integration Picker, Integration Settings (`integrations.ts`).
 
 Stage 6 (done): #268 KPI Chart, Breakdown Chart, Compact Breakdown (`kpi.ts`, `breakdown.ts`); #272 Change Summary, Usage Meter, Experiment Card (`usage.ts`, `experiment.ts`); #278 Data Table, Billing Schedule, Project Card (`data-table.ts`, `billing.ts`, `project.ts`).
 
@@ -75,6 +78,8 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **Angular `ds-checkbox`** cannot take `aria-labelledby`, and `dsBadge` cannot take an icon from a template: write that markup by hand, the same as React renders it (Setup Guide, Tag Input).
 - **A token refresh from Figma** changes many references at once: import with `import-sort-ui-2.mjs` (it checks the export's checksum), then update every `spec.json` value bound to the changed variable (check each layer's binding in Figma, not only its old hex) and re-run the whole visual set.
 - **`export-spec.js` on text layers** fails on paths that step into a TEXT node; add `if (!('findAll' in node)) return null;` to its `find`.
+- **A control that removes itself** (Connect becomes a switch, Save closes its bar) drops the focus to the page: move it to the search or the card in the same handler, and assert it in the shared test (Integration Picker, Integration Settings).
+- **Separators drawn as layers** in the drafts are borders in the code, 1 px of the section's height: skip `h` with a `$why`; the card's own height still checks the sum.
 
 ## Scripts
 
