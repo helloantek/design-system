@@ -91,6 +91,105 @@ const tests = {
     assert.equal(Math.round(boxes[1] - boxes[0]), 24, 'default: 32 px avatars overlap by 8 px');
     assert.equal(await group.getByRole('img', { name: 'and 3 more' }).textContent(), '+3');
   },
+  'forms: a failed contact save preserves both fields and allows a retry': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--short-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const save = demo.getByRole('button', { name: 'Add contact' });
+    await save.click();
+    await demo.locator('input[aria-invalid="true"]:focus').waitFor();
+    assert.equal(await demo.locator('input[aria-invalid="true"]').count(), 2);
+    await demo.getByRole('button', { name: 'Fill example' }).click();
+    await demo.getByRole('switch', { name: 'Fail next save' }).check();
+    await save.click();
+    await demo.locator('[role="alert"]:focus').waitFor();
+    assert.equal(await demo.getByLabel('Full name').inputValue(), 'Maya Patel');
+    assert.equal(await demo.getByLabel('Work email').inputValue(), 'maya@example.com');
+    await save.click();
+    await demo.getByText('Contact added').waitFor();
+  },
+  'forms: profile categories share one draft and reveal errors in other views before saving': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--long-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const click = (name) => demo.getByRole('button', { name, exact: true }).click();
+    await demo.getByLabel('Client reference').fill('BL-75');
+    await click('Registered address');
+    assert.equal(await demo.getByLabel('Client reference').count(), 0);
+    await demo.getByLabel('City or town').fill('Gdynia');
+    await click('Primary contact');
+    await demo.getByRole('radio', { name: 'Phone' }).check();
+    await click('Preferences');
+    await demo.getByLabel('Internal notes').fill('Call on Monday');
+    await click('Save changes');
+    await demo.locator('input[type="tel"][aria-invalid="true"]:focus').waitFor();
+    assert.equal(await demo.getByRole('button', { name: 'Primary contact' }).getAttribute('aria-current'), 'location');
+    await demo.getByLabel('Phone number').fill('+48 555 234 678');
+    await click('Save changes');
+    await click('Edit profile');
+    assert.equal(await demo.getByLabel('Phone number').inputValue(), '+48 555 234 678');
+    await click('Company');
+    assert.equal(await demo.getByLabel('Client reference').inputValue(), 'BL-75');
+    await click('Registered address');
+    assert.equal(await demo.getByLabel('City or town').inputValue(), 'Gdynia');
+    await click('Preferences');
+    assert.equal(await demo.getByLabel('Internal notes').inputValue(), 'Call on Monday');
+  },
+  'forms: keyboard navigation and discarding a draft across profile categories on mobile': async () => {
+    const viewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ width: 390, height: 650 });
+      await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--long-form&viewMode=story');
+      const demo = page.locator('.forms-example');
+      const button = (name) => demo.getByRole('button', { name, exact: true });
+      await button('Registered address').press('Enter');
+      await demo.locator('h3:focus').waitFor();
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(() => {
+        const input = document.activeElement;
+        const footer = document.querySelector('.forms-footer');
+        return input?.getAttribute('autocomplete') === 'street-address'
+          && input.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top;
+      });
+      await demo.getByLabel('Street address').fill('1 Harbour Road');
+      await button('Primary contact').click();
+      const email = demo.getByLabel('Work email');
+      await email.fill('ameera@example.com');
+      await button('Cancel').click();
+      await button('Keep editing').click();
+      assert.equal(await email.inputValue(), 'ameera@example.com');
+      await button('Cancel').click();
+      await button('Discard changes').click();
+      assert.equal(await email.inputValue(), 'maya@example.com');
+      await button('Registered address').click();
+      assert.equal(await demo.getByLabel('Street address').inputValue(), '12 Parkowa');
+    } finally {
+      await page.setViewportSize(viewport);
+    }
+  },
+  'forms: Back retains the draft and editing after review requires fresh confirmation': async () => {
+    await page.goto('http://localhost:6008/iframe.html?id=patterns-forms--multi-step-form&viewMode=story');
+    const demo = page.locator('.forms-example');
+    const click = (name) => demo.getByRole('button', { name, exact: true }).click();
+    await click('Fill example');
+    await click('Continue');
+    await click('Fill example');
+    await click('Back');
+    assert.equal(await demo.getByLabel('Registered name').inputValue(), 'Aster Labs');
+    await click('Continue');
+    assert.equal(await demo.getByLabel('Full name').inputValue(), 'Maya Patel');
+    await click('Continue');
+    const confirmation = demo.getByRole('checkbox', { name: /I confirm/ });
+    await confirmation.check();
+    await click('Edit company');
+    await demo.getByLabel('Registered name').fill('Birch Studio');
+    await click('Return to review');
+    assert.equal(await confirmation.isChecked(), false);
+    await click('Submit verification');
+    await demo.locator('input[type="checkbox"][aria-invalid="true"]:focus').waitFor();
+    await confirmation.check();
+    await click('Submit verification');
+    await demo.getByText('Verification submitted').waitFor();
+    await demo.getByText('Birch Studio').waitFor();
+  },
   'playground form: validation, submitted data (with the start date, the invite code and the reminder slider) and reset': async () => {
     await open('playground-form--sign-up');
     const submitted = page.getByTestId('submitted');
