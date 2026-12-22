@@ -57,7 +57,13 @@
    },
    "target": "#target .ds-tabs-list",
    "nodeW": 125,
-   "nodeH": 116
+   "nodeH": 116,
+   "$why": "Figma draws the vertical Secondary list at 10 px and the horizontal one at 8 px; the code uses 8 px for both (no track, so it does not show). README, Known design findings.",
+   "specOverride": {
+    "root": {
+     "r": 8
+    }
+   }
   },
   {
    "slug": "secondary-vertical-lg",
@@ -69,7 +75,13 @@
    },
    "target": "#target .ds-tabs-list",
    "nodeW": 125,
-   "nodeH": 132
+   "nodeH": 132,
+   "$why": "Figma draws the vertical Secondary list at 10 px and the horizontal one at 8 px; the code uses 8 px for both (no track, so it does not show). README, Known design findings.",
+   "specOverride": {
+    "root": {
+     "r": 8
+    }
+   }
   },
   {
    "slug": "line-vertical-default",

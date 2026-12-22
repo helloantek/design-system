@@ -83,7 +83,7 @@
     min-height: var(--select-height);
     /* 4 px above and below keeps wrapped tag rows off the edge; min-height sets the Figma height. */
     padding: var(--ds-spacing-1) var(--select-chevron-pad) var(--ds-spacing-1) var(--select-pad-x);
-    /* 8 px like Button and Input (Figma draws 10 px, 8 px in sm). */
+    /* 8 px like Button and Input (radius/md). */
     border-radius: var(--ds-radius-md);
     outline: none;
     background-color: var(--select-bg);
