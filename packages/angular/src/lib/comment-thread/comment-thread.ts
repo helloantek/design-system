@@ -355,5 +355,8 @@ export class DsCommentThread {
     this.draft.set('');
     this.caret.set(0);
     this.dismissed.set(null);
+    // The binding may not have rendered the typed text yet, so '' would look unchanged to it: empty the field itself.
+    const field = (event.target as HTMLFormElement).querySelector('input');
+    if (field) field.value = '';
   }
 }

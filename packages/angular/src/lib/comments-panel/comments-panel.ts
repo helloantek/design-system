@@ -232,5 +232,8 @@ export class DsCommentsPanel {
     if (!text) return;
     this.send.emit(text);
     this.draft.set('');
+    // The binding may not have rendered the typed text yet, so '' would look unchanged to it: empty the field itself.
+    const field = (event.target as HTMLFormElement).querySelector('input');
+    if (field) field.value = '';
   }
 }

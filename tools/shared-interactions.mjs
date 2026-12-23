@@ -5549,7 +5549,7 @@ export const sharedTests = {
     await settles(() => comments.first().locator('.ds-comments-panel__text').textContent(), 'Make the hero shorter', 'a new comment lands on top');
     assert.equal(await comments.first().locator('.ds-badge').textContent(), '/edit');
     await settles(() => edits.textContent(), 'Edits3');
-    assert.equal(await field.inputValue(), '');
+    await settles(() => field.inputValue(), '', 'the composer empties');
   },
   'notification stack: the newest notice in front with a counter; pointing fans the stack out; dismissing takes a notice off and moves the counter': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-notification-stack--playground&viewMode=story`);
