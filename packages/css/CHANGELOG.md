@@ -1,5 +1,29 @@
 # @helloantek/ds-css
 
+## 2.75.0
+
+### Minor Changes
+
+- db0f26f: Filter Bar (Patterns/Filter Bar) replaces Filter Menu: filters for a list or table in a bar above it, as in Shopify Admin. Saved views as tabs (with `saveViews`, people name new views that keep the filters and the search, or save into a view), a search that is a button until it is used and a field while it has a phrase, one Filter Chip per filtered field ("Stage is Qualified, Proposal sent") that opens its values with is / is not, a search and checkboxes applied at once, Add filter with a field picker, Clear all with the number of fields on, the number of items under the list, an empty state with a way out, and optional pinned fields. React `FilterBar`, Angular `<section dsFilterBar>`; `filterFieldChips`, `filterFieldCount`, `clearFilterField`, `matchFilterLabels`, `sameFilters` and `matchesFilters` and `onLeave` in ds-core.
+
+  The clear button of every `type="search"` Input follows the theme (Chrome drew its own, in blue).
+
+  New component Filter Chip (Components/Filter Chip): Applied, Open and Empty. React `FilterChip`, Angular `<span dsFilterChip>`.
+
+  Filter Menu (React `FilterMenu`, Angular `<ds-filter-menu>`) is deprecated and leaves Storybook; it will be removed in the next major.
+
+  Angular Tabs: a tab added to an `@for` after the first render no longer throws (NG0950).
+
+  Filter Bar: in a narrow bar the view's actions go under the tabs, and more views than fit scroll sideways; a chip's × and Clear all give the focus to Add filter.
+
+- c024101: Integration Picker (Patterns/Integration Picker): the integrations page of a command menu. A search, connected services first and the rest under them; the one in focus opens on the right with what it does and its switch, or Connect. Up and Down move, Enter connects or disconnects, ⌘/ goes back to the search; no match offers to ask for one. React `IntegrationPicker`, Angular `<section dsIntegrationPicker>`; `integrationGroups`, `integrationInFocus` and `integrationMove` in ds-core.
+- c024101: Integration Settings (Patterns/Integration Settings): the settings card of one connected service, with a switch that pauses it, a section per setting and a save bar with Discard and Save that shows once something changed; a wrong value says why and holds Save back. React `IntegrationSettings`, `IntegrationSettingsSection` and `IntegrationSettingsKey`, Angular `<form dsIntegrationSettings>`; `settingsChanged`, `addressProblem`, `suggestAddress` and `maskKey` in ds-core.
+
+### Patch Changes
+
+- 93369c0: Menus follow the new Figma radius: the Select, Combobox and Dropdown Menu popups are 12 px (were 8 px) and their items 8 px (were 4 px), so they sit 4 px inside the menu's corner.
+- 93369c0: Tabs follow the new Figma radius: the Default list's track is 8 px like Button and Input (was 10 px), and a selected or focused tab is 6 px, in Default and Secondary, so it sits 2 px inside the track's corner. The other tabs stay 8 px.
+
 ## 2.74.0
 
 ### Minor Changes
