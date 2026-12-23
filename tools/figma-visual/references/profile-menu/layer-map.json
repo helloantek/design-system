@@ -1,0 +1,87 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the target: the open menu (.ds-dropdown__content) or, closed, the trigger.",
+ "layers": {
+  "root": {
+   "stroke": "outer-shadow"
+  },
+  "Header": {
+   "selector": ".ds-profile-menu__group:nth-child(1)"
+  },
+  "Dropdown Menu User Profile": {
+   "selector": ".ds-dropdown__profile"
+  },
+  "Dropdown Menu User Profile/TEXT#1": {
+   "selector": ".ds-dropdown__name"
+  },
+  "TEXT#1": {
+   "selector": ".ds-dropdown__name, .ds-profile-menu__name"
+  },
+  "Separator": {
+   "selector": ".ds-profile-menu__separator"
+  },
+  "Items": {
+   "selector": ".ds-profile-menu__group:nth-child(3)"
+  },
+  "Profile": {
+   "selector": ".ds-profile-menu__group:nth-child(3) > .ds-dropdown__item"
+  },
+  "Profile/TEXT": {
+   "selector": ".ds-profile-menu__group:nth-child(3) .ds-dropdown__text"
+  },
+  "Apps row": {
+   "selector": ".ds-profile-menu__group:nth-child(3) > .ds-dropdown__item:nth-child(4)",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma lays the New badge over the Apps item in a frame of its own; here the badge is inside the item, whose padding and gap are the library's (checked as Profile)."
+  },
+  "Badge": {
+   "selector": ".ds-profile-menu__badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own (badge reference); its width follows its text, its sides are the label's padding."
+  },
+  "Logout": {
+   "selector": ".ds-profile-menu__group:nth-child(5)"
+  },
+  "Log out": {
+   "selector": ".ds-profile-menu__group:nth-child(5) > .ds-dropdown__item"
+  },
+  "Setup": {
+   "selector": ".ds-profile-menu__setup"
+  },
+  "Head": {
+   "selector": ".ds-progress__header",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma spaces the title and the count with a spacer; here the Progress header's own gap does it."
+  },
+  "Profile setup": {
+   "selector": ".ds-progress__label"
+  },
+  "3 of 5": {
+   "selector": ".ds-progress__value"
+  },
+  "Done": {
+   "selector": ".ds-progress__value"
+  },
+  "Progress": {
+   "selector": ".ds-progress__track",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Progress: the track is the bar; Figma's frame has a gap but nothing to lay out."
+  },
+  "Next: add a profile photo": {
+   "selector": ".ds-progress__description"
+  },
+  "Your profile is complete.": {
+   "selector": ".ds-progress__description"
+  }
+ }
+}

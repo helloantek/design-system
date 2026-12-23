@@ -1,0 +1,97 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-notification-stack. Text layers are named after their text; each maps to the first notice's element of that kind (they share one style).",
+ "layers": {
+  "root": {},
+  "Behind 1": {
+   "selector": ".ds-notification-stack__behind",
+   "stroke": "inset-shadow"
+  },
+  "Behind 2": {
+   "selector": ".ds-notification-stack__behind ~ .ds-notification-stack__behind",
+   "stroke": "inset-shadow"
+  },
+  "Notice": {
+   "selector": ".ds-notification-stack__notice",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma's Notice holds a Body frame with the padding and gap; here the card is one element (its padding and gap are checked as Body)."
+  },
+  "Body": {
+   "selector": ".ds-notification-stack__notice"
+  },
+  "Top": {
+   "selector": ".ds-notification-stack__top"
+  },
+  "Badge": {
+   "selector": ".ds-notification-stack__top > .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own (badge reference); its width follows its text, its sides are the label's padding."
+  },
+  "Avatar": {
+   "selector": ".ds-notification-stack__top .ds-avatar__image",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The Avatar's picture box carries the size, radius and fill (as in references/avatar); Figma's auto layout has nothing to lay out."
+  },
+  "Button": {
+   "selector": ".ds-notification-stack__dismiss"
+  },
+  "Actions": {
+   "selector": ".ds-notification-stack__actions"
+  },
+  "Actions/Button": {
+   "selector": ".ds-notification-stack__actions > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Actions/Button#1": {
+   "selector": ".ds-notification-stack__actions > .ds-button + .ds-button",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "1 of 3": {
+   "selector": ".ds-notification-stack__position"
+  },
+  "2 of 3": {
+   "selector": ".ds-notification-stack__position"
+  },
+  "3 of 3": {
+   "selector": ".ds-notification-stack__position"
+  },
+  "Dark mode is here": {
+   "selector": ".ds-notification-stack__title"
+  },
+  "Scheduled maintenance": {
+   "selector": ".ds-notification-stack__title"
+  },
+  "Mara invited you to Design Ops": {
+   "selector": ".ds-notification-stack__title"
+  },
+  "Every screen now follows your system theme – or pick one yourself in settings.": {
+   "selector": ".ds-notification-stack__text"
+  },
+  "We will be offline on Sunday from 02:00 to 03:00 UTC. Your data stays safe.": {
+   "selector": ".ds-notification-stack__text"
+  },
+  "Join the workspace to see its shared projects, files and comments.": {
+   "selector": ".ds-notification-stack__text"
+  }
+ }
+}

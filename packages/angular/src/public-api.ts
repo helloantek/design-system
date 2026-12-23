@@ -1,4 +1,7 @@
 // @helloantek/ds-angular: Angular 22 components for @helloantek/ds (ADR 0002). Styles come from @helloantek/ds-css.
+export { DsNotificationStack, type Notice, type NoticeAction, type NotificationStackLabels } from './lib/notification-stack/notification-stack';
+export { DsProfileMenu, type ProfileMenuLabels, type ProfileSetup } from './lib/profile-menu/profile-menu';
+export { DsReactionBar, DsReactionIcon, type Reaction, type ReactionBarLabels } from './lib/reaction-bar/reaction-bar';
 export { DsIcon, DsImage, DsLeadingIcon, DsTrailingIcon } from './lib/slots/slots';
 export { DsButton, type ButtonSize, type ButtonVariant } from './lib/button/button';
 export { DsBadge, type BadgeColor, type BadgeShape, type BadgeSize, type BadgeVariant } from './lib/badge/badge';

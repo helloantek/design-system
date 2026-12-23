@@ -1,0 +1,88 @@
+/*
+ * Reaction Bar (Sort UI 2.0 Patterns, 6757:12888): the reactions under a post or message. Each one is a small Toggle
+ * with its icon and count, pressed when you gave it; Share sits at the end. Compact drops the borders for a dense
+ * feed. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <div class="ds-reaction-bar [ds-reaction-bar--compact]" role="group" aria-label="Reactions">
+ *     …sm Toggle (outline; default when compact) per reaction: icon + count, aria-pressed…
+ *     <button class="ds-toggle ds-toggle--size-sm [ds-toggle--outline] ds-reaction-bar__share" aria-label="Share">
+ *       <span class="ds-toggle__icon" aria-hidden="true">…send-plane…</span></button>
+ *   </div>
+ *
+ * Figma's "In a post" card around it:
+ *   <article class="ds-reaction-bar__post">
+ *     <div class="ds-reaction-bar__author">…sm Avatar…<div class="ds-reaction-bar__byline">
+ *       <span class="ds-reaction-bar__name">Lena Kowal</span><span class="ds-reaction-bar__time">2 h ago</span></div></div>
+ *     <p class="ds-reaction-bar__text">…</p>
+ *     …Reaction Bar…
+ *   </article>
+ */
+@layer ds.components {
+  .ds-reaction-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-reaction-bar--compact {
+    gap: var(--ds-spacing-0-5);
+  }
+
+  /* Figma draws the reaction icons at 72 % of their 24 px grid, as the other Sort UI 2.0 icons. */
+  .ds-reaction-bar .ds-toggle__icon > svg {
+    width: calc(var(--ds-spacing-6) * 0.72);
+    height: calc(var(--ds-spacing-6) * 0.72);
+  }
+
+  .ds-reaction-bar .ds-toggle__label {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-reaction-bar__share {
+    margin-left: auto;
+  }
+
+  .ds-reaction-bar__post {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-reaction-bar__author {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-reaction-bar__byline {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-reaction-bar__name {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-reaction-bar__time {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-reaction-bar__text {
+    margin: 0;
+  }
+}

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Notification Stack (6754:12802): the stack of each state frame (1x PNG, get_screenshot, cropped to the stack without the Surface/Popover shadow's margin). renderers/notification-stack.tsx renders them.",
+ "component": "notification-stack",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6754:12802",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "three-waiting",
+   "nodeId": "6754:12805",
+   "props": {
+    "State": "Three waiting"
+   },
+   "target": "#target .ds-notification-stack",
+   "nodeW": 360,
+   "nodeH": 174,
+   "viewport": {
+    "width": 440,
+    "height": 254
+   }
+  },
+  {
+   "slug": "one-behind",
+   "nodeId": "6754:12840",
+   "props": {
+    "State": "One dismissed"
+   },
+   "target": "#target .ds-notification-stack",
+   "nodeW": 360,
+   "nodeH": 164,
+   "viewport": {
+    "width": 440,
+    "height": 244
+   }
+  },
+  {
+   "slug": "fanned",
+   "nodeId": "6754:12874",
+   "props": {
+    "State": "Pointed at"
+   },
+   "target": "#target .ds-notification-stack",
+   "nodeW": 360,
+   "nodeH": 474,
+   "viewport": {
+    "width": 440,
+    "height": 554
+   }
+  },
+  {
+   "slug": "last-one",
+   "nodeId": "6754:12970",
+   "props": {
+    "State": "Last one"
+   },
+   "target": "#target .ds-notification-stack",
+   "nodeW": 360,
+   "nodeH": 154,
+   "viewport": {
+    "width": 440,
+    "height": 234
+   }
+  }
+ ]
+}

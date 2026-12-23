@@ -5551,4 +5551,72 @@ export const sharedTests = {
     await settles(() => edits.textContent(), 'Edits3');
     assert.equal(await field.inputValue(), '');
   },
+  'notification stack: the newest notice in front with a counter; pointing fans the stack out; dismissing takes a notice off and moves the counter': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-notification-stack--playground&viewMode=story`);
+    const stack = page.getByRole('region', { name: 'Notifications' });
+    await stack.waitFor();
+    const notices = stack.locator('.ds-notification-stack__notice');
+    assert.equal(await notices.count(), 1);
+    assert.equal(await stack.locator('.ds-notification-stack__position').textContent(), '1 of 3');
+    assert.equal(await stack.locator('.ds-notification-stack__behind').count(), 2);
+    await stack.hover();
+    await settles(() => notices.count(), 3, 'pointing at the stack fans it out');
+    assert.equal(await stack.locator('.ds-notification-stack__position').count(), 0);
+    await page.mouse.move(2, 2);
+    await settles(() => notices.count(), 1, 'and it folds back when the pointer leaves');
+    await stack.getByRole('button', { name: 'Dismiss' }).focus();
+    await settles(() => notices.count(), 3, 'focus fans it out too');
+    await page.keyboard.press('Shift+Tab');
+    await settles(() => notices.count(), 1, 'and it folds back when focus leaves');
+    await stack.hover();
+    await settles(() => notices.count(), 3);
+    await stack.getByRole('button', { name: 'Dismiss' }).first().click();
+    await settles(() => notices.count(), 2, 'Dismiss takes the notice off');
+    await settles(() => page.evaluate(() => document.activeElement?.closest('.ds-notification-stack__notice')?.querySelector('.ds-notification-stack__title')?.textContent), 'Scheduled maintenance', 'and focus goes to the next notice');
+    await page.mouse.move(2, 2);
+    assert.equal(await notices.count(), 2, 'focus keeps the stack fanned out');
+    await page.keyboard.press('Shift+Tab');
+    await settles(() => stack.locator('.ds-notification-stack__position').textContent(), '2 of 3', 'the counter moves on');
+    assert.equal(await stack.locator('.ds-notification-stack__behind').count(), 1);
+    assert.equal(await stack.locator('.ds-notification-stack__title').textContent(), 'Scheduled maintenance');
+  },
+
+  'reaction bar: pressing a reaction gives it (pressed, count up), pressing again takes it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-reaction-bar--playground&viewMode=story`);
+    const bar = page.getByRole('group', { name: 'Reactions' });
+    await bar.waitFor();
+    const like = bar.getByRole('button', { name: /^Like/ });
+    assert.equal(await like.getAttribute('aria-pressed'), 'false');
+    assert.equal(await like.getAttribute('aria-label'), 'Like, 24');
+    await like.click();
+    await settles(() => like.getAttribute('aria-pressed'), 'true', 'a press gives the reaction');
+    assert.equal(await like.textContent(), '25');
+    await like.press('Space');
+    await settles(() => like.getAttribute('aria-pressed'), 'false', 'Space takes it back');
+    assert.equal(await like.getAttribute('aria-label'), 'Like, 24');
+    assert.equal(await bar.getByRole('button', { name: 'Share' }).getAttribute('aria-pressed'), null);
+  },
+
+  'profile menu: the trigger opens the menu with the account, the items and Log out; arrows move; Escape closes it back to the trigger': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-profile-menu--playground&viewMode=story`);
+    const trigger = page.getByRole('button', { name: 'Tomek Ortiz' });
+    await trigger.waitFor();
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    const menu = page.getByRole('menu', { name: 'Tomek Ortiz' });
+    await settles(() => menu.isVisible(), true, '↓ opens the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent?.trim()), 'ONTomek Ortiztomek@studio.dev', 'the account takes focus first');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent), 'Profile', '↓ moves to the first item');
+    await page.keyboard.press('End');
+    await settles(() => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent), 'Log out', 'End moves to Log out');
+    await page.keyboard.press('Escape');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'Escape closes the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.classList.contains('ds-profile-menu__trigger')), true, 'focus goes back to the trigger');
+    await trigger.click();
+    await settles(() => menu.isVisible(), true, 'a click opens it');
+    await menu.getByRole('menuitem', { name: /Settings/ }).click();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'picking an item closes it');
+  },
 };

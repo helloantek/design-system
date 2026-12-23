@@ -31,6 +31,9 @@
 @import './command.css';
 @import './comment-thread.css';
 @import './comments-panel.css';
+@import './notification-stack.css';
+@import './profile-menu.css';
+@import './reaction-bar.css';
 @import './compact-breakdown.css';
 @import './conflict-radar.css';
 @import './context-menu.css';

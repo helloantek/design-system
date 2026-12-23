@@ -5,7 +5,7 @@ Where the pattern work stands and what helps the next session go fast. Read it w
 ## State (2026-12-22)
 
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
-- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is coded (#281, #284, #286, #289).
+- Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is coded (#281, #284, #286, #289). Stage 8 is coded on one branch (Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu; `comments.ts`, `people.ts`), waiting for review.
 - #283 brought in Tomek's token refresh (dark `card` #0a0a0a and `secondary` #1e1e1e, light `muted` #fafafa) and re-exported the references.
 - Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
@@ -85,6 +85,12 @@ One branch per batch (`claude/component/<topic>`), one squashed commit, a change
 - **`export-spec.js` on text layers** fails on paths that step into a TEXT node; add `if (!('findAll' in node)) return null;` to its `find`.
 - **A control that removes itself** (Connect becomes a switch, Save closes its bar) drops the focus to the page: move it to the search or the card in the same handler, and assert it in the shared test (Integration Picker, Integration Settings).
 - **Separators drawn as layers** in the drafts are borders in the code, 1 px of the section's height: skip `h` with a `$why`; the card's own height still checks the sum.
+- **`mouseenter` fires when a list moves under a still pointer** (an @ list that opens under it): highlight on `mousemove`, as Dropdown Menu does.
+- **Angular zoneless `keyup`** reads the caret before the view renders: write the field's value and selection in the same handler that picks (Comment Thread's @ mention).
+- **An element removed under the pointer** takes its ancestors' `pointerleave` with it (a dismissed notice): end a hover state on the next `pointerover` outside too (Notification Stack).
+- **`npm run test:visual` builds the harness, `check.mjs` alone does not**: after a CSS change run the npm script, or the old styles are measured.
+- **Text layers named after their text** (most pattern drafts) can be read by name in `export-spec.js` and mapped to one selector each, when every copy shares one style (Notification Stack's titles).
+- **A template string built at runtime** (`svg.replace(…)`) breaks ng-packagr (NG1010) though Storybook accepts it: write the literal.
 
 ## Scripts
 
