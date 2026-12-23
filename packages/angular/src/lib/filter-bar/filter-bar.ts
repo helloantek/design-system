@@ -621,15 +621,22 @@ export class DsFilterBar {
     this.active.set(null);
   }
 
+  // The field is cleared directly as well: when Escape or the × comes before change detection has written the
+  // typed phrase back, the [value] binding still holds '' and would not see the change from the phrase to ''.
   protected escapeSearch(event: Event) {
     event.preventDefault();
-    if (this.query()) return this.query.set('');
+    if (this.query()) {
+      (event.target as HTMLInputElement).value = '';
+      return this.query.set('');
+    }
     this.backToButton = true;
     this.searching.set(false);
   }
 
   protected clearSearch() {
-    this.searchField()?.focus();
+    const field = this.searchField();
+    if (field) field.value = '';
+    field?.focus();
     this.query.set('');
   }
 
