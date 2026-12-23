@@ -149,13 +149,15 @@
     }
   }
 
-  /* ── Figma State=Focus: the stroke turns to the ring colour, plus a 2 px ring (Figma's local effects) ── */
+  /* ── Figma State=Focus: a foreground stroke, plus a 2 px ring (Figma's local effects). Default keeps the ring
+     colour, which shows against its dark fill. ── */
 
   .ds-button:focus-visible {
-    --btn-stroke: var(--ds-ring);
+    --btn-stroke: var(--ds-foreground);
     --btn-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
 
     &.ds-button--default {
+      --btn-stroke: var(--ds-ring);
       /* Figma swaps the primary-control effect for the drop shadow and the inner glow (the ring stroke is the border). */
       --btn-effect: 0 3px 3px -2px var(--ds-alpha-black-20), inset 0 0 3px 0 var(--ds-alpha-white-20);
     }

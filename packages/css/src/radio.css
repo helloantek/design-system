@@ -47,9 +47,9 @@
     background-color: var(--ds-primary);
   }
 
-  /* Figma State=Focus: ring stroke (primary when checked) and a 3 px ring. */
+  /* Figma State=Focus: foreground stroke (primary when checked) and a 3 px ring. */
   .ds-radio__input:focus-visible {
-    --radio-stroke: var(--ds-ring);
+    --radio-stroke: var(--ds-foreground);
     --radio-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
   }
 

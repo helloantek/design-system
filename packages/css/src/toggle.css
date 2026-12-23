@@ -100,7 +100,7 @@
   }
 
   .ds-toggle--outline:focus-visible {
-    --tg-stroke: var(--ds-ring);
+    --tg-stroke: var(--ds-foreground);
   }
 
   /* Figma State=Disabled: the whole toggle at 50 %. */

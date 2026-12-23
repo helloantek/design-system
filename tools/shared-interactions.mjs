@@ -2042,7 +2042,7 @@ export const sharedTests = {
     assert.equal(await page.getByRole('radio', { name: 'Monthly' }).isChecked(), true, 'a click on the card selects it');
     await page.keyboard.press('ArrowDown');
     const focused = page.locator('.ds-field--card').nth(1);
-    assert.match(await focused.evaluate((el) => getComputedStyle(el).boxShadow), /rgb\(161, 161, 161\) 0px 0px 0px 1px inset/, 'keyboard focus puts the ring stroke on the card');
+    assert.match(await focused.evaluate((el) => getComputedStyle(el).boxShadow), /rgb\(10, 10, 10\) 0px 0px 0px 1px inset/, 'keyboard focus puts the foreground stroke on the card');
     assert.equal(await page.locator('.ds-field--card .ds-radio__input').nth(1).evaluate((el) => getComputedStyle(el).boxShadow.startsWith('rgba(0, 0, 0, 0)')), true, 'not on the radio');
     await page.goto(`${base}/iframe.html?id=components-radio--invalid&viewMode=story`);
     const group = page.locator('fieldset').nth(1);

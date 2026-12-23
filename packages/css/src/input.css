@@ -151,9 +151,9 @@
     --card-stroke-width: var(--ds-stroke-width-3);
   }
 
-  /* Figma Choice Card State=Focus: the card takes the ring stroke and the 3 px ring, the control draws none. */
+  /* Figma Choice Card State=Focus: the card takes a foreground stroke and the 3 px ring, the control draws none. */
   .ds-field--card:has(:focus-visible) {
-    --card-stroke: var(--ds-ring);
+    --card-stroke: var(--ds-foreground);
     --card-stroke-width: var(--ds-stroke-width-1);
     --card-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
   }
