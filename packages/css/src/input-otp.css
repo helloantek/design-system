@@ -100,11 +100,11 @@
     border-end-end-radius: var(--ds-radius-md);
   }
 
-  /* Figma State=Active: a 1 px ring stroke inside and a 2 px ring around, above its neighbours and the group's stroke. */
+  /* Figma State=Active: a 1 px foreground stroke inside and a 2 px ring around, above its neighbours and the group's stroke. */
   .ds-input-otp__slot.ds-input-otp__slot--active {
     z-index: 2;
     box-shadow:
-      inset 0 0 0 var(--ds-stroke-width-1) var(--ds-ring),
+      inset 0 0 0 var(--ds-stroke-width-1) var(--ds-foreground),
       0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
   }
 
@@ -154,10 +154,10 @@
     cursor: text;
   }
 
-  /* Figma Input OTP State=Invalid: every group's stroke turns invalid-border. (The groups also carry a 2 px invalid
+  /* Figma Input OTP State=Invalid: every group's stroke turns destructive-foreground. (The groups also carry a 2 px invalid
      ring, but Figma does not draw a shadow under a frame without a fill, so it never shows; the code leaves it out.) */
   .ds-input-otp--invalid {
-    --otp-border: var(--ds-invalid-border);
+    --otp-border: var(--ds-destructive-foreground);
   }
 
   /* Figma State=Disabled: the whole input at 50 %. */
