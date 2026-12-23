@@ -16,7 +16,7 @@ Bind the matching [Figma variable](https://www.figma.com/design/4JnqgEbdlnKgiFrf
 <ColorRoles />
 
 - Pair a surface with its foreground, such as `card` and `card-foreground`. Card and popover look identical in light mode but use different surfaces in dark mode.
-- Use `sidebar-*` for navigation, `input` for field boundaries and `ring` for focus. Preserve the component's state styles.
+- Use `sidebar-*` for navigation and `input` for field boundaries. On focus, fields and controls draw a `foreground` stroke with a soft `ring` glow; an invalid field uses `destructive-foreground`. Preserve the component's state styles.
 - Reserve `chart-1` through `chart-6` for data. Keep series colors stable across filters and include markers, patterns or labels.
 - Check contrast on the rendered surface, including overlays. Use a destructive action for a consequential change. Explain invalid values in text alongside the field.
 
@@ -40,7 +40,7 @@ Start with the 4 px base and half steps. Use tighter spacing for related element
 
 ### Corner radius
 
-Preserve the radius of the target component. Check the token value before translating a utility class from another library. Use `radius-full` for a pill or circle.
+Preserve the radius of the target component. Controls and fields use `radius-md` (8 px). Menus and popovers use `radius-xl` (12 px) with 8 px items. An element inset inside another takes the parent's radius minus the inset, such as a 6 px selected tab in an 8 px list. Check the token value before translating a utility class from another library. Use `radius-full` for a pill or circle.
 
 <RadiusScale />
 
