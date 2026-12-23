@@ -54,9 +54,9 @@
     background-color: var(--ds-fill-3);
   }
 
-  /* Figma State=Focus: ring stroke (primary when checked) and a 3 px ring. */
+  /* Figma State=Focus: foreground stroke (primary when checked) and a 3 px ring. */
   .ds-checkbox__input:focus-visible {
-    --checkbox-stroke: var(--ds-ring);
+    --checkbox-stroke: var(--ds-foreground);
     --checkbox-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
   }
 
