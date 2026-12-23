@@ -1,5 +1,12 @@
 # @helloantek/ds-angular
 
+## 2.76.0
+
+### Patch Changes
+
+- f47c5d7: Filter Bar (Angular): Escape and the × always empty the search field. When either came right after typing, before change detection had run, the phrase stayed in the field although the search was cleared.
+  - @helloantek/ds-core@2.76.0
+
 ## 2.75.0
 
 ### Minor Changes

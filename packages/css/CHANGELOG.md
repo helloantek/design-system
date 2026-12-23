@@ -1,5 +1,12 @@
 # @helloantek/ds-css
 
+## 2.76.0
+
+### Minor Changes
+
+- f47c5d7: Other controls follow the fields: in Focus, Checkbox, Radio, Switch (off), Choice Card, Toggle (Outline) and the Outline, Secondary and Ghost Buttons get a `foreground` stroke instead of the grey `ring`. The Default Button keeps the `ring` line, which shows against its dark fill. The focus glows are unchanged.
+- 674b9e4: Fields follow the new Figma outlines for contrast: in Focus the stroke of Input, Input Group, Textarea, Select, Combobox and the active Input OTP slot is `foreground` (was the grey `ring`, 2.6:1 on white), and in Invalid it is `destructive-foreground` (was `invalid-border`). An open Filter Chip gets a `foreground` line instead of `ring`. The 2 px focus and invalid glows stay as they were.
+
 ## 2.75.0
 
 ### Minor Changes
