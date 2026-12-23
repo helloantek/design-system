@@ -1,0 +1,57 @@
+{
+ "$comment": "Sort UI 2.0 pattern Comments Panel (6752:12729): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Popover shadow's margin). renderers/comments-panel.tsx renders them.",
+ "component": "comments-panel",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6752:12729",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "all",
+   "nodeId": "6752:12812",
+   "props": {
+    "State": "All"
+   },
+   "target": "#target .ds-comments-panel",
+   "nodeW": 380,
+   "nodeH": 520,
+   "viewport": {
+    "width": 460,
+    "height": 600
+   }
+  },
+  {
+   "slug": "edits",
+   "nodeId": "6752:12951",
+   "props": {
+    "State": "Edits"
+   },
+   "target": "#target .ds-comments-panel",
+   "nodeW": 380,
+   "nodeH": 340,
+   "viewport": {
+    "width": 460,
+    "height": 420
+   }
+  },
+  {
+   "slug": "empty-tab",
+   "nodeId": "6752:13041",
+   "props": {
+    "State": "Empty tab"
+   },
+   "target": "#target .ds-comments-panel",
+   "nodeW": 380,
+   "nodeH": 274,
+   "viewport": {
+    "width": 460,
+    "height": 354
+   }
+  }
+ ]
+}

@@ -50,6 +50,8 @@ export * from './Checkbox';
 export * from './CitedAnswer';
 export * from './Combobox';
 export * from './Command';
+export * from './CommentThread';
+export * from './CommentsPanel';
 export * from './CompactBreakdown';
 export * from './ConflictRadar';
 export * from './ContextMenu';

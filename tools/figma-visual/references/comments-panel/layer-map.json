@@ -1,0 +1,227 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-comments-panel.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-comments-panel__header"
+  },
+  "Header/TEXT": {
+   "selector": ".ds-comments-panel__title"
+  },
+  "Header/Button": {
+   "selector": ".ds-comments-panel__header > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Tabs": {
+   "selector": ".ds-comments-panel__tabs",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the tab row's bottom border, 1 px of its height (the card's height is checked)."
+  },
+  "Tabs/Tabs List": {
+   "selector": ".ds-comments-panel__tabs .ds-tabs-list",
+   "skip": [
+    "w",
+    "r"
+   ],
+   "$why": "A design-system Tabs List, checked on its own (tabs reference): its width follows the labels and the count, and its radius is the library's current one (8 px since #293; the draft's instance still has 6)."
+  },
+  "Tabs/Button": {
+   "selector": ".ds-comments-panel__tabs > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Feed": {
+   "selector": ".ds-comments-panel__feed"
+  },
+  "Comment": {
+   "selector": ".ds-comments-panel__comment:nth-child(1)"
+  },
+  "Comment/Avatar": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-avatar__image",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The Avatar's picture box carries the size, radius and fill (as in references/avatar); Figma's auto layout has nothing to lay out."
+  },
+  "Comment/Body": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__body"
+  },
+  "Comment/Head": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__head"
+  },
+  "Comment/Head/TEXT": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__author"
+  },
+  "Comment/Head/Badge": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "Comment/Head/Badge/TEXT": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-badge__label"
+  },
+  "Comment/Head/TEXT#2": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__time"
+  },
+  "Comment/Body/TEXT#3": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__text"
+  },
+  "Comment/Body/Button": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Comment#1": {
+   "selector": ".ds-comments-panel__comment:nth-child(2)"
+  },
+  "Comment#1/Body": {
+   "selector": ".ds-comments-panel__comment:nth-child(2) .ds-comments-panel__body"
+  },
+  "Comment#2": {
+   "selector": ".ds-comments-panel__comment:nth-child(3)"
+  },
+  "Comment#2/Body": {
+   "selector": ".ds-comments-panel__comment:nth-child(3) .ds-comments-panel__body"
+  },
+  "Resolved": {
+   "selector": ".ds-comments-panel__resolved",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's row hugs its text; here the line fills the body (its text is checked)."
+  },
+  "Resolved/TEXT": {
+   "selector": ".ds-comments-panel__resolved"
+  },
+  "Comment#3": {
+   "selector": ".ds-comments-panel__comment:nth-child(4)"
+  },
+  "Comment#3/Body/Button": {
+   "selector": ".ds-comments-panel__comment:nth-child(4) .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Status": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__status",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's row hugs its parts; here it is a flex row in the body (its height, gap and parts are checked)."
+  },
+  "Status/Status done": {
+   "selector": ".ds-comments-panel__done"
+  },
+  "Status/ELLIPSE": {
+   "selector": ".ds-comments-panel__done"
+  },
+  "Status/TEXT": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__status"
+  },
+  "Status/Button": {
+   "selector": ".ds-comments-panel__comment:nth-child(1) .ds-comments-panel__status .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Status#1": {
+   "selector": ".ds-comments-panel__comment:nth-child(2) .ds-comments-panel__status",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's row hugs its parts; here it is a flex row in the body (its height, gap and parts are checked)."
+  },
+  "Status#1/TEXT": {
+   "selector": ".ds-comments-panel__comment:nth-child(2) .ds-comments-panel__status"
+  },
+  "Empty": {
+   "selector": ".ds-comments-panel__empty"
+  },
+  "Empty/VECTOR": {
+   "selector": ".ds-comments-panel__empty > svg",
+   "fill": "color"
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-comments-panel__empty-title"
+  },
+  "Empty/TEXT#1": {
+   "selector": ".ds-comments-panel__empty > p:last-child"
+  },
+  "Composer": {
+   "selector": ".ds-comments-panel__composer",
+   "skip": [
+    "h",
+    "g"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the composer's top border, 1 px of its height (the card's height is checked). Composer holds one frame (the field row), so its gap is unused; the form is that row."
+  },
+  "Reply field": {
+   "selector": ".ds-comments-panel__composer",
+   "skip": [
+    "w",
+    "h",
+    "p"
+   ],
+   "$why": "Figma wraps the field and the button in a frame inside Composer; here the form is that row (Composer's padding is checked)."
+  },
+  "Reply field/Input": {
+   "selector": ".ds-comments-panel__composer .ds-input",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r",
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Input, checked on its own (input reference): the radius is the system's one control radius; its width is what the Send button leaves."
+  },
+  "Reply field/Input/TEXT": {
+   "selector": ".ds-comments-panel__composer .ds-input__native",
+   "text": "placeholder-if-empty"
+  },
+  "Reply field/Button": {
+   "selector": ".ds-comments-panel__composer > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  }
+ }
+}

@@ -116,6 +116,8 @@ import { renderAgentRecap } from './agent-recap';
 import { renderAwaySummary } from './away-summary';
 import { renderKpiChart } from './kpi-chart';
 import { renderBreakdownChart } from './breakdown-chart';
+import { renderCommentThread } from './comment-thread';
+import { renderCommentsPanel } from './comments-panel';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
@@ -250,6 +252,8 @@ export const renderers: Record<string, Renderer> = {
   'away-summary': renderAwaySummary,
   'kpi-chart': renderKpiChart,
   'breakdown-chart': renderBreakdownChart,
+  'comment-thread': renderCommentThread,
+  'comments-panel': renderCommentsPanel,
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,

@@ -1,0 +1,221 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-comment-thread.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-comment-thread__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma's separator is a layer of its own; here it is the header's bottom border, 1 px of its height (the card's height is checked)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-comment-thread__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-comment-thread__count"
+  },
+  "Header/Button": {
+   "selector": ".ds-comment-thread__header > .ds-button:nth-of-type(1)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Header/Button#1": {
+   "selector": ".ds-comment-thread__header > .ds-button:nth-of-type(2)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Messages": {
+   "selector": ".ds-comment-thread__messages"
+  },
+  "Message": {
+   "selector": ".ds-comment-thread__message:nth-child(1)"
+  },
+  "Message/Avatar": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-avatar__image",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The Avatar's picture box carries the size, radius and fill (as in references/avatar); Figma's auto layout has nothing to lay out."
+  },
+  "Message/Body": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-comment-thread__body"
+  },
+  "Message/Head": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-comment-thread__head"
+  },
+  "Message/Head/TEXT": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-comment-thread__author"
+  },
+  "Message/Head/Badge": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "Message/Head/Badge/TEXT": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-badge__label"
+  },
+  "Message/Head/TEXT#2": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-comment-thread__time"
+  },
+  "Message/Text/TEXT": {
+   "selector": ".ds-comment-thread__message:nth-child(1) .ds-comment-thread__text"
+  },
+  "Message#1": {
+   "selector": ".ds-comment-thread__message:nth-child(2)"
+  },
+  "Message#1/Tile": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__tile"
+  },
+  "Message#1/Tile/VECTOR": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__tile",
+   "fill": "color"
+  },
+  "Message#1/Body": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__body"
+  },
+  "Message#1/Head/TEXT": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__author"
+  },
+  "Message#1/Head/Badge": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-badge",
+   "skip": [
+    "w",
+    "p"
+   ],
+   "$why": "A design-system Badge, checked on its own; its width follows its text, its sides are the label's padding."
+  },
+  "Message#1/Head/TEXT#2": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__time"
+  },
+  "Result": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__result, .ds-comment-thread__message:nth-child(2) .ds-comment-thread__working",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma's row fills the body; here the line hugs its text, so only its text is a button (the row's height and gap are checked)."
+  },
+  "Result/Status done": {
+   "selector": ".ds-comment-thread__done"
+  },
+  "Result/ELLIPSE": {
+   "selector": ".ds-comment-thread__done"
+  },
+  "Result/TEXT": {
+   "selector": ".ds-comment-thread__message:nth-child(2) .ds-comment-thread__result, .ds-comment-thread__message:nth-child(2) .ds-comment-thread__working"
+  },
+  "Details": {
+   "selector": ".ds-comment-thread__details"
+  },
+  "What changed": {
+   "selector": ".ds-comment-thread__changes"
+  },
+  "Item": {
+   "selector": ".ds-comment-thread__changes > li:nth-child(1)"
+  },
+  "Item/TEXT": {
+   "selector": ".ds-comment-thread__changes > li:nth-child(1)"
+  },
+  "Item#1": {
+   "selector": ".ds-comment-thread__changes > li:nth-child(2)"
+  },
+  "Details/Button": {
+   "selector": ".ds-comment-thread__details > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  },
+  "Mentions": {
+   "selector": ".ds-comment-thread__mentions"
+  },
+  "Mention": {
+   "selector": ".ds-comment-thread__mention:nth-child(1)"
+  },
+  "Mention#1": {
+   "selector": ".ds-comment-thread__mention:nth-child(2)"
+  },
+  "Mention/Tile": {
+   "selector": ".ds-comment-thread__mention:nth-child(1) .ds-comment-thread__tile"
+  },
+  "Mention/TEXT": {
+   "selector": ".ds-comment-thread__mention:nth-child(1) .ds-comment-thread__mention-name"
+  },
+  "Mention/TEXT#1": {
+   "selector": ".ds-comment-thread__mention:nth-child(1) .ds-comment-thread__mention-role"
+  },
+  "Mention#1/Avatar": {
+   "selector": ".ds-comment-thread__mention:nth-child(2) .ds-avatar__image",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The Avatar's picture box carries the size, radius and fill (as in references/avatar); Figma's auto layout has nothing to lay out."
+  },
+  "Mention#1/TEXT": {
+   "selector": ".ds-comment-thread__mention:nth-child(2) .ds-avatar__initials"
+  },
+  "Reply": {
+   "selector": ".ds-comment-thread__reply",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma's Reply holds one frame (the field row), so its gap is unused; here the form is that row and its gap (6 px) is Reply field's."
+  },
+  "Reply field": {
+   "selector": ".ds-comment-thread__reply",
+   "skip": [
+    "w",
+    "h",
+    "p"
+   ],
+   "$why": "Figma wraps the field and the button in a frame inside Reply; here the form is that row (Reply's padding is checked)."
+  },
+  "Reply field/Input": {
+   "selector": ".ds-comment-thread__reply .ds-input",
+   "stroke": "inset-shadow",
+   "skip": [
+    "r",
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A design-system Input, checked on its own (input reference): the radius is the system's one control radius; its width is what the Send button leaves."
+  },
+  "Reply field/Input/TEXT": {
+   "selector": ".ds-comment-thread__reply .ds-input__native",
+   "text": "placeholder-if-empty"
+  },
+  "Reply field/Button": {
+   "selector": ".ds-comment-thread__reply > .ds-button",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "r",
+    "stroke"
+   ],
+   "$why": "A design-system Button, checked on its own (button reference); its width follows its label."
+  }
+ }
+}

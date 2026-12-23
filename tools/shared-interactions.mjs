@@ -5487,4 +5487,68 @@ export const sharedTests = {
     assert.equal(await card.locator('.ds-integration-settings__status').textContent(), 'Paused – nothing is sent to Slack');
     assert.equal(await key.inputValue(), 'xoxb-••••••••••••81c4', 'and the new key is hidden');
   },
+
+  'comment thread: the result folds open to the changes and Undo takes it back; typing @ suggests who to ask (arrows, Enter picks, Escape closes); a reply that asks @Atlas sets it to work; Resolve becomes Reopen': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-comment-thread--playground&viewMode=story`);
+    const thread = page.getByRole('region', { name: 'Comment' });
+    await thread.waitFor();
+    const result = thread.getByRole('button', { name: 'Edit completed' });
+    assert.equal(await result.getAttribute('aria-expanded'), 'false');
+    await result.click();
+    await settles(() => result.getAttribute('aria-expanded'), 'true', 'the result opens');
+    assert.equal(await thread.locator('.ds-comment-thread__changes li').count(), 3);
+    await thread.getByRole('button', { name: 'Undo edit' }).click();
+    await settles(() => thread.locator('.ds-comment-thread__text').last().textContent(), 'Undid the edit: the pricing page is as it was.', 'Undo takes the edit back');
+    const reply = thread.getByRole('combobox', { name: 'Reply' });
+    await reply.click();
+    await reply.pressSequentially('Thanks @');
+    const list = thread.getByRole('listbox', { name: 'People to ask' });
+    await settles(() => list.getByRole('option').count(), 2, 'an @ lists the people');
+    await reply.pressSequentially('Le');
+    await settles(() => list.getByRole('option', { selected: true }).locator('.ds-comment-thread__mention-name').textContent(), 'Lena Lindqvist', 'the best match is first and highlighted');
+    await reply.press('ArrowDown');
+    await settles(() => list.getByRole('option', { selected: true }).locator('.ds-comment-thread__mention-name').textContent(), 'Atlas', 'arrows move the highlight');
+    assert.equal(await reply.getAttribute('aria-activedescendant'), await list.getByRole('option', { selected: true }).getAttribute('id'));
+    await reply.press('Escape');
+    await settles(() => list.count(), 0, 'Escape closes the list');
+    await reply.pressSequentially(' @At');
+    await settles(() => list.count(), 1, 'a new @ opens it again');
+    await reply.press('Enter');
+    await settles(() => reply.inputValue(), 'Thanks @Le @Atlas ', 'Enter puts the name in');
+    await settles(() => list.count(), 0);
+    await reply.pressSequentially('please check the FAQ too');
+    await reply.press('Enter');
+    await settles(() => thread.locator('.ds-comment-thread__working').last().textContent(), 'On it…', 'asking @Atlas sets it to work');
+    assert.equal(await reply.inputValue(), '', 'the reply empties');
+    assert.equal(await thread.locator('.ds-comment-thread__count').textContent(), '4 messages');
+    await thread.getByRole('button', { name: 'Resolve' }).click();
+    await settles(() => thread.getByRole('button', { name: 'Reopen' }).count(), 1, 'Resolve becomes Reopen');
+    assert.equal(await thread.evaluate((el) => el.classList.contains('ds-comment-thread--resolved')), true);
+  },
+  'comments panel: tabs show questions or edits and the Edits count follows what waits; Run edit applies it and Undo takes it back; a new /edit comment lands on top': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-comments-panel--playground&viewMode=story`);
+    const panel = page.getByRole('region', { name: 'Comments' });
+    await panel.waitFor();
+    const comments = panel.locator('.ds-comments-panel__comment');
+    const edits = panel.getByRole('tab', { name: /^Edits/ });
+    assert.equal(await comments.count(), 4);
+    assert.equal(await edits.textContent(), 'Edits2');
+    await panel.getByRole('tab', { name: 'Questions' }).click();
+    await settles(() => comments.count(), 2, 'Questions shows the comments that are not /edit');
+    await edits.click();
+    await settles(() => comments.count(), 2, 'Edits shows the /edit comments');
+    await panel.getByRole('button', { name: 'Run edit' }).first().click();
+    await settles(() => panel.getByRole('status').first().textContent(), 'Applied · 12 changes', 'Run edit applies it');
+    await settles(() => edits.textContent(), 'Edits1', 'and the count drops');
+    await panel.getByRole('button', { name: 'Undo', exact: true }).click();
+    await settles(() => edits.textContent(), 'Edits2', 'Undo takes it back');
+    await panel.getByRole('tab', { name: 'All' }).click();
+    const field = panel.getByRole('textbox', { name: 'Comment' });
+    await field.fill('/edit Make the hero shorter');
+    await field.press('Enter');
+    await settles(() => comments.first().locator('.ds-comments-panel__text').textContent(), 'Make the hero shorter', 'a new comment lands on top');
+    assert.equal(await comments.first().locator('.ds-badge').textContent(), '/edit');
+    await settles(() => edits.textContent(), 'Edits3');
+    assert.equal(await field.inputValue(), '');
+  },
 };

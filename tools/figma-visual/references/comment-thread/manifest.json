@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Comment Thread (6749:12545): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Popover shadow's margin). renderers/comment-thread.tsx renders them.",
+ "component": "comment-thread",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6749:12545",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "working",
+   "nodeId": "6749:12589",
+   "props": {
+    "State": "Working"
+   },
+   "target": "#target .ds-comment-thread",
+   "nodeW": 400,
+   "nodeH": 239,
+   "viewport": {
+    "width": 480,
+    "height": 319
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "6749:12686",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-comment-thread",
+   "nodeW": 400,
+   "nodeH": 239,
+   "viewport": {
+    "width": 480,
+    "height": 319
+   }
+  },
+  {
+   "slug": "opened",
+   "nodeId": "6749:12803",
+   "props": {
+    "State": "Opened"
+   },
+   "target": "#target .ds-comment-thread",
+   "nodeW": 400,
+   "nodeH": 355,
+   "viewport": {
+    "width": 480,
+    "height": 435
+   }
+  },
+  {
+   "slug": "mention",
+   "nodeId": "6749:12909",
+   "props": {
+    "State": "Typing @"
+   },
+   "target": "#target .ds-comment-thread",
+   "nodeW": 400,
+   "nodeH": 313,
+   "viewport": {
+    "width": 480,
+    "height": 393
+   }
+  }
+ ]
+}

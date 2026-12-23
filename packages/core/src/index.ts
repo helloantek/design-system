@@ -106,3 +106,5 @@ export { filledInvites, freeSlug, inviteNames, nameFromEmail, seatPrice, slugify
 export type { InviteLike, SlugProblem } from './stepper-form.ts';
 export { acceptsFile, fileProblem, formatFileSize, megabytes, secondsLeft, uploadCounts, uploadPercent } from './uploads.ts';
 export type { FileProblem, UploadCounts, UploadLike, UploadStatus } from './uploads.ts';
+export { commentsInTab, editsWaiting, insertMention, mentionMatches, mentionMove, mentionOptions, mentionQuery, parseEditCommand } from './comments.ts';
+export type { CommentsTab, MentionQuery, PanelCommentLike } from './comments.ts';

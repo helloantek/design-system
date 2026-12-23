@@ -1,0 +1,289 @@
+/*
+ * Comment Thread (Sort UI 2.0 Patterns, 6749:12545): one comment with its replies, pinned to a selection. A person asks,
+ * an assistant answers in the same thread and says what it did; its result folds open to the changes, with Undo;
+ * typing @ suggests who to ask, and the thread can be resolved. Values are Sort UI 2.0 tokens. Framework-agnostic: any
+ * markup with these classes works.
+ *
+ *   <section class="ds-comment-thread [ds-comment-thread--resolved]" aria-labelledby="t">
+ *     <div class="ds-comment-thread__header"><h3 class="ds-comment-thread__title" id="t">Comment</h3>
+ *       <span class="ds-comment-thread__count">2 messages</span>…Ghost xs Button (Resolve)…Ghost xs icon Button (Close)…</div>
+ *     <ol class="ds-comment-thread__messages">
+ *       <li class="ds-comment-thread__message">…sm Avatar… or <span class="ds-comment-thread__tile">…sparkling…</span>
+ *         <div class="ds-comment-thread__body"><div class="ds-comment-thread__head"><span class="ds-comment-thread__author">Lena Lindqvist</span>
+ *           […Badge (tint neutral) /edit…]<span class="ds-comment-thread__time">3 min ago</span></div>
+ *           [<p class="ds-comment-thread__text">…</p>]
+ *           [<p class="ds-comment-thread__working">…sm Spinner…Editing the pricing page…</p>]
+ *           [<div class="ds-comment-thread__details">
+ *             <button class="ds-comment-thread__result" aria-expanded="true"><span class="ds-comment-thread__done">…check…</span>Edit completed…chevron…</button>
+ *             [<ul class="ds-comment-thread__changes"><li>…check…Renamed 12 mentions in 3 sections</li>…</ul>
+ *             …Outline xs Button (Undo edit)…]</div>]</div></li>…</ol>
+ *     [<ul class="ds-comment-thread__mentions" role="listbox"><li class="ds-comment-thread__mention [--active]" role="option">
+ *       …xs Avatar… or <span class="ds-comment-thread__tile ds-comment-thread__tile--small">…</span>
+ *       <span class="ds-comment-thread__mention-name">Atlas</span><span class="ds-comment-thread__mention-role">Assistant – can make the edit</span></li>…</ul>]
+ *     <form class="ds-comment-thread__reply">…Input (role=combobox)…Default sm icon Button (Send)…</form>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-comment-thread {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-comment-thread__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-comment-thread__title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-comment-thread__count {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-comment-thread__messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-comment-thread__message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-comment-thread--resolved .ds-comment-thread__messages {
+    opacity: 0.6;
+  }
+
+  /* The assistant's tile: its mark on the foreground colour. */
+  .ds-comment-thread__tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-6);
+    height: var(--ds-spacing-6);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-foreground);
+    color: var(--ds-background);
+  }
+
+  .ds-comment-thread__tile > svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-comment-thread__tile--small {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border-radius: calc(var(--ds-spacing-5) / 2);
+  }
+
+  .ds-comment-thread__tile--small > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-comment-thread__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  .ds-comment-thread__head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-comment-thread__author {
+    overflow: hidden;
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ds-comment-thread__time {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-comment-thread__text {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-comment-thread__working {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-comment-thread__working .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-comment-thread__details {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* "Edit completed": the line that folds the changes open. */
+  .ds-comment-thread__result {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
+
+  .ds-comment-thread__result:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-spacing-0-5);
+  }
+
+  .ds-comment-thread__result > svg {
+    flex-shrink: 0;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-comment-thread__done {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-comment-thread__done > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-comment-thread__changes {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--ds-spacing-1);
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-muted-foreground);
+    list-style: none;
+  }
+
+  .ds-comment-thread__changes > li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-comment-thread__changes svg {
+    flex-shrink: 0;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+    margin-top: 3px;
+  }
+
+  /* Who an @ can ask: in the card, above the reply. */
+  .ds-comment-thread__mentions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    background-color: var(--ds-card);
+    list-style: none;
+  }
+
+  .ds-comment-thread__mention {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+  }
+
+  .ds-comment-thread__mention--active {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-comment-thread__mention-name {
+    flex-shrink: 0;
+  }
+
+  .ds-comment-thread__mention-role {
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ds-comment-thread__reply {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-comment-thread__reply > .ds-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

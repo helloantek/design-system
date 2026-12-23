@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (73):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (75):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2178,6 +2178,59 @@ A pattern from the Sort UI 2.0 **Patterns** page: the integrations page of a com
 | Footer | A dot (green when something is connected), "3 of 7 connected" and the keys | `__footer` · `__dot` · `__dot--none` · `__spacer` · `__legend` |
 | — | `labels` | |
 
+## Comment Thread
+
+A pattern from the Sort UI 2.0 **Patterns** page: one comment with its replies, pinned to a selection, where an assistant can be asked to make the change (**Comment Thread**, node `6749:12545`).
+
+```tsx
+<CommentThread
+  people={[
+    { id: 'atlas', name: 'Atlas', assistant: true, role: 'Assistant – can make the edit' },
+    { id: 'lena', name: 'Lena Lindqvist', initials: 'LL', role: 'Product' },
+  ]}
+  messages={messages}
+  resolved={resolved}
+  onResolvedChange={setResolved}
+  onUndo={undo}
+  onSend={send}
+  onClose={close}
+/>
+```
+
+```html
+<section dsCommentThread [people]="people" [messages]="messages()" [(resolved)]="resolved" (undo)="undo($event)" (send)="send($event)" (close)="close()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Comment", how many messages, Resolve (`resolved`, `onResolvedChange`; resolved, it reads Reopen and the messages fade back) and Close (`onClose`) | `ds-comment-thread` · `--resolved` · `__header` · `__title` · `__count` |
+| Message | A person's Avatar (`initials`) or an assistant's tile (`assistant`, `icon`), the name, an Assistant badge, a command (`badge`: /edit) and the `time`; its `text`, an assistant at work (`working`: a blue spinner) or what it did (`result`) | `__messages` · `__message` · `__tile` · `__body` · `__head` · `__author` · `__time` · `__text` · `__working` |
+| Result | "Edit completed" with a green check, a button that folds open (`open`, `onOpenChange`) to the `changes` in a well and Undo edit (`onUndo`) | `__details` · `__result` · `__done` · `__changes` |
+| Mentions | Typing @ in the reply lists the `people`, those whose name matches first (`mentionQuery`, `mentionOptions` in ds-core); arrows move, Enter or Tab puts `@Name ` in (`insertMention`), Escape closes. The reply is a combobox | `__mentions` · `__mention` · `--active` · `__mention-name` · `__mention-role` · `--small` |
+| Reply | An Input ("Reply, or ask @Atlas…", `draft`, `onDraftChange`) and Send; Enter sends (`onSend`) and empties it | `__reply` |
+| — | `autoFocus`, `labels` | |
+
+## Comments Panel
+
+A pattern from the Sort UI 2.0 **Patterns** page: every comment on a page in a sidebar, where /edit comments can be run by the assistant (**Comments Panel**, node `6752:12729`).
+
+```tsx
+<CommentsPanel comments={comments} tab={tab} onTabChange={setTab} onRun={run} onUndo={undo} onSend={(text) => add(parseEditCommand(text))} onFilter={filter} onClose={close} />
+```
+
+```html
+<section dsCommentsPanel [comments]="comments()" [(tab)]="tab" (run)="run($event)" (undo)="undo($event)" (send)="send($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Comments" and Close (`onClose`) | `ds-comments-panel` · `__header` · `__title` |
+| Tabs | All, Questions and Edits (`tab`, `onTabChange`; `commentsInTab` in ds-core); the Edits count is how many edits wait (`editsWaiting`). The filter button (`onFilter`) | `__tabs` |
+| Comment | Avatar, `author`, an /edit badge (`edit`) and the `time`; the `text`; a waiting edit offers Run edit (`onRun`), a running one says the assistant (`assistant`) is editing, an applied one shows "Applied · 12 changes" (`changes`) with Undo (`onUndo`). `resolvedBy` fades it back and says who | `__feed` · `__comment` · `--resolved` · `__body` · `__head` · `__author` · `__time` · `__text` · `__status` · `__done` · `__resolved` |
+| Empty tab | An icon, what is missing and what will land here (`labels.empty`) | `__empty` · `__empty-title` |
+| Composer | An Input ("Add a comment or /edit…", `draft`, `onDraftChange`) and Send; Enter sends (`onSend`); `parseEditCommand` tells an /edit apart | `__composer` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4122,6 +4175,7 @@ These come from the Figma files, not the code:
 - Stepper Form (2.0): the review's price is for every seat, the person who sets the workspace up included (2 invites on Team at €12 a person make €36 a month). Ghost sm buttons (Back, Skip for now, Add another) keep the library's radius 8 while Default sm is 6, as on the rest of the page.
 - Dropzone (2.0): the file rows are the library Attachment, but inside the card they are boxes of their own: radius 6 and no shadow (Radius by role), overridden in the pattern. A browser does not tell a page the names of files while they hang over it, only how many; the code says "Drop to upload 2 files" and shows names only when given (`dragging`). Retry is the Remix `refresh-line` (the draft used lucide's rotate-ccw), and the failed row's × keeps the muted colour of the others.
 - Integration Picker (2.0): the service in focus is filled with `muted` in the draft; the code uses `secondary`, the system's highlighted item (Tomek's decision). A service that is not connected has both a switch and Connect; the code keeps only Connect (Tomek's decision). The ⌘/ hint is one key with both symbols; the code draws a Kbd Group, ⌘ as the Remix `command` icon and "/" (Tomek's decision). The draft writes details only for Notion and Figma.
+- Comment Thread and Comments Panel (2.0): the highlighted @ suggestion is `colors/muted`, where the drafting rules give an option under the pointer `colors/secondary`; the code follows the draft. The panel's Tabs List instance still has radius 6; the library's is 8 since #293. Both cards use Surface/Popover, as drawn.
 - Integration Settings (2.0): the paused status is amber in the draft; the code uses orange (Tomek's decision). Figma's wrong address keeps its value black; the library Input turns it red. Ghost sm Discard keeps the library's radius 8 next to Save's 6, as on the rest of the page.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
