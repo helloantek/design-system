@@ -34,10 +34,10 @@
     vertical-align: middle;
   }
 
-  /* Figma State=Open: a 1 px ring inside (an inset outline, so the focus ring's box-shadow can sit over it). */
+  /* Figma State=Open: a 1 px foreground line inside (an inset outline, so the focus ring's box-shadow can sit over it). */
   .ds-filter-chip--open,
   .ds-filter-chip:has(> .ds-filter-chip__button[aria-expanded='true']) {
-    outline: var(--ds-stroke-width-1) solid var(--ds-ring);
+    outline: var(--ds-stroke-width-1) solid var(--ds-foreground);
     outline-offset: calc(var(--ds-stroke-width-1) * -1);
   }
 

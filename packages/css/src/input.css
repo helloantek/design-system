@@ -298,17 +298,17 @@
     --input-stroke-width: var(--ds-stroke-width-3);
   }
 
-  /* Figma State=Focus: the stroke turns to the ring colour, plus a 2 px ring. */
+  /* Figma State=Focus: a foreground stroke (3:1 and more against the field), plus a 2 px ring. */
   .ds-input:focus-within {
     --input-bg: var(--ds-field);
-    --input-stroke: var(--ds-ring);
+    --input-stroke: var(--ds-foreground);
     --input-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
   }
 
-  /* Figma State=Invalid: red stroke and ring, red value. Focus keeps them. */
+  /* Figma State=Invalid: a destructive-foreground stroke and red ring, red value. Focus keeps them. */
   .ds-input--invalid,
   .ds-input--invalid:focus-within {
-    --input-stroke: var(--ds-invalid-border);
+    --input-stroke: var(--ds-destructive-foreground);
     --input-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-invalid-ring);
     --input-text: var(--ds-destructive-foreground);
     --input-tail-icon: var(--ds-destructive-foreground);

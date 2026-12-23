@@ -132,17 +132,17 @@
     --select-stroke-width: var(--ds-stroke-width-3);
   }
 
-  /* Figma State=Focus: the stroke turns to the ring colour, plus a 2 px ring. */
+  /* Figma State=Focus: a foreground stroke (3:1 and more against the field), plus a 2 px ring. */
   .ds-select__trigger:focus {
     --select-bg: var(--ds-field);
-    --select-stroke: var(--ds-ring);
+    --select-stroke: var(--ds-foreground);
     --select-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
   }
 
-  /* Figma State=Invalid: red stroke and ring (the value stays black). Focus keeps them. */
+  /* Figma State=Invalid: a destructive-foreground stroke and red ring (the value stays black). Focus keeps them. */
   .ds-select__trigger--invalid,
   .ds-select__trigger--invalid:focus {
-    --select-stroke: var(--ds-invalid-border);
+    --select-stroke: var(--ds-destructive-foreground);
     --select-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-invalid-ring);
     --select-tail-icon: var(--ds-destructive-foreground);
   }
