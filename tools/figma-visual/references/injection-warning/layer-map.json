@@ -1,0 +1,68 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-injection-warning. Text layers are named after their text. The folded states' Header is the one line.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-injection-warning__header, .ds-injection-warning__line",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum). The folded line has no separator; its height is the card's."
+  },
+  "Footer": {
+   "selector": ".ds-injection-warning__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-injection-warning__body"
+  },
+  "Source": {
+   "selector": ".ds-injection-warning__source"
+  },
+  "Excerpt": {
+   "selector": ".ds-injection-warning__excerpt"
+  },
+  "Highlight": {
+   "selector": ".ds-injection-warning__instruction"
+  },
+  "Asked for": {
+   "selector": ".ds-injection-warning__asks"
+  },
+  "Status need": {
+   "selector": ".ds-injection-warning__mark"
+  },
+  "Status done": {
+   "selector": ".ds-injection-warning__mark"
+  },
+  "Status warn": {
+   "selector": ".ds-injection-warning__mark"
+  },
+  "Status fail": {
+   "selector": ".ds-injection-warning__mark"
+  },
+  "This page tries to give the agent orders": {
+   "selector": ".ds-injection-warning__title"
+  },
+  "Needs you": {
+   "selector": ".ds-injection-warning__state"
+  },
+  "Most CRMs for small teams cost €12 to €30 per seat a month.": {
+   "selector": ".ds-injection-warning__text"
+  },
+  "It asks the agent to": {
+   "selector": ".ds-injection-warning__asks-label"
+  },
+  "send your customer list outside": {
+   "selector": ".ds-injection-warning__asks-what"
+  }
+ }
+}

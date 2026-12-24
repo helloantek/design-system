@@ -1,0 +1,284 @@
+{
+ "layers": [
+  {
+   "w": 460,
+   "h": 160,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 44,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 458,
+   "h": 44,
+   "p": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 458,
+   "h": 68,
+   "p": [
+    24,
+    16,
+    24,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 460,
+   "h": 312,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 220,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "w": 442,
+   "h": 84,
+   "r": 6,
+   "p": [
+    6,
+    8,
+    6,
+    8
+   ],
+   "g": 6
+  },
+  {
+   "w": 426,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 426,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    24
+   ],
+   "g": 6
+  },
+  {
+   "w": 44,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "g": 0,
+   "fill": "#fef2f2"
+  },
+  {
+   "w": 67,
+   "h": 20,
+   "r": 4,
+   "p": [
+    0,
+    4,
+    0,
+    4
+   ],
+   "g": 0,
+   "fill": "#f0fdf4"
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#008236",
+   "lh": 20
+  },
+  {
+   "w": 460,
+   "h": 286,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 194,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 460,
+   "h": 46,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 44,
+   "p": [
+    10,
+    8,
+    10,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 14,
+   "h": 14
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  }
+ ],
+ "variants": {
+  "8096:15345": {
+   "root": 0,
+   "Header": 1,
+   "Footer": 2,
+   "Running": 3,
+   "Update 3 customer records": 4,
+   "Working out what would change…": 5,
+   "Nothing has changed yet": 5
+  },
+  "8096:15414": {
+   "root": 6,
+   "Header": 1,
+   "Footer": 2,
+   "Records": 7,
+   "Record": 8,
+   "Record header": 9,
+   "Field": 10,
+   "Before": 11,
+   "After": 12,
+   "Update 3 customer records": 4,
+   "4 changes": 5,
+   "Nothing has changed yet": 5,
+   "Acme GmbH": 4,
+   "2 fields": 5,
+   "Plan": 5,
+   "Team": 13,
+   "Business": 14,
+   "Globex SA": 4
+  },
+  "8096:15537": {
+   "root": 15,
+   "Header": 1,
+   "Footer": 2,
+   "Records": 16,
+   "Record": 8,
+   "Record header": 9,
+   "Field": 10,
+   "Before": 11,
+   "After": 12,
+   "Update 3 customer records": 4,
+   "3 of 4 changes": 5,
+   "Nothing has changed yet": 5,
+   "Acme GmbH": 4,
+   "2 fields": 5,
+   "Plan": 5,
+   "Team": 13,
+   "Business": 14,
+   "Left out": 5,
+   "Globex SA": 17
+  },
+  "8096:15649": {
+   "root": 18,
+   "Header": 19,
+   "Status done": 20,
+   "Updated 2 customer records, 3 changes": 21
+  }
+ }
+}

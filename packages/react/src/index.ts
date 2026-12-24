@@ -23,6 +23,8 @@ export * from './ReactionBar';
 export * from './PreflightChecks';
 export * from './PolicyBlock';
 export * from './GuardrailHits';
+export * from './InjectionWarning';
+export * from './ChangePreview';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

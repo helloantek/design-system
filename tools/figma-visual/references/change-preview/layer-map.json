@@ -1,0 +1,97 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-change-preview. Text layers are named after their text; each maps to the first record's element of that kind. The applied state's Header is the one line.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-change-preview__header, .ds-change-preview__line",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum). The applied line has no separator; its height is the card's."
+  },
+  "Footer": {
+   "selector": ".ds-change-preview__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Running": {
+   "selector": ".ds-change-preview__running"
+  },
+  "Records": {
+   "selector": ".ds-change-preview__records"
+  },
+  "Record": {
+   "selector": ".ds-change-preview__record"
+  },
+  "Record header": {
+   "selector": ".ds-change-preview__record-header"
+  },
+  "Field": {
+   "selector": ".ds-change-preview__field"
+  },
+  "Before": {
+   "selector": ".ds-change-preview__before",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the value."
+  },
+  "After": {
+   "selector": ".ds-change-preview__after",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the value."
+  },
+  "Status done": {
+   "selector": ".ds-change-preview__mark"
+  },
+  "Update 3 customer records": {
+   "selector": ".ds-change-preview__title"
+  },
+  "4 changes": {
+   "selector": ".ds-change-preview__count"
+  },
+  "3 of 4 changes": {
+   "selector": ".ds-change-preview__count"
+  },
+  "Working out what would change…": {
+   "selector": ".ds-change-preview__running > span:last-child"
+  },
+  "Nothing has changed yet": {
+   "selector": ".ds-change-preview__note"
+  },
+  "Acme GmbH": {
+   "selector": ".ds-change-preview__name"
+  },
+  "2 fields": {
+   "selector": ".ds-change-preview__fields-count"
+  },
+  "Plan": {
+   "selector": ".ds-change-preview__field-name"
+  },
+  "Team": {
+   "selector": ".ds-change-preview__before"
+  },
+  "Business": {
+   "selector": ".ds-change-preview__after"
+  },
+  "Left out": {
+   "selector": ".ds-change-preview__record--left .ds-change-preview__fields-count"
+  },
+  "Globex SA": {
+   "selector": ".ds-change-preview__record:nth-child(3) .ds-change-preview__name"
+  },
+  "Updated 2 customer records, 3 changes": {
+   "selector": ".ds-change-preview__summary"
+  }
+ }
+}

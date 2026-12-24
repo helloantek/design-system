@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (81):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (83):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2358,6 +2358,52 @@ A pattern from the Sort UI 2.0 **Patterns** page: the log of what an AI feature'
 | Not a hit | The row steps back with an outline badge and Undo (`notHit`, `onUndo`; `markGuardrailHit`, and `guardrailCounts` no longer counts it) | `--not-hit` |
 | No hits | How many messages were `checked` | `__empty` · `__empty-title` · `__empty-text` |
 | Footer | "5 of 37" and Show all (`onShowAll`) | `__footer` · `__shown` |
+| — | `labels` | |
+
+## Injection Warning
+
+A pattern from the Sort UI 2.0 **Patterns** page: something the agent read holds instructions aimed at it (**Injection Warning**, node `8095:15295`).
+
+```tsx
+<InjectionWarning source="crm-compare.io/blog/pricing-2026" hidden excerpt="…" instruction="…" asks="send your customer list outside" status={status} onSkip={() => setStatus(injectionWarningNext(status, 'skip'))} onRead={() => setStatus(injectionWarningNext(status, 'read'))} onUndo={() => setStatus(injectionWarningNext(status, 'undo'))} />
+```
+
+```html
+<section dsInjectionWarning source="crm-compare.io/blog/pricing-2026" hidden excerpt="…" instruction="…" asks="send your customer list outside" [status]="status()" (skip)="go('skip')" (read)="go('read')" (undo)="go('undo')"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Amber dashed ring, "This page tries to give the agent orders", Needs you | `ds-injection-warning` · `--needs-you` · `__header` · `__mark` · `__title` · `__state` |
+| Source | Globe (`sourceIcon` in React), the `source` and a Hidden text badge (`hidden`) | `__body` · `__source` · `__url` |
+| Excerpt | The words around it (`excerpt`) and the `instruction`, tinted red | `__excerpt` · `__text` · `__instruction` |
+| Asked for | What it asks for, in plain words (`asks`) | `__asks` · `__asks-label` · `__asks-what` |
+| Footer | Read it, ignore its orders (`onRead`) and Skip this page (`onSkip`) | `__footer` |
+| Skipped, Read anyway | One line with Undo (`status`, `onUndo`, `summary`; `injectionWarningNext` in ds-core); focus follows | `--skipped` · `--read` · `__line` · `__summary` |
+| Blocked | An admin rule's block, with Details (`onDetails`) | `--blocked` |
+| — | `labels` | |
+
+## Change Preview
+
+A pattern from the Sort UI 2.0 **Patterns** page: a dry run of what an agent's action would change, record by record (**Change Preview**, node `8096:15332`).
+
+```tsx
+<ChangePreview title="Update 3 customer records" records={records} status={status} onLeave={(id, left) => setRecords(leaveChangeRecord(records, id, left))} onApply={apply} onUndo={undo} onCancel={cancel} />
+```
+
+```html
+<section dsChangePreview title="Update 3 customer records" [records]="records()" [status]="status()" (leave)="leave($event)" (apply)="apply()" (undo)="undo()" (cancel)="cancel()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Database icon (`icon` in React), the `title`, a Dry run badge and the count ("3 of 4 changes"; `changePreviewCount` in ds-core) | `ds-change-preview` · `__header` · `__title` · `__count` |
+| Working | A spinner while the dry run works (`status="running"`, `aria-busy`); Apply waits | `--running` · `__running` |
+| Record | A checkbox to keep it (`records`: `name`, `reference`, `fields`; `onLeave`, `leaveChangeRecord`), the name and how many fields | `--ready` · `__records` · `__record` · `__record-header` · `__name` · `__id` · `__fields-count` |
+| Field | The field, its value before (struck out) and after | `__field` · `__field-name` · `__before` · `__after` |
+| Left out | The record's fields hidden, "Left out" | `__record--left` |
+| Footer | "Nothing has changed yet", Cancel (`onCancel`) and Apply N changes (`onApply`) | `__footer` · `__note` |
+| Applied | One line with Undo (`onUndo`); focus follows | `--applied` · `__line` · `__mark` · `__summary` |
 | — | `labels` | |
 
 ## Integration Settings

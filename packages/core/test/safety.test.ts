@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { guardrailCounts, guardrailHitsShown, markGuardrailHit, policyBlockNext, preflightSummary } from '../src/safety.ts';
+import { changePreviewCount, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary } from '../src/safety.ts';
 import type { GuardrailHitLike } from '../src/safety.ts';
 
 const checks = (...s: ('waiting' | 'running' | 'passed' | 'warning' | 'failed')[]) => s.map((status) => ({ status }));
@@ -51,4 +51,27 @@ test('markGuardrailHit and guardrailCounts: a hit marked "Not a hit" stops count
   assert.equal(marked[1], hits[1]);
   assert.deepEqual(guardrailCounts(marked), { all: 2, blocked: 1, redacted: 1 });
   assert.deepEqual(guardrailCounts(markGuardrailHit(marked, 'a', false)), { all: 3, blocked: 1, redacted: 2 });
+});
+
+test('injectionWarningNext: skip or read once, Undo brings the choice back; a blocked source offers none', () => {
+  assert.equal(injectionWarningNext('needs-you', 'skip'), 'skipped');
+  assert.equal(injectionWarningNext('needs-you', 'read'), 'read');
+  assert.equal(injectionWarningNext('skipped', 'undo'), 'needs-you');
+  assert.equal(injectionWarningNext('read', 'undo'), 'needs-you');
+  assert.equal(injectionWarningNext('skipped', 'read'), 'skipped');
+  assert.equal(injectionWarningNext('blocked', 'skip'), 'blocked');
+  assert.equal(injectionWarningNext('blocked', 'undo'), 'blocked');
+});
+
+test('changePreviewCount and leaveChangeRecord: a record left out stops counting, putting it back counts it again', () => {
+  const records = [
+    { id: 'a', fields: [1, 2] },
+    { id: 'b', fields: [1] },
+    { id: 'c', fields: [1] },
+  ];
+  assert.deepEqual(changePreviewCount(records), { total: 4, kept: 4, records: 3 });
+  const left = leaveChangeRecord(records, 'c');
+  assert.equal(left[0], records[0]);
+  assert.deepEqual(changePreviewCount(left), { total: 4, kept: 3, records: 2 });
+  assert.deepEqual(changePreviewCount(leaveChangeRecord(left, 'c', false)), { total: 4, kept: 4, records: 3 });
 });

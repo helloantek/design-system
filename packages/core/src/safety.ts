@@ -76,3 +76,42 @@ export function guardrailCounts(hits: readonly GuardrailHitLike[]): Record<Guard
 export function markGuardrailHit<T extends GuardrailHitLike>(hits: readonly T[], id: string, notHit = true): T[] {
   return hits.map((h) => (h.id === id ? { ...h, notHit } : h));
 }
+
+/** Where an Injection Warning stands: waiting for a person, the source skipped, read with its orders ignored, or blocked by an admin rule. */
+export type InjectionWarningStatus = 'needs-you' | 'skipped' | 'read' | 'blocked';
+
+/** The next status after an action on an Injection Warning; Undo brings a choice back. A blocked source offers no choice. */
+export function injectionWarningNext(status: InjectionWarningStatus, action: 'skip' | 'read' | 'undo'): InjectionWarningStatus {
+  if (status === 'needs-you' && action === 'skip') return 'skipped';
+  if (status === 'needs-you' && action === 'read') return 'read';
+  if ((status === 'skipped' || status === 'read') && action === 'undo') return 'needs-you';
+  return status;
+}
+
+export interface ChangeRecordLike {
+  id: string;
+  /** The fields it changes, from before to after. */
+  fields: readonly unknown[];
+  /** Left out of the change by a person. */
+  left?: boolean;
+}
+
+/** What a Change Preview would apply: every field change, and those of the records that stay in. */
+export interface ChangePreviewCount {
+  /** Field changes in all the records ("4 changes"). */
+  total: number;
+  /** Field changes of the records that stay in ("Apply 3 changes"). */
+  kept: number;
+  /** Records that stay in ("Updated 2 customer records"). */
+  records: number;
+}
+
+export function changePreviewCount(records: readonly ChangeRecordLike[]): ChangePreviewCount {
+  const kept = records.filter((r) => !r.left);
+  return { total: records.reduce((n, r) => n + r.fields.length, 0), kept: kept.reduce((n, r) => n + r.fields.length, 0), records: kept.length };
+}
+
+/** Leaves a record out of the change, or puts it back (`left` false). */
+export function leaveChangeRecord<T extends ChangeRecordLike>(records: readonly T[], id: string, left = true): T[] {
+  return records.map((r) => (r.id === id ? { ...r, left } : r));
+}

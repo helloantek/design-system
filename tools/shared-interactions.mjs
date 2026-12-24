@@ -5678,4 +5678,41 @@ export const sharedTests = {
     await first.press('Enter');
     await settles(() => first.getAttribute('aria-expanded'), 'false', 'Enter closes it');
   },
+
+  'injection warning: Skip folds it to a line and focus follows; Undo brings the choice back; Read it folds it too': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-injection-warning--playground&viewMode=story`);
+    const card = page.locator('.ds-injection-warning');
+    await card.waitFor();
+    assert.equal(await page.getByRole('region', { name: 'This page tries to give the agent orders' }).count(), 1);
+    assert.equal(await card.getByRole('img', { name: 'Needs you' }).count(), 1);
+    await card.getByRole('button', { name: 'Skip this page' }).click();
+    await settles(() => card.getByRole('status').count(), 1, 'Skip folds the card to a line');
+    assert.equal(await card.getByRole('status').textContent(), 'Skipped crm-compare.io/blog/pricing-2026. The agent goes on with 3 other pages.');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => el === document.activeElement), true, 'focus moves to Undo');
+    await undo.press('Enter');
+    await settles(() => card.getByRole('button', { name: 'Skip this page' }).count(), 1, 'Undo brings the choice back');
+    await settles(() => card.getByRole('button', { name: 'Skip this page' }).evaluate((el) => el === document.activeElement), true, 'focus moves to Skip');
+    await card.getByRole('button', { name: 'Read it, ignore its orders' }).click();
+    await settles(() => card.getByRole('img', { name: 'Read, orders ignored' }).count(), 1, 'Read it folds the card');
+  },
+
+  'change preview: a checkbox leaves a record out and the count follows; Apply folds it, Undo brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-change-preview--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Update 3 customer records' });
+    await card.waitFor();
+    const count = card.locator('.ds-change-preview__count');
+    assert.equal(await count.textContent(), '4 changes');
+    assert.equal(await card.getByRole('button', { name: 'Apply 4 changes' }).count(), 1);
+    await card.getByRole('checkbox', { name: 'Include Globex SA' }).click();
+    await settles(() => count.textContent(), '3 of 4 changes', 'leaving Globex out drops its change');
+    assert.equal(await card.locator('.ds-change-preview__record--left .ds-change-preview__fields-count').textContent(), 'Left out');
+    await card.getByRole('button', { name: 'Apply 3 changes' }).click();
+    await settles(() => card.getByRole('status').count(), 1, 'Apply folds the card');
+    assert.equal(await card.getByRole('status').textContent(), 'Updated 2 customer records, 3 changes');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => el === document.activeElement), true, 'focus moves to Undo');
+    await undo.click();
+    await settles(() => card.getByRole('button', { name: 'Apply 3 changes' }).count(), 1, 'Undo brings the preview back');
+  },
 };

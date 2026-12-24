@@ -110,5 +110,5 @@ export { commentsInTab, editsWaiting, insertMention, mentionMatches, mentionMove
 export type { CommentsTab, MentionQuery, PanelCommentLike } from './comments.ts';
 export { noticePosition, noticesBehind, setupProgress, toggleReaction } from './people.ts';
 export type { ReactionLike } from './people.ts';
-export { guardrailCounts, guardrailHitsShown, markGuardrailHit, policyBlockNext, preflightSummary } from './safety.ts';
-export type { GuardrailAction, GuardrailFilter, GuardrailHitLike, PolicyBlockStatus, PreflightCheckLike, PreflightStatus, PreflightSummary } from './safety.ts';
+export { changePreviewCount, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary } from './safety.ts';
+export type { ChangePreviewCount, ChangeRecordLike, GuardrailAction, GuardrailFilter, GuardrailHitLike, InjectionWarningStatus, PolicyBlockStatus, PreflightCheckLike, PreflightStatus, PreflightSummary } from './safety.ts';

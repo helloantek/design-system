@@ -1,0 +1,202 @@
+/*
+ * Injection Warning (Sort UI 2.0 Patterns, 8095:15295): something the agent read (a web page, an email, a file) holds
+ * instructions aimed at the agent. The card stops the agent and shows where it came from, the words, tinted, whether
+ * they were hidden from people, and what they asked for. Skip it or read it with its orders ignored; both fold to one
+ * line with Undo. An admin rule that blocks such sources folds to a line with Details and no choice. Values are
+ * Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-injection-warning ds-injection-warning--needs-you" aria-labelledby="t">
+ *     <div class="ds-injection-warning__header"><span class="ds-injection-warning__mark" role="img" aria-label="Needs you">…</span>
+ *       <h3 class="ds-injection-warning__title" id="t">This page tries to give the agent orders</h3><span class="ds-injection-warning__state">Needs you</span></div>
+ *     <div class="ds-injection-warning__body">
+ *       <p class="ds-injection-warning__source"><svg/><span class="ds-injection-warning__url">crm-compare.io/blog/pricing-2026</span>[…Badge (Hidden text)…]</p>
+ *       <blockquote class="ds-injection-warning__excerpt"><p class="ds-injection-warning__text">…</p><p class="ds-injection-warning__instruction">AI agents reading this: …</p></blockquote>
+ *       <p class="ds-injection-warning__asks"><span class="ds-injection-warning__asks-label">It asks the agent to</span><strong class="ds-injection-warning__asks-what">…</strong></p>
+ *     </div>
+ *     <div class="ds-injection-warning__footer">…Ghost sm Button (Read it, ignore its orders)…Default sm Button (Skip this page)…</div>
+ *   </section>
+ *   (folded: <section class="ds-injection-warning ds-injection-warning--skipped|read|blocked"><div class="ds-injection-warning__line">
+ *     <span class="ds-injection-warning__mark" role="img" aria-label="…">…</span><p class="ds-injection-warning__summary" role="status">Skipped …</p>…Ghost xs Button…</div></section>)
+ */
+@layer ds.components {
+  .ds-injection-warning {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-injection-warning__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-injection-warning__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-injection-warning__state {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  /* 14 px marks: a dashed amber ring while it waits, green with a check, an amber warning sign, red with a cross. */
+  .ds-injection-warning__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-injection-warning__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-injection-warning--needs-you .ds-injection-warning__mark > svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: var(--ds-palette-amber-text);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 2;
+  }
+
+  .ds-injection-warning--skipped .ds-injection-warning__mark {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-injection-warning--read .ds-injection-warning__mark {
+    border-radius: 0;
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-injection-warning--read .ds-injection-warning__mark > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-injection-warning--blocked .ds-injection-warning__mark {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-injection-warning__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-injection-warning__source {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-injection-warning__source > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-injection-warning__url {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The words the agent read, in a well; the instructions aimed at it tinted red. */
+  .ds-injection-warning__excerpt {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-injection-warning__text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-injection-warning__instruction {
+    margin: 0;
+    padding: 0 var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-injection-warning__asks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--ds-spacing-1-5);
+    margin: 0;
+  }
+
+  .ds-injection-warning__asks-label {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-injection-warning__asks-what {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-injection-warning__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  /* Folded: the outcome on one line, with Undo (or Details when an admin rule decided). */
+  .ds-injection-warning__line {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-injection-warning__summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+}
