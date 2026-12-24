@@ -258,7 +258,7 @@
   }
 
   .ds-comment-thread__mention--active {
-    background-color: var(--ds-muted);
+    background-color: var(--ds-secondary);
   }
 
   .ds-comment-thread__mention-name {
