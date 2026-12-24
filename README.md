@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (73):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Parallel Attempts, Permission Request, Plan vs Actual, Progress Tracker, Project Card, Prompt Library, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (78):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2178,6 +2178,125 @@ A pattern from the Sort UI 2.0 **Patterns** page: the integrations page of a com
 | Footer | A dot (green when something is connected), "3 of 7 connected" and the keys | `__footer` · `__dot` · `__dot--none` · `__spacer` · `__legend` |
 | — | `labels` | |
 
+## Comment Thread
+
+A pattern from the Sort UI 2.0 **Patterns** page: one comment with its replies, pinned to a selection, where an assistant can be asked to make the change (**Comment Thread**, node `6749:12545`).
+
+```tsx
+<CommentThread
+  people={[
+    { id: 'atlas', name: 'Atlas', assistant: true, role: 'Assistant – can make the edit' },
+    { id: 'lena', name: 'Lena Lindqvist', initials: 'LL', role: 'Product' },
+  ]}
+  messages={messages}
+  resolved={resolved}
+  onResolvedChange={setResolved}
+  onUndo={undo}
+  onSend={send}
+  onClose={close}
+/>
+```
+
+```html
+<section dsCommentThread [people]="people" [messages]="messages()" [(resolved)]="resolved" (undo)="undo($event)" (send)="send($event)" (close)="close()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Comment", how many messages, Resolve (`resolved`, `onResolvedChange`; resolved, it reads Reopen and the messages fade back) and Close (`onClose`) | `ds-comment-thread` · `--resolved` · `__header` · `__title` · `__count` |
+| Message | A person's Avatar (`initials`) or an assistant's tile (`assistant`, `icon`), the name, an Assistant badge, a command (`badge`: /edit) and the `time`; its `text`, an assistant at work (`working`: a blue spinner) or what it did (`result`) | `__messages` · `__message` · `__tile` · `__body` · `__head` · `__author` · `__time` · `__text` · `__working` |
+| Result | "Edit completed" with a green check, a button that folds open (`open`, `onOpenChange`) to the `changes` in a well and Undo edit (`onUndo`) | `__details` · `__result` · `__done` · `__changes` |
+| Mentions | Typing @ in the reply lists the `people`, those whose name matches first (`mentionQuery`, `mentionOptions` in ds-core); arrows move, Enter or Tab puts `@Name ` in (`insertMention`), Escape closes. The reply is a combobox | `__mentions` · `__mention` · `--active` · `__mention-name` · `__mention-role` · `--small` |
+| Reply | An Input ("Reply, or ask @Atlas…", `draft`, `onDraftChange`) and Send; Enter sends (`onSend`) and empties it | `__reply` |
+| — | `autoFocus`, `labels` | |
+
+## Comments Panel
+
+A pattern from the Sort UI 2.0 **Patterns** page: every comment on a page in a sidebar, where /edit comments can be run by the assistant (**Comments Panel**, node `6752:12729`).
+
+```tsx
+<CommentsPanel comments={comments} tab={tab} onTabChange={setTab} onRun={run} onUndo={undo} onSend={(text) => add(parseEditCommand(text))} onFilter={filter} onClose={close} />
+```
+
+```html
+<section dsCommentsPanel [comments]="comments()" [(tab)]="tab" (run)="run($event)" (undo)="undo($event)" (send)="send($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | "Comments" and Close (`onClose`) | `ds-comments-panel` · `__header` · `__title` |
+| Tabs | All, Questions and Edits (`tab`, `onTabChange`; `commentsInTab` in ds-core); the Edits count is how many edits wait (`editsWaiting`). The filter button (`onFilter`) | `__tabs` |
+| Comment | Avatar, `author`, an /edit badge (`edit`) and the `time`; the `text`; a waiting edit offers Run edit (`onRun`), a running one says the assistant (`assistant`) is editing, an applied one shows "Applied · 12 changes" (`changes`) with Undo (`onUndo`). `resolvedBy` fades it back and says who | `__feed` · `__comment` · `--resolved` · `__body` · `__head` · `__author` · `__time` · `__text` · `__status` · `__done` · `__resolved` |
+| Empty tab | An icon, what is missing and what will land here (`labels.empty`) | `__empty` · `__empty-title` |
+| Composer | An Input ("Add a comment or /edit…", `draft`, `onDraftChange`) and Send; Enter sends (`onSend`); `parseEditCommand` tells an /edit apart | `__composer` |
+| — | `labels` | |
+
+## Notification Stack
+
+A pattern from the Sort UI 2.0 **Patterns** page: notices for one person piled up in a corner, the newest in front (**Notification Stack**, node `6754:12802`).
+
+```tsx
+<NotificationStack notices={notices} total={3} onDismiss={remove} onAction={(notice, action) => run(notice, action)} />
+```
+
+```html
+<section dsNotificationStack [notices]="notices()" [total]="3" (dismiss)="remove($event)" (action)="run($event.notice, $event.action)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Stack | The newest notice in front; up to two cards peek out 10 px below it, one per notice waiting (`noticesBehind` in ds-core) | `ds-notification-stack` · `--behind-1` · `--behind-2` · `__behind` |
+| Pointed at | Pointed at or focused, every notice one under another, without counters (`fanned` to keep it one way, `onFannedChange`) | `--fanned` |
+| Notice | An xs Avatar (`from`), the kind in a Badge (`kind`; `tone: 'blue'` for news), the counter "1 of 3" (`total` and the notices left, `noticePosition`), × (`onDismiss`; focus moves to the next notice), the `title`, the `text` and the buttons (`actions`: the first Outline, the rest Ghost; `onAction`) | `__notice` · `__top` · `__position` · `__dismiss` · `__title` · `__text` · `__actions` |
+| — | `labels` | |
+
+## Profile Menu
+
+A pattern from the Sort UI 2.0 **Patterns** page: the signed-in person's menu in the top bar, on Dropdown Menu (**Profile Menu**, node `6760:12964`).
+
+```tsx
+<ProfileMenu name="Tomek Ortiz" email="tomek@studio.dev" initials="ON" setup={{ step: 3, total: 5, next: 'Next: add a profile photo' }} onLogOut={logOut}>
+  <DropdownMenuItem icon={<RiUserLine />} shortcut="⇧⌘P">Profile</DropdownMenuItem>
+</ProfileMenu>
+```
+
+```html
+<ds-profile-menu name="Tomek Ortiz" email="tomek@studio.dev" initials="ON" [setup]="setup" (logOut)="logOut()">
+  <div dsDropdownMenuItem shortcut="⇧⌘P"><svg dsDropdownIcon …></svg>Profile</div>
+</ds-profile-menu>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Closed | The trigger: xs Avatar, `name`, chevron; it fills the width it is given | `ds-profile-menu__trigger` · `__name` · `__chevron` |
+| Header | Dropdown Menu User Profile (lg) with `name` and `email`, no chevron (`onAccount`) | `ds-profile-menu` (on the menu) · `__group` · `__separator` |
+| Items | The menu's own Dropdown Menu Items (children); a Badge with class `ds-profile-menu__badge` marks a new one | `__badge` |
+| Logout | Log out ⇧⌘Q (`onLogOut`) | |
+| Setup | A Progress with "Profile setup", "3 of 5" and what is next (`setup`: `step`, `total`, `next`; `setupProgress` in ds-core); at the last step "Done" and "Your profile is complete." Leave `setup` out once dismissed | `__setup` |
+| — | `open`, `defaultOpen`, `onOpenChange`, `labels` | |
+
+## Reaction Bar
+
+A pattern from the Sort UI 2.0 **Patterns** page: the reactions under a post or message (**Reaction Bar**, node `6757:12888`).
+
+```tsx
+<ReactionBar reactions={reactions} onToggle={(id) => setReactions(toggleReaction(reactions, id))} onShare={share} />
+```
+
+```html
+<div dsReactionBar [reactions]="reactions()" (toggle)="toggle($event)" (share)="share()">
+  <ng-template dsReactionIcon="like" let-pressed>…heart, filled when pressed…</ng-template>
+</div>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Reaction | A small Outline Toggle per reaction: its icon (`icon`, `pressedIcon`) at 17 px and the count, shortened (1200 → 1.2k, `formatCount`); pressed when you gave it (`pressed`, `onToggle`; `toggleReaction` flips it and moves the count) | `ds-reaction-bar` |
+| Share | Share at the end, a Toggle without a pressed state (`onShare`) | `__share` |
+| Compact | `compact`: borderless toggles 2 px apart, for a dense feed | `--compact` |
+| In a post | The card around it in the stories: author, time, text and the bar | `__post` · `__author` · `__byline` · `__name` · `__time` · `__text` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4122,6 +4241,8 @@ These come from the Figma files, not the code:
 - Stepper Form (2.0): the review's price is for every seat, the person who sets the workspace up included (2 invites on Team at €12 a person make €36 a month). Ghost sm buttons (Back, Skip for now, Add another) keep the library's radius 8 while Default sm is 6, as on the rest of the page.
 - Dropzone (2.0): the file rows are the library Attachment, but inside the card they are boxes of their own: radius 6 and no shadow (Radius by role), overridden in the pattern. A browser does not tell a page the names of files while they hang over it, only how many; the code says "Drop to upload 2 files" and shows names only when given (`dragging`). Retry is the Remix `refresh-line` (the draft used lucide's rotate-ccw), and the failed row's × keeps the muted colour of the others.
 - Integration Picker (2.0): the service in focus is filled with `muted` in the draft; the code uses `secondary`, the system's highlighted item (Tomek's decision). A service that is not connected has both a switch and Connect; the code keeps only Connect (Tomek's decision). The ⌘/ hint is one key with both symbols; the code draws a Kbd Group, ⌘ as the Remix `command` icon and "/" (Tomek's decision). The draft writes details only for Notion and Figma.
+- Comment Thread and Comments Panel (2.0): the highlighted @ suggestion was `colors/muted`, where the drafting rules give an option under the pointer `colors/secondary`; it is `colors/secondary` in Figma and code since 2026-12-24. The panel's Tabs List instance still has radius 6; the library's is 8 since #293. Both cards use Surface/Popover, as drawn.
+- Notification Stack, Reaction Bar and Profile Menu (2.0): The cards behind a notice are drawn as cards (Surface/Card), the notice in front as a popup (Surface/Popover). The Profile Menu's header is a User Profile item without its chevron, and its groups sit edge to edge between 1 px separators (no 4 px separator padding as in Dropdown Menu).
 - Integration Settings (2.0): the paused status is amber in the draft; the code uses orange (Tomek's decision). Figma's wrong address keeps its value black; the library Input turns it red. Ghost sm Discard keeps the library's radius 8 next to Save's 6, as on the rest of the page.
 - Agent Cursors (2.0): the bar pads 16 px on the right without a button and 8 px with Accept all, and is 44 px high with it, 38 px without. The cursor name tags and the image's size are white 12 px text on the palette's solid 500 (violet 4.4:1, pink 3.5:1, teal 2.5:1), below 4.5:1; the code puts them on the palette's text colour (700 in light, 200 with dark text in dark), the same as the selection around the image. Writer's popover sits 19 px left of its suggestion and Coder's comment starts 29 px above the code it is about; the code lines the popover's text up with the suggestion and the comment 28 px above its block. The comment hangs 59 px past the card's right edge, so a page with comments needs room to its right. In Comment beside the page and All accepted the code still says "second week of November" after Coder's "Nov 10" was accepted; the stories follow Figma.
 - Collaboration Stream (2.0): A question for you pads its stream 8 px all round and the other states 8 × 4 px with each message indented 4 px, and Filtered to Writer pads its filters 16 px on the left where the others pad 8 px; the code pads every stream and filter row the same, so A question for you's ordinary messages are 4 px wider. The chosen filter is rounded 6 px and the others 8 px. With Details open Figma draws no Details link, so there is no way to close the panel; the code keeps the toggle in the panel's top right corner. The composer's send button is drawn enabled with nothing typed (Live); the code's AI Chat Composer disables it. In dark mode the muted time and Details on the amber question fall under 4.5:1, so the code darkens them a step there (in both schemes).
@@ -4145,7 +4266,7 @@ These come from the Figma files, not the code:
 - Sheet (2.0): Figma draws top and bottom 800 px wide and left and right 640 px tall as samples; the code fills the screen's width or height. The panel has no radius and no backdrop in Figma; the code keeps the square edges and dims the page like Dialog. Several demos put two buttons side by side in the footer while the component stacks them; the code stacks direct children and lets a row inside lay out its own.
 - Drawer (2.0): the component centres the sample body text when down or up; the code centres only the heading, so fields and lists in the content stay start-aligned (centre a paragraph yourself, as the Step goal demo does). The "side" drawer has a Swipe handle property but draws no handle; the code shows none. There is no Close button in Figma, yet several side demos draw one; the code offers `closeButton`. Figma draws no backdrop; the code dims the page like Dialog.
 - Hover Card (2.0): the surface matches Popover (288 px, 14 px radius, Surface/Popover) but with 16 px padding all round and no header. Figma has no placement or timing; the code opens below the link after 700 ms and offers `side`, `align`, `openDelay` and `closeDelay`. The sample's separator is a 0 px line; the code's is 1 px, so the card is 1 px taller.
-- Toggle (2.0): default and lg toggles have a 10 px radius (radius-lg) while Button's are 8 px; sm toggles are 8 px. The focus ring is 3 px (Button's is 2 px) and Default turns its background to the page colour when focused; the code follows Figma. The sample icons are 17 px; the code draws 16 px icons like Button.
+- Toggle (2.0): default and lg toggles have a 10 px radius (radius-lg) while Button's are 8 px; sm toggles are 6 px (radius-sm, in Figma and code since 2026-12-24, after the Reaction Bar draft). The focus ring is 3 px (Button's is 2 px) and Default turns its background to the page colour when focused; the code follows Figma. The sample icons are 17 px; the code draws 16 px icons like Button.
 - Toggle Group (2.0): Figma holds nine items and shows three; the code renders the items you give it. A joined group clips its items, so a focused item's ring is drawn inside it. Figma has no single or multiple choice; the code offers `type`.
 - Tabs (2.0): the list is 8 px like Button and Input (10 px until December 2026) and a selected or focused tab 6 px, 2 px inside it; the other tabs are 8 px. Variant=Default, Orientation=Vertical, Size=lg start-aligns its labels while every other vertical list centres them; the code centres them everywhere. Tabs Trigger State=Focus draws an unselected tab; Figma has no focused selected tab, and the code keeps the selected surface under the ring. The icons are 17 px as in Figma, while Button and Toggle draw 16 px. Figma has no tab panel and no full-width list; the code adds `TabsContent` and `fullWidth` from the demos.
 - Slider (2.0): the thumb's Hover and Focus states use a smaller shadow (4/6 px and 2/4 px blur at 10 %) that is not an effect style; the code keeps Shadow/md and adds the 4 px ring. The thumb is white (an unbound colour); the code uses `control` (white in Light, neutral-800 in Dark). Disabled vertical sliders are 180 px tall and the others 160 px; the code defaults to 160 px. The demos' label row and their block ("Autoscaling range", "Claude Effort Slider", "Color picker") and scrubber looks are compositions of the slot and the thumb, not properties; the code offers them as `label` / `valueText`, `variant` (`block`, `scrubber`), `marks` and `thumbDot`, compared with the demo instances. The colour-picker thumbs carry the dot as an extra layer; the code draws it from `thumbDot`. The scrubber's label is muted in Figma; on the Dark fill that is 3.9:1, so the code draws it in foreground (the value stays muted).

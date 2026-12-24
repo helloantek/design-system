@@ -1,0 +1,83 @@
+{
+ "$comment": "Sort UI 2.0 pattern Reaction Bar (6757:12888): the bar or card of each state frame (1x PNG, get_screenshot; the post cropped to the card without the Surface/Card shadow's margin). renderers/reaction-bar.tsx renders them.",
+ "component": "reaction-bar",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6757:12888",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "default",
+   "nodeId": "6757:12891",
+   "props": {
+    "State": "Default"
+   },
+   "target": "#target .ds-reaction-bar",
+   "nodeW": 360,
+   "nodeH": 28,
+   "viewport": {
+    "width": 440,
+    "height": 108
+   }
+  },
+  {
+   "slug": "liked",
+   "nodeId": "6757:12925",
+   "props": {
+    "State": "Liked"
+   },
+   "target": "#target .ds-reaction-bar",
+   "nodeW": 360,
+   "nodeH": 28,
+   "viewport": {
+    "width": 440,
+    "height": 108
+   }
+  },
+  {
+   "slug": "post",
+   "nodeId": "6757:12959",
+   "props": {
+    "State": "In a post"
+   },
+   "target": "#target .ds-reaction-bar__post",
+   "nodeW": 360,
+   "nodeH": 172,
+   "viewport": {
+    "width": 440,
+    "height": 252
+   },
+   "specOverride": {
+    "root": {
+     "p": [
+      12,
+      12,
+      12,
+      12
+     ],
+     "g": 10
+    }
+   },
+   "$why": "Figma's Post holds a Body frame with the padding and gap; here the card is one element, so its padding and gap are Body's (checked as Body too)."
+  },
+  {
+   "slug": "compact",
+   "nodeId": "6757:13001",
+   "props": {
+    "State": "Compact"
+   },
+   "target": "#target .ds-reaction-bar",
+   "nodeW": 280,
+   "nodeH": 28,
+   "viewport": {
+    "width": 360,
+    "height": 108
+   }
+  }
+ ]
+}

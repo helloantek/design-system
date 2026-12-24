@@ -1,0 +1,115 @@
+/*
+ * Notification Stack (Sort UI 2.0 Patterns, 6754:12802): notices that pile up in a corner. The newest is in front with
+ * a counter ("1 of 3"), up to two cards peek out below it; pointed at or focused, the stack fans out to show every
+ * notice. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-notification-stack [ds-notification-stack--behind-1|--behind-2] [ds-notification-stack--fanned]" aria-label="Notifications">
+ *     <article class="ds-notification-stack__notice" aria-labelledby="n1">
+ *       <div class="ds-notification-stack__top">[…xs Avatar…]…Badge (tint; blue for news)…
+ *         [<span class="ds-notification-stack__position">1 of 3</span>]…Ghost xs icon Button (Dismiss)…</div>
+ *       <p class="ds-notification-stack__title" id="n1">Dark mode is here</p>
+ *       <p class="ds-notification-stack__text">…</p>
+ *       <div class="ds-notification-stack__actions">…Outline xs Button…[…Ghost xs Button…]</div>
+ *     </article>…(every notice when fanned)
+ *     <div class="ds-notification-stack__behind" aria-hidden="true"></div>…(one per notice waiting, at most two)
+ *   </section>
+ */
+@layer ds.components {
+  .ds-notification-stack {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* Each card behind the front one shows 10 px of itself below it. */
+  .ds-notification-stack--behind-1 {
+    padding-bottom: var(--ds-spacing-2-5);
+  }
+
+  .ds-notification-stack--behind-2 {
+    padding-bottom: var(--ds-spacing-5);
+  }
+
+  .ds-notification-stack__notice {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-card-foreground);
+  }
+
+  .ds-notification-stack__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: var(--ds-spacing-6);
+  }
+
+  /* The badge takes the free space after it: the counter and × sit on the right. */
+  .ds-notification-stack__top > .ds-badge {
+    margin-right: auto;
+  }
+
+  .ds-notification-stack__position {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-notification-stack__title {
+    margin: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-notification-stack__text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-notification-stack__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1-5);
+    padding-top: var(--ds-spacing-1);
+  }
+
+  /* The cards behind: as tall as the front one, 10 px lower and 8 px narrower on each side per step back. */
+  .ds-notification-stack__behind {
+    position: absolute;
+    top: var(--ds-spacing-2-5);
+    right: var(--ds-spacing-2);
+    bottom: 0;
+    left: var(--ds-spacing-2);
+    z-index: 1;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+  }
+
+  .ds-notification-stack--behind-2 > .ds-notification-stack__behind:nth-child(2) {
+    bottom: var(--ds-spacing-2-5);
+  }
+
+  .ds-notification-stack--behind-2 > .ds-notification-stack__behind:nth-child(3) {
+    top: var(--ds-spacing-5);
+    right: var(--ds-spacing-4);
+    left: var(--ds-spacing-4);
+    z-index: 0;
+  }
+}

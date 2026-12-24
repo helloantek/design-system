@@ -1,0 +1,66 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the target: the bar (.ds-reaction-bar) or, In a post, the card (.ds-reaction-bar__post).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Body": {},
+  "Author": {
+   "selector": ".ds-reaction-bar__author"
+  },
+  "Avatar": {
+   "selector": ".ds-reaction-bar__author .ds-avatar__image",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The Avatar's picture box carries the size, radius and fill (as in references/avatar); Figma's auto layout has nothing to lay out."
+  },
+  "Name": {
+   "selector": ".ds-reaction-bar__byline"
+  },
+  "Lena Kowal": {
+   "selector": ".ds-reaction-bar__name"
+  },
+  "2 h ago": {
+   "selector": ".ds-reaction-bar__time"
+  },
+  "We moved the design review to Thursdays. Same time, same room – bring the prototypes you want feedback on.": {
+   "selector": ".ds-reaction-bar__text"
+  },
+  "Reaction Bar": {
+   "selector": ".ds-reaction-bar"
+  },
+  "Like": {
+   "selector": ".ds-toggle:nth-child(1)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
+  },
+  "Like/TEXT": {
+   "selector": ".ds-toggle:nth-child(1) .ds-toggle__label"
+  },
+  "Comment": {
+   "selector": ".ds-toggle:nth-child(2)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
+  },
+  "Repost": {
+   "selector": ".ds-toggle:nth-child(3)",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w"
+   ],
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
+  },
+  "Share": {
+   "selector": ".ds-reaction-bar__share",
+   "stroke": "inset-shadow"
+  }
+ }
+}

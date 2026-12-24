@@ -5487,4 +5487,136 @@ export const sharedTests = {
     assert.equal(await card.locator('.ds-integration-settings__status').textContent(), 'Paused – nothing is sent to Slack');
     assert.equal(await key.inputValue(), 'xoxb-••••••••••••81c4', 'and the new key is hidden');
   },
+
+  'comment thread: the result folds open to the changes and Undo takes it back; typing @ suggests who to ask (arrows, Enter picks, Escape closes); a reply that asks @Atlas sets it to work; Resolve becomes Reopen': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-comment-thread--playground&viewMode=story`);
+    const thread = page.getByRole('region', { name: 'Comment' });
+    await thread.waitFor();
+    const result = thread.getByRole('button', { name: 'Edit completed' });
+    assert.equal(await result.getAttribute('aria-expanded'), 'false');
+    await result.click();
+    await settles(() => result.getAttribute('aria-expanded'), 'true', 'the result opens');
+    assert.equal(await thread.locator('.ds-comment-thread__changes li').count(), 3);
+    await thread.getByRole('button', { name: 'Undo edit' }).click();
+    await settles(() => thread.locator('.ds-comment-thread__text').last().textContent(), 'Undid the edit: the pricing page is as it was.', 'Undo takes the edit back');
+    const reply = thread.getByRole('combobox', { name: 'Reply' });
+    await reply.click();
+    await reply.pressSequentially('Thanks @');
+    const list = thread.getByRole('listbox', { name: 'People to ask' });
+    await settles(() => list.getByRole('option').count(), 2, 'an @ lists the people');
+    await reply.pressSequentially('Le');
+    await settles(() => list.getByRole('option', { selected: true }).locator('.ds-comment-thread__mention-name').textContent(), 'Lena Lindqvist', 'the best match is first and highlighted');
+    await reply.press('ArrowDown');
+    await settles(() => list.getByRole('option', { selected: true }).locator('.ds-comment-thread__mention-name').textContent(), 'Atlas', 'arrows move the highlight');
+    assert.equal(await reply.getAttribute('aria-activedescendant'), await list.getByRole('option', { selected: true }).getAttribute('id'));
+    await reply.press('Escape');
+    await settles(() => list.count(), 0, 'Escape closes the list');
+    await reply.pressSequentially(' @At');
+    await settles(() => list.count(), 1, 'a new @ opens it again');
+    await reply.press('Enter');
+    await settles(() => reply.inputValue(), 'Thanks @Le @Atlas ', 'Enter puts the name in');
+    await settles(() => list.count(), 0);
+    await reply.pressSequentially('please check the FAQ too');
+    await reply.press('Enter');
+    await settles(() => thread.locator('.ds-comment-thread__working').last().textContent(), 'On it…', 'asking @Atlas sets it to work');
+    assert.equal(await reply.inputValue(), '', 'the reply empties');
+    assert.equal(await thread.locator('.ds-comment-thread__count').textContent(), '4 messages');
+    await thread.getByRole('button', { name: 'Resolve' }).click();
+    await settles(() => thread.getByRole('button', { name: 'Reopen' }).count(), 1, 'Resolve becomes Reopen');
+    assert.equal(await thread.evaluate((el) => el.classList.contains('ds-comment-thread--resolved')), true);
+  },
+  'comments panel: tabs show questions or edits and the Edits count follows what waits; Run edit applies it and Undo takes it back; a new /edit comment lands on top': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-comments-panel--playground&viewMode=story`);
+    const panel = page.getByRole('region', { name: 'Comments' });
+    await panel.waitFor();
+    const comments = panel.locator('.ds-comments-panel__comment');
+    const edits = panel.getByRole('tab', { name: /^Edits/ });
+    assert.equal(await comments.count(), 4);
+    assert.equal(await edits.textContent(), 'Edits2');
+    await panel.getByRole('tab', { name: 'Questions' }).click();
+    await settles(() => comments.count(), 2, 'Questions shows the comments that are not /edit');
+    await edits.click();
+    await settles(() => comments.count(), 2, 'Edits shows the /edit comments');
+    await panel.getByRole('button', { name: 'Run edit' }).first().click();
+    await settles(() => panel.getByRole('status').first().textContent(), 'Applied · 12 changes', 'Run edit applies it');
+    await settles(() => edits.textContent(), 'Edits1', 'and the count drops');
+    await panel.getByRole('button', { name: 'Undo', exact: true }).click();
+    await settles(() => edits.textContent(), 'Edits2', 'Undo takes it back');
+    await panel.getByRole('tab', { name: 'All' }).click();
+    const field = panel.getByRole('textbox', { name: 'Comment' });
+    await field.fill('/edit Make the hero shorter');
+    await field.press('Enter');
+    await settles(() => comments.first().locator('.ds-comments-panel__text').textContent(), 'Make the hero shorter', 'a new comment lands on top');
+    assert.equal(await comments.first().locator('.ds-badge').textContent(), '/edit');
+    await settles(() => edits.textContent(), 'Edits3');
+    await settles(() => field.inputValue(), '', 'the composer empties');
+  },
+  'notification stack: the newest notice in front with a counter; pointing fans the stack out; dismissing takes a notice off and moves the counter': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-notification-stack--playground&viewMode=story`);
+    const stack = page.getByRole('region', { name: 'Notifications' });
+    await stack.waitFor();
+    const notices = stack.locator('.ds-notification-stack__notice');
+    assert.equal(await notices.count(), 1);
+    assert.equal(await stack.locator('.ds-notification-stack__position').textContent(), '1 of 3');
+    assert.equal(await stack.locator('.ds-notification-stack__behind').count(), 2);
+    await stack.hover();
+    await settles(() => notices.count(), 3, 'pointing at the stack fans it out');
+    assert.equal(await stack.locator('.ds-notification-stack__position').count(), 0);
+    await page.mouse.move(2, 2);
+    await settles(() => notices.count(), 1, 'and it folds back when the pointer leaves');
+    await stack.getByRole('button', { name: 'Dismiss' }).focus();
+    await settles(() => notices.count(), 3, 'focus fans it out too');
+    await page.keyboard.press('Shift+Tab');
+    await settles(() => notices.count(), 1, 'and it folds back when focus leaves');
+    await stack.hover();
+    await settles(() => notices.count(), 3);
+    await stack.getByRole('button', { name: 'Dismiss' }).first().click();
+    await settles(() => notices.count(), 2, 'Dismiss takes the notice off');
+    await settles(() => page.evaluate(() => document.activeElement?.closest('.ds-notification-stack__notice')?.querySelector('.ds-notification-stack__title')?.textContent), 'Scheduled maintenance', 'and focus goes to the next notice');
+    await page.mouse.move(2, 2);
+    assert.equal(await notices.count(), 2, 'focus keeps the stack fanned out');
+    await page.keyboard.press('Shift+Tab');
+    await settles(() => stack.locator('.ds-notification-stack__position').textContent(), '2 of 3', 'the counter moves on');
+    assert.equal(await stack.locator('.ds-notification-stack__behind').count(), 1);
+    assert.equal(await stack.locator('.ds-notification-stack__title').textContent(), 'Scheduled maintenance');
+  },
+
+  'reaction bar: pressing a reaction gives it (pressed, count up), pressing again takes it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-reaction-bar--playground&viewMode=story`);
+    const bar = page.getByRole('group', { name: 'Reactions' });
+    await bar.waitFor();
+    const like = bar.getByRole('button', { name: /^Like/ });
+    assert.equal(await like.getAttribute('aria-pressed'), 'false');
+    assert.equal(await like.getAttribute('aria-label'), 'Like, 24');
+    await like.click();
+    await settles(() => like.getAttribute('aria-pressed'), 'true', 'a press gives the reaction');
+    assert.equal(await like.textContent(), '25');
+    await like.press('Space');
+    await settles(() => like.getAttribute('aria-pressed'), 'false', 'Space takes it back');
+    assert.equal(await like.getAttribute('aria-label'), 'Like, 24');
+    assert.equal(await bar.getByRole('button', { name: 'Share' }).getAttribute('aria-pressed'), null);
+  },
+
+  'profile menu: the trigger opens the menu with the account, the items and Log out; arrows move; Escape closes it back to the trigger': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-profile-menu--playground&viewMode=story`);
+    const trigger = page.getByRole('button', { name: 'Tomek Ortiz' });
+    await trigger.waitFor();
+    assert.equal(await trigger.getAttribute('aria-expanded'), 'false');
+    await trigger.focus();
+    await page.keyboard.press('ArrowDown');
+    const menu = page.getByRole('menu', { name: 'Tomek Ortiz' });
+    await settles(() => menu.isVisible(), true, '↓ opens the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.textContent?.trim()), 'ONTomek Ortiztomek@studio.dev', 'the account takes focus first');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent), 'Profile', '↓ moves to the first item');
+    await page.keyboard.press('End');
+    await settles(() => page.evaluate(() => document.activeElement?.querySelector('.ds-dropdown__text')?.textContent), 'Log out', 'End moves to Log out');
+    await page.keyboard.press('Escape');
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'Escape closes the menu');
+    await settles(() => page.evaluate(() => document.activeElement?.classList.contains('ds-profile-menu__trigger')), true, 'focus goes back to the trigger');
+    await trigger.click();
+    await settles(() => menu.isVisible(), true, 'a click opens it');
+    await menu.getByRole('menuitem', { name: /Settings/ }).click();
+    await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'picking an item closes it');
+  },
 };

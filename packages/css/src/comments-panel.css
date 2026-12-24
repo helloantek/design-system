@@ -1,0 +1,206 @@
+/*
+ * Comments Panel (Sort UI 2.0 Patterns, 6752:12729): a sidebar of comments next to a document. Tabs for all, questions
+ * and edits (the count says how many edits wait), every comment with who and when; an /edit comment can be run by the
+ * assistant, shows that it is running and then what it changed, with Undo; resolved ones fade back, and a composer sits
+ * at the bottom. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-comments-panel" aria-labelledby="t">
+ *     <div class="ds-comments-panel__header"><h3 class="ds-comments-panel__title" id="t">Comments</h3>…Ghost xs icon Button (Close)…</div>
+ *     <div class="ds-comments-panel__tabs">…Tabs (All, Questions, Edits 2)…Ghost xs icon Button (Filter)…</div>
+ *     <ol class="ds-comments-panel__feed">
+ *       <li class="ds-comments-panel__comment [--resolved]">…sm Avatar…<div class="ds-comments-panel__body">
+ *         <div class="ds-comments-panel__head"><span class="ds-comments-panel__author">Mara Lindqvist</span>[…Badge /edit…]
+ *           <span class="ds-comments-panel__time">2 min ago</span></div><p class="ds-comments-panel__text">…</p>
+ *         […Outline xs Button (Run edit)…]
+ *         [<div class="ds-comments-panel__status"><span class="ds-comments-panel__done">…check…</span>Applied · 12 changes…Ghost xs Button (Undo)…</div>]
+ *         [<p class="ds-comments-panel__status" role="status">…sm Spinner…Atlas is editing…</p>]
+ *         [<p class="ds-comments-panel__resolved">…check…Resolved by Jonas</p>]</div></li>…
+ *     </ol>
+ *     or <div class="ds-comments-panel__empty">…icon…<p class="ds-comments-panel__empty-title">No questions yet</p><p>…</p></div>
+ *     <form class="ds-comments-panel__composer">…Input…Default sm icon Button (Send)…</form>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-comments-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-comments-panel__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-1) var(--ds-spacing-4);
+  }
+
+  .ds-comments-panel__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-comments-panel__tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-comments-panel__feed {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-comments-panel__comment {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2);
+  }
+
+  .ds-comments-panel__comment--resolved {
+    opacity: 0.6;
+  }
+
+  .ds-comments-panel__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  .ds-comments-panel__head {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-comments-panel__author {
+    overflow: hidden;
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ds-comments-panel__time {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-comments-panel__text {
+    align-self: stretch;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-comments-panel__status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-comments-panel__status .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-comments-panel__done {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-comments-panel__done > svg {
+    width: 10.5px;
+    height: 10.5px;
+  }
+
+  .ds-comments-panel__resolved {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-comments-panel__resolved > svg {
+    flex-shrink: 0;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-comments-panel__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-8) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    text-align: center;
+  }
+
+  .ds-comments-panel__empty > svg {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  .ds-comments-panel__empty > p {
+    margin: 0;
+  }
+
+  .ds-comments-panel__empty-title {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-comments-panel__composer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-comments-panel__composer > .ds-field {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}

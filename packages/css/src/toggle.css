@@ -52,7 +52,8 @@
     --tg-pad-x: var(--ds-spacing-2-5);
     --tg-gap: var(--ds-spacing-1);
 
-    border-radius: var(--ds-radius-md);
+    /* 6 px: Tomek's call on the Reaction Bar draft (2026-12-24) for every small Toggle. */
+    border-radius: var(--ds-radius-sm);
   }
 
   .ds-toggle--size-lg {

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Profile Menu (6760:12964): the open menu (cropped without the Surface/Popover shadow's margin) or, closed, the trigger of each state frame (1x PNG, get_screenshot). renderers/profile-menu.tsx renders them.",
+ "component": "profile-menu",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "6760:12964",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "setup",
+   "nodeId": "6760:12967",
+   "props": {
+    "State": "Setup"
+   },
+   "target": "#target .ds-dropdown__content",
+   "nodeW": 240,
+   "nodeH": 315,
+   "viewport": {
+    "width": 400,
+    "height": 460
+   }
+  },
+  {
+   "slug": "complete",
+   "nodeId": "6760:13064",
+   "props": {
+    "State": "Complete"
+   },
+   "target": "#target .ds-dropdown__content",
+   "nodeW": 240,
+   "nodeH": 315,
+   "viewport": {
+    "width": 400,
+    "height": 460
+   }
+  },
+  {
+   "slug": "dismissed",
+   "nodeId": "6760:13154",
+   "props": {
+    "State": "Dismissed"
+   },
+   "target": "#target .ds-dropdown__content",
+   "nodeW": 240,
+   "nodeH": 234,
+   "viewport": {
+    "width": 400,
+    "height": 380
+   }
+  },
+  {
+   "slug": "closed",
+   "nodeId": "6760:13225",
+   "props": {
+    "State": "Closed"
+   },
+   "target": "#target .ds-profile-menu__trigger",
+   "nodeW": 216,
+   "nodeH": 32,
+   "viewport": {
+    "width": 296,
+    "height": 112
+   }
+  }
+ ]
+}
