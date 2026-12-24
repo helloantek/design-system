@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Terminal (8097:15404): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/agent-terminal.tsx renders them.",
+ "component": "agent-terminal",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8097:15404",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "waiting",
+   "nodeId": "8097:15417",
+   "props": {
+    "State": "Waiting"
+   },
+   "target": "#target .ds-agent-terminal",
+   "nodeW": 500,
+   "nodeH": 295,
+   "viewport": {
+    "width": 580,
+    "height": 375
+   }
+  },
+  {
+   "slug": "running",
+   "nodeId": "8097:15543",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-agent-terminal",
+   "nodeW": 500,
+   "nodeH": 255,
+   "viewport": {
+    "width": 580,
+    "height": 335
+   }
+  },
+  {
+   "slug": "denied",
+   "nodeId": "8097:15589",
+   "props": {
+    "State": "Denied"
+   },
+   "target": "#target .ds-agent-terminal",
+   "nodeW": 500,
+   "nodeH": 253,
+   "viewport": {
+    "width": 580,
+    "height": 333
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "8097:15634",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-agent-terminal",
+   "nodeW": 500,
+   "nodeH": 289,
+   "viewport": {
+    "width": 580,
+    "height": 369
+   }
+  }
+ ]
+}

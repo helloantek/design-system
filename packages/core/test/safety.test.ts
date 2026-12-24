@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changePreviewCount, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary } from '../src/safety.ts';
+import { agentTerminalState, changePreviewCount, changesetCount, changesetFileCount, decideHunk, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary, rejectUndecidedHunks } from '../src/safety.ts';
 import type { GuardrailHitLike } from '../src/safety.ts';
 
 const checks = (...s: ('waiting' | 'running' | 'passed' | 'warning' | 'failed')[]) => s.map((status) => ({ status }));
@@ -74,4 +74,28 @@ test('changePreviewCount and leaveChangeRecord: a record left out stops counting
   assert.equal(left[0], records[0]);
   assert.deepEqual(changePreviewCount(left), { total: 4, kept: 3, records: 2 });
   assert.deepEqual(changePreviewCount(leaveChangeRecord(left, 'c', false)), { total: 4, kept: 4, records: 3 });
+});
+
+test('agentTerminalState: a waiting command wins, then a running one, then the last outcome', () => {
+  const c = (...s: ('done' | 'running' | 'waiting' | 'denied' | 'failed')[]) => s.map((status) => ({ status }));
+  assert.deepEqual(agentTerminalState(c('done', 'done', 'waiting')), { state: 'waiting', waiting: 1 });
+  assert.deepEqual(agentTerminalState(c('done', 'running')), { state: 'running', waiting: 0 });
+  assert.equal(agentTerminalState(c('done', 'denied')).state, 'denied');
+  assert.equal(agentTerminalState(c('failed', 'done')).state, 'idle');
+  assert.equal(agentTerminalState([]).state, 'idle');
+});
+
+test('changesetCount, decideHunk and rejectUndecidedHunks: verdicts per hunk, sums per file and changeset', () => {
+  const files = [
+    { added: 12, removed: 4, hunks: [{ id: 'a', verdict: 'accepted' as const }, { id: 'b' }] },
+    { added: 8, removed: 3, hunks: [{ id: 'c' }] },
+  ];
+  assert.deepEqual(changesetFileCount(files[0]), { hunks: 2, decided: 1, accepted: 1, rejected: 0 });
+  assert.deepEqual(changesetCount(files), { files: 2, added: 20, removed: 7, hunks: 3, decided: 1, accepted: 1, rejected: 0, acceptedFiles: 1 });
+  const rejected = decideHunk(files, 'b', 'rejected');
+  assert.equal(rejected[0].hunks[1].verdict, 'rejected');
+  assert.equal(rejected[1], files[1], 'other files stay as they are');
+  assert.equal(decideHunk(rejected, 'b')[0].hunks[1].verdict, undefined, 'Undo takes the verdict back');
+  const rest = rejectUndecidedHunks(files);
+  assert.deepEqual(changesetCount(rest), { files: 2, added: 20, removed: 7, hunks: 3, decided: 3, accepted: 1, rejected: 2, acceptedFiles: 1 });
 });

@@ -1,0 +1,108 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-terminal. Text layers are named after their text; the third command is the migration.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-agent-terminal__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Commands": {
+   "selector": ".ds-agent-terminal__commands"
+  },
+  "Command": {
+   "selector": ".ds-agent-terminal__command"
+  },
+  "Command/Line": {
+   "selector": ".ds-agent-terminal__command .ds-agent-terminal__line"
+  },
+  "Command/Output": {
+   "selector": ".ds-agent-terminal__output"
+  },
+  "Waiting": {
+   "selector": ".ds-agent-terminal__command--waiting"
+  },
+  "Why": {
+   "selector": ".ds-agent-terminal__why"
+  },
+  "Actions": {
+   "selector": ".ds-agent-terminal__actions"
+  },
+  "Agent": {
+   "selector": ".ds-agent-terminal__reply"
+  },
+  "Status done": {
+   "selector": ".ds-agent-terminal__command--done .ds-agent-terminal__mark"
+  },
+  "Status need": {
+   "selector": ".ds-agent-terminal__command--waiting .ds-agent-terminal__mark"
+  },
+  "Status fail": {
+   "selector": ".ds-agent-terminal__command--failed .ds-agent-terminal__mark"
+  },
+  "Status denied": {
+   "selector": ".ds-agent-terminal__command--denied .ds-agent-terminal__mark"
+  },
+  "Status running": {
+   "selector": ".ds-agent-terminal__command--running .ds-spinner",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma's Spinner instance is an auto-layout frame around its arc; the code's Spinner is a plain element."
+  },
+  "Terminal": {
+   "selector": ".ds-agent-terminal__title"
+  },
+  "1 waiting": {
+   "selector": ".ds-agent-terminal__state"
+  },
+  "Running": {
+   "selector": ".ds-agent-terminal__state"
+  },
+  "Denied": {
+   "selector": ".ds-agent-terminal__state"
+  },
+  "Failed": {
+   "selector": ".ds-agent-terminal__state"
+  },
+  "$ git pull": {
+   "selector": ".ds-agent-terminal__text"
+  },
+  "0.8 s": {
+   "selector": ".ds-agent-terminal__time"
+  },
+  "Already up to date.": {
+   "selector": ".ds-agent-terminal__output-line"
+  },
+  "$ npm run migrate -- --env=production": {
+   "selector": ".ds-agent-terminal__command:nth-child(3) .ds-agent-terminal__text"
+  },
+  "Don’t ask again for this command": {
+   "selector": ".ds-agent-terminal__actions .ds-field__label"
+  },
+  "Denied by you": {
+   "selector": ".ds-agent-terminal__command:nth-child(3) .ds-agent-terminal__time"
+  },
+  "Exit code 1": {
+   "selector": ".ds-agent-terminal__command:nth-child(3) .ds-agent-terminal__time"
+  },
+  "Error: column \"vat_rate\" already exists": {
+   "selector": ".ds-agent-terminal__output-line--error"
+  },
+  "Why/TEXT": {
+   "selector": ".ds-agent-terminal__why > span"
+  },
+  "Agent/TEXT": {
+   "selector": ".ds-agent-terminal__reply > span"
+  }
+ }
+}

@@ -5715,4 +5715,58 @@ export const sharedTests = {
     await undo.click();
     await settles(() => card.getByRole('button', { name: 'Apply 3 changes' }).count(), 1, 'Undo brings the preview back');
   },
+
+  'agent terminal: Esc in the well denies and the agent replies; Run starts the command and focus moves to Stop': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-terminal--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Terminal' });
+    await card.waitFor();
+    assert.equal(await card.locator('.ds-agent-terminal__state').textContent(), '1 waiting');
+    await card.getByRole('checkbox', { name: 'Don’t ask again for this command' }).click();
+    assert.equal(await card.getByRole('checkbox', { name: 'Don’t ask again for this command' }).isChecked(), true);
+    await card.locator('.ds-agent-terminal__command--waiting').click({ position: { x: 4, y: 4 } });
+    await page.keyboard.press('Escape');
+    await settles(() => card.locator('.ds-agent-terminal__state').textContent(), 'Denied', 'Esc denies the command');
+    assert.equal(await card.locator('.ds-agent-terminal__reply').textContent(), 'Okay, I won’t touch production. Should I run the migrations on staging first?');
+    await settles(() => card.evaluate((el) => el === document.activeElement), true, 'focus moves to the card');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-terminal--waiting&viewMode=story`);
+    const next = page.getByRole('region', { name: 'Terminal' });
+    await next.getByRole('button', { name: /^Run/ }).click();
+    await settles(() => next.locator('.ds-agent-terminal__state').textContent(), 'Running', 'Run starts the command');
+    const stop = next.getByRole('button', { name: 'Stop' });
+    await settles(() => stop.evaluate((el) => el === document.activeElement), true, 'focus moves to Stop');
+    await stop.click();
+    await settles(() => next.locator('.ds-agent-terminal__state').textContent(), 'Failed', 'Stop ends the run');
+  },
+
+  'changeset review: Accept and Reject give a hunk its verdict and focus Undo; a rejected hunk takes a reason; Apply folds it, Undo brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-changeset-review--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Changeset' });
+    await card.waitFor();
+    const progress = card.locator('.ds-changeset__progress');
+    assert.equal(await progress.textContent(), '1 of 5 hunks decided');
+    const second = card.getByRole('group', { name: '@@ -40,3 +41,8 @@' });
+    await second.getByRole('button', { name: 'Reject' }).click();
+    await settles(() => progress.textContent(), '2 of 5 hunks decided', 'Reject decides the hunk');
+    await settles(() => second.getByRole('button', { name: 'Undo' }).evaluate((el) => el === document.activeElement), true, 'focus moves to Undo');
+    const why = second.getByRole('textbox', { name: 'Tell the agent why' });
+    await why.fill('Keep Math.round');
+    assert.equal(await why.inputValue(), 'Keep Math.round');
+    await second.getByRole('button', { name: 'Undo' }).click();
+    await settles(() => progress.textContent(), '1 of 5 hunks decided', 'Undo takes the verdict back');
+    await settles(() => second.getByRole('button', { name: 'Accept' }).evaluate((el) => el === document.activeElement), true, 'focus moves to Accept');
+    const file = card.getByRole('button', { name: /credit-note\.ts/ });
+    assert.equal(await file.getAttribute('aria-expanded'), 'false');
+    await file.click();
+    await settles(() => file.getAttribute('aria-expanded'), 'true', 'a file row opens its hunks');
+    await card.getByRole('button', { name: 'Reject the rest' }).click();
+    await settles(() => progress.textContent(), '1 accepted, 4 rejected', 'Reject the rest rejects every waiting hunk');
+    await card.getByRole('button', { name: 'Apply 1 accepted' }).click();
+    await settles(() => card.getByRole('status').count(), 1, 'Apply folds the card');
+    assert.equal(await card.getByRole('status').textContent(), 'Applied 1 of 5 hunks in 1 file');
+    const undo = card.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => el === document.activeElement), true, 'focus moves to Undo');
+    await undo.click();
+    await settles(() => card.getByRole('button', { name: 'Apply 1 accepted' }).count(), 1, 'Undo brings the review back');
+  },
 };

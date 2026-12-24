@@ -287,3 +287,5 @@ export { DsPolicyBlock, type PolicyBlockLabels, type PolicyBlockStatus } from '.
 export { DsGuardrailHits, type GuardrailAction, type GuardrailFilter, type GuardrailHit, type GuardrailHitsLabels, type GuardrailText } from './lib/guardrail-hits/guardrail-hits';
 export { DsInjectionWarning, type InjectionWarningLabels, type InjectionWarningStatus } from './lib/injection-warning/injection-warning';
 export { DsChangePreview, type ChangeField, type ChangePreviewCount, type ChangePreviewLabels, type ChangePreviewStatus, type ChangeRecord } from './lib/change-preview/change-preview';
+export { DsAgentTerminal, type AgentTerminalLabels, type AgentTerminalState, type TerminalCommand, type TerminalCommandStatus, type TerminalOutputLine } from './lib/agent-terminal/agent-terminal';
+export { DsChangesetReview, type ChangesetCount, type ChangesetFile, type ChangesetFileCount, type ChangesetHunk, type ChangesetLine, type ChangesetReviewLabels, type ChangesetReviewStatus, type HunkVerdict } from './lib/changeset-review/changeset-review';

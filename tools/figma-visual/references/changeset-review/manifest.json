@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Changeset Review (8098:15449): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/changeset-review.tsx renders them.",
+ "component": "changeset-review",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8098:15449",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "reviewing",
+   "nodeId": "8098:15498",
+   "props": {
+    "State": "Reviewing"
+   },
+   "target": "#target .ds-changeset",
+   "nodeW": 640,
+   "nodeH": 502,
+   "viewport": {
+    "width": 720,
+    "height": 582
+   }
+  },
+  {
+   "slug": "rejected",
+   "nodeId": "8098:15702",
+   "props": {
+    "State": "Rejected"
+   },
+   "target": "#target .ds-changeset",
+   "nodeW": 640,
+   "nodeH": 542,
+   "viewport": {
+    "width": 720,
+    "height": 622
+   }
+  },
+  {
+   "slug": "decided",
+   "nodeId": "8098:15899",
+   "props": {
+    "State": "All decided"
+   },
+   "target": "#target .ds-changeset",
+   "nodeW": 640,
+   "nodeH": 242,
+   "viewport": {
+    "width": 720,
+    "height": 322
+   }
+  },
+  {
+   "slug": "applied",
+   "nodeId": "8098:15957",
+   "props": {
+    "State": "Applied"
+   },
+   "target": "#target .ds-changeset",
+   "nodeW": 640,
+   "nodeH": 46,
+   "viewport": {
+    "width": 720,
+    "height": 126
+   }
+  }
+ ]
+}

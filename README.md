@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (83):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (85):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2404,6 +2404,51 @@ A pattern from the Sort UI 2.0 **Patterns** page: a dry run of what an agent's a
 | Left out | The record's fields hidden, "Left out" | `__record--left` |
 | Footer | "Nothing has changed yet", Cancel (`onCancel`) and Apply N changes (`onApply`) | `__footer` · `__note` |
 | Applied | One line with Undo (`onUndo`); focus follows | `--applied` · `__line` · `__mark` · `__summary` |
+| — | `labels` | |
+
+## Agent Terminal
+
+A pattern from the Sort UI 2.0 **Patterns** page: the shell an agent works in, where every command waits behind Run or Deny (**Agent Terminal**, node `8097:15404`).
+
+```tsx
+<AgentTerminal cwd="~/billing-api" commands={commands} reply={reply} allowAlways={always} onAllowAlwaysChange={setAlways} onRun={run} onDeny={deny} onStop={stop} />
+```
+
+```html
+<section dsAgentTerminal cwd="~/billing-api" [commands]="commands()" [reply]="reply()" [(allowAlways)]="always" (run)="run($event)" (deny)="deny($event)" (stop)="stop($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Terminal icon, "Terminal", the `cwd` and the state ("1 waiting", Running with Stop, Denied, Failed; `agentTerminalState` in ds-core) | `ds-agent-terminal` · `--waiting` · `--running` · `--denied` · `--failed` · `--idle` · `__header` · `__title` · `__cwd` · `__state` |
+| Command | Mark, "$ " and the `command`, its `time`, its `output` (`error` lines red) | `__commands` · `__list` · `__command` · `--done` · `__line` · `__mark` · `__text` · `__time` · `__output` · `__output-line` |
+| Waiting | A well with the agent's `reason`, "Don’t ask again" (`allowAlways`, `onAllowAlwaysChange`), Deny (`onDeny`, Esc) and Run (`onRun`, Enter); focus follows | `__command--waiting` · `__why` · `__actions` |
+| Running | The sm Spinner and the output so far; Stop in the header (`onStop`) | `__command--running` |
+| Denied | Struck through, "Denied by you" | `__command--denied` |
+| Failed | "Exit code 1" (`exitCode`) and the error in red | `__command--failed` · `__output-line--error` |
+| Agent | The agent's `reply` | `__reply` |
+| — | `labels` | |
+
+## Changeset Review
+
+A pattern from the Sort UI 2.0 **Patterns** page: every file an agent changed, with a decision per hunk (**Changeset Review**, node `8098:15449`).
+
+```tsx
+<ChangesetReview branch="fix/vat-rounding" files={files} status={status} commit="a1b2c3d" onDecide={(hunk, verdict) => setFiles(decideHunk(files, hunk, verdict))} onRejectRest={() => setFiles(rejectUndecidedHunks(files))} onApply={apply} onUndo={undo} />
+```
+
+```html
+<section dsChangesetReview branch="fix/vat-rounding" [files]="files()" [status]="status()" commit="a1b2c3d" (decide)="decide($event)" (rejectRest)="rejectRest()" (apply)="apply()" (undo)="undo()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Branch icon, "Changeset", the `branch`, the files and lines (`changesetCount` in ds-core) | `ds-changeset` · `--reviewing` · `__header` · `__title` · `__branch` · `__count` · `__added` · `__removed` |
+| File | A disclosure row (`files`: `path`, `added`, `removed`, `hunks`; `openFile`, `defaultOpenFile`, `onOpenFileChange`) with its verdicts ("1 of 2 decided", "Accepted", "1 accepted, 1 rejected") | `__files` · `__file` · `--open` · `__toggle` · `__path` · `__verdicts` |
+| Hunk | Its `range`, Reject and Accept (`onDecide`; `decideHunk`), then its `lines`; focus follows | `__hunks` · `__hunk` · `__hunk-header` · `__range` · `__lines` · `__line` · `--context` · `--added` · `--removed` · `__sign` · `__code` |
+| Accepted, Rejected | A Badge with Undo; a rejected hunk dims and takes a `reason` (`onReasonChange`) | `__hunk--accepted` · `__hunk--rejected` · `__why` |
+| Footer | "1 of 5 hunks decided", Reject the rest (`onRejectRest`; `rejectUndecidedHunks`) or Send back to the agent (`onSendBack`), Apply N accepted (`onApply`) | `__footer` · `__progress` |
+| Applied | One line with the `commit` and Undo (`onUndo`) | `--applied` · `__line-applied` · `__mark` · `__summary` · `__commit` |
 | — | `labels` | |
 
 ## Integration Settings
