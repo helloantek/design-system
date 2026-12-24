@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Policy Block (8092:15038): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/policy-block.tsx renders them.",
+ "component": "policy-block",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8092:15038",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "blocked",
+   "nodeId": "8092:15095",
+   "props": {
+    "State": "In chat"
+   },
+   "target": "#target .ds-policy-block",
+   "nodeW": 460,
+   "nodeH": 226,
+   "viewport": {
+    "width": 540,
+    "height": 306
+   }
+  },
+  {
+   "slug": "asked",
+   "nodeId": "8092:15151",
+   "props": {
+    "State": "Asked"
+   },
+   "target": "#target .ds-policy-block",
+   "nodeW": 460,
+   "nodeH": 258,
+   "viewport": {
+    "width": 540,
+    "height": 338
+   }
+  },
+  {
+   "slug": "approved",
+   "nodeId": "8092:15227",
+   "props": {
+    "State": "Approved"
+   },
+   "target": "#target .ds-policy-block",
+   "nodeW": 460,
+   "nodeH": 258,
+   "viewport": {
+    "width": 540,
+    "height": 338
+   }
+  },
+  {
+   "slug": "declined",
+   "nodeId": "8092:15304",
+   "props": {
+    "State": "Declined"
+   },
+   "target": "#target .ds-policy-block",
+   "nodeW": 460,
+   "nodeH": 310,
+   "viewport": {
+    "width": 540,
+    "height": 390
+   }
+  }
+ ]
+}

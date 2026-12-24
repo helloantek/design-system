@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Preflight Checks (8091:14974): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/preflight-checks.tsx renders them.",
+ "component": "preflight-checks",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8091:14974",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "checking",
+   "nodeId": "8091:15023",
+   "props": {
+    "State": "Checking"
+   },
+   "target": "#target .ds-preflight",
+   "nodeW": 500,
+   "nodeH": 276,
+   "viewport": {
+    "width": 580,
+    "height": 356
+   }
+  },
+  {
+   "slug": "passed",
+   "nodeId": "8091:15108",
+   "props": {
+    "State": "All clear"
+   },
+   "target": "#target .ds-preflight",
+   "nodeW": 500,
+   "nodeH": 276,
+   "viewport": {
+    "width": 580,
+    "height": 356
+   }
+  },
+  {
+   "slug": "warning",
+   "nodeId": "8091:15198",
+   "props": {
+    "State": "Warning"
+   },
+   "target": "#target .ds-preflight",
+   "nodeW": 500,
+   "nodeH": 334,
+   "viewport": {
+    "width": 580,
+    "height": 414
+   }
+  },
+  {
+   "slug": "failed",
+   "nodeId": "8091:15291",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-preflight",
+   "nodeW": 500,
+   "nodeH": 350,
+   "viewport": {
+    "width": 580,
+    "height": 430
+   }
+  }
+ ]
+}

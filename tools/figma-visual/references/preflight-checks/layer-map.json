@@ -1,0 +1,80 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-preflight. Text layers are named after their text; each maps to the first element of that kind.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-preflight__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-preflight__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Checks": {
+   "selector": ".ds-preflight__checks"
+  },
+  "Check": {
+   "selector": ".ds-preflight__row"
+  },
+  "Details": {
+   "selector": ".ds-preflight__details"
+  },
+  "Status done": {
+   "selector": ".ds-preflight__check--passed .ds-preflight__mark"
+  },
+  "Status fail": {
+   "selector": ".ds-preflight__check--failed .ds-preflight__mark"
+  },
+  "Preflight": {
+   "selector": ".ds-preflight__title"
+  },
+  "Deploy billing-api to production": {
+   "selector": ".ds-preflight__subject"
+  },
+  "2 of 5": {
+   "selector": ".ds-preflight__count"
+  },
+  "5 of 5": {
+   "selector": ".ds-preflight__count"
+  },
+  "Tests pass": {
+   "selector": ".ds-preflight__label"
+  },
+  "2 migrations": {
+   "selector": ".ds-preflight__check:nth-child(2) .ds-preflight__result"
+  },
+  "Checking…": {
+   "selector": ".ds-preflight__check--running .ds-preflight__result"
+  },
+  "Waiting": {
+   "selector": ".ds-preflight__check--waiting .ds-preflight__result"
+  },
+  "invoice.test.ts › rounds VAT per line": {
+   "selector": ".ds-preflight__detail"
+  },
+  "Checking 3 of 5…": {
+   "selector": ".ds-preflight__message"
+  },
+  "All 5 checks passed": {
+   "selector": ".ds-preflight__message"
+  },
+  "1 warning": {
+   "selector": ".ds-preflight__message"
+  },
+  "Fix 1 check to run": {
+   "selector": ".ds-preflight__message"
+  }
+ }
+}

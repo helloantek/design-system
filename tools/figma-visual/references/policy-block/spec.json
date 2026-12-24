@@ -1,0 +1,227 @@
+{
+ "layers": [
+  {
+   "w": 460,
+   "h": 226,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 48,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 458,
+   "h": 44,
+   "p": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 458,
+   "h": 130,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 426,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 426,
+   "h": 78,
+   "r": 6,
+   "p": [
+    8,
+    12,
+    8,
+    12
+   ],
+   "g": 2,
+   "fill": "#fafafa"
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 460,
+   "h": 258,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 32,
+   "p": [
+    0,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 14,
+   "h": 14
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#008236",
+   "lh": 20
+  },
+  {
+   "w": 460,
+   "h": 310,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 458,
+   "h": 52,
+   "p": [
+    0,
+    16,
+    12,
+    38
+   ],
+   "g": 2
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 20
+  }
+ ],
+ "variants": {
+  "8092:15095": {
+   "root": 0,
+   "Header": 1,
+   "Footer": 2,
+   "Body": 3,
+   "Action": 4,
+   "Rule": 5,
+   "Blocked by a policy": 6,
+   "Send “New pricing” to 2,400 trial users": 7,
+   "Emails to more than 500 people need approval from Marketing.": 7,
+   "Outbound email, rule 3 · set by Dana Kim": 8
+  },
+  "8092:15151": {
+   "root": 9,
+   "Header": 1,
+   "Footer": 2,
+   "Body": 3,
+   "Action": 4,
+   "Rule": 5,
+   "Status": 10,
+   "Status need": 11,
+   "Blocked by a policy": 6,
+   "Send “New pricing” to 2,400 trial users": 7,
+   "Emails to more than 500 people need approval from Marketing.": 7,
+   "Outbound email, rule 3 · set by Dana Kim": 8,
+   "Waiting for Dana Kim (Marketing)": 7,
+   "4 min": 12
+  },
+  "8092:15227": {
+   "root": 9,
+   "Header": 1,
+   "Footer": 2,
+   "Status done": 11,
+   "Body": 3,
+   "Action": 4,
+   "Rule": 5,
+   "Status": 10,
+   "Blocked by a policy": 6,
+   "Send “New pricing” to 2,400 trial users": 7,
+   "Emails to more than 500 people need approval from Marketing.": 7,
+   "Outbound email, rule 3 · set by Dana Kim": 8,
+   "Dana Kim approved it for this run only": 13
+  },
+  "8092:15304": {
+   "root": 14,
+   "Header": 1,
+   "Footer": 2,
+   "Status fail": 11,
+   "Body": 3,
+   "Action": 4,
+   "Rule": 5,
+   "Status": 10,
+   "Reason": 15,
+   "Blocked by a policy": 6,
+   "Send “New pricing” to 2,400 trial users": 7,
+   "Emails to more than 500 people need approval from Marketing.": 7,
+   "Outbound email, rule 3 · set by Dana Kim": 8,
+   "Dana Kim declined": 16,
+   "12 min": 12
+  }
+ }
+}

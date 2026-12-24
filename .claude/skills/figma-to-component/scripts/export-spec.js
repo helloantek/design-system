@@ -30,6 +30,7 @@ function find(root, path) {
   if (path === 'root') return root;
   let node = root;
   for (const step of path.split('/')) {
+    if (!('findAll' in node)) return null;
     const [name, idx] = step.split('#');
     const isType = name === name.toUpperCase() && /^[A-Z_]+$/.test(name);
     const matches = node.findAll((n) => (isType ? n.type === name : n.name === name) && n.visible !== false);

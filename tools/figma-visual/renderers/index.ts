@@ -121,6 +121,9 @@ import { renderCommentsPanel } from './comments-panel';
 import { renderNotificationStack } from './notification-stack';
 import { renderProfileMenu } from './profile-menu';
 import { renderReactionBar } from './reaction-bar';
+import { renderPreflightChecks } from './preflight-checks';
+import { renderPolicyBlock } from './policy-block';
+import { renderGuardrailHits } from './guardrail-hits';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
@@ -260,6 +263,9 @@ export const renderers: Record<string, Renderer> = {
   'notification-stack': renderNotificationStack,
   'profile-menu': renderProfileMenu,
   'reaction-bar': renderReactionBar,
+  'preflight-checks': renderPreflightChecks,
+  'policy-block': renderPolicyBlock,
+  'guardrail-hits': renderGuardrailHits,
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,

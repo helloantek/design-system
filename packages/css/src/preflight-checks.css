@@ -1,0 +1,219 @@
+/*
+ * Preflight Checks (Sort UI 2.0 Patterns, 8091:14974): the checks that run before an agent starts something hard to
+ * undo. Each check shows its status and what it found; Run waits until they finish, a warning lets it run anyway with
+ * the reason in view, and a failed check holds Run back with its details and Check again. Values are Sort UI 2.0
+ * tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-preflight ds-preflight--checking|--passed|--warning|--failed" aria-labelledby="t" aria-busy="true|false">
+ *     <div class="ds-preflight__header"><svg/><h3 class="ds-preflight__title" id="t">Preflight</h3>
+ *       <span class="ds-preflight__subject">Deploy billing-api to production</span><span class="ds-preflight__count">2 of 5</span></div>
+ *     <ul class="ds-preflight__checks">
+ *       <li class="ds-preflight__check ds-preflight__check--passed|--running|--waiting|--warning|--failed">
+ *         <div class="ds-preflight__row"><span class="ds-preflight__mark" role="img" aria-label="Passed">…</span>
+ *           <span class="ds-preflight__label">Tests pass</span><span class="ds-preflight__result">128 of 128</span></div>
+ *         [<div class="ds-preflight__details"><p class="ds-preflight__detail [ds-preflight__detail--code]">…</p>…</div>]
+ *       </li>…
+ *     </ul>
+ *     <div class="ds-preflight__footer"><p class="ds-preflight__message" role="status">Checking 3 of 5…</p>…Buttons…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-preflight {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-preflight__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-preflight__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-preflight__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-preflight__subject {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-preflight__count {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-preflight__checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-preflight__check {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-preflight__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-preflight__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-preflight__check--waiting .ds-preflight__label,
+  .ds-preflight__result {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-preflight__result {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .ds-preflight__check--warning .ds-preflight__result {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-preflight__check--failed .ds-preflight__result {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* 14 px marks: green with a check, red with a cross, an amber warning sign, a grey ring, the 12 px Spinner in blue. */
+  .ds-preflight__mark {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--ds-background);
+  }
+
+  .ds-preflight__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-preflight__check--passed .ds-preflight__mark {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-preflight__check--failed .ds-preflight__mark {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-preflight__check--waiting .ds-preflight__mark {
+    box-shadow: inset 0 0 0 1.5px var(--ds-border);
+  }
+
+  .ds-preflight__check--warning .ds-preflight__mark {
+    border-radius: 0;
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-preflight__check--warning .ds-preflight__mark > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-preflight__check--running .ds-preflight__mark {
+    width: auto;
+    height: auto;
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* What a check found, in a well under its row. */
+  .ds-preflight__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-preflight__detail {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-preflight__detail--code {
+    color: var(--ds-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+  }
+
+  .ds-preflight__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-preflight__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-preflight--passed .ds-preflight__message {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-preflight--warning .ds-preflight__message {
+    color: var(--ds-palette-amber-text);
+  }
+}

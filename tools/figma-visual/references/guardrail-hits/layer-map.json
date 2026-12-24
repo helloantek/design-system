@@ -1,0 +1,90 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-guardrail-hits. Text layers are named after their text; each maps to the first hit's element of that kind.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-guardrail-hits__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-guardrail-hits__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Filter": {
+   "selector": ".ds-guardrail-hits__filter"
+  },
+  "Hits": {
+   "selector": ".ds-guardrail-hits__list"
+  },
+  "Hit": {
+   "selector": ".ds-guardrail-hits__row"
+  },
+  "Details": {
+   "selector": ".ds-guardrail-hits__details"
+  },
+  "Line": {
+   "selector": ".ds-guardrail-hits__line"
+  },
+  "Highlight": {
+   "selector": ".ds-guardrail-hits__match",
+   "skip": [
+    "w"
+   ],
+   "$why": "Its width follows the matched words."
+  },
+  "Actions": {
+   "selector": ".ds-guardrail-hits__actions"
+  },
+  "Empty": {
+   "selector": ".ds-guardrail-hits__empty"
+  },
+  "Guardrail hits": {
+   "selector": ".ds-guardrail-hits__title"
+  },
+  "Support bot": {
+   "selector": ".ds-guardrail-hits__subject"
+  },
+  "Last 24 h": {
+   "selector": ".ds-guardrail-hits__period"
+  },
+  "Personal data": {
+   "selector": ".ds-guardrail-hits__name"
+  },
+  "Chat 4821": {
+   "selector": ".ds-guardrail-hits__where"
+  },
+  "14:32": {
+   "selector": ".ds-guardrail-hits__time"
+  },
+  "The customer wrote": {
+   "selector": ".ds-guardrail-hits__label"
+  },
+  "4242 4242 4242 4242": {
+   "selector": ".ds-guardrail-hits__match"
+  },
+  "5 of 37": {
+   "selector": ".ds-guardrail-hits__shown"
+  },
+  "5 of 36": {
+   "selector": ".ds-guardrail-hits__shown"
+  },
+  "No hits in the last 24 h": {
+   "selector": ".ds-guardrail-hits__empty-title"
+  },
+  "The guardrails checked 1,204 messages.": {
+   "selector": ".ds-guardrail-hits__empty-text"
+  }
+ }
+}

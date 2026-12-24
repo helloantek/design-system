@@ -1,0 +1,244 @@
+/*
+ * Guardrail Hits (Sort UI 2.0 Patterns, 8093:15104): the log of what an AI feature's safety filters caught. Each hit
+ * names the guardrail, what it did (blocked the message or hid a part of it), where and when. A switch filters by
+ * what was done; a hit opens to the words that set it off, tinted, next to what the model was shown, and can be marked
+ * "Not a hit" with Undo. With no hits it says how many messages were checked. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-guardrail-hits" aria-labelledby="t">
+ *     <div class="ds-guardrail-hits__header"><svg/><h3 class="ds-guardrail-hits__title" id="t">Guardrail hits</h3>
+ *       <span class="ds-guardrail-hits__subject">Support bot</span><span class="ds-guardrail-hits__period">Last 24 h</span></div>
+ *     <div class="ds-guardrail-hits__filter">…sm Toggle Group (All 37, Blocked 9, Redacted 28)…</div>
+ *     <ul class="ds-guardrail-hits__list">
+ *       <li class="ds-guardrail-hits__hit [ds-guardrail-hits__hit--open] [ds-guardrail-hits__hit--not-hit]">
+ *         <div class="ds-guardrail-hits__row"><button class="ds-guardrail-hits__toggle" aria-expanded="false"><svg/>
+ *           <span class="ds-guardrail-hits__name">Personal data</span>…Badge…<span class="ds-guardrail-hits__where">Chat 4821</span></button>
+ *           […Ghost xs Button (Undo)…]<span class="ds-guardrail-hits__time">14:32</span></div>
+ *         [<div class="ds-guardrail-hits__details"><p class="ds-guardrail-hits__label">The customer wrote</p>
+ *           <p class="ds-guardrail-hits__line">My card is <mark class="ds-guardrail-hits__match">4242…</mark>, can you…</p>
+ *           <p class="ds-guardrail-hits__label">The model was shown</p><p class="ds-guardrail-hits__line">My card is …Badge…, can you…</p>
+ *           <div class="ds-guardrail-hits__actions">…Outline sm Button (Not a hit)…Ghost sm Button (Open chat)…</div></div>]
+ *       </li>…
+ *     </ul>
+ *     (none: <div class="ds-guardrail-hits__empty"><svg/><p class="ds-guardrail-hits__empty-title">No hits…</p><p class="ds-guardrail-hits__empty-text">…</p></div>)
+ *     <div class="ds-guardrail-hits__footer"><span class="ds-guardrail-hits__shown">5 of 37</span>…Ghost sm Button (Show all)…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-guardrail-hits {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-guardrail-hits__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-guardrail-hits__header > svg,
+  .ds-guardrail-hits__empty > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-guardrail-hits__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-guardrail-hits__subject {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-guardrail-hits__period,
+  .ds-guardrail-hits__where,
+  .ds-guardrail-hits__time,
+  .ds-guardrail-hits__shown {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-guardrail-hits__filter {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) 0;
+  }
+
+  .ds-guardrail-hits__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-guardrail-hits__hit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  /* A hit: the disclosure button over most of the row, then Undo (when marked) and the time. */
+  .ds-guardrail-hits__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-guardrail-hits__row:has(> .ds-button) {
+    padding-block: var(--ds-spacing-1);
+  }
+
+  .ds-guardrail-hits__hit--open > .ds-guardrail-hits__row {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-guardrail-hits__toggle {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ds-guardrail-hits__toggle:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-guardrail-hits__toggle > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-guardrail-hits__name {
+    color: var(--ds-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-guardrail-hits__hit--not-hit .ds-guardrail-hits__name {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-guardrail-hits__where {
+    margin-right: auto;
+  }
+
+  /* The words behind a hit, in a well under its row. */
+  .ds-guardrail-hits__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-guardrail-hits__label {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-guardrail-hits__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    color: var(--ds-foreground);
+    white-space: pre-wrap;
+  }
+
+  /* The words that set the guardrail off: red on the light red tint. */
+  .ds-guardrail-hits__match {
+    padding: 0 var(--ds-spacing-0-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-guardrail-hits__actions {
+    display: flex;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-guardrail-hits__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-8) var(--ds-spacing-4) var(--ds-spacing-10);
+    text-align: center;
+  }
+
+  .ds-guardrail-hits__empty > svg {
+    width: 20px;
+    height: 20px;
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-guardrail-hits__empty-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-guardrail-hits__empty-text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-guardrail-hits__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+}
