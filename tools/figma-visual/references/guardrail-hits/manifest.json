@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Guardrail Hits (8093:15104): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/guardrail-hits.tsx renders them.",
+ "component": "guardrail-hits",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8093:15104",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "log",
+   "nodeId": "8093:15117",
+   "props": {
+    "State": "The log"
+   },
+   "target": "#target .ds-guardrail-hits",
+   "nodeW": 500,
+   "nodeH": 312,
+   "viewport": {
+    "width": 580,
+    "height": 392
+   }
+  },
+  {
+   "slug": "open",
+   "nodeId": "8093:15292",
+   "props": {
+    "State": "Open"
+   },
+   "target": "#target .ds-guardrail-hits",
+   "nodeW": 500,
+   "nodeH": 474,
+   "viewport": {
+    "width": 580,
+    "height": 554
+   }
+  },
+  {
+   "slug": "not-hit",
+   "nodeId": "8093:15508",
+   "props": {
+    "State": "Not a hit"
+   },
+   "target": "#target .ds-guardrail-hits",
+   "nodeW": 500,
+   "nodeH": 312,
+   "viewport": {
+    "width": 580,
+    "height": 392
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "8093:15687",
+   "props": {
+    "State": "No hits"
+   },
+   "target": "#target .ds-guardrail-hits",
+   "nodeW": 500,
+   "nodeH": 227,
+   "viewport": {
+    "width": 580,
+    "height": 307
+   }
+  }
+ ]
+}

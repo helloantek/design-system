@@ -34,6 +34,9 @@
 @import './notification-stack.css';
 @import './profile-menu.css';
 @import './reaction-bar.css';
+@import './preflight-checks.css';
+@import './policy-block.css';
+@import './guardrail-hits.css';
 @import './compact-breakdown.css';
 @import './conflict-radar.css';
 @import './context-menu.css';

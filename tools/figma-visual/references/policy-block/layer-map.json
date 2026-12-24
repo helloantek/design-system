@@ -1,0 +1,80 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-policy-block. Text layers are named after their text.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-policy-block__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-policy-block__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-policy-block__body"
+  },
+  "Action": {
+   "selector": ".ds-policy-block__action"
+  },
+  "Rule": {
+   "selector": ".ds-policy-block__rule"
+  },
+  "Status": {
+   "selector": ".ds-policy-block__status"
+  },
+  "Status need": {
+   "selector": ".ds-policy-block__mark"
+  },
+  "Status done": {
+   "selector": ".ds-policy-block__mark"
+  },
+  "Status fail": {
+   "selector": ".ds-policy-block__mark"
+  },
+  "Reason": {
+   "selector": ".ds-policy-block__reason"
+  },
+  "Blocked by a policy": {
+   "selector": ".ds-policy-block__title"
+  },
+  "Send “New pricing” to 2,400 trial users": {
+   "selector": ".ds-policy-block__action"
+  },
+  "Emails to more than 500 people need approval from Marketing.": {
+   "selector": ".ds-policy-block__rule-text"
+  },
+  "Outbound email, rule 3 · set by Dana Kim": {
+   "selector": ".ds-policy-block__source"
+  },
+  "Waiting for Dana Kim (Marketing)": {
+   "selector": ".ds-policy-block__status-text"
+  },
+  "Dana Kim approved it for this run only": {
+   "selector": ".ds-policy-block__status-text"
+  },
+  "Dana Kim declined": {
+   "selector": ".ds-policy-block__status-text"
+  },
+  "4 min": {
+   "selector": ".ds-policy-block__time"
+  },
+  "12 min": {
+   "selector": ".ds-policy-block__time"
+  },
+  "“Send it to the 180 beta users first, then we decide.” The agent will send to the beta list instead.": {
+   "selector": ".ds-policy-block__reason"
+  }
+ }
+}

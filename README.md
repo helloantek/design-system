@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (78):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (81):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Summary, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2295,6 +2295,69 @@ A pattern from the Sort UI 2.0 **Patterns** page: the reactions under a post or 
 | Share | Share at the end, a Toggle without a pressed state (`onShare`) | `__share` |
 | Compact | `compact`: borderless toggles 2 px apart, for a dense feed | `--compact` |
 | In a post | The card around it in the stories: author, time, text and the bar | `__post` · `__author` · `__byline` · `__name` · `__time` · `__text` |
+| — | `labels` | |
+
+## Preflight Checks
+
+A pattern from the Sort UI 2.0 **Patterns** page: the checks before a run that is hard to undo (**Preflight Checks**, node `8091:14974`).
+
+```tsx
+<PreflightChecks subject="Deploy billing-api to production" checks={checks} onRun={run} onRecheck={recheck} onCancel={cancel} />
+```
+
+```html
+<section dsPreflightChecks subject="Deploy billing-api to production" [checks]="checks()" (run)="run()" (recheck)="recheck()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Shield, "Preflight", the `subject` and how many checks finished ("2 of 5") | `ds-preflight` · `__header` · `__title` · `__subject` · `__count` |
+| Check | A row per check (`checks`: `id`, `label`, `status`, `result`): a 14 px mark (passed, failed, warning, a Spinner while running, an empty ring while waiting) and what it found | `__checks` · `__check--<status>` · `__row` · `__mark` · `__label` · `__result` |
+| Details | Opens under a check: why a warning matters, or what failed (`details`; `detailsAs: 'code'` for test names) | `__details` · `__detail` · `__detail--code` |
+| Checking / All clear / Warning / Failed | The footer line and Run follow `preflightSummary` (ds-core): Run waits while checks run (`aria-busy`), "Run anyway" after a warning, held back with Check again (`onRecheck`) after a failure | `--checking` · `--passed` · `--warning` · `--failed` · `__footer` · `__message` |
+| — | `onRun`, `onCancel`, `labels` | |
+
+## Policy Block
+
+A pattern from the Sort UI 2.0 **Patterns** page: a rule stopped what the agent was about to do (**Policy Block**, node `8092:15038`).
+
+```tsx
+<PolicyBlock action="Send “New pricing” to 2,400 trial users" actionIcon={<RiMailLine />} rule="Emails to more than 500 people need approval from Marketing." source="Outbound email, rule 3 · set by Dana Kim" status={status} approver="Dana Kim (Marketing)" time="4 min" onAsk={() => setStatus(policyBlockNext(status, 'ask'))} />
+```
+
+```html
+<section dsPolicyBlock action="Send “New pricing” to 2,400 trial users" rule="…" source="…" [status]="status()" approver="Dana Kim (Marketing)" (ask)="ask()"><svg …></svg></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Forbid icon, "Blocked by a policy", View policy (`onViewPolicy`) | `ds-policy-block` · `__header` · `__icon` · `__title` |
+| Body | The `action` with its tool icon (`actionIcon`) and the `rule` quoted with its `source` | `__body` · `__action` · `__rule` · `__rule-text` · `__source` |
+| In chat / Asked / Approved / Declined | `status` (`policyBlockNext` in ds-core): asked says who has it and since when (`approver`, `time`) with Cancel request (`onCancel`); approved holds for this run only; declined gives the `reason`. Both go on with `proceedLabel` (`onProceed`) | `--blocked` · `--asked` · `--approved` · `--declined` · `__status` · `__mark` · `__status-text` · `__time` · `__reason` |
+| Footer | Keep as draft (`onKeepDraft`) and Ask for an exception (`onAsk`) | `__footer` |
+| — | `labels` | |
+
+## Guardrail Hits
+
+A pattern from the Sort UI 2.0 **Patterns** page: the log of what an AI feature's safety filters caught (**Guardrail Hits**, node `8093:15104`).
+
+```tsx
+<GuardrailHits subject="Support bot" hits={hits} counts={counts} checked="1,204" filter={filter} onFilterChange={setFilter} onNotHit={(id) => setHits(markGuardrailHit(hits, id))} onUndo={(id) => setHits(markGuardrailHit(hits, id, false))} />
+```
+
+```html
+<section dsGuardrailHits subject="Support bot" [hits]="hits()" [counts]="counts()" checked="1,204" [(filter)]="filter" (notHit)="mark($event)" (undo)="mark($event, false)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Shield, "Guardrail hits", the `subject` and the `period` | `ds-guardrail-hits` · `__header` · `__title` · `__subject` · `__period` |
+| Filter | An sm Toggle Group: All, Blocked, Redacted with the period's `counts` (`filter`, `onFilterChange`; `guardrailHitsShown` in ds-core) | `__filter` |
+| Hit | A disclosure row per hit (`hits`: `guardrail`, `action`, `where`, `time`): chevron, name, a Badge (Blocked red, Redacted neutral) | `__list` · `__hit` · `__row` · `__toggle` · `__name` · `__where` · `__time` |
+| Open | The words that set it off (`input`, the words in `<GuardrailMatch>`) next to what the model was `shown`; Not a hit (`onNotHit`) and Open chat (`onOpenChat`). `openId`, `defaultOpenId`, `onOpenChange` | `--open` · `__details` · `__label` · `__line` · `__match` · `__actions` |
+| Not a hit | The row steps back with an outline badge and Undo (`notHit`, `onUndo`; `markGuardrailHit`, and `guardrailCounts` no longer counts it) | `--not-hit` |
+| No hits | How many messages were `checked` | `__empty` · `__empty-title` · `__empty-text` |
+| Footer | "5 of 37" and Show all (`onShowAll`) | `__footer` · `__shown` |
 | — | `labels` | |
 
 ## Integration Settings

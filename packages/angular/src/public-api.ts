@@ -282,3 +282,6 @@ export { DsIntegrationPicker, DsIntegrationPickerIcon, type Integration, type In
 export { DsIntegrationSettings, DsIntegrationSettingsKey, DsIntegrationSettingsSection, type IntegrationSettingsLabels } from './lib/integration-settings/integration-settings';
 export { DsStepperForm, DsStepperFormResult, DsStepperFormReview, DsStepperFormStep, type StepperFormLabels, type StepperFormReviewRow } from './lib/stepper-form/stepper-form';
 export { DsDropzone, type DropzoneFile, type DropzoneLabels } from './lib/dropzone/dropzone';
+export { DsPreflightChecks, type PreflightCheck, type PreflightChecksLabels, type PreflightStatus } from './lib/preflight-checks/preflight-checks';
+export { DsPolicyBlock, type PolicyBlockLabels, type PolicyBlockStatus } from './lib/policy-block/policy-block';
+export { DsGuardrailHits, type GuardrailAction, type GuardrailFilter, type GuardrailHit, type GuardrailHitsLabels, type GuardrailText } from './lib/guardrail-hits/guardrail-hits';

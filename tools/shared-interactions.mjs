@@ -5619,4 +5619,63 @@ export const sharedTests = {
     await menu.getByRole('menuitem', { name: /Settings/ }).click();
     await settles(() => trigger.getAttribute('aria-expanded'), 'false', 'picking an item closes it');
   },
+
+  'preflight checks: a failure holds Run back; Check again runs the checks (busy, Run waits); Cancel brings the result back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-preflight-checks--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Preflight' });
+    await card.waitFor();
+    const run = card.getByRole('button', { name: 'Run', exact: true });
+    assert.equal(await run.isDisabled(), true, 'a failed check holds Run back');
+    assert.equal(await card.getByRole('status').textContent(), 'Fix 1 check to run');
+    assert.equal(await card.getByRole('img', { name: 'Failed' }).count(), 1);
+    await card.getByRole('button', { name: 'Check again' }).click();
+    await settles(() => card.getAttribute('aria-busy'), 'true', 'Check again runs the checks');
+    assert.equal(await card.getByRole('status').textContent(), 'Checking 3 of 5…');
+    assert.equal(await run.isDisabled(), true, 'Run waits for the checks');
+    await card.getByRole('button', { name: 'Cancel' }).click();
+    await settles(() => card.getByRole('status').textContent(), 'Fix 1 check to run', 'Cancel brings the result back');
+  },
+
+  'policy block: Ask for an exception says who has it; Cancel request takes the ask back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-policy-block--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Blocked by a policy' });
+    await card.waitFor();
+    assert.equal(await card.getByRole('status').count(), 0);
+    await card.getByRole('button', { name: 'Ask for an exception' }).click();
+    await settles(() => card.getByRole('status').count(), 1, 'the ask goes out');
+    assert.equal(await card.locator('.ds-policy-block__status-text').textContent(), 'Waiting for Dana Kim (Marketing)');
+    assert.equal(await card.getByRole('img', { name: 'Waiting' }).count(), 1);
+    assert.equal(await card.getByRole('button', { name: 'Keep as draft' }).count(), 0);
+    await card.getByRole('button', { name: 'Cancel request' }).click();
+    await settles(() => card.getByRole('button', { name: 'Ask for an exception' }).count(), 1, 'Cancel request takes it back');
+    assert.equal(await card.getByRole('status').count(), 0);
+  },
+
+  'guardrail hits: the switch filters by what was done; a hit opens to its words; Not a hit stops it counting, Undo brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-guardrail-hits--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Guardrail hits' });
+    await card.waitFor();
+    const hits = card.locator('.ds-guardrail-hits__hit');
+    const shown = card.locator('.ds-guardrail-hits__shown');
+    assert.equal(await hits.count(), 5);
+    assert.equal(await card.getByRole('button', { name: 'All 37' }).getAttribute('aria-pressed'), 'true');
+    await card.getByRole('button', { name: 'Blocked 9' }).click();
+    await settles(() => hits.count(), 2, 'Blocked shows the blocked hits');
+    assert.equal(await shown.textContent(), '2 of 9');
+    await card.getByRole('button', { name: 'All 37' }).click();
+    await settles(() => hits.count(), 5, 'All shows them all');
+    const first = card.locator('.ds-guardrail-hits__toggle').first();
+    assert.equal(await first.getAttribute('aria-expanded'), 'false');
+    await first.click();
+    await settles(() => first.getAttribute('aria-expanded'), 'true', 'a click opens the hit');
+    assert.equal(await card.locator('.ds-guardrail-hits__match').first().textContent(), '4242 4242 4242 4242');
+    assert.equal(await card.locator(`[id="${await first.getAttribute('aria-controls')}"]`).count(), 1, 'the hit controls its details');
+    await card.getByRole('button', { name: 'Not a hit', exact: true }).click();
+    await settles(() => card.getByRole('button', { name: 'All 36' }).count(), 1, 'a hit marked Not a hit stops counting');
+    assert.equal(await shown.textContent(), '5 of 36');
+    await card.getByRole('button', { name: 'Undo', exact: true }).click();
+    await settles(() => card.getByRole('button', { name: 'All 37' }).count(), 1, 'Undo brings it back');
+    await first.press('Enter');
+    await settles(() => first.getAttribute('aria-expanded'), 'false', 'Enter closes it');
+  },
 };
