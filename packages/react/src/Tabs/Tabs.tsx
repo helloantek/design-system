@@ -5,7 +5,7 @@ import { Children, createContext, isValidElement, useContext, useEffect, useId, 
 // select them as they go (automatic activation); disabled tabs are skipped.
 
 /** Figma Variant: `line` with `orientation="vertical"` is Figma "Line Vertical". */
-export type TabsVariant = 'default' | 'secondary' | 'line';
+export type TabsVariant = 'default' | 'secondary' | 'line' | 'primary';
 /** Figma Size. */
 export type TabsSize = 'default' | 'lg';
 /** Figma Orientation. */

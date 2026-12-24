@@ -1,5 +1,5 @@
 {
- "$comment": "Sort UI 2.0 Tabs List (515:4393) reference renders (1x PNG, exportAsync): every Variant \u00d7 Orientation \u00d7 Size with Figma's four sample triggers labelled \"Label\" (no icon or count), the first active. Line and Line-vertical renders include the 2 px bar outside the active trigger. renderers/tabs.tsx renders the same list (vertical lists 125 px wide, as in Figma). Figma has no Line Vertical list variant: Variant=Line with Orientation=Vertical is it. Variant=Default, Orientation=Vertical, Size=lg (515:6282) is left out: its labels are start-aligned while every other vertical list (Default at Size=Default, Secondary and Line at both sizes) centres them; code centres them everywhere (README, Known design findings).",
+ "$comment": "Sort UI 2.0 Tabs List (515:4393) reference renders (1x PNG, exportAsync): every Variant × Orientation × Size (Primary, 8112:4848 and 8112:4904, horizontal only: Trust Levels uses it that way) with Figma's four sample triggers labelled \"Label\" (no icon or count), the first active. Line and Line-vertical renders include the 2 px bar outside the active trigger. renderers/tabs.tsx renders the same list (vertical lists 125 px wide, as in Figma). Figma has no Line Vertical list variant: Variant=Line with Orientation=Vertical is it. Variant=Default, Orientation=Vertical, Size=lg (515:6282) is left out: its labels are start-aligned while every other vertical list (Default at Size=Default, Secondary and Line at both sizes) centres them; code centres them everywhere (README, Known design findings).",
  "component": "tabs-list",
  "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
  "componentSet": "515:4393",
@@ -136,6 +136,30 @@
    "nodeId": "515:6354",
    "props": {
     "Variant": "Line",
+    "Orientation": "Horizontal",
+    "Size": "lg"
+   },
+   "target": "#target .ds-tabs-list",
+   "nodeW": 236,
+   "nodeH": 36
+  },
+  {
+   "slug": "primary-horizontal-default",
+   "nodeId": "8112:4848",
+   "props": {
+    "Variant": "Primary",
+    "Orientation": "Horizontal",
+    "Size": "Default"
+   },
+   "target": "#target .ds-tabs-list",
+   "nodeW": 220,
+   "nodeH": 32
+  },
+  {
+   "slug": "primary-horizontal-lg",
+   "nodeId": "8112:4904",
+   "props": {
+    "Variant": "Primary",
     "Orientation": "Horizontal",
     "Size": "lg"
    },

@@ -1,5 +1,5 @@
 {
- "$comment": "Sort UI 2.0 Tabs Trigger (515:1993) reference renders (1x PNG, exportAsync): every Variant in every State at Size=Default, Layout=Inline, the four Variants active at Size=lg, and the Eyebrow and Icon top layouts active, with Figma's sample content (square-dashed icon, \"Label\", count \"12\"). Active renders include the shadow (Default) or the 2 px bar outside the box (Line, Line Vertical); Focus renders include the 3 px ring. renderers/tabs.tsx draws the trigger alone; \"interaction\": \"Default\" keeps check.mjs from pressing Tab for State=Active, which here means the selected tab.",
+ "$comment": "Sort UI 2.0 Tabs Trigger (515:1993) reference renders (1x PNG, exportAsync): every Variant (Primary added for Trust Levels, 8112:3314…) in every State at Size=Default, Layout=Inline, the four Variants active at Size=lg, and the Eyebrow and Icon top layouts active, with Figma's sample content (square-dashed icon, \"Label\", count \"12\"). Active renders include the shadow (Default) or the 2 px bar outside the box (Line, Line Vertical); Focus renders include the 3 px ring. renderers/tabs.tsx draws the trigger alone; \"interaction\": \"Default\" keeps check.mjs from pressing Tab for State=Active, which here means the selected tab.",
  "component": "tabs-trigger",
  "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
  "componentSet": "515:1993",
@@ -358,6 +358,86 @@
    "target": "#target .ds-tabs__trigger",
    "nodeW": 84,
    "nodeH": 77
+  },
+  {
+   "slug": "primary-default-default",
+   "nodeId": "8112:3328",
+   "props": {
+    "Variant": "Primary",
+    "State": "Default",
+    "Size": "Default",
+    "Layout": "Inline"
+   },
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 93,
+   "nodeH": 28
+  },
+  {
+   "slug": "primary-default-hover",
+   "nodeId": "8112:3364",
+   "props": {
+    "Variant": "Primary",
+    "State": "Hover",
+    "Size": "Default",
+    "Layout": "Inline"
+   },
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 93,
+   "nodeH": 28
+  },
+  {
+   "slug": "primary-default-active",
+   "nodeId": "8112:3314",
+   "props": {
+    "Variant": "Primary",
+    "State": "Active",
+    "Size": "Default",
+    "Layout": "Inline"
+   },
+   "interaction": "Default",
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 93,
+   "nodeH": 28
+  },
+  {
+   "slug": "primary-default-focus",
+   "nodeId": "8112:3352",
+   "props": {
+    "Variant": "Primary",
+    "State": "Focus",
+    "Size": "Default",
+    "Layout": "Inline"
+   },
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 93,
+   "nodeH": 28
+  },
+  {
+   "slug": "primary-default-disabled",
+   "nodeId": "8112:3340",
+   "props": {
+    "Variant": "Primary",
+    "State": "Disabled",
+    "Size": "Default",
+    "Layout": "Inline"
+   },
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 93,
+   "nodeH": 28
+  },
+  {
+   "slug": "primary-lg-active",
+   "nodeId": "8112:3321",
+   "props": {
+    "Variant": "Primary",
+    "State": "Active",
+    "Size": "lg",
+    "Layout": "Inline"
+   },
+   "interaction": "Default",
+   "target": "#target .ds-tabs__trigger",
+   "nodeW": 101,
+   "nodeH": 32
   }
  ]
 }

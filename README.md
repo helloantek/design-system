@@ -3888,7 +3888,7 @@ Switch between panels of content: the WAI-ARIA tabs pattern. Sort UI 2.0 **Tabs 
 | Figma property | React prop | CSS class |
 |---|---|---|
 | — | `Tabs` `value` / `defaultValue` / `onValueChange` | `ds-tabs` |
-| Variant = Default · Secondary · Line · Line Vertical | `Tabs` `variant`: `"default"` · `"secondary"` · `"line"` (with `orientation="vertical"` for Line Vertical) | `ds-tabs-list--secondary` · `--line` |
+| Variant = Default · Secondary · Primary · Line · Line Vertical | `Tabs` `variant`: `"default"` · `"secondary"` · `"primary"` · `"line"` (with `orientation="vertical"` for Line Vertical) | `ds-tabs-list--secondary` · `--primary` · `--line` |
 | Orientation = Horizontal · Vertical | `Tabs` `orientation` | `ds-tabs--vertical`, `ds-tabs-list--vertical` |
 | Size = Default · lg | `Tabs` `size`: `"default"` (28 px) · `"lg"` (32 px) | `ds-tabs-list--size-lg` |
 | State = Active · Hover · Focus · Disabled | selected tab · `:hover` · `:focus-visible` · `TabsTrigger` `disabled` | `[aria-selected="true"]` |
@@ -3896,7 +3896,7 @@ Switch between panels of content: the WAI-ARIA tabs pattern. Sort UI 2.0 **Tabs 
 | — ("Full width" demo) | `TabsList` `fullWidth` | `ds-tabs-list--full-width` |
 | — | `TabsContent` `value`, `forceMount` | `ds-tabs__content` |
 
-Default draws a fill-2 track with the selected tab raised; Secondary fills the selected tab; Line underlines it with a 2 px bar (on the right when vertical). The list is a `role="tablist"` with one Tab stop (the selected tab): the arrow keys along the orientation, Home and End move between the tabs and select them as they go, skipping disabled ones; Tab then moves into the panel (`role="tabpanel"`, named by its tab). Name the list with `aria-label` when the page has more than one.
+Default draws a fill-2 track with the selected tab raised; Secondary fills the selected tab; Primary fills it with `colors/primary` (label and count in primary-foreground) on Default's track, for a choice that has to stand out, as in Trust Levels; Line underlines it with a 2 px bar (on the right when vertical). The list is a `role="tablist"` with one Tab stop (the selected tab): the arrow keys along the orientation, Home and End move between the tabs and select them as they go, skipping disabled ones; Tab then moves into the panel (`role="tabpanel"`, named by its tab). Name the list with `aria-label` when the page has more than one.
 
 ## Toggle
 
