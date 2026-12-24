@@ -1,0 +1,334 @@
+/*
+ * Changeset Review (Sort UI 2.0 Patterns, 8098:15449): every file an agent changed, with a decision per hunk. The header
+ * sums the files and lines; each file row shows how many of its hunks are decided and its added and removed lines. An
+ * open file lists its hunks as a diff, each with Reject and Accept; a decided hunk keeps its verdict with Undo, a rejected
+ * one dims and takes a reason for the agent. Apply takes only the accepted hunks and folds the card to one line with the
+ * commit. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-changeset ds-changeset--reviewing" aria-labelledby="t">
+ *     <div class="ds-changeset__header"><svg/><h3 class="ds-changeset__title" id="t">Changeset</h3>
+ *       <span class="ds-changeset__branch">fix/vat-rounding</span><span class="ds-changeset__count">4 files</span>
+ *       <span class="ds-changeset__added">+44</span><span class="ds-changeset__removed">−7</span></div>
+ *     <ul class="ds-changeset__files">
+ *       <li class="ds-changeset__file [ds-changeset__file--open]">
+ *         <button class="ds-changeset__toggle" aria-expanded="true" aria-controls="h"><svg/><svg/>
+ *           <span class="ds-changeset__path">src/invoice/vat.ts</span><span class="ds-changeset__verdicts">1 of 2 decided</span>
+ *           <span class="ds-changeset__added">+12</span><span class="ds-changeset__removed">−4</span></button>
+ *         <div class="ds-changeset__hunks" id="h">
+ *           <div class="ds-changeset__hunk [ds-changeset__hunk--accepted | --rejected]" role="group" aria-label="@@ -12,6 +12,7 @@">
+ *             <div class="ds-changeset__hunk-header"><code class="ds-changeset__range">@@ -12,6 +12,7 @@ …</code>
+ *               …Ghost xs (Reject) and Outline xs (Accept), or a Badge (Accepted / Rejected) and Ghost xs (Undo)…</div>
+ *             <div class="ds-changeset__lines">
+ *               <div class="ds-changeset__line ds-changeset__line--context | --added | --removed">
+ *                 <span class="ds-changeset__sign">+</span><code class="ds-changeset__code">[<span class="ds-changeset__status">Added: </span>]const vat = net * rate;</code></div>…
+ *             </div>
+ *             (rejected: <div class="ds-changeset__why">…Input (the reason)…</div>)
+ *           </div>…
+ *         </div>
+ *       </li>…
+ *     </ul>
+ *     <div class="ds-changeset__footer"><p class="ds-changeset__progress">1 of 5 hunks decided</p>…Ghost sm…Default sm (Apply 1 accepted)…</div>
+ *   </section>
+ *   (applied: <section class="ds-changeset ds-changeset--applied"><div class="ds-changeset__line-applied">…mark…
+ *     <p class="ds-changeset__summary" role="status">Applied 4 of 5 hunks in 4 files</p><code class="ds-changeset__commit">a1b2c3d</code>…Ghost xs (Undo)…</div></section>)
+ */
+@layer ds.components {
+  .ds-changeset {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-changeset__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-changeset__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-changeset__title {
+    flex: none;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-changeset__branch,
+  .ds-changeset__path,
+  .ds-changeset__commit {
+    overflow: hidden;
+    min-width: 0;
+    font-family: var(--ds-font-mono);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-changeset__branch,
+  .ds-changeset__commit {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-changeset__path {
+    color: var(--ds-foreground);
+  }
+
+  .ds-changeset__count,
+  .ds-changeset__verdicts {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-changeset__added,
+  .ds-changeset__removed {
+    flex: none;
+    font-family: var(--ds-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .ds-changeset__added {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-changeset__removed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-changeset__files {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-changeset__file {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* A file's row: chevron, file icon, path, its verdicts and lines; filled while open. */
+  .ds-changeset__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--ds-duration-150) var(--ds-ease-out);
+  }
+
+  .ds-changeset__toggle:hover {
+    background-color: var(--ds-control-hover);
+  }
+
+  .ds-changeset__file--open > .ds-changeset__toggle {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-changeset__toggle:focus-visible {
+    box-shadow: 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  .ds-changeset__toggle > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-changeset__toggle > svg:first-child {
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-changeset__hunks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    /* In Figma the hunks are the file list's next item, 2 px after the row; here they sit inside the file's item. */
+    margin-top: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-0-5) 0 var(--ds-spacing-1-5);
+  }
+
+  /* A hunk: its range with the decision on a muted bar, then its lines. Figma lays its stroke out like the card's. */
+  .ds-changeset__hunk {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-changeset__hunk-header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-2);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-changeset__range {
+    overflow: hidden;
+    min-width: 0;
+    margin-right: auto;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-changeset__lines {
+    display: flex;
+    flex-direction: column;
+    overflow-x: auto;
+    padding: var(--ds-spacing-1) 0;
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+  }
+
+  .ds-changeset__hunk--rejected .ds-changeset__lines {
+    opacity: 0.5;
+  }
+
+  .ds-changeset__line {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    min-width: max-content;
+    padding: 0 var(--ds-spacing-2);
+  }
+
+  .ds-changeset__line--added {
+    background-color: var(--ds-syntax-added);
+  }
+
+  .ds-changeset__line--removed {
+    background-color: var(--ds-syntax-removed);
+  }
+
+  .ds-changeset__sign {
+    flex: none;
+    width: 1ch;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-changeset__line--added .ds-changeset__sign {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-changeset__line--removed .ds-changeset__sign {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-changeset__code {
+    color: var(--ds-foreground);
+    font: inherit;
+    white-space: pre;
+  }
+
+  /* "Added: " / "Removed: " for screen readers, in place of the colour and the sign. */
+  .ds-changeset__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-changeset__why {
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-changeset__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-changeset__progress {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Applied: one line with the commit and Undo. */
+  .ds-changeset__line-applied {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-changeset__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-changeset__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-changeset__summary {
+    flex: none;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-changeset__commit {
+    margin-right: auto;
+  }
+}

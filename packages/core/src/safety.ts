@@ -115,3 +115,81 @@ export function changePreviewCount(records: readonly ChangeRecordLike[]): Change
 export function leaveChangeRecord<T extends ChangeRecordLike>(records: readonly T[], id: string, left = true): T[] {
   return records.map((r) => (r.id === id ? { ...r, left } : r));
 }
+
+export type TerminalCommandStatus = 'done' | 'running' | 'waiting' | 'denied' | 'failed';
+
+export interface TerminalCommandLike {
+  status: TerminalCommandStatus;
+}
+
+/** What an Agent Terminal's header says: a command waits for a person, one runs, or the last one was denied or failed. */
+export type AgentTerminalState = 'waiting' | 'running' | 'denied' | 'failed' | 'idle';
+
+export function agentTerminalState(commands: readonly TerminalCommandLike[]): { state: AgentTerminalState; waiting: number } {
+  const waiting = commands.filter((c) => c.status === 'waiting').length;
+  if (waiting) return { state: 'waiting', waiting };
+  if (commands.some((c) => c.status === 'running')) return { state: 'running', waiting };
+  const last = commands.at(-1)?.status;
+  return { state: last === 'denied' || last === 'failed' ? last : 'idle', waiting };
+}
+
+export type HunkVerdict = 'accepted' | 'rejected';
+
+export interface ChangesetHunkLike {
+  id: string;
+  verdict?: HunkVerdict;
+}
+
+export interface ChangesetFileLike {
+  added: number;
+  removed: number;
+  hunks: readonly ChangesetHunkLike[];
+}
+
+/** A file's hunks and how many of them a person decided. */
+export interface ChangesetFileCount {
+  hunks: number;
+  decided: number;
+  accepted: number;
+  rejected: number;
+}
+
+export function changesetFileCount(file: ChangesetFileLike): ChangesetFileCount {
+  const accepted = file.hunks.filter((h) => h.verdict === 'accepted').length;
+  const rejected = file.hunks.filter((h) => h.verdict === 'rejected').length;
+  return { hunks: file.hunks.length, decided: accepted + rejected, accepted, rejected };
+}
+
+/** A whole changeset: its files and lines (the header), its hunks and verdicts (the footer and Apply). */
+export interface ChangesetCount extends ChangesetFileCount {
+  files: number;
+  added: number;
+  removed: number;
+  /** Files with at least one accepted hunk ("Applied 4 of 5 hunks in 4 files"). */
+  acceptedFiles: number;
+}
+
+export function changesetCount(files: readonly ChangesetFileLike[]): ChangesetCount {
+  const each = files.map(changesetFileCount);
+  const sum = (key: keyof ChangesetFileCount) => each.reduce((n, c) => n + c[key], 0);
+  return {
+    files: files.length,
+    added: files.reduce((n, f) => n + f.added, 0),
+    removed: files.reduce((n, f) => n + f.removed, 0),
+    hunks: sum('hunks'),
+    decided: sum('decided'),
+    accepted: sum('accepted'),
+    rejected: sum('rejected'),
+    acceptedFiles: each.filter((c) => c.accepted > 0).length,
+  };
+}
+
+/** Gives a hunk its verdict, or takes it back (`verdict` undefined: Undo). */
+export function decideHunk<T extends ChangesetFileLike>(files: readonly T[], hunkId: string, verdict?: HunkVerdict): T[] {
+  return files.map((f) => (f.hunks.some((h) => h.id === hunkId) ? { ...f, hunks: f.hunks.map((h) => (h.id === hunkId ? { ...h, verdict } : h)) } : f));
+}
+
+/** Reject the rest: every hunk without a verdict is rejected. */
+export function rejectUndecidedHunks<T extends ChangesetFileLike>(files: readonly T[]): T[] {
+  return files.map((f) => ({ ...f, hunks: f.hunks.map((h) => (h.verdict ? h : { ...h, verdict: 'rejected' as const })) }));
+}

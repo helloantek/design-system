@@ -1,0 +1,335 @@
+{
+ "layers": [
+  {
+   "w": 500,
+   "h": 295,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 498,
+   "h": 44,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 498,
+   "h": 248,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "w": 482,
+   "h": 52,
+   "r": 6,
+   "p": [
+    6,
+    8,
+    6,
+    8
+   ],
+   "g": 4
+  },
+  {
+   "w": 466,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 466,
+   "h": 16,
+   "p": [
+    0,
+    0,
+    0,
+    22
+   ],
+   "g": 0
+  },
+  {
+   "w": 482,
+   "h": 124,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 8,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 458,
+   "h": 40,
+   "p": [
+    0,
+    0,
+    0,
+    22
+   ],
+   "g": 6
+  },
+  {
+   "w": 458,
+   "h": 28,
+   "p": [
+    0,
+    0,
+    0,
+    22
+   ],
+   "g": 8
+  },
+  {
+   "w": 14,
+   "h": 14
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 16
+  },
+  {
+   "w": 500,
+   "h": 255,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 498,
+   "h": 44,
+   "p": [
+    10,
+    16,
+    10,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 498,
+   "h": 208,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "w": 12,
+   "h": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 500,
+   "h": 253,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 498,
+   "h": 206,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "w": 482,
+   "h": 48,
+   "p": [
+    4,
+    8,
+    4,
+    8
+   ],
+   "g": 8
+  },
+  {
+   "w": 500,
+   "h": 289,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 498,
+   "h": 242,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 2
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 20
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 16
+  }
+ ],
+ "variants": {
+  "8097:15417": {
+   "root": 0,
+   "Header": 1,
+   "Commands": 2,
+   "Command": 3,
+   "Command/Line": 4,
+   "Command/Output": 5,
+   "Waiting": 6,
+   "Why": 7,
+   "Actions": 8,
+   "Status done": 9,
+   "Status need": 9,
+   "Terminal": 10,
+   "1 waiting": 11,
+   "$ git pull": 12,
+   "0.8 s": 11,
+   "Already up to date.": 13,
+   "$ npm run migrate -- --env=production": 12,
+   "Don’t ask again for this command": 12,
+   "Why/TEXT": 11
+  },
+  "8097:15543": {
+   "root": 14,
+   "Header": 15,
+   "Commands": 16,
+   "Command": 3,
+   "Command/Line": 4,
+   "Command/Output": 5,
+   "Status done": 9,
+   "Status running": 17,
+   "Terminal": 10,
+   "Running": 11,
+   "$ git pull": 12,
+   "0.8 s": 11,
+   "Already up to date.": 13,
+   "$ npm run migrate -- --env=production": 12
+  },
+  "8097:15589": {
+   "root": 18,
+   "Header": 1,
+   "Commands": 19,
+   "Command": 3,
+   "Command/Line": 4,
+   "Command/Output": 5,
+   "Agent": 20,
+   "Status done": 9,
+   "Status denied": 9,
+   "Terminal": 10,
+   "Denied": 11,
+   "$ git pull": 12,
+   "0.8 s": 11,
+   "Already up to date.": 13,
+   "$ npm run migrate -- --env=production": 11,
+   "Denied by you": 11,
+   "Agent/TEXT": 12
+  },
+  "8097:15634": {
+   "root": 21,
+   "Header": 1,
+   "Commands": 22,
+   "Command": 3,
+   "Command/Line": 4,
+   "Command/Output": 5,
+   "Agent": 20,
+   "Status done": 9,
+   "Status fail": 9,
+   "Terminal": 10,
+   "Failed": 11,
+   "$ git pull": 12,
+   "0.8 s": 11,
+   "Already up to date.": 13,
+   "$ npm run migrate -- --env=production": 12,
+   "Exit code 1": 23,
+   "Error: column \"vat_rate\" already exists": 24,
+   "Agent/TEXT": 12
+  }
+ }
+}

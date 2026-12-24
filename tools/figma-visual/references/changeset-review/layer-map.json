@@ -1,0 +1,100 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-changeset. Text layers are named after their text; each maps to the first element of its kind (the open file, its first hunk). The applied state's Header is the one line.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-changeset__header, .ds-changeset__line-applied",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum). The applied line has no separator; its height is the card's."
+  },
+  "Footer": {
+   "selector": ".ds-changeset__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Files": {
+   "selector": ".ds-changeset__files"
+  },
+  "File": {
+   "selector": ".ds-changeset__toggle"
+  },
+  "Hunks": {
+   "selector": ".ds-changeset__hunks"
+  },
+  "Hunk": {
+   "selector": ".ds-changeset__hunk",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the hunk's 1 px stroke out, like the card's; CSS pads it 1 px and draws the stroke as an inset shadow."
+  },
+  "Hunk header": {
+   "selector": ".ds-changeset__hunk-header"
+  },
+  "Lines": {
+   "selector": ".ds-changeset__lines"
+  },
+  "Line": {
+   "selector": ".ds-changeset__line"
+  },
+  "Line#1": {
+   "selector": ".ds-changeset__hunk:first-child .ds-changeset__line:nth-child(2)"
+  },
+  "Why": {
+   "selector": ".ds-changeset__why"
+  },
+  "Status done": {
+   "selector": ".ds-changeset__mark"
+  },
+  "Changeset": {
+   "selector": ".ds-changeset__title"
+  },
+  "4 files": {
+   "selector": ".ds-changeset__count"
+  },
+  "+44": {
+   "selector": ".ds-changeset__header .ds-changeset__added"
+  },
+  "−7": {
+   "selector": ".ds-changeset__header .ds-changeset__removed"
+  },
+  "1 of 2 decided": {
+   "selector": ".ds-changeset__verdicts"
+  },
+  "1 accepted, 1 rejected": {
+   "selector": ".ds-changeset__verdicts"
+  },
+  "Hunk header/TEXT": {
+   "selector": ".ds-changeset__range"
+  },
+  "Line/TEXT#1": {
+   "selector": ".ds-changeset__code"
+  },
+  "1 of 5 hunks decided": {
+   "selector": ".ds-changeset__progress"
+  },
+  "2 of 5 hunks decided": {
+   "selector": ".ds-changeset__progress"
+  },
+  "4 accepted, 1 rejected": {
+   "selector": ".ds-changeset__progress"
+  },
+  "Applied 4 of 5 hunks in 4 files": {
+   "selector": ".ds-changeset__summary"
+  },
+  "a1b2c3d": {
+   "selector": ".ds-changeset__commit"
+  }
+ }
+}

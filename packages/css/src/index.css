@@ -39,6 +39,8 @@
 @import './guardrail-hits.css';
 @import './injection-warning.css';
 @import './change-preview.css';
+@import './agent-terminal.css';
+@import './changeset-review.css';
 @import './compact-breakdown.css';
 @import './conflict-radar.css';
 @import './context-menu.css';

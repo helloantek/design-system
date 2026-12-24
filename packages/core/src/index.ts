@@ -110,5 +110,5 @@ export { commentsInTab, editsWaiting, insertMention, mentionMatches, mentionMove
 export type { CommentsTab, MentionQuery, PanelCommentLike } from './comments.ts';
 export { noticePosition, noticesBehind, setupProgress, toggleReaction } from './people.ts';
 export type { ReactionLike } from './people.ts';
-export { changePreviewCount, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary } from './safety.ts';
-export type { ChangePreviewCount, ChangeRecordLike, GuardrailAction, GuardrailFilter, GuardrailHitLike, InjectionWarningStatus, PolicyBlockStatus, PreflightCheckLike, PreflightStatus, PreflightSummary } from './safety.ts';
+export { agentTerminalState, changePreviewCount, changesetCount, changesetFileCount, decideHunk, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary, rejectUndecidedHunks } from './safety.ts';
+export type { AgentTerminalState, ChangePreviewCount, ChangeRecordLike, ChangesetCount, ChangesetFileCount, ChangesetFileLike, ChangesetHunkLike, GuardrailAction, GuardrailFilter, GuardrailHitLike, HunkVerdict, InjectionWarningStatus, PolicyBlockStatus, PreflightCheckLike, PreflightStatus, PreflightSummary, TerminalCommandLike, TerminalCommandStatus } from './safety.ts';

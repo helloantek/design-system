@@ -25,6 +25,8 @@ export * from './PolicyBlock';
 export * from './GuardrailHits';
 export * from './InjectionWarning';
 export * from './ChangePreview';
+export * from './AgentTerminal';
+export * from './ChangesetReview';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

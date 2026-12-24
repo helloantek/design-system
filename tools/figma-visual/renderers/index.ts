@@ -126,6 +126,8 @@ import { renderPolicyBlock } from './policy-block';
 import { renderGuardrailHits } from './guardrail-hits';
 import { renderInjectionWarning } from './injection-warning';
 import { renderChangePreview } from './change-preview';
+import { renderAgentTerminal } from './agent-terminal';
+import { renderChangesetReview } from './changeset-review';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
@@ -270,6 +272,8 @@ export const renderers: Record<string, Renderer> = {
   'guardrail-hits': renderGuardrailHits,
   'injection-warning': renderInjectionWarning,
   'change-preview': renderChangePreview,
+  'agent-terminal': renderAgentTerminal,
+  'changeset-review': renderChangesetReview,
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,
