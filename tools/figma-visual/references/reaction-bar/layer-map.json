@@ -35,10 +35,9 @@
    "selector": ".ds-toggle:nth-child(1)",
    "stroke": "inset-shadow",
    "skip": [
-    "w",
-    "r"
+    "w"
    ],
-   "$why": "A design-system Toggle, checked on its own (toggle reference): its width follows its count, and its radius is the library's one for every control (8 px); the draft's Outline sm instances still have 6."
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
   },
   "Like/TEXT": {
    "selector": ".ds-toggle:nth-child(1) .ds-toggle__label"
@@ -47,27 +46,21 @@
    "selector": ".ds-toggle:nth-child(2)",
    "stroke": "inset-shadow",
    "skip": [
-    "w",
-    "r"
+    "w"
    ],
-   "$why": "A design-system Toggle, checked on its own (toggle reference): its width follows its count, and its radius is the library's one for every control (8 px); the draft's Outline sm instances still have 6."
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
   },
   "Repost": {
    "selector": ".ds-toggle:nth-child(3)",
    "stroke": "inset-shadow",
    "skip": [
-    "w",
-    "r"
+    "w"
    ],
-   "$why": "A design-system Toggle, checked on its own (toggle reference): its width follows its count, and its radius is the library's one for every control (8 px); the draft's Outline sm instances still have 6."
+   "$why": "A design-system Toggle, checked on its own (toggle reference); its width follows its count."
   },
   "Share": {
    "selector": ".ds-reaction-bar__share",
-   "stroke": "inset-shadow",
-   "skip": [
-    "r"
-   ],
-   "$why": "Share is drawn as a small Outline Toggle; its radius is the library's one for every control (8 px), the draft's instance still has 6."
+   "stroke": "inset-shadow"
   }
  }
 }
