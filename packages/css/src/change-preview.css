@@ -1,0 +1,227 @@
+/*
+ * Change Preview (Sort UI 2.0 Patterns, 8096:15332): a dry run of what the agent's action would change, before anything
+ * changes. Each record lists its fields from before to after, the old value struck on red and the new one on green, with
+ * a checkbox to leave the record out. Apply names how many changes it makes; while the dry run works the card says so,
+ * and once applied it folds to one line with Undo. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with
+ * these classes works.
+ *
+ *   <section class="ds-change-preview ds-change-preview--ready" aria-labelledby="t">
+ *     <div class="ds-change-preview__header"><svg/><h3 class="ds-change-preview__title" id="t">Update 3 customer records</h3>
+ *       …Badge (Dry run)…<span class="ds-change-preview__count">4 changes</span></div>
+ *     <ul class="ds-change-preview__records">
+ *       <li class="ds-change-preview__record [ds-change-preview__record--left]">
+ *         <div class="ds-change-preview__record-header">…Checkbox…<span class="ds-change-preview__name">Acme GmbH</span>
+ *           <span class="ds-change-preview__id">#1042</span><span class="ds-change-preview__fields-count">2 fields</span></div>
+ *         <p class="ds-change-preview__field"><span class="ds-change-preview__field-name">Plan</span><del class="ds-change-preview__before">Team</del>
+ *           <svg/><ins class="ds-change-preview__after">Business</ins></p>…
+ *       </li>…
+ *     </ul>
+ *     (running: <div class="ds-change-preview__running">…sm Spinner…<span>Working out what would change…</span></div>)
+ *     <div class="ds-change-preview__footer"><p class="ds-change-preview__note">Nothing has changed yet</p>…Ghost sm (Cancel)…Default sm (Apply 4 changes)…</div>
+ *   </section>
+ *   (applied: <section class="ds-change-preview ds-change-preview--applied"><div class="ds-change-preview__line">
+ *     <span class="ds-change-preview__mark" role="img" aria-label="Applied">…</span><p class="ds-change-preview__summary" role="status">Updated …</p>…Ghost xs Button (Undo)…</div></section>)
+ */
+@layer ds.components {
+  .ds-change-preview {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-change-preview__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-change-preview__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-change-preview__title {
+    overflow: hidden;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-change-preview__count {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-change-preview__running {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-6) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-change-preview__running > .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-change-preview__records {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-change-preview__record {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-change-preview__record-header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-change-preview__name {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-change-preview__record--left .ds-change-preview__name,
+  .ds-change-preview__id,
+  .ds-change-preview__fields-count {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-change-preview__id {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-change-preview__fields-count {
+    flex: none;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* A field from before to after: the name in a 56 px column under the checkbox's indent. */
+  .ds-change-preview__field {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding-left: var(--ds-spacing-6);
+  }
+
+  .ds-change-preview__field > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-change-preview__field-name {
+    flex: none;
+    width: 56px;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-change-preview__before,
+  .ds-change-preview__after {
+    padding: 0 var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    white-space: nowrap;
+  }
+
+  .ds-change-preview__before {
+    background-color: var(--ds-palette-red-tint);
+    color: var(--ds-palette-red-text);
+    text-decoration: line-through;
+  }
+
+  .ds-change-preview__after {
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+    text-decoration: none;
+  }
+
+  .ds-change-preview__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-change-preview__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Applied: one line with Undo. */
+  .ds-change-preview__line {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-change-preview__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-change-preview__mark > svg {
+    width: 10.5px;
+    height: 10.5px;
+    fill: currentColor;
+  }
+
+  .ds-change-preview__summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+}

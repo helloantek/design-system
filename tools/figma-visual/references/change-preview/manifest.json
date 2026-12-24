@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Change Preview (8096:15332): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/change-preview.tsx renders them.",
+ "component": "change-preview",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8096:15332",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "working",
+   "nodeId": "8096:15345",
+   "props": {
+    "State": "Working"
+   },
+   "target": "#target .ds-change-preview",
+   "nodeW": 460,
+   "nodeH": 160,
+   "viewport": {
+    "width": 540,
+    "height": 240
+   }
+  },
+  {
+   "slug": "ready",
+   "nodeId": "8096:15414",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-change-preview",
+   "nodeW": 460,
+   "nodeH": 312,
+   "viewport": {
+    "width": 540,
+    "height": 392
+   }
+  },
+  {
+   "slug": "one-left",
+   "nodeId": "8096:15537",
+   "props": {
+    "State": "One left out"
+   },
+   "target": "#target .ds-change-preview",
+   "nodeW": 460,
+   "nodeH": 286,
+   "viewport": {
+    "width": 540,
+    "height": 366
+   }
+  },
+  {
+   "slug": "applied",
+   "nodeId": "8096:15649",
+   "props": {
+    "State": "Applied"
+   },
+   "target": "#target .ds-change-preview",
+   "nodeW": 460,
+   "nodeH": 46,
+   "viewport": {
+    "width": 540,
+    "height": 126
+   }
+  }
+ ]
+}

@@ -285,3 +285,5 @@ export { DsDropzone, type DropzoneFile, type DropzoneLabels } from './lib/dropzo
 export { DsPreflightChecks, type PreflightCheck, type PreflightChecksLabels, type PreflightStatus } from './lib/preflight-checks/preflight-checks';
 export { DsPolicyBlock, type PolicyBlockLabels, type PolicyBlockStatus } from './lib/policy-block/policy-block';
 export { DsGuardrailHits, type GuardrailAction, type GuardrailFilter, type GuardrailHit, type GuardrailHitsLabels, type GuardrailText } from './lib/guardrail-hits/guardrail-hits';
+export { DsInjectionWarning, type InjectionWarningLabels, type InjectionWarningStatus } from './lib/injection-warning/injection-warning';
+export { DsChangePreview, type ChangeField, type ChangePreviewCount, type ChangePreviewLabels, type ChangePreviewStatus, type ChangeRecord } from './lib/change-preview/change-preview';

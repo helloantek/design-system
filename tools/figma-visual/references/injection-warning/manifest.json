@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Injection Warning (8095:15295): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/injection-warning.tsx renders them.",
+ "component": "injection-warning",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8095:15295",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "needs-you",
+   "nodeId": "8095:15318",
+   "props": {
+    "State": "In chat"
+   },
+   "target": "#target .ds-injection-warning",
+   "nodeW": 460,
+   "nodeH": 272,
+   "viewport": {
+    "width": 540,
+    "height": 352
+   }
+  },
+  {
+   "slug": "skipped",
+   "nodeId": "8095:15413",
+   "props": {
+    "State": "Skipped"
+   },
+   "target": "#target .ds-injection-warning",
+   "nodeW": 460,
+   "nodeH": 62,
+   "viewport": {
+    "width": 540,
+    "height": 142
+   }
+  },
+  {
+   "slug": "read",
+   "nodeId": "8095:15440",
+   "props": {
+    "State": "Read anyway"
+   },
+   "target": "#target .ds-injection-warning",
+   "nodeW": 460,
+   "nodeH": 62,
+   "viewport": {
+    "width": 540,
+    "height": 142
+   }
+  },
+  {
+   "slug": "blocked",
+   "nodeId": "8095:15464",
+   "props": {
+    "State": "Blocked"
+   },
+   "target": "#target .ds-injection-warning",
+   "nodeW": 460,
+   "nodeH": 62,
+   "viewport": {
+    "width": 540,
+    "height": 142
+   }
+  }
+ ]
+}

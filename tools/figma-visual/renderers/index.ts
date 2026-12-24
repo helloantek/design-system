@@ -124,6 +124,8 @@ import { renderReactionBar } from './reaction-bar';
 import { renderPreflightChecks } from './preflight-checks';
 import { renderPolicyBlock } from './policy-block';
 import { renderGuardrailHits } from './guardrail-hits';
+import { renderInjectionWarning } from './injection-warning';
+import { renderChangePreview } from './change-preview';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
@@ -266,6 +268,8 @@ export const renderers: Record<string, Renderer> = {
   'preflight-checks': renderPreflightChecks,
   'policy-block': renderPolicyBlock,
   'guardrail-hits': renderGuardrailHits,
+  'injection-warning': renderInjectionWarning,
+  'change-preview': renderChangePreview,
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,
