@@ -23,6 +23,8 @@
  * Figma Variant is the list's modifier (Default: a fill-2 track with the active tab raised; Secondary: no track, the
  * active tab fill-2; Line: no track, a 2 px bar under the active tab; Line Vertical: Line with --vertical, the bar on
  * the right). State=Active is aria-selected="true", Hover is :hover, Focus is :focus-visible, Disabled is :disabled.
+ * A list that picks a value rather than a panel (Trust Levels' levels) is a role="radiogroup" of role="radio" triggers:
+ * State=Active is then aria-checked="true". Its markup and classes are otherwise the same.
  */
 
 @layer ds.components {
@@ -86,7 +88,7 @@
     --tabs-active-bg: var(--ds-primary);
   }
 
-  .ds-tabs-list--primary > .ds-tabs__trigger[aria-selected='true'] {
+  .ds-tabs-list--primary > .ds-tabs__trigger:is([aria-selected='true'], [aria-checked='true']) {
     --tabs-count: var(--ds-primary-foreground);
 
     color: var(--ds-primary-foreground);
@@ -182,14 +184,14 @@
   }
 
   /* Figma State=Hover: label and count turn foreground; no fill. */
-  .ds-tabs__trigger:hover:not([aria-selected='true'], :disabled) {
+  .ds-tabs__trigger:hover:not(:is([aria-selected='true'], [aria-checked='true']), :disabled) {
     --tabs-count: var(--ds-foreground);
 
     color: var(--ds-foreground);
   }
 
   /* Figma State=Active: the label turns foreground (the count stays muted) on the variant's surface. */
-  .ds-tabs__trigger[aria-selected='true'] {
+  .ds-tabs__trigger:is([aria-selected='true'], [aria-checked='true']) {
     --tabs-bg: var(--tabs-active-bg);
     --tabs-shadow: var(--tabs-active-shadow);
 
@@ -198,7 +200,7 @@
   }
 
   /* Figma Variant=Line, State=Active: a 2 px foreground bar just below the trigger, as wide as its content. */
-  .ds-tabs-list--line .ds-tabs__trigger[aria-selected='true']::after {
+  .ds-tabs-list--line .ds-tabs__trigger:is([aria-selected='true'], [aria-checked='true'])::after {
     content: '';
     position: absolute;
     inset-inline: var(--tabs-pad-x);
@@ -208,7 +210,7 @@
   }
 
   /* Figma Variant=Line Vertical: a 2 × 20 bar just right of the trigger, centred. */
-  .ds-tabs-list--line.ds-tabs-list--vertical .ds-tabs__trigger[aria-selected='true']::after {
+  .ds-tabs-list--line.ds-tabs-list--vertical .ds-tabs__trigger:is([aria-selected='true'], [aria-checked='true'])::after {
     inset-inline: 100% auto;
     top: calc(50% - var(--ds-spacing-2-5));
     width: var(--ds-spacing-0-5);
@@ -224,7 +226,7 @@
     border-radius: var(--tabs-focus-radius);
   }
 
-  .ds-tabs__trigger:focus-visible:not([aria-selected='true']) {
+  .ds-tabs__trigger:focus-visible:not(:is([aria-selected='true'], [aria-checked='true'])) {
     --tabs-bg: var(--ds-background);
   }
 

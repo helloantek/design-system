@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { agentTerminalState, changePreviewCount, changesetCount, changesetFileCount, decideHunk, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary, rejectUndecidedHunks } from '../src/safety.ts';
+import { agentTerminalState, changePreviewCount, changesetCount, changesetFileCount, decideHunk, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary, rejectUndecidedHunks, trustLevelChanges, trustLevelEnabled, trustLevelKeyTarget, trustLevelWarns } from '../src/safety.ts';
 import type { GuardrailHitLike } from '../src/safety.ts';
 
 const checks = (...s: ('waiting' | 'running' | 'passed' | 'warning' | 'failed')[]) => s.map((status) => ({ status }));
@@ -98,4 +98,23 @@ test('changesetCount, decideHunk and rejectUndecidedHunks: verdicts per hunk, su
   assert.equal(decideHunk(rejected, 'b')[0].hunks[1].verdict, undefined, 'Undo takes the verdict back');
   const rest = rejectUndecidedHunks(files);
   assert.deepEqual(changesetCount(rest), { files: 2, added: 20, removed: 7, hunks: 3, decided: 3, accepted: 1, rejected: 2, acceptedFiles: 1 });
+});
+
+test('trust levels: a locked action keeps Ask first, Just do it on a risky action warns, changes against the saved levels', () => {
+  const read = { id: 'read' };
+  const refunds = { id: 'refunds', risk: 'risky' as const };
+  const del = { id: 'delete', risk: 'destructive' as const, locked: true };
+  assert.equal(trustLevelEnabled(del, 'ask'), true);
+  assert.equal(trustLevelEnabled(del, 'auto'), false);
+  assert.equal(trustLevelWarns(read, 'auto'), false);
+  assert.equal(trustLevelWarns(refunds, 'auto'), true);
+  assert.equal(trustLevelWarns(refunds, 'risky'), false);
+  const saved = { read: 'auto', refunds: 'risky', delete: 'ask' } as const;
+  assert.deepEqual(trustLevelChanges([read, refunds, del], saved, saved), []);
+  assert.deepEqual(trustLevelChanges([read, refunds, del], saved, { ...saved, refunds: 'auto' }), ['refunds']);
+  assert.equal(trustLevelKeyTarget(read, 'auto', 'ArrowRight'), 'ask', 'wraps');
+  assert.equal(trustLevelKeyTarget(read, 'ask', 'ArrowLeft'), 'auto');
+  assert.equal(trustLevelKeyTarget(read, 'risky', 'End'), 'auto');
+  assert.equal(trustLevelKeyTarget(del, 'ask', 'ArrowRight'), 'ask', 'a locked action has nowhere to go');
+  assert.equal(trustLevelKeyTarget(read, 'ask', 'Enter'), null);
 });

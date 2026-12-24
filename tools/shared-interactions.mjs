@@ -5769,4 +5769,34 @@ export const sharedTests = {
     await undo.click();
     await settles(() => card.getByRole('button', { name: 'Apply 1 accepted' }).count(), 1, 'Undo brings the review back');
   },
+
+  'trust levels: each action is a radio group of levels; the arrow keys move and pick; Just do it on a risky action warns and waits for Save; Discard goes back; the rules open from the name': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-trust-levels--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Support agent' });
+    await card.waitFor();
+    const send = card.getByRole('radiogroup', { name: 'Send replies' });
+    assert.equal(await send.getByRole('radio', { name: 'If risky' }).getAttribute('aria-checked'), 'true');
+    await send.getByRole('radio', { name: 'If risky' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await settles(() => send.getByRole('radio', { name: 'Just do it' }).getAttribute('aria-checked'), 'true', 'ArrowRight picks the next level');
+    await settles(() => send.getByRole('radio', { name: 'Just do it' }).evaluate((el) => el === document.activeElement), true, 'focus follows the pick');
+    assert.equal(await card.locator('.ds-trust-levels__warning').textContent(), 'Replies go to customers without you seeing them. 212 were sent last week.');
+    assert.equal(await card.locator('.ds-trust-levels__unsaved').textContent(), '1 unsaved change');
+    await page.keyboard.press('ArrowRight');
+    await settles(() => send.getByRole('radio', { name: 'Ask first' }).getAttribute('aria-checked'), 'true', 'the levels wrap around');
+    await card.getByRole('button', { name: 'Discard' }).click();
+    await settles(() => card.locator('.ds-trust-levels__footer').count(), 0, 'Discard goes back to the saved levels');
+    assert.equal(await send.getByRole('radio', { name: 'If risky' }).getAttribute('aria-checked'), 'true');
+    const locked = card.getByRole('radiogroup', { name: 'Delete customer data' });
+    assert.equal(await locked.getByRole('radio', { name: 'Just do it' }).isDisabled(), true, 'a locked action keeps Ask first');
+    const refunds = card.getByRole('button', { name: 'Give refunds' });
+    assert.equal(await refunds.getAttribute('aria-expanded'), 'false');
+    await refunds.click();
+    await settles(() => refunds.getAttribute('aria-expanded'), 'true', 'the name opens the rules');
+    assert.equal(await card.locator('.ds-trust-levels__risky-title').textContent(), 'Asks you first when');
+    await card.getByRole('radiogroup', { name: 'Read the help center' }).getByRole('radio', { name: 'Ask first' }).click();
+    await card.getByRole('button', { name: 'Save' }).click();
+    await settles(() => card.locator('.ds-trust-levels__footer').count(), 0, 'Save keeps the new levels');
+    assert.equal(await card.getByRole('radiogroup', { name: 'Read the help center' }).getByRole('radio', { name: 'Ask first' }).getAttribute('aria-checked'), 'true');
+  },
 };

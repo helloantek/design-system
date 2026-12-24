@@ -128,6 +128,7 @@ import { renderInjectionWarning } from './injection-warning';
 import { renderChangePreview } from './change-preview';
 import { renderAgentTerminal } from './agent-terminal';
 import { renderChangesetReview } from './changeset-review';
+import { renderTrustLevels } from './trust-levels';
 import { renderCompactBreakdown } from './compact-breakdown';
 import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
@@ -274,6 +275,7 @@ export const renderers: Record<string, Renderer> = {
   'change-preview': renderChangePreview,
   'agent-terminal': renderAgentTerminal,
   'changeset-review': renderChangesetReview,
+  'trust-levels': renderTrustLevels,
   'compact-breakdown': renderCompactBreakdown,
   'change-summary': renderChangeSummary,
   'usage-meter': renderUsageMeter,

@@ -289,3 +289,4 @@ export { DsInjectionWarning, type InjectionWarningLabels, type InjectionWarningS
 export { DsChangePreview, type ChangeField, type ChangePreviewCount, type ChangePreviewLabels, type ChangePreviewStatus, type ChangeRecord } from './lib/change-preview/change-preview';
 export { DsAgentTerminal, type AgentTerminalLabels, type AgentTerminalState, type TerminalCommand, type TerminalCommandStatus, type TerminalOutputLine } from './lib/agent-terminal/agent-terminal';
 export { DsChangesetReview, type ChangesetCount, type ChangesetFile, type ChangesetFileCount, type ChangesetHunk, type ChangesetLine, type ChangesetReviewLabels, type ChangesetReviewStatus, type HunkVerdict } from './lib/changeset-review/changeset-review';
+export { DsTrustLevels, type TrustAction, type TrustLevel, type TrustLevelsLabels, type TrustRisk, type TrustRule, type TrustTool } from './lib/trust-levels/trust-levels';

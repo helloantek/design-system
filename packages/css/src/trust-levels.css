@@ -1,0 +1,271 @@
+/*
+ * Trust Levels (Sort UI 2.0 Patterns, 8090:14550): how far one agent may go, set per action. Each action asks first,
+ * runs on its own unless it is risky, or just runs; the level is a Primary Tabs List used as a radio group, so the
+ * chosen one stands out. An action can say what makes it risky; one locked by an admin always asks. A risky action
+ * set to Just do it warns under its row, and changes wait in a footer for Save. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-trust-levels" aria-labelledby="a">
+ *     <div class="ds-trust-levels__header"><span class="ds-trust-levels__mark" aria-hidden="true"><svg/></span><h3 class="ds-trust-levels__agent" id="a">Support agent</h3>
+ *       <span class="ds-trust-levels__title">Trust levels</span><span class="ds-trust-levels__count">6 actions</span></div>
+ *     <ul class="ds-trust-levels__actions">
+ *       <li class="ds-trust-levels__action [ds-trust-levels__action--open] [ds-trust-levels__action--locked]">
+ *         <div class="ds-trust-levels__row"><span class="ds-trust-levels__icon" aria-hidden="true"><svg/></span>
+ *           <span class="ds-trust-levels__label" id="l1">Give refunds</span>  (or a <button class="ds-trust-levels__label
+ *             ds-trust-levels__toggle" aria-expanded aria-controls> when the action says what makes it risky)
+ *           […tint Badge (Risky, Destructive)…] [<svg class="ds-trust-levels__lock" role="img" aria-label="Locked"/>]
+ *           <div role="radiogroup" aria-labelledby="l1" class="ds-tabs-list ds-tabs-list--primary ds-trust-levels__levels">
+ *             <button type="button" role="radio" aria-checked class="ds-tabs__trigger"><span class="ds-tabs__label">Ask first</span></button>…</div></div>
+ *         [<div class="ds-trust-levels__risky" id="r1"><p class="ds-trust-levels__risky-title">Asks you first when</p>
+ *           <ul class="ds-trust-levels__rules"><li class="ds-trust-levels__rule"><svg/>The amount is over …outline Badge…</li></ul>
+ *           <p class="ds-trust-levels__otherwise">Otherwise it gives the refund and tells you after.</p></div>]
+ *         [<p class="ds-trust-levels__warning"><svg/>Replies go to customers without you seeing them.</p>]
+ *       </li>
+ *     </ul>
+ *     [<p class="ds-trust-levels__note"><svg/>Delete customer data is locked by your admin: it always asks first.</p>]
+ *     [<div class="ds-trust-levels__footer"><p class="ds-trust-levels__unsaved" role="status">1 unsaved change</p>…Ghost sm (Discard)…Default sm (Save)…</div>]
+ *   </section>
+ */
+@layer ds.components {
+  .ds-trust-levels {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    /* Figma lays the card's stroke out: the content sits 1 px in from each edge. */
+    padding: var(--ds-stroke-width-1);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-trust-levels__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-trust-levels__mark,
+  .ds-trust-levels__icon {
+    display: flex;
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-trust-levels__mark > svg,
+  .ds-trust-levels__icon > svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .ds-trust-levels__agent {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-trust-levels__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-trust-levels__count {
+    flex: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-trust-levels__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-trust-levels__action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-trust-levels__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    /* Figma's row: the 32 px levels with 3 px above and below. */
+    min-height: calc(var(--ds-spacing-8) + var(--ds-spacing-1-5));
+    box-sizing: border-box;
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    color: var(--ds-foreground);
+  }
+
+  .ds-trust-levels__action--open > .ds-trust-levels__row {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-trust-levels__label {
+    min-width: 0;
+    color: inherit;
+  }
+
+  /* An action that says what makes it risky: its name opens the explanation. */
+  .ds-trust-levels__toggle {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-trust-levels__toggle:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ds-muted-foreground);
+    text-underline-offset: 3px;
+  }
+
+  .ds-trust-levels__toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  .ds-trust-levels__levels {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-trust-levels__action--locked > .ds-trust-levels__row {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Figma's locked action: the level set by the admin steps back to half, the others stay as plain muted labels
+     (disabled, but not dimmed again). */
+  .ds-trust-levels__action--locked .ds-tabs__trigger[aria-checked='true'] {
+    opacity: 0.5;
+  }
+
+  .ds-trust-levels__action--locked .ds-tabs__trigger:disabled {
+    opacity: 1;
+  }
+
+  /* Figma: 16 px from the badge to the lock, the levels 8 px after it. */
+  .ds-trust-levels__lock {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-trust-levels__lock + .ds-trust-levels__levels {
+    margin-left: 0;
+  }
+
+  .ds-trust-levels__risky {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-trust-levels__risky-title,
+  .ds-trust-levels__otherwise {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-trust-levels__risky-title {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-trust-levels__rules {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-trust-levels__rule {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+  }
+
+  .ds-trust-levels__rule > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: var(--ds-muted-foreground);
+  }
+
+  .ds-trust-levels__warning {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    /* Figma: under the action's name (8 + 16 + 8 px in), 2 px below the row and 6 px above the next. */
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-2) var(--ds-spacing-1-5) var(--ds-spacing-8);
+    color: var(--ds-palette-amber-text);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-trust-levels__warning > svg,
+  .ds-trust-levels__note > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-trust-levels__note {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-trust-levels__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-radius: 0 0 calc(var(--ds-radius-xl) - var(--ds-stroke-width-1)) calc(var(--ds-radius-xl) - var(--ds-stroke-width-1));
+    background-color: var(--ds-muted);
+  }
+
+  .ds-trust-levels__unsaved {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+}
