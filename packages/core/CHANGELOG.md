@@ -1,5 +1,15 @@
 # @helloantek/ds-core
 
+## 2.77.0
+
+### Minor Changes
+
+- 3d41d74: Comment Thread (Patterns/Comment Thread): one comment with its replies, pinned to a selection. An assistant answers in the thread and says what it did; its result folds open to the changes, with Undo edit; typing @ in the reply suggests who to ask (arrows, Enter or Tab, Escape); the thread can be resolved. React `CommentThread`, Angular `<section dsCommentThread>`; `mentionQuery`, `mentionOptions`, `mentionMatches`, `mentionMove` and `insertMention` in ds-core.
+- 3d41d74: Comments Panel (Patterns/Comments Panel): a sidebar of comments next to a document, with tabs for all, questions and edits (the count says how many edits wait). An /edit comment can be run by the assistant, shows that it is running and then what it changed, with Undo; resolved comments fade back, and a composer sits at the bottom. React `CommentsPanel`, Angular `<section dsCommentsPanel>`; `commentsInTab`, `editsWaiting` and `parseEditCommand` in ds-core.
+- 3d41d74: Notification Stack (Patterns/Notification Stack): notices for one person piled up in a corner, the newest in front with a counter ("1 of 3") and up to two cards peeking out below. Pointed at or focused, the stack fans out to show them all; each notice can be dismissed (focus moves to the next) or acted on. React `NotificationStack`, Angular `<section dsNotificationStack>`; `noticePosition` and `noticesBehind` in ds-core.
+- 3d41d74: Profile Menu (Patterns/Profile Menu): the signed-in person's menu in the top bar, on Dropdown Menu. The trigger shows their Avatar and name; the menu has the account, the app's own items, Log out and, until it is done or dismissed, how far the profile setup got. React `ProfileMenu`, Angular `<ds-profile-menu>`; `setupProgress` in ds-core.
+- 3d41d74: Reaction Bar (Patterns/Reaction Bar): the reactions under a post or message, each a small Toggle with its icon and a shortened count (1200 → 1.2k), pressed when you gave it, with Share at the end and a borderless compact variant. React `ReactionBar`, Angular `<div dsReactionBar>` with `dsReactionIcon` templates; `toggleReaction` in ds-core.
+
 ## 2.76.0
 
 ## 2.75.0
