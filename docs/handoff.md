@@ -7,7 +7,8 @@ Where the pattern work stands and what helps the next session go fast. Read it w
 - Stages 1–4 are coded in React and Angular (v2.67.0). Batch 3 of stage 4 (Agent Tree, Agent Graph, Conflict Radar, Tool Access Map, #250) is the most recent example to copy.
 - Stages 5–8 are drawn and accepted in Figma (Sort UI 2.0, `4JnqgEbdlnKgiFrfmiwEZw`, page Patterns `6084:1290`). Stage 5 is coded (#254: Trace Waterfall, Cost Waterfall, Context Map, Fallback Chain; #259: Judge Bracket, Root Cause Tree, Decision Tree; #262: Agent Ledger, Agent Recap, Away Summary, Scheduled Runs). Stage 6 is coded (#268: KPI Chart, Breakdown Chart, Compact Breakdown; #272: Change Summary, Usage Meter, Experiment Card; #278: Data Table, Billing Schedule, Project Card). Stage 7 is coded (#281, #284, #286, #289). Stage 8 is coded on one branch (Comment Thread, Comments Panel, Notification Stack, Reaction Bar, Profile Menu; `comments.ts`, `people.ts`), waiting for review.
 - #283 brought in Tomek's token refresh (dark `card` #0a0a0a and `secondary` #1e1e1e, light `muted` #fafafa) and re-exported the references.
-- Stages 9–16 (UI Stacks) are not drawn yet. Interactive previews come last.
+- Stage 9 (Safety and control) is drawn and coded (#301: Preflight Checks, Policy Block, Guardrail Hits; #302: Injection Warning, Change Preview; #304: Agent Terminal, Changeset Review; then Tabs `variant="primary"` and Trust Levels, all in `safety.ts`). Trust Levels' levels are a Primary Tabs List used as a `role="radiogroup"`: `tabs.css` takes `aria-checked` as well as `aria-selected`.
+- Stages 10–16 (UI Stacks) are not drawn yet. Interactive previews come last.
 
 ## Next: stage 8
 
