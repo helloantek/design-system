@@ -1,5 +1,31 @@
 # @helloantek/ds-react
 
+## 2.78.0
+
+### Minor Changes
+
+- 0e0f870: Agent Terminal (Patterns/Agent Terminal): the shell an agent works in, where every command waits behind Run or Deny. Finished commands show their status, time and output; the waiting one stands in a well with the agent's reason, Run (Enter), Deny (Esc) and a box to stop asking for that exact command. A running command has Stop, a denied one is struck through, a failed one shows its exit code and the error, and the agent's reply follows. React `AgentTerminal`, Angular `<section dsAgentTerminal>`; `agentTerminalState` in ds-core.
+- c56f740: Change Preview (Patterns/Change Preview): a dry run of what an agent's action would change, record by record, each field before and after. A checkbox leaves a record out and the count follows; Apply names how many changes it makes and folds the card to a line with Undo. React `ChangePreview`, Angular `<section dsChangePreview>`; `changePreviewCount` and `leaveChangeRecord` in ds-core.
+- 0e0f870: Changeset Review (Patterns/Changeset Review): every file an agent changed, with a decision per hunk. Each file shows how many of its hunks are decided; an open file lists its hunks as a diff with Accept and Reject, a decided hunk keeps its verdict with Undo, and a rejected one takes a reason for the agent. Apply takes only the accepted hunks and folds the card to a line with the commit. React `ChangesetReview`, Angular `<section dsChangesetReview>`; `changesetCount`, `changesetFileCount`, `decideHunk` and `rejectUndecidedHunks` in ds-core.
+- b4400cd: Guardrail Hits (Patterns/Guardrail Hits): the log of what an AI feature's safety filters caught, filtered by what was done (blocked or redacted). A hit opens to the words that set it off next to what the model was shown, and can be marked "Not a hit" with Undo; with no hits the card says how many messages were checked. React `GuardrailHits` and `GuardrailMatch`, Angular `<section dsGuardrailHits>`; `guardrailHitsShown`, `guardrailCounts` and `markGuardrailHit` in ds-core.
+- c56f740: Injection Warning (Patterns/Injection Warning): something the agent read – a web page, an email, a file – holds instructions aimed at it. The card names the source, shows the excerpt with the instruction tinted, says whether it was hidden and what it asks for; Skip and Read it fold it to one line with Undo, and an admin rule's block shows Details. React `InjectionWarning`, Angular `<section dsInjectionWarning>`; `injectionWarningNext` in ds-core.
+- b4400cd: Policy Block (Patterns/Policy Block): a rule stopped what the agent was about to do. The card quotes the rule and who set it, and offers a way on: ask for an exception (who has it, since when, Cancel request), go on once approved for this run, or take the agent's other way after a decline. React `PolicyBlock`, Angular `<section dsPolicyBlock>`; `policyBlockNext` in ds-core.
+- b4400cd: Preflight Checks (Patterns/Preflight Checks): the checks before a run that is hard to undo, each with its status and what it found. Run waits for them, a warning lets it run anyway with the reason in view, a failure holds it back with the details open and Check again. React `PreflightChecks`, Angular `<section dsPreflightChecks>`; `preflightSummary` in ds-core.
+- daa1c52: Tabs `variant="primary"` (Figma Variant=Primary): Default's track with the selected tab filled with `colors/primary`, its label and count in primary-foreground, for a choice that has to stand out (Trust Levels). React `<Tabs variant="primary">`, Angular `<div dsTabs variant="primary">`; class `ds-tabs-list--primary`.
+- daa1c52: Trust Levels (Patterns/Trust Levels): how far one agent may go, set per action. Each action asks first, runs on its own unless risky, or just runs, on a Primary Tabs List working as a radio group; an action can show what makes it risky, a locked one always asks, a risky one newly set to Just do it warns, and changes wait for Save. React `TrustLevels`, Angular `<section dsTrustLevels>`; `trustLevelChanges`, `trustLevelWarns`, `trustLevelEnabled` and `trustLevelKeyTarget` in ds-core. Tabs styles also take `aria-checked` for a list used as a radio group.
+
+### Patch Changes
+
+- Updated dependencies [0e0f870]
+- Updated dependencies [c56f740]
+- Updated dependencies [0e0f870]
+- Updated dependencies [b4400cd]
+- Updated dependencies [c56f740]
+- Updated dependencies [b4400cd]
+- Updated dependencies [b4400cd]
+- Updated dependencies [daa1c52]
+  - @helloantek/ds-core@2.78.0
+
 ## 2.77.0
 
 ### Minor Changes
