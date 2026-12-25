@@ -193,3 +193,46 @@ export function decideHunk<T extends ChangesetFileLike>(files: readonly T[], hun
 export function rejectUndecidedHunks<T extends ChangesetFileLike>(files: readonly T[]): T[] {
   return files.map((f) => ({ ...f, hunks: f.hunks.map((h) => (h.verdict ? h : { ...h, verdict: 'rejected' as const })) }));
 }
+
+/** Trust Levels: how far an agent may go with one action. */
+export type TrustLevel = 'ask' | 'risky' | 'auto';
+export type TrustRisk = 'safe' | 'risky' | 'destructive';
+
+export interface TrustActionLike {
+  id: string;
+  risk?: TrustRisk;
+  /** Set by an admin: the action always asks and its level cannot change. */
+  locked?: boolean;
+}
+
+export const TRUST_LEVELS: readonly TrustLevel[] = ['ask', 'risky', 'auto'];
+
+/** The levels a person may pick for an action: a locked one keeps Ask first only. */
+export function trustLevelEnabled(action: TrustActionLike, level: TrustLevel): boolean {
+  return !action.locked || level === 'ask';
+}
+
+/** A risky or destructive action set to Just do it runs without anyone seeing it first: the card warns. */
+export function trustLevelWarns(action: TrustActionLike, level: TrustLevel): boolean {
+  return level === 'auto' && (action.risk ?? 'safe') !== 'safe';
+}
+
+/** The actions whose level differs from the saved one, in the actions' order. */
+export function trustLevelChanges(actions: readonly TrustActionLike[], saved: Readonly<Record<string, TrustLevel>>, levels: Readonly<Record<string, TrustLevel>>): string[] {
+  return actions.filter((a) => (levels[a.id] ?? saved[a.id]) !== saved[a.id]).map((a) => a.id);
+}
+
+/**
+ * The level an arrow key moves to inside one action's levels, as in a radio group: Right/Down next, Left/Up back,
+ * wrapping and skipping levels the action may not take; Home and End the first and last it may. Null for other keys.
+ */
+export function trustLevelKeyTarget(action: TrustActionLike, current: TrustLevel, key: string): TrustLevel | null {
+  const enabled = TRUST_LEVELS.filter((l) => trustLevelEnabled(action, l));
+  if (!enabled.length) return null;
+  if (key === 'Home') return enabled[0];
+  if (key === 'End') return enabled[enabled.length - 1];
+  const step = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
+  if (!step) return null;
+  const i = Math.max(0, enabled.indexOf(current));
+  return enabled[(i + step + enabled.length) % enabled.length];
+}

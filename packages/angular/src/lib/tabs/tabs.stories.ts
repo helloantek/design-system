@@ -16,7 +16,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Implements the Sort UI 2.0 **Tabs Trigger** and **Tabs List** ([open in Figma](${FIGMA_URL})) for Angular: \`<div dsTabs>\` holds the selected \`[(value)]\`, Figma Variant (\`default\` · \`secondary\` · \`line\`; \`line\` with \`orientation="vertical"\` is Figma "Line Vertical"), \`size\` (\`default\` · \`lg\`) and \`orientation\`. \`<div dsTabsList>\` is the \`role="tablist"\` (\`fullWidth\` stretches it); each \`<button dsTabsTrigger>\` takes a \`value\`, its label as content, an icon marked \`dsTabsIcon\` and an optional \`count\`, plus \`eyebrow\` (Figma Layout=Eyebrow) or \`description\` (Layout=Icon top). \`<div dsTabsContent>\` is the \`role="tabpanel"\` with the same \`value\`. The list is one Tab stop: arrow keys (Left/Right, or Up/Down when vertical), Home and End move between tabs and select them; disabled tabs are skipped.`,
+        component: `Implements the Sort UI 2.0 **Tabs Trigger** and **Tabs List** ([open in Figma](${FIGMA_URL})) for Angular: \`<div dsTabs>\` holds the selected \`[(value)]\`, Figma Variant (\`default\` · \`secondary\` · \`line\` · \`primary\`, the selected tab filled with primary; \`line\` with \`orientation="vertical"\` is Figma "Line Vertical"), \`size\` (\`default\` · \`lg\`) and \`orientation\`. \`<div dsTabsList>\` is the \`role="tablist"\` (\`fullWidth\` stretches it); each \`<button dsTabsTrigger>\` takes a \`value\`, its label as content, an icon marked \`dsTabsIcon\` and an optional \`count\`, plus \`eyebrow\` (Figma Layout=Eyebrow) or \`description\` (Layout=Icon top). \`<div dsTabsContent>\` is the \`role="tabpanel"\` with the same \`value\`. The list is one Tab stop: arrow keys (Left/Right, or Up/Down when vertical), Home and End move between tabs and select them; disabled tabs are skipped.`,
       },
     },
   },
@@ -45,7 +45,7 @@ type PlaygroundArgs = { variant: TabsVariant; size: TabsSize; orientation: 'hori
 export const Playground: StoryObj<PlaygroundArgs> = {
   args: { variant: 'default', size: 'default', orientation: 'horizontal', icon: false, count: false, fullWidth: false },
   argTypes: {
-    variant: { name: 'Variant', control: 'inline-radio', options: ['default', 'secondary', 'line'] },
+    variant: { name: 'Variant', control: 'inline-radio', options: ['default', 'secondary', 'line', 'primary'] },
     size: { name: 'Size', control: 'inline-radio', options: ['default', 'lg'] },
     orientation: { name: 'Orientation', control: 'inline-radio', options: ['horizontal', 'vertical'] },
     icon: { name: 'Icon' },
@@ -112,7 +112,7 @@ export const Order: StoryObj = {
 export const Variants: StoryObj = {
   render: () => ({
     template: `<div style="display: grid; gap: 24px;">
-      ${['default', 'secondary', 'line']
+      ${['default', 'secondary', 'line', 'primary']
         .map(
           (variant) => `<div dsTabs value="all" variant="${variant}">
         <div dsTabsList aria-label="Filter (${variant})">
@@ -290,7 +290,7 @@ export const Themes: StoryObj = {
       ${(['light', 'dark'] as const)
         .map(
           (scheme) => `<div data-ds-brand="theme-1" data-ds-scheme="${scheme}" style="background: var(--ds-background); padding: 24px; display: grid; gap: 16px; justify-items: start;">
-        ${['default', 'secondary', 'line']
+        ${['default', 'secondary', 'line', 'primary']
           .map(
             (variant) => `<div dsTabs value="a" variant="${variant}">
           <div dsTabsList aria-label="${variant} (${scheme})">

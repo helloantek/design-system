@@ -14,7 +14,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Implements the Sort UI 2.0 **Tabs Trigger** and **Tabs List** ([open in Figma](${FIGMA_URL})): \`Tabs\` holds the selected \`value\` (\`defaultValue\` / \`onValueChange\`), Figma Variant (\`default\` · \`secondary\` · \`line\`; \`line\` with \`orientation="vertical"\` is Figma "Line Vertical"), \`size\` (\`default\` · \`lg\`) and \`orientation\`. \`TabsList\` is the \`role="tablist"\` (\`fullWidth\` stretches it); each \`TabsTrigger\` takes a \`value\`, a label and optional \`icon\` and \`count\`, plus \`eyebrow\` (Figma Layout=Eyebrow) or \`description\` (Layout=Icon top). \`TabsContent\` is the \`role="tabpanel"\` with the same \`value\`. The list is one Tab stop: arrow keys (Left/Right, or Up/Down when vertical), Home and End move between tabs and select them; disabled tabs are skipped.`,
+        component: `Implements the Sort UI 2.0 **Tabs Trigger** and **Tabs List** ([open in Figma](${FIGMA_URL})): \`Tabs\` holds the selected \`value\` (\`defaultValue\` / \`onValueChange\`), Figma Variant (\`default\` · \`secondary\` · \`line\` · \`primary\`, the selected tab filled with primary; \`line\` with \`orientation="vertical"\` is Figma "Line Vertical"), \`size\` (\`default\` · \`lg\`) and \`orientation\`. \`TabsList\` is the \`role="tablist"\` (\`fullWidth\` stretches it); each \`TabsTrigger\` takes a \`value\`, a label and optional \`icon\` and \`count\`, plus \`eyebrow\` (Figma Layout=Eyebrow) or \`description\` (Layout=Icon top). \`TabsContent\` is the \`role="tabpanel"\` with the same \`value\`. The list is one Tab stop: arrow keys (Left/Right, or Up/Down when vertical), Home and End move between tabs and select them; disabled tabs are skipped.`,
       },
     },
   },
@@ -61,7 +61,7 @@ type PlaygroundArgs = { variant: TabsVariant; size: TabsSize; orientation: 'hori
 export const Playground: StoryObj<PlaygroundArgs> = {
   args: { variant: 'default', size: 'default', orientation: 'horizontal', icon: false, count: false, fullWidth: false },
   argTypes: {
-    variant: { name: 'Variant', control: 'inline-radio', options: ['default', 'secondary', 'line'] },
+    variant: { name: 'Variant', control: 'inline-radio', options: ['default', 'secondary', 'line', 'primary'] },
     size: { name: 'Size', control: 'inline-radio', options: ['default', 'lg'] },
     orientation: { name: 'Orientation', control: 'inline-radio', options: ['horizontal', 'vertical'] },
     icon: { name: 'Icon' },
@@ -152,7 +152,7 @@ export const Order: StoryObj = {
 export const Variants: StoryObj = {
   render: () => (
     <div style={{ display: 'grid', gap: 24 }}>
-      {(['default', 'secondary', 'line'] as const).map((variant) => (
+      {(['default', 'secondary', 'line', 'primary'] as const).map((variant) => (
         <Tabs key={variant} defaultValue="all" variant={variant}>
           <TabsList aria-label={`Filter (${variant})`}>
             <TabsTrigger value="all">All</TabsTrigger>
@@ -376,7 +376,7 @@ export const Themes: StoryObj = {
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)' }}>
       {(['light', 'dark'] as const).map((scheme) => (
         <div key={scheme} data-ds-brand="theme-1" data-ds-scheme={scheme} style={{ background: 'var(--ds-background)', padding: 24, display: 'grid', gap: 16, justifyItems: 'start' }}>
-          {(['default', 'secondary', 'line'] as const).map((variant) => (
+          {(['default', 'secondary', 'line', 'primary'] as const).map((variant) => (
             <Tabs key={variant} defaultValue="a" variant={variant}>
               <TabsList aria-label={`${variant} (${scheme})`}>
                 <TabsTrigger value="a" count={3}>

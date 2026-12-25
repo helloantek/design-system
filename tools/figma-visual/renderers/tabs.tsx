@@ -9,7 +9,7 @@ const icon = (
 );
 
 const variantOf = (v: string): { variant: TabsVariant; vertical: boolean } => ({
-  variant: v === 'Secondary' ? 'secondary' : v.startsWith('Line') ? 'line' : 'default',
+  variant: v === 'Secondary' ? 'secondary' : v === 'Primary' ? 'primary' : v.startsWith('Line') ? 'line' : 'default',
   vertical: v === 'Line Vertical',
 });
 

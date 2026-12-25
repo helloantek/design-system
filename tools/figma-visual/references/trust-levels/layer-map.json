@@ -1,0 +1,83 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-trust-levels. Text layers are named after their text; Row and Level tabs map to the first action's.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the card's 1 px stroke out (its children sit 1 px in); CSS draws the stroke as an inset shadow and pads the card 1 px instead."
+  },
+  "Header": {
+   "selector": ".ds-trust-levels__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Support agent": {
+   "selector": ".ds-trust-levels__agent"
+  },
+  "Trust levels": {
+   "selector": ".ds-trust-levels__title"
+  },
+  "6 actions": {
+   "selector": ".ds-trust-levels__count"
+  },
+  "Actions": {
+   "selector": ".ds-trust-levels__actions"
+  },
+  "Row": {
+   "selector": ".ds-trust-levels__row",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma pads the row 3 px above and below its 32 px levels; CSS gives the row a 38 px min-height and centres them, the same box."
+  },
+  "Read the help center": {
+   "selector": ".ds-trust-levels__label"
+  },
+  "Level tabs": {
+   "selector": ".ds-trust-levels__levels",
+   "skip": [
+    "w"
+   ],
+   "$why": "The list hugs its three labels (72, 62 and 78 px in Figma); the browser sets the text about 1 px narrower in all, as with every hugging text box."
+  },
+  "Risky when": {
+   "selector": ".ds-trust-levels__risky"
+  },
+  "Asks you first when": {
+   "selector": ".ds-trust-levels__risky-title"
+  },
+  "Rule": {
+   "selector": ".ds-trust-levels__rule"
+  },
+  "The amount is over": {
+   "selector": ".ds-trust-levels__rule"
+  },
+  "Otherwise it gives the refund and tells you after.": {
+   "selector": ".ds-trust-levels__otherwise"
+  },
+  "Warning": {
+   "selector": ".ds-trust-levels__warning"
+  },
+  "Note": {
+   "selector": ".ds-trust-levels__note",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-trust-levels__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "1 unsaved change": {
+   "selector": ".ds-trust-levels__unsaved"
+  }
+ }
+}

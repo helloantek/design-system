@@ -27,6 +27,7 @@ export * from './InjectionWarning';
 export * from './ChangePreview';
 export * from './AgentTerminal';
 export * from './ChangesetReview';
+export * from './TrustLevels';
 export * from './RunningNow';
 export * from './SmartRecommendation';
 export * from './AgentSteering';

@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (85):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Usage Meter, Writing Assistant.
+- **Patterns (86):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2451,6 +2451,29 @@ A pattern from the Sort UI 2.0 **Patterns** page: every file an agent changed, w
 | Applied | One line with the `commit` and Undo (`onUndo`) | `--applied` · `__line-applied` · `__mark` · `__summary` · `__commit` |
 | — | `labels` | |
 
+## Trust Levels
+
+A pattern from the Sort UI 2.0 **Patterns** page: how far one agent may go, set per action (**Trust Levels**, node `8090:14550`).
+
+```tsx
+<TrustLevels agent="Support agent" actions={actions} saved={saved} value={levels} onValueChange={setLevels} onSave={setSaved} note="Delete customer data is locked by your admin: it always asks first." />
+```
+
+```html
+<section dsTrustLevels agent="Support agent" [actions]="actions" [saved]="saved()" [value]="levels()" (valueChange)="levels.set($event)" (save)="saved.set($event)" note="…"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Robot mark (`agentIcon`), the `agent`, "Trust levels", the count of actions | `ds-trust-levels` · `__header` · `__mark` · `__agent` · `__title` · `__count` |
+| Row | The action's `icon` and `label`, a Risky or Destructive tint Badge (`risk`) | `__actions` · `__action` · `__row` · `__icon` · `__label` |
+| Level tabs | A Primary Tabs List as a radio group: Ask first, If risky, Just do it (`saved`, `value`, `defaultValue`, `onValueChange`); the arrow keys move and pick, wrapping (`trustLevelKeyTarget` in ds-core) | `__levels` with `ds-tabs-list--primary` · `ds-tabs__trigger[role=radio]` |
+| Risky when | `riskyWhen` (`rules`, `otherwise`): the name opens it (`open`, `defaultOpen`, `onOpenChange`), the row in secondary | `__action--open` · `__toggle` · `__risky` · `__risky-title` · `__rules` · `__rule` · `__otherwise` |
+| Locked | `locked`: a lock, only Ask first; `note` says why while nothing is unsaved | `__action--locked` · `__lock` · `__note` |
+| Warning | A risky action newly set to Just do it shows its `warning` (`trustLevelWarns`) | `__warning` |
+| Footer | "1 unsaved change" (`trustLevelChanges`), Discard (`onDiscard`), Save (`onSave` gets every level) | `__footer` · `__unsaved` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -3888,7 +3911,7 @@ Switch between panels of content: the WAI-ARIA tabs pattern. Sort UI 2.0 **Tabs 
 | Figma property | React prop | CSS class |
 |---|---|---|
 | — | `Tabs` `value` / `defaultValue` / `onValueChange` | `ds-tabs` |
-| Variant = Default · Secondary · Line · Line Vertical | `Tabs` `variant`: `"default"` · `"secondary"` · `"line"` (with `orientation="vertical"` for Line Vertical) | `ds-tabs-list--secondary` · `--line` |
+| Variant = Default · Secondary · Primary · Line · Line Vertical | `Tabs` `variant`: `"default"` · `"secondary"` · `"primary"` · `"line"` (with `orientation="vertical"` for Line Vertical) | `ds-tabs-list--secondary` · `--primary` · `--line` |
 | Orientation = Horizontal · Vertical | `Tabs` `orientation` | `ds-tabs--vertical`, `ds-tabs-list--vertical` |
 | Size = Default · lg | `Tabs` `size`: `"default"` (28 px) · `"lg"` (32 px) | `ds-tabs-list--size-lg` |
 | State = Active · Hover · Focus · Disabled | selected tab · `:hover` · `:focus-visible` · `TabsTrigger` `disabled` | `[aria-selected="true"]` |
@@ -3896,7 +3919,7 @@ Switch between panels of content: the WAI-ARIA tabs pattern. Sort UI 2.0 **Tabs 
 | — ("Full width" demo) | `TabsList` `fullWidth` | `ds-tabs-list--full-width` |
 | — | `TabsContent` `value`, `forceMount` | `ds-tabs__content` |
 
-Default draws a fill-2 track with the selected tab raised; Secondary fills the selected tab; Line underlines it with a 2 px bar (on the right when vertical). The list is a `role="tablist"` with one Tab stop (the selected tab): the arrow keys along the orientation, Home and End move between the tabs and select them as they go, skipping disabled ones; Tab then moves into the panel (`role="tabpanel"`, named by its tab). Name the list with `aria-label` when the page has more than one.
+Default draws a fill-2 track with the selected tab raised; Secondary fills the selected tab; Primary fills it with `colors/primary` (label and count in primary-foreground) on Default's track, for a choice that has to stand out, as in Trust Levels; Line underlines it with a 2 px bar (on the right when vertical). The list is a `role="tablist"` with one Tab stop (the selected tab): the arrow keys along the orientation, Home and End move between the tabs and select them as they go, skipping disabled ones; Tab then moves into the panel (`role="tabpanel"`, named by its tab). Name the list with `aria-label` when the page has more than one.
 
 ## Toggle
 

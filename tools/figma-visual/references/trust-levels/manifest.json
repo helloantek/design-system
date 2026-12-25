@@ -1,0 +1,57 @@
+{
+ "$comment": "Sort UI 2.0 pattern Trust Levels (8090:14550): the card of each state frame (1x PNG, get_screenshot, cropped to the card without the Surface/Card shadow's margin). renderers/trust-levels.tsx renders them.",
+ "component": "trust-levels",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8090:14550",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "saved",
+   "nodeId": "8102:16058",
+   "props": {
+    "State": "Per action"
+   },
+   "target": "#target .ds-trust-levels",
+   "nodeW": 560,
+   "nodeH": 342,
+   "viewport": {
+    "width": 640,
+    "height": 422
+   }
+  },
+  {
+   "slug": "risky",
+   "nodeId": "8090:14873",
+   "props": {
+    "State": "If risky, explained"
+   },
+   "target": "#target .ds-trust-levels",
+   "nodeW": 560,
+   "nodeH": 421,
+   "viewport": {
+    "width": 640,
+    "height": 501
+   }
+  },
+  {
+   "slug": "changed",
+   "nodeId": "8090:15195",
+   "props": {
+    "State": "Changed"
+   },
+   "target": "#target .ds-trust-levels",
+   "nodeW": 560,
+   "nodeH": 376,
+   "viewport": {
+    "width": 640,
+    "height": 456
+   }
+  }
+ ]
+}

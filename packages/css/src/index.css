@@ -41,6 +41,7 @@
 @import './change-preview.css';
 @import './agent-terminal.css';
 @import './changeset-review.css';
+@import './trust-levels.css';
 @import './compact-breakdown.css';
 @import './conflict-radar.css';
 @import './context-menu.css';
