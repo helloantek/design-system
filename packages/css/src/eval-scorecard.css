@@ -1,0 +1,403 @@
+/*
+ * Eval Scorecard (Sort UI 2.0 Patterns, 8136:17029): one eval run. The pass rate against its mark, then each metric with a
+ * mark of its own (the tick on the bar) and its change since the last version. A metric below its mark lists its failing
+ * cases. The tick stands in a gap in the page's background colour, as in Token Budget. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-eval-scorecard ds-eval-scorecard--running | --passed | --regressed | --empty" aria-labelledby="t">
+ *     <div class="ds-eval-scorecard__header"><svg/><h3 class="ds-eval-scorecard__title" id="t">Eval</h3><span class="ds-eval-scorecard__run">support-answers · v13 · 200 cases</span>…Badge…</div>
+ *     <div class="ds-eval-scorecard__body">
+ *       <div class="ds-eval-scorecard__progress"><div class="ds-eval-scorecard__progress-row">…sm Spinner…<span>64 of 200 cases</span><span>about 4 min left</span></div>
+ *         <div class="ds-eval-scorecard__bar" role="progressbar" …><span class="ds-eval-scorecard__done" style="--fill: 0.32"></span></div></div>
+ *       | <div class="ds-eval-scorecard__overall" tabindex="-1"><p class="ds-eval-scorecard__score"><strong>87%</strong><span>overall · pass mark 85% · +2 since v12</span></p>…meter…</div>
+ *       <ul class="ds-eval-scorecard__metrics">
+ *         <li><div | button aria-expanded class="ds-eval-scorecard__metric [ds-eval-scorecard__metric--pass | --fail]"><span class="ds-eval-scorecard__name">Tone</span>
+ *           <span class="ds-eval-scorecard__meter" aria-hidden="true"><span class="ds-eval-scorecard__fill" style="--fill: 0.74"></span><span class="ds-eval-scorecard__mark" style="--at: 0.8"></span></span>
+ *           <span class="ds-eval-scorecard__value">74%</span><span class="ds-eval-scorecard__change [--better | --worse]">−9</span></…>
+ *           [<div class="ds-eval-scorecard__cases"><p class="ds-eval-scorecard__cases-title">26 cases failed Tone</p>
+ *             <div | button class="ds-eval-scorecard__case"><span class="ds-eval-scorecard__id">#041</span><span class="ds-eval-scorecard__case-name">Refund after 30 days</span><span class="ds-eval-scorecard__got">Expected…</span></…>…</div>]</li>…</ul>
+ *     </div>
+ *     (empty: <div class="ds-eval-scorecard__empty"><p class="ds-eval-scorecard__empty-title">No eval for v13 yet</p><p>200 cases in the set</p>…Button…</div>)
+ *     <div class="ds-eval-scorecard__footer"><span class="ds-eval-scorecard__note">p95 latency 2.1 s, <span class="ds-eval-scorecard__change--better">−0.3 s</span></span>…sm Buttons…</div>
+ *     <span role="status" class="ds-eval-scorecard__hidden">Passed, 87% overall</span>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-eval-scorecard {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-eval-scorecard__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-eval-scorecard__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-eval-scorecard__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-eval-scorecard__run {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-eval-scorecard__header > .ds-badge {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-eval-scorecard__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-2);
+  }
+
+  .ds-eval-scorecard__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-eval-scorecard__progress-row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-eval-scorecard__progress-row > .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-eval-scorecard__progress-row > :last-child {
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-eval-scorecard__bar {
+    overflow: hidden;
+    height: var(--ds-spacing-1-5);
+    border-radius: 2px;
+    background-color: var(--ds-fill-2);
+  }
+
+  .ds-eval-scorecard__done {
+    display: block;
+    width: calc(var(--fill, 0) * 100%);
+    height: 100%;
+    background-color: var(--ds-palette-blue-text);
+    transition: width var(--ds-duration-300) var(--ds-ease-out);
+  }
+
+  .ds-eval-scorecard__overall {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: 0 var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+  }
+
+  .ds-eval-scorecard__overall:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-eval-scorecard__score {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding-bottom: var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-eval-scorecard__score > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-2xl);
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: -0.015em;
+    line-height: var(--ds-text-2xl--line-height);
+  }
+
+  .ds-eval-scorecard__metrics {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-eval-scorecard__metric {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  button.ds-eval-scorecard__metric,
+  button.ds-eval-scorecard__case {
+    cursor: pointer;
+  }
+
+  button.ds-eval-scorecard__metric:hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  button.ds-eval-scorecard__case:hover {
+    background-color: var(--ds-fill-2);
+  }
+
+  button.ds-eval-scorecard__metric:focus-visible,
+  button.ds-eval-scorecard__case:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-eval-scorecard__name {
+    flex: 0 1 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A 6 px bar in a 12 px box; the mark is a 2 px tick in a 6 px gap. */
+  .ds-eval-scorecard__meter {
+    position: relative;
+    display: block;
+    flex: 0 1 240px;
+    min-width: 0;
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-eval-scorecard__overall > .ds-eval-scorecard__meter {
+    flex: none;
+  }
+
+  .ds-eval-scorecard__meter::before,
+  .ds-eval-scorecard__fill {
+    position: absolute;
+    top: 3px;
+    left: 0;
+    height: var(--ds-spacing-1-5);
+    border-radius: 2px;
+  }
+
+  .ds-eval-scorecard__meter::before {
+    content: '';
+    width: 100%;
+    background-color: var(--ds-fill-2);
+  }
+
+  .ds-eval-scorecard__fill {
+    width: calc(var(--fill, 0) * 100%);
+    background-color: var(--ds-muted-foreground);
+    transition: width var(--ds-duration-300) var(--ds-ease-out);
+  }
+
+  .ds-eval-scorecard__metric--pass .ds-eval-scorecard__fill,
+  .ds-eval-scorecard__overall--pass .ds-eval-scorecard__fill {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-eval-scorecard__metric--fail .ds-eval-scorecard__fill,
+  .ds-eval-scorecard__overall--fail .ds-eval-scorecard__fill {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-scorecard__mark {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--at, 0) * 100% - 3px);
+    box-sizing: border-box;
+    width: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-0-5);
+    background-color: var(--ds-background);
+  }
+
+  .ds-eval-scorecard__mark::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: 1px;
+    background-color: var(--ds-foreground);
+  }
+
+  .ds-eval-scorecard__value {
+    margin-left: auto;
+  }
+
+  .ds-eval-scorecard__metric--fail > .ds-eval-scorecard__value {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-scorecard__change {
+    flex: none;
+    width: 48px;
+    color: var(--ds-muted-foreground);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .ds-eval-scorecard__change--better {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-eval-scorecard__change--worse {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-scorecard__cases {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    margin-top: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-eval-scorecard__cases-title {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  /* A card per case: its id and title, then what came back on a line of its own. */
+  .ds-eval-scorecard__case {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ds-spacing-0-5) var(--ds-spacing-2);
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-1-5);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+  }
+
+  .ds-eval-scorecard__id {
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+  }
+
+  .ds-eval-scorecard__case-name {
+    min-width: 0;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-eval-scorecard__got {
+    grid-column: 1 / -1;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-eval-scorecard__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-8) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    text-align: center;
+  }
+
+  .ds-eval-scorecard__empty > p {
+    margin: 0;
+  }
+
+  .ds-eval-scorecard__empty > .ds-eval-scorecard__empty-title {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-eval-scorecard__empty > .ds-button {
+    margin-top: var(--ds-spacing-2);
+  }
+
+  .ds-eval-scorecard--regressed .ds-eval-scorecard__note {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-scorecard__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-eval-scorecard__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-eval-scorecard__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-eval-scorecard__fill,
+    .ds-eval-scorecard__done {
+      transition: none;
+    }
+  }
+}

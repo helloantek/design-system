@@ -1,0 +1,150 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-eval-scorecard. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-eval-scorecard__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-eval-scorecard__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-eval-scorecard__body"
+  },
+  "Empty body": {
+   "selector": ".ds-eval-scorecard__empty"
+  },
+  "Progress": {
+   "selector": ".ds-eval-scorecard__progress"
+  },
+  "Progress/Row": {
+   "selector": ".ds-eval-scorecard__progress-row"
+  },
+  "Progress/Bar": {
+   "selector": ".ds-eval-scorecard__bar"
+  },
+  "Progress/Bar/Rectangle": {
+   "selector": ".ds-eval-scorecard__done"
+  },
+  "Stack": {
+   "selector": ".ds-eval-scorecard__overall"
+  },
+  "Score": {
+   "selector": ".ds-eval-scorecard__score"
+  },
+  "Pass rate": {
+   "selector": ".ds-eval-scorecard__overall > .ds-eval-scorecard__meter"
+  },
+  "Metric Accuracy": {
+   "selector": ".ds-eval-scorecard__metric"
+  },
+  "Metric Accuracy/Meter": {
+   "selector": ".ds-eval-scorecard__metric > .ds-eval-scorecard__meter"
+  },
+  "Metric Accuracy/Bar/Rectangle": {
+   "selector": ".ds-eval-scorecard__metric .ds-eval-scorecard__fill"
+  },
+  "Metric Accuracy/Tick": {
+   "selector": ".ds-eval-scorecard__metric .ds-eval-scorecard__mark",
+   "skip": [
+    "w",
+    "r",
+    "fill"
+   ],
+   "$why": "The element is the 6 px gap around the tick, as Figma's frame; the tick is its ::before, checked by the pixels."
+  },
+  "Metric Tone": {
+   "selector": "li:nth-child(3) > .ds-eval-scorecard__metric"
+  },
+  "Metric Tone/Bar/Rectangle": {
+   "selector": "li:nth-child(3) .ds-eval-scorecard__fill"
+  },
+  "Failed cases": {
+   "selector": ".ds-eval-scorecard__cases",
+   "skip": [
+    "r"
+   ],
+   "$why": "The list has no background, so its corners do not show."
+  },
+  "Case #041": {
+   "selector": ".ds-eval-scorecard__case",
+   "skip": [
+    "g"
+   ],
+   "$why": "The 2 px are between the two lines, the row gap; the 8 px between the id and the title are the column gap."
+  },
+  "Eval": {
+   "selector": ".ds-eval-scorecard__title"
+  },
+  "support-answers · v13 · 200 cases": {
+   "selector": ".ds-eval-scorecard__run"
+  },
+  "64 of 200 cases": {
+   "selector": ".ds-eval-scorecard__progress-row > :nth-child(2)"
+  },
+  "about 4 min left": {
+   "selector": ".ds-eval-scorecard__progress-row > :last-child"
+  },
+  "87%": {
+   "selector": ".ds-eval-scorecard__score > strong"
+  },
+  "84%": {
+   "selector": ".ds-eval-scorecard__score > strong"
+  },
+  "overall · pass mark 85% · +2 since v12": {
+   "selector": ".ds-eval-scorecard__score > span"
+  },
+  "Accuracy": {
+   "selector": ".ds-eval-scorecard__name"
+  },
+  "so far": {
+   "selector": ".ds-eval-scorecard__change"
+  },
+  "+3": {
+   "selector": ".ds-eval-scorecard__change"
+  },
+  "+2": {
+   "selector": ".ds-eval-scorecard__change--better"
+  },
+  "74%": {
+   "selector": ".ds-eval-scorecard__metric--fail > .ds-eval-scorecard__value"
+  },
+  "−9": {
+   "selector": ".ds-eval-scorecard__metric--fail > .ds-eval-scorecard__change"
+  },
+  "26 cases failed Tone": {
+   "selector": ".ds-eval-scorecard__cases-title"
+  },
+  "#041": {
+   "selector": ".ds-eval-scorecard__id"
+  },
+  "Refund after 30 days": {
+   "selector": ".ds-eval-scorecard__case-name"
+  },
+  "Expected an apology and the policy, got “That is not possible.”": {
+   "selector": ".ds-eval-scorecard__got"
+  },
+  "Pass marks are set per metric": {
+   "selector": ".ds-eval-scorecard__note"
+  },
+  "Blocks the release of v13": {
+   "selector": ".ds-eval-scorecard__note"
+  },
+  "No eval for v13 yet": {
+   "selector": ".ds-eval-scorecard__empty-title"
+  },
+  "200 cases in the set · about 6 min · about $1.80": {
+   "selector": ".ds-eval-scorecard__empty-title + p"
+  }
+ }
+}

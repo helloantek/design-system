@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Token Budget (8136:16462): the card of each state frame (1x PNG, get_screenshot). renderers/token-budget.tsx renders them.",
+ "component": "token-budget",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8136:16462",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "agents",
+   "nodeId": "8150:16830",
+   "props": {
+    "State": "Agents"
+   },
+   "target": "#target .ds-token-budget",
+   "nodeW": 560,
+   "nodeH": 727,
+   "viewport": {
+    "width": 640,
+    "height": 807
+   }
+  },
+  {
+   "slug": "alert-55",
+   "nodeId": "8150:16934",
+   "props": {
+    "State": "Alert at 55%"
+   },
+   "target": "#target .ds-token-budget",
+   "nodeW": 560,
+   "nodeH": 727,
+   "viewport": {
+    "width": 640,
+    "height": 807
+   }
+  },
+  {
+   "slug": "over",
+   "nodeId": "8150:17038",
+   "props": {
+    "State": "Over"
+   },
+   "target": "#target .ds-token-budget",
+   "nodeW": 560,
+   "nodeH": 727,
+   "viewport": {
+    "width": 640,
+    "height": 807
+   }
+  },
+  {
+   "slug": "teams",
+   "nodeId": "8150:17151",
+   "props": {
+    "State": "Teams"
+   },
+   "target": "#target .ds-token-budget",
+   "nodeW": 560,
+   "nodeH": 605,
+   "viewport": {
+    "width": 640,
+    "height": 685
+   }
+  }
+ ]
+}

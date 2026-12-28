@@ -1,0 +1,152 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-token-budget. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-token-budget__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-token-budget__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-token-budget__body"
+  },
+  "Month": {
+   "selector": ".ds-token-budget__month"
+  },
+  "Month/Row": {
+   "selector": ".ds-token-budget__month-row"
+  },
+  "Month bar": {
+   "selector": ".ds-token-budget__stack"
+  },
+  "Pace": {
+   "selector": ".ds-token-budget__line"
+  },
+  "Budget research-agent": {
+   "selector": ".ds-token-budget__row--alert",
+   "skip": [
+    "r"
+   ],
+   "$why": "The row has no background, so its corners do not show."
+  },
+  "Budget research-agent/Row": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__name"
+  },
+  "Budget research-agent/Usage": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__meter"
+  },
+  "Budget research-agent/Used": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__used"
+  },
+  "Budget research-agent/Tick": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__tick",
+   "skip": [
+    "w",
+    "r",
+    "fill"
+   ],
+   "$why": "The element is the 6 px gap around the tick, as Figma's frame; the tick is its ::before, checked by the pixels."
+  },
+  "Budget nightly-sync": {
+   "selector": ".ds-token-budget__row:nth-child(4)",
+   "skip": [
+    "r"
+   ],
+   "$why": "As the first row."
+  },
+  "Budget nightly-sync/Used": {
+   "selector": ".ds-token-budget__row:nth-child(4) .ds-token-budget__used"
+  },
+  "Over/Used": {
+   "selector": ".ds-token-budget__row--over .ds-token-budget__used"
+  },
+  "Budget Finance": {
+   "selector": ".ds-token-budget__row:nth-child(3)",
+   "skip": [
+    "r"
+   ],
+   "$why": "As the first row."
+  },
+  "Budget Finance/Used": {
+   "selector": ".ds-token-budget__row:nth-child(3) .ds-token-budget__used"
+  },
+  "Alert": {
+   "selector": ".ds-token-budget__alert",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Alert/Label": {
+   "selector": ".ds-token-budget__alert-row"
+  },
+  "Token budget": {
+   "selector": ".ds-token-budget__title"
+  },
+  "December · day 25 of 31": {
+   "selector": ".ds-token-budget__period"
+  },
+  "67% used": {
+   "selector": ".ds-token-budget__percent"
+  },
+  "Pace: 4.6M by Dec 31": {
+   "selector": ".ds-token-budget__pace"
+  },
+  "Pace: 5.7M, 0.2M over": {
+   "selector": ".ds-token-budget__pace"
+  },
+  "research-agent": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__name > span"
+  },
+  "1.84M": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__value"
+  },
+  "/ 2M": {
+   "selector": ".ds-token-budget__row--alert .ds-token-budget__value > span"
+  },
+  "620k": {
+   "selector": ".ds-token-budget__row--over .ds-token-budget__value"
+  },
+  "60% used": {
+   "selector": ".ds-token-budget__row:nth-child(2) .ds-token-budget__state"
+  },
+  "92% used · past the 80% alert": {
+   "selector": ".ds-token-budget__state"
+  },
+  "92% used · past the 55% alert": {
+   "selector": ".ds-token-budget__state"
+  },
+  "124% used · 120k over its share": {
+   "selector": ".ds-token-budget__state"
+  },
+  "Alert at": {
+   "selector": ".ds-token-budget__alert-row > span"
+  },
+  "80%": {
+   "selector": ".ds-token-budget__alert-row > strong"
+  },
+  "55%": {
+   "selector": ".ds-token-budget__alert-row > strong"
+  },
+  "1 agent past the alert": {
+   "selector": ".ds-token-budget__alert-row > :last-child"
+  },
+  "2 agents past the alert, 1 over": {
+   "selector": ".ds-token-budget__alert-row > :last-child"
+  },
+  "Resets Jan 1": {
+   "selector": ".ds-token-budget__note"
+  }
+ }
+}

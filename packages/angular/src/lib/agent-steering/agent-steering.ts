@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, input, model, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, afterRenderEffect, computed, input, model, output, viewChild } from '@angular/core';
 import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
 import { DsKbd, DsKbdGroup } from '../kbd/kbd';
@@ -250,6 +250,12 @@ export class DsAgentSteering {
     afterNextRender(() => {
       const field = this.field()?.nativeElement;
       if (field) field.defaultValue = this.note();
+    });
+    // As Textarea: keeps the field in step with the note, also when a note is typed and sent before a render.
+    afterRenderEffect(() => {
+      const note = this.note();
+      const field = this.field()?.nativeElement;
+      if (field && field.value !== note) field.value = note;
     });
   }
 

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Eval Scorecard (8136:17029): the card of each state frame (1x PNG, get_screenshot). renderers/eval-scorecard.tsx renders them.",
+ "component": "eval-scorecard",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8136:17029",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "running",
+   "nodeId": "8136:17259",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-eval-scorecard",
+   "nodeW": 560,
+   "nodeH": 256,
+   "viewport": {
+    "width": 640,
+    "height": 336
+   }
+  },
+  {
+   "slug": "passed",
+   "nodeId": "8136:17335",
+   "props": {
+    "State": "Passed"
+   },
+   "target": "#target .ds-eval-scorecard",
+   "nodeW": 560,
+   "nodeH": 306,
+   "viewport": {
+    "width": 640,
+    "height": 386
+   }
+  },
+  {
+   "slug": "regressed",
+   "nodeId": "8136:17423",
+   "props": {
+    "State": "Failed"
+   },
+   "target": "#target .ds-eval-scorecard",
+   "nodeW": 560,
+   "nodeH": 484,
+   "viewport": {
+    "width": 640,
+    "height": 564
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "8136:17498",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-eval-scorecard",
+   "nodeW": 560,
+   "nodeH": 193,
+   "viewport": {
+    "width": 640,
+    "height": 273
+   }
+  }
+ ]
+}

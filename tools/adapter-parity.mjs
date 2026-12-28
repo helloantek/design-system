@@ -107,6 +107,19 @@ for (const story of angularStories) {
 
 // Angular only: Signal Forms, Reactive Forms and ngModel move values both ways through Input, Checkbox and Select.
 const angularTests = {
+  'angular: Agent Steering empties its field also when a note is typed and sent before a render': async () => {
+    await page.goto(`${ANGULAR}/iframe.html?id=patterns-agent-steering--writing&viewMode=story`);
+    const field = page.getByRole('textbox', { name: 'Note for the agent' });
+    await field.waitFor();
+    await field.press('Enter');
+    await settles(() => field.inputValue(), '', 'the field starts empty');
+    await field.evaluate((el) => {
+      el.value = 'Stop';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true }));
+    });
+    await settles(() => field.inputValue(), '', 'the sent note leaves the field');
+  },
   'angular: Dialog, Sheet and Drawer opened through [(open)] from outside stay open when reopened right after Escape': async () => {
     for (const kind of ['dialog', 'sheet', 'drawer']) {
       let lost = 0;

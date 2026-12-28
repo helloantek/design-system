@@ -293,3 +293,6 @@ export { DsTrustLevels, type TrustAction, type TrustLevel, type TrustLevelsLabel
 export { DsRunLogs, type LogFilter, type LogLevel, type LogLine, type RunLogsLabels, type RunLogsStatus } from './lib/run-logs/run-logs';
 export { DsSessionReplay, type ReplaySpeed, type ReplayStep, type ReplayStepKind, type SessionReplayLabels } from './lib/session-replay/session-replay';
 export { DsRetryTimeline, type RetryAttempt, type RetryAttemptStatus, type RetryState, type RetryTimelineLabels } from './lib/retry-timeline/retry-timeline';
+export { DsCostEstimate, type CostEstimateLabels, type CostEstimateModel } from './lib/cost-estimate/cost-estimate';
+export { DsTokenBudget, type TokenBudgetItem, type TokenBudgetLabels, type TokenBudgetState, type TokenBudgetView } from './lib/token-budget/token-budget';
+export { DsEvalScorecard, type EvalCase, type EvalFact, type EvalMetric, type EvalScorecardLabels, type EvalStatus } from './lib/eval-scorecard/eval-scorecard';

@@ -118,3 +118,8 @@ export { replayClock, replayFraction, replayMinutes, replayStepAt, replayWait, r
 export type { ReplayStepKind, ReplayStepLike } from './replay.ts';
 export { retryDelay, retryPositions, retryState } from './retries.ts';
 export type { RetryAttemptLike, RetryAttemptStatus, RetryState } from './retries.ts';
+export { countTo, estimateCredits, formatRoughTime, formatTokenAmount } from './estimate.ts';
+export { formatTokenPace, tokenBudgetOrder, tokenBudgetPace, tokenBudgetPast, tokenBudgetPercent, tokenBudgetState, tokenBudgetTeams } from './token-budget.ts';
+export type { TokenBudgetItemLike, TokenBudgetState } from './token-budget.ts';
+export { evalChange, evalMetricPasses, evalPasses, formatEvalDelta } from './eval-scorecard.ts';
+export type { EvalMetricLike, EvalStatus } from './eval-scorecard.ts';
