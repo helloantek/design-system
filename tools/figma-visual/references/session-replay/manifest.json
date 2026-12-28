@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Session Replay (8135:15837): the card of each state frame (1x PNG, get_screenshot). renderers/session-replay.tsx renders them.",
+ "component": "session-replay",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8135:15837",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "paused",
+   "nodeId": "8135:16058",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target .ds-session-replay",
+   "nodeW": 640,
+   "nodeH": 342,
+   "viewport": {
+    "width": 720,
+    "height": 422
+   }
+  },
+  {
+   "slug": "playing",
+   "nodeId": "8135:16161",
+   "props": {
+    "State": "Playing"
+   },
+   "target": "#target .ds-session-replay",
+   "nodeW": 640,
+   "nodeH": 342,
+   "viewport": {
+    "width": 720,
+    "height": 422
+   }
+  },
+  {
+   "slug": "on-a-failure",
+   "nodeId": "8135:16262",
+   "props": {
+    "State": "On a failure"
+   },
+   "target": "#target .ds-session-replay",
+   "nodeW": 640,
+   "nodeH": 342,
+   "viewport": {
+    "width": 720,
+    "height": 422
+   }
+  },
+  {
+   "slug": "ended",
+   "nodeId": "8135:16371",
+   "props": {
+    "State": "Ended"
+   },
+   "target": "#target .ds-session-replay",
+   "nodeW": 640,
+   "nodeH": 342,
+   "viewport": {
+    "width": 720,
+    "height": 422
+   }
+  }
+ ]
+}

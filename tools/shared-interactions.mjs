@@ -5739,6 +5739,122 @@ export const sharedTests = {
     await settles(() => next.locator('.ds-agent-terminal__state').textContent(), 'Failed', 'Stop ends the run');
   },
 
+  'run logs: new lines are followed until the log is scrolled or paused; level, search and Esc filter; C copies, details open': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-run-logs--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Logs' });
+    const log = card.getByRole('log');
+    await log.waitFor();
+    const note = card.locator('.ds-run-logs__note');
+    const lines = log.locator('.ds-run-logs__line');
+    const atEnd = () => log.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight <= 1);
+    await settles(atEnd, true, 'the log opens on its newest line');
+    const before = await lines.count();
+    const stream = page.getByRole('button', { name: 'Stream new lines' });
+    await stream.click();
+    await settles(async () => (await lines.count()) > before, true, 'lines arrive');
+    await settles(atEnd, true, 'the newest line stays in view');
+    await log.evaluate((el) => (el.scrollTop = 0));
+    await settles(async () => /^Paused at 12:04:\d\d · [1-9]\d* new lines?$/.test(await note.textContent()), true, 'scrolling up pauses, and the footer counts what arrives');
+    assert.equal(await log.evaluate((el) => el.scrollTop), 0, 'a paused log stays where it was');
+    await stream.click();
+    await card.getByRole('button', { name: 'Jump to latest' }).click();
+    await settles(() => note.textContent(), 'Following the newest line', 'Jump to latest follows again');
+    await settles(atEnd, true, 'and shows the newest line');
+    await settles(() => lines.last().evaluate((el) => el === document.activeElement), true, 'focus moves to the newest line');
+    await page.keyboard.press('Home');
+    await settles(() => lines.first().evaluate((el) => el === document.activeElement), true, 'Home moves to the first line');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('c');
+    await settles(() => card.getByRole('status').textContent(), 'Line copied', 'C copies the line');
+    await settles(() => lines.nth(1).locator('.ds-badge').textContent(), 'Copied', 'the copied line says so');
+    await settles(() => card.getByRole('status').textContent(), '', 'and stops saying so');
+
+    const field = card.getByRole('textbox', { name: 'Filter lines' });
+    await field.fill('PAGE=42');
+    await settles(() => lines.count(), 2, 'the search leaves the lines that match, in any case');
+    assert.deepEqual(await log.locator('mark').allTextContents(), ['page=42', 'page=42']);
+    await field.press('Escape');
+    await settles(() => field.inputValue(), '', 'Esc clears the search');
+    await card.getByRole('button', { name: /^Error/ }).click();
+    const first = lines.first();
+    await settles(() => first.getAttribute('aria-expanded'), 'false', 'a level filter lets lines open');
+    await first.press('Enter');
+    await settles(() => first.getAttribute('aria-expanded'), 'true', 'Enter opens a line');
+    await settles(() => log.locator('.ds-run-logs__detail').first().textContent(), 'at upsertContacts (sync/write.ts:88)', 'its details show');
+    await field.fill('timeout');
+    await settles(() => card.locator('.ds-run-logs__empty-title').textContent(), 'No error lines match “timeout”', 'no match says so');
+    await card.getByRole('button', { name: 'Clear filters' }).click();
+    await settles(() => field.evaluate((el) => el.value === '' && el === document.activeElement), true, 'Clear filters empties the search and moves to it');
+    await settles(() => card.getByRole('button', { name: /^All/ }).getAttribute('aria-pressed'), 'true', 'and shows every level');
+  },
+
+  'session replay: the slider moves by keys and by dragging, a step can be picked, Play runs to the end and Replay starts over': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-session-replay--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Replay' });
+    const slider = card.getByRole('slider', { name: 'Timeline' });
+    await slider.waitFor();
+    const position = card.locator('.ds-session-replay__position');
+    await slider.focus();
+    await page.keyboard.press('ArrowRight');
+    await settles(() => slider.getAttribute('aria-valuetext'), 'Step 2 of 23, list_tools, 00:03', 'the arrow moves by a step');
+    const box = await slider.boundingBox();
+    await page.mouse.move(box.x + 4, box.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + (box.width * 17.5) / 23, box.y + 12, { steps: 4 });
+    await page.mouse.up();
+    await settles(() => position.textContent(), 'Step 18 of 23', 'dragging moves the playhead');
+    assert.equal(await slider.getAttribute('aria-valuetext'), 'Step 18 of 23, send_email, failed, 02:58');
+    await card.getByRole('button', { name: 'Open in logs' }).waitFor();
+    await card.getByRole('button', { name: /Group by customer|Draft the reminder email/ }).first().click();
+    await settles(() => position.textContent(), 'Step 16 of 23', 'a step in the list can be picked');
+    assert.equal(await card.locator('.ds-session-replay__steps button').count(), 6);
+    await slider.focus();
+    await page.keyboard.press('End');
+    await settles(() => position.textContent(), 'Step 23 of 23', 'End goes to the last step');
+    await page.keyboard.press('ArrowLeft');
+    await card.getByRole('button', { name: '2×' }).click();
+    await card.getByRole('button', { name: 'Play', exact: true }).click();
+    await settles(() => card.getByRole('button', { name: 'Pause' }).count(), 1, 'Play turns into Pause');
+    const replay = card.getByRole('button', { name: 'Replay', exact: true });
+    await replay.waitFor();
+    assert.equal(await position.textContent(), 'Step 23 of 23', 'it plays to the end and stops');
+    await replay.click();
+    await settles(() => card.getByRole('button', { name: 'Pause' }).evaluate((el) => el === document.activeElement), true, 'Replay plays from the start and keeps the focus');
+    await settles(async () => /^Step [12] of 23$/.test(await position.textContent()), true, 'from the first step');
+    await slider.focus();
+    await page.keyboard.press('Space');
+    await settles(() => card.getByRole('button', { name: 'Play', exact: true }).count(), 1, 'Space pauses');
+  },
+
+  'retry timeline: Resume counts down, a try starts and fails, Retry now skips the wait, the fourth recovers; a node shows its error': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-retry-timeline--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Retries' });
+    const title = card.locator('.ds-retry-timeline__details-title');
+    const note = card.locator('.ds-retry-timeline__note');
+    await title.waitFor();
+    assert.equal(await title.textContent(), 'Attempt 2 · Timed out');
+    await card.getByRole('radio', { name: /^Attempt 2/ }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await settles(() => title.textContent(), 'Attempt 1 · 429 Too Many Requests', 'the arrow picks the try before');
+    assert.equal(await card.getByRole('radio', { name: /^Attempt 1/ }).getAttribute('aria-checked'), 'true');
+    await card.getByRole('button', { name: 'Resume' }).click();
+    await settles(async () => /^Next try in [1-4] s$/.test(await note.textContent()), true, 'Resume counts down');
+    const hold = card.getByRole('button', { name: 'Hold' });
+    // The countdown takes 4 s and each try 1.5 s, longer than settles() waits.
+    await note.getByText('Attempt 3 is running').waitFor();
+    assert.equal(await card.getByRole('button', { name: 'Retry now' }).isDisabled(), true);
+    await note.getByText(/^Next try in [78] s$/).waitFor();
+    assert.equal(await title.textContent(), 'Attempt 3 · Timed out', 'the last finished try shows');
+    await card.getByRole('button', { name: 'Retry now' }).click();
+    await settles(() => note.textContent(), 'Attempt 4 is running', 'Retry now skips the wait');
+    await settles(() => hold.evaluate((el) => el === document.activeElement), true, 'focus moves to Hold');
+    await title.getByText('Recovered on attempt 4').waitFor();
+    await settles(() => card.locator('.ds-retry-timeline__details').evaluate((el) => el === document.activeElement), true, 'focus moves to the result');
+    assert.equal(await card.getByRole('status').textContent(), 'Recovered on attempt 4');
+    await page.goto(`${base}/iframe.html?id=patterns-retry-timeline--gave-up&viewMode=story`);
+    await page.getByRole('button', { name: 'Use fallback' }).waitFor();
+  },
+
   'changeset review: Accept and Reject give a hunk its verdict and focus Undo; a rejected hunk takes a reason; Apply folds it, Undo brings it back': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-changeset-review--playground&viewMode=story`);
     const card = page.getByRole('region', { name: 'Changeset' });

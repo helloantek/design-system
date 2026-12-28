@@ -1,0 +1,295 @@
+/*
+ * Run Logs (Sort UI 2.0 Patterns, 8133:15709): the console of one run as it streams. Each line has its time, level and
+ * source; the view follows the newest line until it is scrolled up or paused. A switch filters by level (with counts), a
+ * field by text (matches are marked). A line copies on a click; in a level filter it opens to its details. Values are
+ * Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-run-logs" aria-labelledby="t">
+ *     <div class="ds-run-logs__header"><svg/><h3 class="ds-run-logs__title" id="t">Logs</h3>
+ *       <span class="ds-run-logs__run">nightly-sync · run 4821</span>…Badge (Running)…</div>
+ *     <div class="ds-run-logs__toolbar">…sm Toggle Group (All 1,284, Debug 70…)…<div class="ds-run-logs__search">…Input…</div></div>
+ *     <div class="ds-run-logs__log" role="log" aria-live="off" aria-labelledby="t" style="max-height: 320px">
+ *       <ol class="ds-run-logs__lines [ds-run-logs__lines--open]">
+ *         <li class="ds-run-logs__item"><button class="ds-run-logs__line ds-run-logs__line--info | --debug | --warn | --error [--copied]">
+ *           [<span class="ds-run-logs__chevron"><svg/></span>]<span class="ds-run-logs__time">12:04:31.220</span>
+ *           <span class="ds-run-logs__level">INFO</span><span class="ds-run-logs__source">fetch</span>
+ *           <span class="ds-run-logs__message">GET /contacts?<mark class="ds-run-logs__match">page=42</mark></span>[…Badge (Copied)…]</button>
+ *           [<div class="ds-run-logs__details"><p class="ds-run-logs__detail">at batch 42, row 311</p>…</div>]</li>…
+ *       </ol>
+ *       [<p class="ds-run-logs__waiting">…sm Spinner…<span>waiting for page 43…</span></p>]
+ *     </div>
+ *     (none: <div class="ds-run-logs__empty"><p class="ds-run-logs__empty-title">…</p><p class="ds-run-logs__empty-text">…</p>…Button…</div>)
+ *     <div class="ds-run-logs__footer"><span class="ds-run-logs__note">Following the newest line</span>…sm Buttons…</div>
+ *     <span role="status" class="ds-run-logs__status">Line copied</span>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-run-logs {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-run-logs__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-run-logs__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-run-logs__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-run-logs__run {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-run-logs__header > .ds-badge {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-run-logs__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-run-logs__toolbar > .ds-toggle-group {
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-run-logs__search {
+    flex: 0 1 160px;
+    min-width: 0;
+    margin-left: auto;
+  }
+
+  .ds-run-logs__log {
+    overflow-y: auto;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--ds-spacing-2);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+    overscroll-behavior: contain;
+  }
+
+  .ds-run-logs__lines {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-run-logs__lines--open,
+  .ds-run-logs__lines--open > .ds-run-logs__item {
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-run-logs__item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-run-logs__line {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ds-run-logs__line:hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  .ds-run-logs__line--error,
+  .ds-run-logs__line--error:hover {
+    background-color: var(--ds-palette-red-tint);
+  }
+
+  .ds-run-logs__line--copied,
+  .ds-run-logs__line:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--ds-ring);
+  }
+
+  .ds-run-logs__chevron {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+  }
+
+  .ds-run-logs__chevron > svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-run-logs__time {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .ds-run-logs__level,
+  .ds-run-logs__source {
+    flex: none;
+    overflow: hidden;
+    width: 40px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-run-logs__line--warn .ds-run-logs__level {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-run-logs__line--error .ds-run-logs__level {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-run-logs__message {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .ds-run-logs__match {
+    border-radius: 2px;
+    background-color: var(--ds-palette-amber-tint-strong);
+    color: inherit;
+  }
+
+  /* The 20 px badge fills the 20 px line. */
+  .ds-run-logs__line > .ds-badge {
+    margin-block: calc(-1 * var(--ds-spacing-0-5));
+  }
+
+  .ds-run-logs__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-run-logs__detail {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .ds-run-logs__waiting {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-run-logs__waiting > .ds-spinner {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-run-logs__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-8) var(--ds-spacing-4);
+    text-align: center;
+  }
+
+  .ds-run-logs__empty-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-run-logs__empty-text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-run-logs__empty > .ds-button {
+    margin-top: var(--ds-spacing-2);
+  }
+
+  .ds-run-logs__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-run-logs__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-run-logs__status {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

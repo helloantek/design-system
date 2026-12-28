@@ -1,0 +1,315 @@
+/*
+ * Retry Timeline (Sort UI 2.0 Patterns, 8135:16471): the tries of one failing step on a time line whose gaps grow with the
+ * waits. The next try is a dashed ring that counts down (blue) or is held (grey); a picked try is ringed and its error
+ * shows below. The line ends on the try that worked, or on the last one with a fallback. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-retry-timeline ds-retry-timeline--waiting | --running | --recovered | --failed" aria-labelledby="t">
+ *     <div class="ds-retry-timeline__header"><svg/><h3 class="ds-retry-timeline__title" id="t">Retries</h3>
+ *       <span class="ds-retry-timeline__step">send-invoice · step 4</span><span class="ds-retry-timeline__count">Attempt 2 of 5</span> | …Badge…</div>
+ *     <div class="ds-retry-timeline__body">
+ *       <div class="ds-retry-timeline__axis"> (--at: the place on the line, 0 to 1)
+ *         <div class="ds-retry-timeline__attempts" role="radiogroup" aria-label="Attempts">
+ *           <button role="radio" aria-checked="true" class="ds-retry-timeline__node ds-retry-timeline__node--failed | --success [--first | --last]" style="--at: 0.18">
+ *             <span class="ds-retry-timeline__mark"><svg/></span><span class="ds-retry-timeline__when">2 · 0:02</span></button>…</div>
+ *         [<span class="ds-retry-timeline__node ds-retry-timeline__node--next | --held | --running" aria-hidden="true">
+ *           <svg class="ds-retry-timeline__ring"/> | …sm Spinner…<span class="ds-retry-timeline__when">3 · in 4 s</span></span>]
+ *         <span class="ds-retry-timeline__wait" aria-hidden="true" style="--at: 0.09">2 s</span>…</div>
+ *       <div class="ds-retry-timeline__details [ds-retry-timeline__details--success]" tabindex="-1">
+ *         <p class="ds-retry-timeline__details-title">Attempt 2 · Timed out</p><p class="ds-retry-timeline__detail">no answer after 30 s</p>…</div>
+ *     </div>
+ *     <div class="ds-retry-timeline__footer"><span class="ds-retry-timeline__note [ds-retry-timeline__note--next]"><svg/><span>Next try in 4 s</span></span>
+ *       …sm Toggle (Hold)…Outline sm Button (Retry now)…</div>
+ *     <span role="status" class="ds-retry-timeline__status">Attempt 2 failed, next try in 4 s</span>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-retry-timeline {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-retry-timeline__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-retry-timeline__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-retry-timeline__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-retry-timeline__step {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-retry-timeline__header > .ds-badge,
+  .ds-retry-timeline__count {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-retry-timeline__count {
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-retry-timeline__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  /* The nodes' centres run from 20 px to 20 px before the end; the line goes 10 px further on both sides. */
+  .ds-retry-timeline__axis {
+    position: relative;
+    height: 64px;
+  }
+
+  .ds-retry-timeline__axis::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    right: 10px;
+    left: 10px;
+    height: 2px;
+    background-color: var(--ds-border);
+  }
+
+  .ds-retry-timeline__node {
+    position: absolute;
+    top: 0;
+    left: calc(20px + (100% - 40px) * var(--at));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--ds-muted-foreground);
+    font: inherit;
+    font-size: var(--ds-text-xs);
+    letter-spacing: inherit;
+    line-height: var(--ds-text-xs--line-height);
+    transform: translateX(-50%);
+  }
+
+  button.ds-retry-timeline__node {
+    cursor: pointer;
+  }
+
+  .ds-retry-timeline__mark,
+  .ds-retry-timeline__ring,
+  .ds-retry-timeline__node > .ds-spinner {
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin: 18px 0 8px;
+    border-radius: 50%;
+  }
+
+  .ds-retry-timeline__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ds-palette-red-text);
+    color: var(--ds-background);
+  }
+
+  .ds-retry-timeline__node--success > .ds-retry-timeline__mark {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-retry-timeline__mark > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  /* The picked try: a 26 px ring, 2.5 px off the mark. */
+  .ds-retry-timeline__node[aria-checked='true'] > .ds-retry-timeline__mark {
+    box-shadow: 0 0 0 2.5px var(--ds-card), 0 0 0 4px var(--ds-foreground);
+  }
+
+  .ds-retry-timeline__node[aria-checked='true'] {
+    color: var(--ds-foreground);
+  }
+
+  .ds-retry-timeline__node:focus-visible > .ds-retry-timeline__mark {
+    box-shadow: 0 0 0 2.5px var(--ds-card), 0 0 0 4px var(--ds-foreground), 0 0 0 7px var(--ds-alpha-ring-30);
+  }
+
+  .ds-retry-timeline__ring {
+    background-color: var(--ds-card);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 2;
+  }
+
+  .ds-retry-timeline__node--next {
+    color: var(--ds-palette-blue-text);
+  }
+
+  /* A 12 px spinner on a hole in the line. */
+  .ds-retry-timeline__node > .ds-spinner {
+    padding: 3px;
+    background-color: var(--ds-card);
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-retry-timeline__when {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* The end labels stay inside the axis: they start (or end) at its edge, not under the node. */
+  .ds-retry-timeline__node--first {
+    left: 0;
+    align-items: flex-start;
+    transform: none;
+  }
+
+  .ds-retry-timeline__node--first > :first-child {
+    margin-left: 11px;
+  }
+
+  .ds-retry-timeline__node--last {
+    right: 0;
+    left: auto;
+    align-items: flex-end;
+    transform: none;
+  }
+
+  .ds-retry-timeline__node--last > :first-child {
+    margin-right: 11px;
+  }
+
+  .ds-retry-timeline__wait {
+    position: absolute;
+    top: 4px;
+    left: calc(20px + (100% - 40px) * var(--at));
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .ds-retry-timeline__details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-retry-timeline__details:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-retry-timeline__details--success {
+    background-color: var(--ds-palette-green-tint);
+  }
+
+  .ds-retry-timeline__details-title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-retry-timeline__details--success > .ds-retry-timeline__details-title {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-retry-timeline__detail {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-retry-timeline__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-retry-timeline__note {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-retry-timeline__note > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-retry-timeline__note--next {
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-retry-timeline--failed .ds-retry-timeline__note {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-retry-timeline__status {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

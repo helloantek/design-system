@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (86):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Review Center, Root Cause Tree, Running Now, Scheduled Runs, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
+- **Patterns (89):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2472,6 +2472,75 @@ A pattern from the Sort UI 2.0 **Patterns** page: how far one agent may go, set 
 | Locked | `locked`: a lock, only Ask first; `note` says why while nothing is unsaved | `__action--locked` · `__lock` · `__note` |
 | Warning | A risky action newly set to Just do it shows its `warning` (`trustLevelWarns`) | `__warning` |
 | Footer | "1 unsaved change" (`trustLevelChanges`), Discard (`onDiscard`), Save (`onSave` gets every level) | `__footer` · `__unsaved` |
+| — | `labels` | |
+
+## Run Logs
+
+A pattern from the Sort UI 2.0 **Patterns** page: the console of a run, streaming, with level filters and a search (**Run Logs**, node `8133:15709`).
+
+```tsx
+<RunLogs run="nightly-sync · run 4821" status="running" lines={lines} counts={counts} waiting="waiting for page 43…" onDownload={download} />
+```
+
+```html
+<section dsRunLogs run="nightly-sync · run 4821" status="running" [lines]="lines()" [counts]="counts()" waiting="waiting for page 43…" (download)="download()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Terminal icon, "Logs", the `run`, a Badge for the `status` | `ds-run-logs` · `__header` · `__title` · `__run` |
+| Toolbar | A Toggle Group of levels with their counts (`level`, `defaultLevel`, `onLevelChange`; `counts` for the whole run when `lines` holds only the latest, else `logCounts` in ds-core), and Filter lines (`query`, `defaultQuery`, `onQueryChange`; Esc clears) | `__toolbar` · `__search` |
+| Lines | `lines` (`id`, `time`, `level`, `source`, `message`, `details`), warnings and errors tinted; one Tab stop, the arrow keys, Home and End move, Enter copies the line | `__log` (`height`) · `__lines` · `__item` · `__line` · `--warn` · `--error` · `--copied` · `__time` · `__level` · `__source` · `__message` |
+| Waiting | While it runs: a spinner and what the next line waits for (`waiting`) | `__waiting` |
+| Paused | Pause, or scrolling up, stops the view (`pausedAt`, `defaultPausedAt`, `onPausedAtChange`); the footer counts the new lines and Jump to latest follows again | `__footer` · `__status` · `__note` |
+| Errors | Under a level filter a line with `details` opens (`openId`, `defaultOpenId`, `onOpenIdChange`); Copy takes every line shown (`onCopy`) | `__lines--open` · `__chevron` · `__details` · `__detail` |
+| Search | The phrase marked in each line (`logMatches`) | `__match` |
+| No match | The empty text and Clear filters | `__empty` · `__empty-title` · `__empty-text` |
+| — | Download (`onDownload`), `labels` | |
+
+## Session Replay
+
+A pattern from the Sort UI 2.0 **Patterns** page: a finished run played back step by step (**Session Replay**, node `8135:15837`).
+
+```tsx
+<SessionReplay run="invoice-agent · run 4790 · Dec 24" steps={steps} duration={220} onOpenLogs={openLogs} />
+```
+
+```html
+<section dsSessionReplay run="invoice-agent · run 4790 · Dec 24" [steps]="steps" [duration]="220" logs (openLogs)="openLogs($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | History icon, "Replay", the `run`, how many steps and how long (`duration`) | `ds-session-replay` · `__header` · `__title` · `__run` · `__summary` |
+| Steps | Six of the `steps` around the current one (`replayWindow` in ds-core), LLM calls violet, tools cyan, a failed one red; a step still to come is muted; a click goes there | `__panes` · `__steps` · `__step` · `--llm` · `--tool` · `--failed` · `--done` · `--ahead` · `__dot` · `__number` · `__name` |
+| Output | The current step's mark, kind Badge, name, time and `output` | `__output` · `--failed` · `__output-title` · `__mark` · `__what` · `__at` · `__text` |
+| Timeline | A block per step, tall once played, with the playhead; a `role="slider"` to drag, or the arrow keys, Home and End (`step`, `defaultStep`, `onStepChange`) | `__timeline` · `__scrubber` · `__block` · `__playhead` · `__times` · `__now` · `__key` |
+| Controls | Previous, Play or Pause (`playing`, `defaultPlaying`, `onPlayingChange`; Replay at the end), Next, "Step 13 of 23", 1× or 2× (`speed`, `defaultSpeed`, `onSpeedChange`); a step stays as long as it took, at most `maxWait` | `__controls` · `__position` |
+| Failed | Open in logs (`onOpenLogs`) | |
+| — | `labels` | |
+
+## Retry Timeline
+
+A pattern from the Sort UI 2.0 **Patterns** page: a failing step and its tries, each wait twice as long as the last (**Retry Timeline**, node `8135:16471`).
+
+```tsx
+<RetryTimeline step="send-invoice · step 4" attempts={attempts} maxAttempts={5} onRetry={retry} onUseFallback={useFallback} onOpenStep={openStep} />
+```
+
+```html
+<section dsRetryTimeline step="send-invoice · step 4" [attempts]="attempts()" [maxAttempts]="5" fallback stepLink (retry)="retry()" (useFallback)="useFallback()" (openStep)="openStep()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Refresh icon, "Retries", the `step`, "Attempt 2 of 5" or a Recovered or Failed Badge (`retryState` in ds-core) | `ds-retry-timeline` · `--failed` · `__header` · `__title` · `__step` · `__count` |
+| Axis | A node per try (`attempts`: `status`, `at`, `error`, `details`), spaced by the waits between them (`baseDelay`, `maxDelay`; `retryDelay`, `retryPositions`); a click or the arrow keys show another try's error (`defaultSelected`) | `__axis` · `__node` · `__mark` · `__ring` · `__wait` · `__when` |
+| Details | The picked try's error and its lines, green once a try worked | `__details` · `--success` · `__details-title` · `__detail` |
+| Waiting | A countdown to the next try (its own, or your `remaining`), Hold and Resume (`held`, `defaultHeld`, `onHeldChange`), Retry now; both call `onRetry` when a try is due | `__node--next` · `__footer` · `__status` · `__note--next` |
+| Running | The spinner on the node; Retry now waits | `__node--next` |
+| Recovered | Open step (`onOpenStep`) | `__node--success` |
+| Failed | After `maxAttempts`: Use fallback (`onUseFallback`) and Retry | |
 | — | `labels` | |
 
 ## Integration Settings

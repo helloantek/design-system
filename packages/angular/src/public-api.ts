@@ -290,3 +290,6 @@ export { DsChangePreview, type ChangeField, type ChangePreviewCount, type Change
 export { DsAgentTerminal, type AgentTerminalLabels, type AgentTerminalState, type TerminalCommand, type TerminalCommandStatus, type TerminalOutputLine } from './lib/agent-terminal/agent-terminal';
 export { DsChangesetReview, type ChangesetCount, type ChangesetFile, type ChangesetFileCount, type ChangesetHunk, type ChangesetLine, type ChangesetReviewLabels, type ChangesetReviewStatus, type HunkVerdict } from './lib/changeset-review/changeset-review';
 export { DsTrustLevels, type TrustAction, type TrustLevel, type TrustLevelsLabels, type TrustRisk, type TrustRule, type TrustTool } from './lib/trust-levels/trust-levels';
+export { DsRunLogs, type LogFilter, type LogLevel, type LogLine, type RunLogsLabels, type RunLogsStatus } from './lib/run-logs/run-logs';
+export { DsSessionReplay, type ReplaySpeed, type ReplayStep, type ReplayStepKind, type SessionReplayLabels } from './lib/session-replay/session-replay';
+export { DsRetryTimeline, type RetryAttempt, type RetryAttemptStatus, type RetryState, type RetryTimelineLabels } from './lib/retry-timeline/retry-timeline';

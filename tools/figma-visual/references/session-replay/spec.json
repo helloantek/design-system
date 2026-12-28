@@ -1,0 +1,337 @@
+{
+ "layers": [
+  {
+   "w": 640,
+   "h": 342,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 640,
+   "h": 44,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 640,
+   "h": 252,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 12
+  },
+  {
+   "w": 608,
+   "h": 168,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 188,
+   "h": 168,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0
+  },
+  {
+   "w": 412,
+   "h": 168,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 6,
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 388,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 8
+  },
+  {
+   "w": 608,
+   "h": 48,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 4
+  },
+  {
+   "w": 608,
+   "h": 24
+  },
+  {
+   "w": 6,
+   "h": 24,
+   "fill": "#fcfcfc"
+  },
+  {
+   "w": 2,
+   "h": 24,
+   "r": 1,
+   "fill": "#0a0a0a"
+  },
+  {
+   "w": 608,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 12
+  },
+  {
+   "w": 640,
+   "h": 44,
+   "p": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "g": 4
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 63,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 4
+  },
+  {
+   "w": 8,
+   "h": 8,
+   "r": 2,
+   "fill": "#7008e7"
+  },
+  {
+   "w": 8,
+   "h": 8,
+   "r": 2,
+   "fill": "#00b8db"
+  },
+  {
+   "w": 8,
+   "h": 8,
+   "r": 2,
+   "fill": "#fb2c36"
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "w": 14,
+   "h": 14
+  },
+  {
+   "fs": 13,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "w": 188,
+   "h": 28,
+   "r": 6,
+   "p": [
+    4,
+    8,
+    4,
+    8
+   ],
+   "g": 8,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 6,
+   "h": 6,
+   "r": 1,
+   "fill": "#00b8db"
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 16
+  },
+  {
+   "w": 412,
+   "h": 168,
+   "r": 6,
+   "p": [
+    10,
+    12,
+    10,
+    12
+   ],
+   "g": 6,
+   "fill": "#fef2f2",
+   "stroke": "#c10007"
+  }
+ ],
+ "variants": {
+  "8135:16058": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Steps and output": 3,
+   "Steps": 4,
+   "Step": 5,
+   "Step/Title": 6,
+   "Scrubber": 7,
+   "Timeline": 8,
+   "Playhead": 9,
+   "Playhead/Tick": 10,
+   "Times": 11,
+   "Controls": 12,
+   "Replay": 13,
+   "invoice-agent · run 4790 · Dec 24": 14,
+   "23 steps · 3:40": 14,
+   "LLM call": 15,
+   "LLM call/Rectangle": 16,
+   "Tool/Rectangle": 17,
+   "Failed/Rectangle": 18,
+   "LLM call/TEXT": 19,
+   "Status done": 20,
+   "01:12.4": 14,
+   "search_invoices": 21,
+   "Returned 18 invoices in 2.1 s": 14,
+   "Step 7": 22,
+   "Step 7/Rectangle": 23,
+   "Step 7/TEXT": 24,
+   "Step 7/TEXT#1": 21,
+   "Step 8/TEXT#1": 19,
+   "Step 7 of 23": 14
+  },
+  "8135:16161": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Steps and output": 3,
+   "Steps": 4,
+   "Step": 5,
+   "Step/Title": 6,
+   "Scrubber": 7,
+   "Timeline": 8,
+   "Playhead": 9,
+   "Playhead/Tick": 10,
+   "Times": 11,
+   "Controls": 12,
+   "Replay": 13,
+   "invoice-agent · run 4790 · Dec 24": 14,
+   "23 steps · 3:40": 14,
+   "LLM call": 15,
+   "LLM call/Rectangle": 16,
+   "Tool/Rectangle": 17,
+   "Failed/Rectangle": 18,
+   "LLM call/TEXT": 19,
+   "Status done": 20
+  },
+  "8135:16262": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Steps and output": 3,
+   "Steps": 4,
+   "Step": 25,
+   "Step/Title": 6,
+   "Scrubber": 7,
+   "Timeline": 8,
+   "Playhead": 9,
+   "Playhead/Tick": 10,
+   "Times": 11,
+   "Controls": 12,
+   "Replay": 13,
+   "invoice-agent · run 4790 · Dec 24": 14,
+   "23 steps · 3:40": 14,
+   "LLM call": 15,
+   "LLM call/Rectangle": 16,
+   "Tool/Rectangle": 17,
+   "Failed/Rectangle": 18,
+   "LLM call/TEXT": 19,
+   "Status failed": 20
+  },
+  "8135:16371": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Steps and output": 3,
+   "Steps": 4,
+   "Step": 5,
+   "Step/Title": 6,
+   "Scrubber": 7,
+   "Timeline": 8,
+   "Playhead": 9,
+   "Playhead/Tick": 10,
+   "Times": 11,
+   "Controls": 12,
+   "Replay": 13,
+   "invoice-agent · run 4790 · Dec 24": 14,
+   "23 steps · 3:40": 14,
+   "LLM call": 15,
+   "LLM call/Rectangle": 16,
+   "Tool/Rectangle": 17,
+   "Failed/Rectangle": 18,
+   "LLM call/TEXT": 19,
+   "Status done": 20
+  }
+ }
+}
