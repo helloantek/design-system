@@ -70,10 +70,18 @@
    "selector": "li:nth-child(3) .ds-eval-scorecard__fill"
   },
   "Failed cases": {
-   "selector": ".ds-eval-scorecard__cases"
+   "selector": ".ds-eval-scorecard__cases",
+   "skip": [
+    "r"
+   ],
+   "$why": "The list has no background, so its corners do not show."
   },
   "Case #041": {
-   "selector": ".ds-eval-scorecard__case"
+   "selector": ".ds-eval-scorecard__case",
+   "skip": [
+    "g"
+   ],
+   "$why": "The 2 px are between the two lines, the row gap; the 8 px between the id and the title are the column gap."
   },
   "Eval": {
    "selector": ".ds-eval-scorecard__title"

@@ -47,10 +47,10 @@
    },
    "target": "#target .ds-eval-scorecard",
    "nodeW": 560,
-   "nodeH": 460,
+   "nodeH": 484,
    "viewport": {
     "width": 640,
-    "height": 540
+    "height": 564
    }
   },
   {

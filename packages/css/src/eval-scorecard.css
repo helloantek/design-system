@@ -183,9 +183,12 @@
     cursor: pointer;
   }
 
-  button.ds-eval-scorecard__metric:hover,
-  button.ds-eval-scorecard__case:hover {
+  button.ds-eval-scorecard__metric:hover {
     background-color: var(--ds-fill-1);
+  }
+
+  button.ds-eval-scorecard__case:hover {
+    background-color: var(--ds-fill-2);
   }
 
   button.ds-eval-scorecard__metric:focus-visible,
@@ -289,11 +292,9 @@
   .ds-eval-scorecard__cases {
     display: flex;
     flex-direction: column;
-    gap: var(--ds-spacing-0-5);
+    gap: var(--ds-spacing-2);
     margin-top: var(--ds-spacing-0-5);
     padding: var(--ds-spacing-2);
-    border-radius: var(--ds-radius-sm);
-    background-color: var(--ds-muted);
   }
 
   .ds-eval-scorecard__cases-title {
@@ -304,16 +305,20 @@
     line-height: var(--ds-text-xs--line-height);
   }
 
+  /* A card per case: its id and title, then what came back on a line of its own. */
   .ds-eval-scorecard__case {
-    display: flex;
-    gap: var(--ds-spacing-2);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--ds-spacing-0-5) var(--ds-spacing-2);
+    box-sizing: border-box;
     width: 100%;
     margin: 0;
-    padding: var(--ds-spacing-1) 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-1-5);
     border: 0;
-    border-radius: var(--ds-radius-xs);
+    border-radius: var(--ds-radius-sm);
     outline: none;
-    background: none;
+    background-color: var(--ds-muted);
     color: var(--ds-foreground);
     font: inherit;
     letter-spacing: inherit;
@@ -321,7 +326,6 @@
   }
 
   .ds-eval-scorecard__id {
-    flex: none;
     color: var(--ds-muted-foreground);
     font-family: var(--ds-font-mono);
     font-size: var(--ds-text-2xs);
@@ -330,12 +334,12 @@
   }
 
   .ds-eval-scorecard__case-name {
-    flex: none;
-    max-width: 50%;
+    min-width: 0;
+    font-weight: var(--ds-font-weight-medium);
   }
 
   .ds-eval-scorecard__got {
-    flex: 1 1 0;
+    grid-column: 1 / -1;
     min-width: 0;
     color: var(--ds-muted-foreground);
   }
