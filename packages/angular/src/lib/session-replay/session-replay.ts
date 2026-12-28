@@ -233,11 +233,15 @@ export class DsSessionReplay {
   /** At the end and still: Play has become Replay. */
   protected readonly over = computed(() => this.ended() && !this.playing());
 
+  // The wait depends on the step's times, not on the array: a parent that passes new, equal steps does not restart it.
+  private readonly wait = computed(() => (this.playing() && !this.ended() ? replayWait(this.steps(), this.at(), this.speed(), this.maxWait()) : undefined));
+
   constructor() {
     effect((onCleanup) => {
-      if (!this.playing() || this.ended()) return;
+      const wait = this.wait();
+      if (wait === undefined) return;
       const at = this.at();
-      const timer = setTimeout(() => untracked(() => this.advance(at + 1)), replayWait(this.steps(), at, this.speed(), this.maxWait()) * 1000);
+      const timer = setTimeout(() => untracked(() => this.advance(at + 1)), wait * 1000);
       onCleanup(() => clearTimeout(timer));
     });
   }

@@ -263,6 +263,8 @@ export class DsRetryTimeline {
       if (this.state() !== 'waiting' || this.held() || this.remaining() !== undefined) return;
       this.tries();
       const left = this.left();
+      // The countdown stops at 0: its try is asked for once, and the count starts again when that try arrives.
+      if (left <= 0) return;
       const timer = setTimeout(() => {
         this.left.set(left - 1);
         if (left <= 1) this.retry.emit();

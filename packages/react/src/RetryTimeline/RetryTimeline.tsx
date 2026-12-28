@@ -135,7 +135,8 @@ export function RetryTimeline({ step, attempts, maxAttempts = 5, baseDelay = 2, 
   useEffect(() => {
     retry.current = onRetry;
   });
-  const ticks = state === 'waiting' && !held && remaining === undefined;
+  // The countdown stops at 0: its try is asked for once, and the count starts again when that try arrives.
+  const ticks = state === 'waiting' && !held && remaining === undefined && counted > 0;
   useEffect(() => {
     if (!ticks) return;
     const timer = setTimeout(() => {

@@ -3426,6 +3426,18 @@ export const sharedTests = {
     await themes.waitFor();
     await settles(() => themes.getAttribute('placeholder'), 'Pick a theme…', 'Enter runs the selected item (a page of themes)');
     await settles(() => themes.inputValue(), '', 'with a fresh search');
+    await themes.focus();
+    await page.keyboard.press('Backspace');
+    const back = page.getByRole('combobox', { name: 'Commands' });
+    await back.waitFor();
+    // Typed and sent in one go, before the adapter renders: Enter still runs the first match of the new search.
+    await back.evaluate((input) => {
+      // The native setter, so that React sees the change as typing.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'theme');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    await settles(() => page.getByRole('combobox', { name: 'Themes' }).count(), 1, 'Enter right after typing runs the first match');
     await page.getByRole('option', { name: 'Dark' }).click();
     await settles(() => page.getByRole('option', { name: 'Dark' }).getAttribute('aria-checked'), 'true', 'a click runs an item');
     await themes.focus();
@@ -5737,6 +5749,19 @@ export const sharedTests = {
     await settles(() => stop.evaluate((el) => el === document.activeElement), true, 'focus moves to Stop');
     await stop.click();
     await settles(() => next.locator('.ds-agent-terminal__state').textContent(), 'Failed', 'Stop ends the run');
+
+    await page.goto(`${base}/iframe.html?id=patterns-agent-terminal--two-waiting&viewMode=story`);
+    const queue = page.getByRole('region', { name: 'Terminal' });
+    const wells = queue.locator('.ds-agent-terminal__command--waiting');
+    await wells.first().waitFor();
+    assert.equal(await queue.locator('.ds-agent-terminal__state').textContent(), '2 waiting');
+    await wells.nth(1).click({ position: { x: 4, y: 4 } });
+    await page.keyboard.press('Escape');
+    await settles(() => queue.locator('.ds-agent-terminal__command--denied .ds-agent-terminal__text').textContent(), '$ npm publish --tag next', 'Esc denies the command of its own well');
+    await settles(() => wells.evaluate((el) => el === document.activeElement), true, 'focus moves to the command still waiting');
+    assert.equal(await wells.locator('.ds-agent-terminal__text').textContent(), '$ npm run migrate -- --env=production');
+    await page.keyboard.press('Enter');
+    await settles(() => queue.getByRole('button', { name: 'Stop' }).evaluate((el) => el === document.activeElement), true, 'Enter runs it and focus moves to Stop');
   },
 
   'run logs: new lines are followed until the log is scrolled or paused; level, search and Esc filter; C copies, details open': async (page, base) => {
@@ -5853,6 +5878,15 @@ export const sharedTests = {
     assert.equal(await card.getByRole('status').textContent(), 'Recovered on attempt 4');
     await page.goto(`${base}/iframe.html?id=patterns-retry-timeline--gave-up&viewMode=story`);
     await page.getByRole('button', { name: 'Use fallback' }).waitFor();
+
+    // The countdown takes 4 s; the app never starts the try.
+    await page.goto(`${base}/iframe.html?id=patterns-retry-timeline--slow-start&viewMode=story`);
+    const slow = page.getByRole('region', { name: 'Retries' });
+    await slow.locator('.ds-retry-timeline__note').getByText('Next try in 0 s').waitFor();
+    await page.getByText('Tries asked for: 1').waitFor();
+    await page.waitForTimeout(1500);
+    assert.equal(await slow.locator('.ds-retry-timeline__note').textContent(), 'Next try in 0 s', 'the countdown stops at 0');
+    assert.equal(await page.getByText(/^Tries asked for:/).textContent(), 'Tries asked for: 1', 'and asks for the try once');
   },
 
   'cost estimate: a model counts the figures to its own; a run above the credits waits, Top up lets it go and focuses Run': async (page, base) => {

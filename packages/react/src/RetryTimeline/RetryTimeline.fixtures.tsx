@@ -65,3 +65,16 @@ export function LiveInvoice() {
     </div>
   );
 }
+
+/** The countdown ends, but the app starts the try only later: the line waits at 0 s and asks for the try once. */
+export function SlowStartInvoice() {
+  const [asked, setAsked] = useState(0);
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      <RetryTimeline step="send-invoice · step 4" attempts={FAILED.slice(0, 2)} onRetry={() => setAsked((n) => n + 1)} onUseFallback={noop} onOpenStep={noop} />
+      <p style={{ margin: 0, color: 'var(--ds-muted-foreground)', font: '13px/20px var(--ds-font-sans)' }}>
+        Tries asked for: {asked}
+      </p>
+    </div>
+  );
+}

@@ -76,12 +76,16 @@ export class DsCommand implements DsCommandContext {
   readonly active = signal<string | null>(null);
   protected readonly query = computed(() => this.search().trim().toLowerCase());
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly app = inject(ApplicationRef);
+  /** The search the selection was made for; until the list has rendered a new search, the selection is the old one's. */
+  private selectedFor: string | undefined;
 
   constructor() {
     // The first visible item is selected at the start and after each change of the search; the selection follows the
     // list when the selected item disappears.
     afterRenderEffect(() => {
-      this.query();
+      const query = this.query();
+      this.selectedFor = query;
       untracked(() => this.active.set(optionsOf(this.host)[0]?.id ?? null));
     });
     afterEveryRender(() => {
@@ -115,6 +119,9 @@ export class DsCommand implements DsCommandContext {
     this.active.set(options[next].id);
   }
   runActive() {
+    // Enter right after typing: render the list for the new search first, so its first match runs, not the item that
+    // was selected before (Angular renders on the next frame).
+    if (this.selectedFor !== this.query()) this.app.tick();
     const active = this.active();
     if (active) document.getElementById(active)?.click();
   }

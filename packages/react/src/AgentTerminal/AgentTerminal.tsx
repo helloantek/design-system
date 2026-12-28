@@ -100,30 +100,32 @@ export function AgentTerminal({ cwd, commands, reply, allowAlways = false, onAll
   const t = { ...LABELS, ...labels };
   const titleId = useId();
   const { state, waiting } = agentTerminalState(commands);
-  const pending = commands.find((c) => c.status === 'waiting');
   const running = commands.find((c) => c.status === 'running');
   const ref = useRef<HTMLElement>(null);
-  const decided = useRef(false);
-  // Focus follows the decision: to Stop once a command runs, else to the card, so the keyboard is never left on a
-  // button that is gone.
+  // The command last run or denied, until it no longer waits.
+  const decided = useRef<string | null>(null);
+  // Focus follows the decision: to Stop once a command runs, else to the next waiting command's well, else to the card,
+  // so the keyboard is never left on a button that is gone.
   useEffect(() => {
-    if (!decided.current || pending) return;
-    decided.current = false;
-    (ref.current?.querySelector<HTMLElement>('.ds-agent-terminal__header .ds-button') ?? ref.current)?.focus();
-  }, [pending]);
+    const id = decided.current;
+    if (id === null || commands.some((c) => c.id === id && c.status === 'waiting')) return;
+    decided.current = null;
+    const card = ref.current;
+    (card?.querySelector<HTMLElement>('.ds-agent-terminal__header .ds-button') ?? card?.querySelector<HTMLElement>('.ds-agent-terminal__command--waiting') ?? card)?.focus();
+  }, [commands]);
   const decide = (callback: ((id: string) => void) | undefined, id: string) => {
-    decided.current = true;
+    decided.current = id;
     callback?.(id);
   };
-  // Enter runs and Esc denies the waiting command while focus is in its well (Enter on a control is the control's).
-  const handleKeyDown = (event: KeyboardEvent<HTMLLIElement>) => {
-    if (!pending || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Enter runs and Esc denies the command whose well has focus (Enter on a control is the control's).
+  const handleKeyDown = (event: KeyboardEvent<HTMLLIElement>, id: string) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === 'Escape') {
       event.preventDefault();
-      decide(onDeny, pending.id);
+      decide(onDeny, id);
     } else if (event.key === 'Enter' && !(event.target as HTMLElement).closest('button, input, a')) {
       event.preventDefault();
-      decide(onRun, pending.id);
+      decide(onRun, id);
     }
   };
 
@@ -147,7 +149,7 @@ export function AgentTerminal({ cwd, commands, reply, allowAlways = false, onAll
           {commands.map((c) =>
             c.status === 'waiting' ? (
               // A click anywhere in the well focuses it, so Enter and Esc answer it; Tab still goes to its controls only.
-              <li key={c.id} className="ds-agent-terminal__command ds-agent-terminal__command--waiting" tabIndex={-1} onKeyDown={handleKeyDown}>
+              <li key={c.id} className="ds-agent-terminal__command ds-agent-terminal__command--waiting" tabIndex={-1} onKeyDown={(event) => handleKeyDown(event, c.id)}>
                 <div className="ds-agent-terminal__line">
                   <Mark status="waiting" label={t.mark.waiting} />
                   <code className="ds-agent-terminal__text">$ {c.command}</code>

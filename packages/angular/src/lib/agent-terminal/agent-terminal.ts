@@ -180,16 +180,17 @@ export class DsAgentTerminal {
   protected readonly t = computed<AgentTerminalLabels>(() => ({ ...LABELS, ...this.labels() }));
   protected readonly summary = computed(() => agentTerminalState(this.commands()));
   protected readonly running = computed(() => this.commands().find((c) => c.status === 'running'));
-  private readonly pending = computed(() => this.commands().some((c) => c.status === 'waiting'));
-  private readonly decided = signal(false);
+  /** The command last run or denied, until it no longer waits. */
+  private readonly decided = signal<string | null>(null);
 
   constructor() {
-    // Focus follows the decision: to Stop once a command runs, else to the card, so the keyboard is never left on a
-    // button that is gone.
+    // Focus follows the decision: to Stop once a command runs, else to the next waiting command's well, else to the
+    // card, so the keyboard is never left on a button that is gone.
     afterRenderEffect(() => {
-      if (!this.decided() || this.pending()) return;
-      this.decided.set(false);
-      (this.host.querySelector<HTMLElement>('.ds-agent-terminal__header .ds-button') ?? this.host).focus();
+      const id = this.decided();
+      if (id === null || this.commands().some((c) => c.id === id && c.status === 'waiting')) return;
+      this.decided.set(null);
+      (this.host.querySelector<HTMLElement>('.ds-agent-terminal__header .ds-button') ?? this.host.querySelector<HTMLElement>('.ds-agent-terminal__command--waiting') ?? this.host).focus();
     });
   }
 
@@ -202,7 +203,7 @@ export class DsAgentTerminal {
   }
 
   protected decide(action: 'run' | 'deny', id: string) {
-    this.decided.set(true);
+    this.decided.set(id);
     if (action === 'run') this.run.emit(id);
     else this.deny.emit(id);
   }
