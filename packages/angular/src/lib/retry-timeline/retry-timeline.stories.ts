@@ -85,7 +85,7 @@ class LiveInvoice {
   template: `
     <div style="display: grid; gap: 16px;">
       <section dsRetryTimeline step="send-invoice · step 4" [attempts]="attempts" fallback stepLink (retry)="asked.set(asked() + 1)"></section>
-      <p style="margin: 0; color: var(--ds-muted-foreground); font: 13px/20px var(--ds-font-sans);">Tries asked for: {{ asked() }}</p>
+      <p style="margin: 0px; color: var(--ds-muted-foreground); font: 13px/20px var(--ds-font-sans);">Tries asked for: {{ asked() }}</p>
     </div>
   `,
 })
