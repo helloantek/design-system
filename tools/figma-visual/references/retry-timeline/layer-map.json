@@ -1,0 +1,98 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-retry-timeline. Text layers are named after their text.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-retry-timeline__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-retry-timeline__body"
+  },
+  "Attempts": {
+   "selector": ".ds-retry-timeline__axis"
+  },
+  "Line": {
+   "selector": ".ds-retry-timeline__axis",
+   "skip": [
+    "w",
+    "h",
+    "fill"
+   ],
+   "$why": "The line is the axis's ::before; its place and colour are checked by the pixels."
+  },
+  "Attempt 1": {
+   "selector": ".ds-retry-timeline__mark"
+  },
+  "Details": {
+   "selector": ".ds-retry-timeline__details"
+  },
+  "Footer": {
+   "selector": ".ds-retry-timeline__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the section's border."
+  },
+  "Retries": {
+   "selector": ".ds-retry-timeline__title"
+  },
+  "send-invoice · step 4": {
+   "selector": ".ds-retry-timeline__step"
+  },
+  "Attempt 2 of 5": {
+   "selector": ".ds-retry-timeline__count"
+  },
+  "Attempt 3 of 5": {
+   "selector": ".ds-retry-timeline__count"
+  },
+  "1 · 0:00": {
+   "selector": ".ds-retry-timeline__node--first .ds-retry-timeline__when"
+  },
+  "2 · 0:02": {
+   "selector": ".ds-retry-timeline__node:nth-child(2) .ds-retry-timeline__when"
+  },
+  "2 s": {
+   "selector": ".ds-retry-timeline__wait"
+  },
+  "3 · in 4 s": {
+   "selector": ".ds-retry-timeline__node--next .ds-retry-timeline__when"
+  },
+  "3 · held": {
+   "selector": ".ds-retry-timeline__node--held .ds-retry-timeline__when"
+  },
+  "Details/TEXT": {
+   "selector": ".ds-retry-timeline__details-title"
+  },
+  "Details/TEXT#1": {
+   "selector": ".ds-retry-timeline__detail"
+  },
+  "Countdown": {
+   "selector": ".ds-retry-timeline__note",
+   "skip": [
+    "w"
+   ],
+   "$why": "The note takes the room left beside the buttons; Figma puts a spacer there."
+  },
+  "Next try in 4 s": {
+   "selector": ".ds-retry-timeline__note"
+  },
+  "Held, no try starts on its own": {
+   "selector": ".ds-retry-timeline__note"
+  },
+  "Attempt 3 is running": {
+   "selector": ".ds-retry-timeline__note"
+  },
+  "4 attempts": {
+   "selector": ".ds-retry-timeline__note"
+  },
+  "Gave up after 5 attempts": {
+   "selector": ".ds-retry-timeline__note"
+  }
+ }
+}

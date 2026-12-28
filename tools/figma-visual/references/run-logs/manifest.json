@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Run Logs (8133:15709): the card of each state frame (1x PNG, get_screenshot). renderers/run-logs.tsx renders them.",
+ "component": "run-logs",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8133:15709",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "streaming",
+   "nodeId": "8133:15930",
+   "props": {
+    "State": "Streaming"
+   },
+   "target": "#target .ds-run-logs",
+   "nodeW": 640,
+   "nodeH": 335,
+   "viewport": {
+    "width": 720,
+    "height": 415
+   }
+  },
+  {
+   "slug": "errors-only",
+   "nodeId": "8133:16078",
+   "props": {
+    "State": "Errors only"
+   },
+   "target": "#target .ds-run-logs",
+   "nodeW": 640,
+   "nodeH": 307,
+   "viewport": {
+    "width": 720,
+    "height": 387
+   }
+  },
+  {
+   "slug": "scrolled-up",
+   "nodeId": "8133:16191",
+   "props": {
+    "State": "Scrolled up"
+   },
+   "target": "#target .ds-run-logs",
+   "nodeW": 640,
+   "nodeH": 275,
+   "viewport": {
+    "width": 720,
+    "height": 355
+   }
+  },
+  {
+   "slug": "search",
+   "nodeId": "8151:17521",
+   "props": {
+    "State": "Search"
+   },
+   "target": "#target .ds-run-logs",
+   "nodeW": 640,
+   "nodeH": 195,
+   "viewport": {
+    "width": 720,
+    "height": 275
+   }
+  },
+  {
+   "slug": "no-match",
+   "nodeId": "8133:16304",
+   "props": {
+    "State": "No match"
+   },
+   "target": "#target .ds-run-logs",
+   "nodeW": 640,
+   "nodeH": 287,
+   "viewport": {
+    "width": 720,
+    "height": 367
+   }
+  }
+ ]
+}

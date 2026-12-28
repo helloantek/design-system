@@ -1,0 +1,98 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-run-logs. Text layers are named after their text.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-run-logs__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Toolbar": {
+   "selector": ".ds-run-logs__toolbar",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-run-logs__log, .ds-run-logs__empty",
+   "skip": [
+    "g"
+   ],
+   "$why": "The gap between the lines belongs to the list inside the scrolling box (2 px in the level filters); the pixels check the lines' places."
+  },
+  "Line": {
+   "selector": ".ds-run-logs__line"
+  },
+  "Footer": {
+   "selector": ".ds-run-logs__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the section's border."
+  },
+  "Details": {
+   "selector": ".ds-run-logs__details"
+  },
+  "Match": {
+   "selector": ".ds-run-logs__match",
+   "skip": [
+    "w",
+    "h"
+   ],
+   "$why": "An inline <mark> is as tall as its font's box, not as its 16 px line, and as wide as its text (Figma rounds it up)."
+  },
+  "Logs": {
+   "selector": ".ds-run-logs__title"
+  },
+  "nightly-sync · run 4821": {
+   "selector": ".ds-run-logs__run"
+  },
+  "12:04:31.418": {
+   "selector": ".ds-run-logs__time"
+  },
+  "WARN": {
+   "selector": ".ds-run-logs__line--warn .ds-run-logs__level"
+  },
+  "ERROR": {
+   "selector": ".ds-run-logs__line--error .ds-run-logs__level"
+  },
+  "INFO": {
+   "selector": ".ds-run-logs__line--info .ds-run-logs__level"
+  },
+  "429 from api.hubspot.com, retry in 2 s": {
+   "selector": ".ds-run-logs__line--warn .ds-run-logs__message"
+  },
+  "at batch 42, row 311": {
+   "selector": ".ds-run-logs__detail"
+  },
+  "waiting for page 43…": {
+   "selector": ".ds-run-logs__waiting > span:last-child"
+  },
+  "Following the newest line": {
+   "selector": ".ds-run-logs__note"
+  },
+  "12 of 1,284 lines": {
+   "selector": ".ds-run-logs__note"
+  },
+  "Paused at 12:04:34 · 46 new lines": {
+   "selector": ".ds-run-logs__note"
+  },
+  "2 of 1,284 lines match · Esc clears": {
+   "selector": ".ds-run-logs__note"
+  },
+  "0 of 1,284 lines": {
+   "selector": ".ds-run-logs__note"
+  },
+  "page=42": {
+   "selector": ".ds-run-logs__match"
+  },
+  "No error lines match “timeout”": {
+   "selector": ".ds-run-logs__empty-title"
+  }
+ }
+}

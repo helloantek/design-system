@@ -127,6 +127,9 @@ import { renderGuardrailHits } from './guardrail-hits';
 import { renderInjectionWarning } from './injection-warning';
 import { renderChangePreview } from './change-preview';
 import { renderAgentTerminal } from './agent-terminal';
+import { renderRunLogs } from './run-logs';
+import { renderSessionReplay } from './session-replay';
+import { renderRetryTimeline } from './retry-timeline';
 import { renderChangesetReview } from './changeset-review';
 import { renderTrustLevels } from './trust-levels';
 import { renderCompactBreakdown } from './compact-breakdown';
@@ -274,6 +277,9 @@ export const renderers: Record<string, Renderer> = {
   'injection-warning': renderInjectionWarning,
   'change-preview': renderChangePreview,
   'agent-terminal': renderAgentTerminal,
+  'run-logs': renderRunLogs,
+  'session-replay': renderSessionReplay,
+  'retry-timeline': renderRetryTimeline,
   'changeset-review': renderChangesetReview,
   'trust-levels': renderTrustLevels,
   'compact-breakdown': renderCompactBreakdown,

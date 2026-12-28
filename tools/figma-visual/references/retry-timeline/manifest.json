@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Retry Timeline (8135:16471): the card of each state frame (1x PNG, get_screenshot). renderers/retry-timeline.tsx renders them.",
+ "component": "retry-timeline",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8135:16471",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "counting-down",
+   "nodeId": "8149:16469",
+   "props": {
+    "State": "Counting down"
+   },
+   "target": "#target .ds-retry-timeline",
+   "nodeW": 560,
+   "nodeH": 262,
+   "viewport": {
+    "width": 640,
+    "height": 342
+   }
+  },
+  {
+   "slug": "held",
+   "nodeId": "8149:16533",
+   "props": {
+    "State": "Held"
+   },
+   "target": "#target .ds-retry-timeline",
+   "nodeW": 560,
+   "nodeH": 262,
+   "viewport": {
+    "width": 640,
+    "height": 342
+   }
+  },
+  {
+   "slug": "trying",
+   "nodeId": "8149:16590",
+   "props": {
+    "State": "Trying"
+   },
+   "target": "#target .ds-retry-timeline",
+   "nodeW": 560,
+   "nodeH": 262,
+   "viewport": {
+    "width": 640,
+    "height": 342
+   }
+  },
+  {
+   "slug": "recovered",
+   "nodeId": "8149:16662",
+   "props": {
+    "State": "Recovered"
+   },
+   "target": "#target .ds-retry-timeline",
+   "nodeW": 560,
+   "nodeH": 262,
+   "viewport": {
+    "width": 640,
+    "height": 342
+   }
+  },
+  {
+   "slug": "gave-up",
+   "nodeId": "8149:16726",
+   "props": {
+    "State": "Gave up"
+   },
+   "target": "#target .ds-retry-timeline",
+   "nodeW": 560,
+   "nodeH": 262,
+   "viewport": {
+    "width": 640,
+    "height": 342
+   }
+  }
+ ]
+}

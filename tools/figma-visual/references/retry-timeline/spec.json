@@ -1,0 +1,277 @@
+{
+ "layers": [
+  {
+   "w": 560,
+   "h": 262,
+   "r": 12,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 0,
+   "fill": "#ffffff",
+   "stroke": "#0a0a0a1a"
+  },
+  {
+   "w": 560,
+   "h": 44,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 560,
+   "h": 172,
+   "p": [
+    12,
+    16,
+    12,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "w": 528,
+   "h": 64
+  },
+  {
+   "w": 508,
+   "h": 2,
+   "fill": "#0a0a0a1a"
+  },
+  {
+   "w": 18,
+   "h": 18
+  },
+  {
+   "w": 528,
+   "h": 76,
+   "r": 6,
+   "p": [
+    8,
+    12,
+    8,
+    12
+   ],
+   "g": 4,
+   "fill": "#fafafa"
+  },
+  {
+   "w": 560,
+   "h": 44,
+   "p": [
+    8,
+    8,
+    8,
+    16
+   ],
+   "g": 8
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 20
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#0a0a0a",
+   "lh": 20
+  },
+  {
+   "fs": 12,
+   "fw": 400,
+   "color": "#626262",
+   "lh": 16
+  },
+  {
+   "fs": 13,
+   "fw": 400,
+   "color": "#1447e6",
+   "lh": 20
+  },
+  {
+   "w": 115,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#1447e6",
+   "lh": 20
+  },
+  {
+   "w": 211,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 155,
+   "h": 20,
+   "p": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "g": 6
+  },
+  {
+   "w": 528,
+   "h": 76,
+   "r": 6,
+   "p": [
+    8,
+    12,
+    8,
+    12
+   ],
+   "g": 4,
+   "fill": "#f0fdf4"
+  },
+  {
+   "fs": 14,
+   "fw": 500,
+   "color": "#008236",
+   "lh": 20
+  },
+  {
+   "fs": 14,
+   "fw": 400,
+   "color": "#c10007",
+   "lh": 20
+  }
+ ],
+ "variants": {
+  "8149:16469": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Attempts": 3,
+   "Line": 4,
+   "Attempt 1": 5,
+   "Details": 6,
+   "Footer": 7,
+   "Retries": 8,
+   "send-invoice · step 4": 9,
+   "1 · 0:00": 10,
+   "2 · 0:02": 11,
+   "2 s": 10,
+   "Details/TEXT": 8,
+   "Details/TEXT#1": 12,
+   "Attempt 2 of 5": 9,
+   "3 · in 4 s": 13,
+   "Countdown": 14,
+   "Next try in 4 s": 15
+  },
+  "8149:16533": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Attempts": 3,
+   "Line": 4,
+   "Attempt 1": 5,
+   "Details": 6,
+   "Footer": 7,
+   "Retries": 8,
+   "send-invoice · step 4": 9,
+   "1 · 0:00": 10,
+   "2 · 0:02": 11,
+   "2 s": 10,
+   "Details/TEXT": 8,
+   "Details/TEXT#1": 12,
+   "Attempt 2 of 5": 9,
+   "3 · held": 10,
+   "Countdown": 16,
+   "Held, no try starts on its own": 9
+  },
+  "8149:16590": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Attempts": 3,
+   "Line": 4,
+   "Attempt 1": 5,
+   "Details": 6,
+   "Footer": 7,
+   "Retries": 8,
+   "send-invoice · step 4": 9,
+   "1 · 0:00": 11,
+   "2 · 0:02": 10,
+   "2 s": 10,
+   "Details/TEXT": 8,
+   "Details/TEXT#1": 12,
+   "Attempt 3 of 5": 9,
+   "Countdown": 17,
+   "Attempt 3 is running": 9
+  },
+  "8149:16662": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Attempts": 3,
+   "Line": 4,
+   "Attempt 1": 5,
+   "Details": 18,
+   "Footer": 7,
+   "Retries": 8,
+   "send-invoice · step 4": 9,
+   "1 · 0:00": 10,
+   "2 · 0:02": 10,
+   "2 s": 10,
+   "Details/TEXT": 19,
+   "Details/TEXT#1": 12,
+   "4 attempts": 9
+  },
+  "8149:16726": {
+   "root": 0,
+   "Header": 1,
+   "Body": 2,
+   "Attempts": 3,
+   "Line": 4,
+   "Attempt 1": 5,
+   "Details": 6,
+   "Footer": 7,
+   "Retries": 8,
+   "send-invoice · step 4": 9,
+   "1 · 0:00": 10,
+   "2 · 0:02": 10,
+   "2 s": 10,
+   "Details/TEXT": 8,
+   "Details/TEXT#1": 12,
+   "Gave up after 5 attempts": 20
+  }
+ }
+}

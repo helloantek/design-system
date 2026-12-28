@@ -1,0 +1,147 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-session-replay. Text layers are named after their text; Step 7 is the current row of the Paused state.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-session-replay__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-session-replay__body"
+  },
+  "Steps and output": {
+   "selector": ".ds-session-replay__panes"
+  },
+  "Steps": {
+   "selector": ".ds-session-replay__steps",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "A plain list of 28 px rows without gaps."
+  },
+  "Step": {
+   "selector": ".ds-session-replay__output",
+   "stroke": "inset-shadow"
+  },
+  "Step/Title": {
+   "selector": ".ds-session-replay__output-title"
+  },
+  "Scrubber": {
+   "selector": ".ds-session-replay__scrubber"
+  },
+  "Timeline": {
+   "selector": ".ds-session-replay__timeline"
+  },
+  "Playhead": {
+   "selector": ".ds-session-replay__playhead"
+  },
+  "Playhead/Tick": {
+   "selector": ".ds-session-replay__playhead",
+   "skip": [
+    "w",
+    "h",
+    "r",
+    "fill"
+   ],
+   "$why": "The tick is the playhead's ::before; its colour and size are checked by the pixels."
+  },
+  "Times": {
+   "selector": ".ds-session-replay__times"
+  },
+  "Controls": {
+   "selector": ".ds-session-replay__controls",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the section's border."
+  },
+  "Replay": {
+   "selector": ".ds-session-replay__title"
+  },
+  "invoice-agent · run 4790 · Dec 24": {
+   "selector": ".ds-session-replay__run"
+  },
+  "23 steps · 3:40": {
+   "selector": ".ds-session-replay__summary"
+  },
+  "Status done": {
+   "selector": ".ds-session-replay__mark"
+  },
+  "Status failed": {
+   "selector": ".ds-session-replay__mark"
+  },
+  "LLM call": {
+   "selector": ".ds-session-replay__key--llm",
+   "skip": [
+    "w"
+   ],
+   "$why": "The label's text width depends on the browser's rasterisation."
+  },
+  "LLM call/Rectangle": {
+   "selector": ".ds-session-replay__key--llm",
+   "skip": [
+    "w",
+    "h",
+    "r",
+    "fill"
+   ],
+   "$why": "The square is the label's ::before; its colour and size are checked by the pixels."
+  },
+  "Tool/Rectangle": {
+   "selector": ".ds-session-replay__key--tool",
+   "skip": [
+    "w",
+    "h",
+    "r",
+    "fill"
+   ],
+   "$why": "The square is the label's ::before; its colour and size are checked by the pixels."
+  },
+  "Failed/Rectangle": {
+   "selector": ".ds-session-replay__key--failed",
+   "skip": [
+    "w",
+    "h",
+    "r",
+    "fill"
+   ],
+   "$why": "The square is the label's ::before; its colour and size are checked by the pixels."
+  },
+  "LLM call/TEXT": {
+   "selector": ".ds-session-replay__key--llm"
+  },
+  "01:12.4": {
+   "selector": ".ds-session-replay__at"
+  },
+  "search_invoices": {
+   "selector": ".ds-session-replay__step[aria-current] .ds-session-replay__name"
+  },
+  "Returned 18 invoices in 2.1 s": {
+   "selector": ".ds-session-replay__text"
+  },
+  "Step 7": {
+   "selector": ".ds-session-replay__step[aria-current]"
+  },
+  "Step 7/Rectangle": {
+   "selector": ".ds-session-replay__step[aria-current] .ds-session-replay__dot"
+  },
+  "Step 7/TEXT": {
+   "selector": ".ds-session-replay__step[aria-current] .ds-session-replay__number"
+  },
+  "Step 7/TEXT#1": {
+   "selector": ".ds-session-replay__step[aria-current] .ds-session-replay__name"
+  },
+  "Step 8/TEXT#1": {
+   "selector": ".ds-session-replay__step--ahead .ds-session-replay__name"
+  },
+  "Step 7 of 23": {
+   "selector": ".ds-session-replay__position"
+  }
+ }
+}

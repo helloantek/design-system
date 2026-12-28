@@ -1,0 +1,396 @@
+/*
+ * Session Replay (Sort UI 2.0 Patterns, 8135:15837): a finished run played back step by step. The list keeps six steps in
+ * view beside the output of the one under the playhead; the timeline has a block per step (LLM calls violet, tools cyan,
+ * failures red, the end green), thick once played and thin ahead. Values are Sort UI 2.0 tokens. Framework-agnostic: any
+ * markup with these classes works.
+ *
+ *   <section class="ds-session-replay" aria-labelledby="t">
+ *     <div class="ds-session-replay__header"><svg/><h3 class="ds-session-replay__title" id="t">Replay</h3>
+ *       <span class="ds-session-replay__run">invoice-agent · run 4790</span><span class="ds-session-replay__summary">23 steps · 3:40</span></div>
+ *     <div class="ds-session-replay__body">
+ *       <div class="ds-session-replay__panes">
+ *         <ol class="ds-session-replay__steps" aria-label="Steps" start="4">
+ *           <li><button class="ds-session-replay__step ds-session-replay__step--llm | --tool | --failed | --done [--ahead]" [aria-current="step"]>
+ *             <span class="ds-session-replay__dot"/><span class="ds-session-replay__number">04</span>
+ *             <span class="ds-session-replay__name">get_settings</span><span class="ds-session-replay__hidden">Tool</span></button></li>…</ol>
+ *         <div class="ds-session-replay__output [ds-session-replay__output--failed]" aria-live="polite">
+ *           <div class="ds-session-replay__output-title"><span class="ds-session-replay__mark" role="img" aria-label="Done"><svg/></span>…Badge (Tool)…
+ *             <span class="ds-session-replay__what [--tool]">search_invoices</span><span class="ds-session-replay__at">01:12.4</span></div>
+ *           <p class="ds-session-replay__text">Returned 18 invoices in 2.1 s</p>…</div>
+ *       </div>
+ *       <div class="ds-session-replay__scrubber">
+ *         <div class="ds-session-replay__timeline" role="slider" tabindex="0" style="--at: 0.2826"> (the playhead's place, 0 to 1)
+ *           <span class="ds-session-replay__block ds-session-replay__block--llm | … [--ahead]"/>…<span class="ds-session-replay__playhead"/></div>
+ *         <div class="ds-session-replay__times"><span class="ds-session-replay__now">01:12</span>
+ *           <span class="ds-session-replay__key ds-session-replay__key--llm | --tool | --failed">LLM call</span>…<span>03:40</span></div>
+ *       </div>
+ *     </div>
+ *     <div class="ds-session-replay__controls">…sm Buttons (previous, play, next)…<span class="ds-session-replay__position">Step 7 of 23</span>
+ *       […Ghost sm Button (Open in logs)…]…sm Toggle Group (1×, 2×)…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-session-replay {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-session-replay__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-session-replay__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-session-replay__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__run {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__summary {
+    flex: none;
+    margin-left: auto;
+  }
+
+  .ds-session-replay__summary {
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-session-replay__panes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-2);
+  }
+
+  /* Six 28 px rows: the list slides along with the playhead and never changes height. */
+  .ds-session-replay__steps {
+    flex: none;
+    box-sizing: border-box;
+    width: 188px;
+    height: 168px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-session-replay__step {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ds-session-replay__step--ahead {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-session-replay__step:hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  .ds-session-replay__step[aria-current] {
+    background-color: var(--ds-muted);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-session-replay__step:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--ds-ring);
+  }
+
+  /* One colour per kind of step, shared by the list, the timeline and its legend. */
+  .ds-session-replay__step--llm,
+  .ds-session-replay__block--llm,
+  .ds-session-replay__key--llm {
+    --srp-tone: var(--ds-palette-violet-text);
+  }
+
+  .ds-session-replay__step--tool,
+  .ds-session-replay__block--tool,
+  .ds-session-replay__key--tool {
+    --srp-tone: var(--ds-palette-cyan-solid);
+  }
+
+  .ds-session-replay__step--failed,
+  .ds-session-replay__block--failed,
+  .ds-session-replay__key--failed {
+    --srp-tone: var(--ds-palette-red-solid);
+  }
+
+  .ds-session-replay__step--done,
+  .ds-session-replay__block--done {
+    --srp-tone: var(--ds-palette-green-text);
+  }
+
+  .ds-session-replay__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background-color: var(--srp-tone);
+  }
+
+  .ds-session-replay__number {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-2xs--line-height);
+    letter-spacing: 0;
+  }
+
+  .ds-session-replay__name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__output {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 280px;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+    min-height: 168px;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-session-replay__output--failed {
+    background-color: var(--ds-palette-red-tint);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-text);
+  }
+
+  .ds-session-replay__output-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-session-replay__mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-session-replay__output--failed .ds-session-replay__mark {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-session-replay__mark > svg {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+  }
+
+  .ds-session-replay__what {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__what--tool {
+    font-family: var(--ds-font-mono);
+    font-weight: var(--ds-font-weight-normal);
+    letter-spacing: 0;
+  }
+
+  .ds-session-replay__at {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-session-replay__text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-session-replay__scrubber {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-session-replay__timeline {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    height: 24px;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .ds-session-replay__timeline:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-session-replay__block {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 12px;
+    border-radius: 2px;
+    background-color: var(--srp-tone);
+  }
+
+  .ds-session-replay__block--ahead {
+    height: 6px;
+  }
+
+  /* The playhead: a 2 px tick with 2 px of background on each side, so it reads on any colour. The last block has no gap
+     after it, hence the 2 px in the sum. */
+  .ds-session-replay__playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc((100% + 2px) * var(--at) - 4px);
+    display: flex;
+    justify-content: center;
+    width: 6px;
+    background-color: var(--ds-background);
+    pointer-events: none;
+  }
+
+  .ds-session-replay__playhead:dir(rtl) {
+    right: calc((100% + 2px) * var(--at) - 4px);
+    left: auto;
+  }
+
+  .ds-session-replay__playhead::before {
+    content: '';
+    width: 2px;
+    border-radius: 1px;
+    background-color: var(--ds-foreground);
+  }
+
+  .ds-session-replay__times {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-session-replay__now {
+    margin-right: auto;
+  }
+
+  .ds-session-replay__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    white-space: nowrap;
+  }
+
+  .ds-session-replay__key::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: var(--srp-tone);
+  }
+
+  .ds-session-replay__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-session-replay__controls > .ds-toggle-group {
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-session-replay__position {
+    margin-right: auto;
+    color: var(--ds-muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+}

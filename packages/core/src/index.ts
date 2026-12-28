@@ -112,3 +112,9 @@ export { noticePosition, noticesBehind, setupProgress, toggleReaction } from './
 export type { ReactionLike } from './people.ts';
 export { agentTerminalState, changePreviewCount, changesetCount, changesetFileCount, decideHunk, guardrailCounts, guardrailHitsShown, injectionWarningNext, leaveChangeRecord, markGuardrailHit, policyBlockNext, preflightSummary, rejectUndecidedHunks, TRUST_LEVELS, trustLevelChanges, trustLevelEnabled, trustLevelKeyTarget, trustLevelWarns } from './safety.ts';
 export type { AgentTerminalState, ChangePreviewCount, ChangeRecordLike, ChangesetCount, ChangesetFileCount, ChangesetFileLike, ChangesetHunkLike, GuardrailAction, GuardrailFilter, GuardrailHitLike, HunkVerdict, InjectionWarningStatus, PolicyBlockStatus, PreflightCheckLike, PreflightStatus, PreflightSummary, TerminalCommandLike, TerminalCommandStatus, TrustActionLike, TrustLevel, TrustRisk } from './safety.ts';
+export { filterLogs, LOG_LEVELS, logCounts, logKeyTarget, logLinesSince, logMatches, logText } from './logs.ts';
+export type { LogFilter, LogLevel, LogLineLike } from './logs.ts';
+export { replayClock, replayFraction, replayMinutes, replayStepAt, replayWait, replayWindow } from './replay.ts';
+export type { ReplayStepKind, ReplayStepLike } from './replay.ts';
+export { retryDelay, retryPositions, retryState } from './retries.ts';
+export type { RetryAttemptLike, RetryAttemptStatus, RetryState } from './retries.ts';
