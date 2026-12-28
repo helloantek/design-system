@@ -1,0 +1,285 @@
+/*
+ * Eval Compare (Sort UI 2.0 Patterns, 8138:16184): two runs of the same eval side by side, a row per case with both
+ * scores and what became of it. Fixed and Regressed are Badges, a case that did not move only says pass or fail. A row
+ * opens in place to show both outputs. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes
+ * works.
+ *
+ *   <section class="ds-eval-compare" aria-labelledby="t">
+ *     <div class="ds-eval-compare__header"><svg/><h3 class="ds-eval-compare__title" id="t">Compare runs</h3><span class="ds-eval-compare__runs">v13 → v14 · 120 cases</span>…sm Toggle Group: All, Changed, Failing…</div>
+ *     <div class="ds-eval-compare__body">
+ *       <div class="ds-eval-compare__columns" aria-hidden="true"><span>Case</span><span>v13</span><span>v14</span><span>Verdict</span></div>
+ *       <ul class="ds-eval-compare__cases">
+ *         <li><button class="ds-eval-compare__case" aria-expanded="true" aria-controls="o"><svg/><span class="ds-eval-compare__name">Invoice in EUR keeps the currency</span>
+ *             <span class="ds-eval-compare__score">0.88</span><span class="ds-eval-compare__score ds-eval-compare__score--after">0.31</span>
+ *             <span class="ds-eval-compare__verdict [ds-eval-compare__verdict--pass | --fail]">…Badge, or pass or fail…</span></button>
+ *           [<div class="ds-eval-compare__outputs" id="o"><p class="ds-eval-compare__expected">Expected: …</p>
+ *             <div class="ds-eval-compare__sides"><div class="ds-eval-compare__side"><p class="ds-eval-compare__side-title"><strong>v13</strong><span class="[ds-eval-compare__fail]">0.88 · pass</span></p><p>We will refund…</p></div>…</div></div>]</li>…</ul>
+ *       [<p class="ds-eval-compare__none">Nothing changed between v13 and v14</p>]
+ *     </div>
+ *     <div class="ds-eval-compare__footer"><span class="ds-eval-compare__note"><span class="ds-eval-compare__fixed">5 fixed</span><span class="ds-eval-compare__regressed">4 regressed</span></span>…sm Button…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-eval-compare {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-eval-compare__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-eval-compare__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-eval-compare__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-eval-compare__runs {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-eval-compare__header > .ds-toggle-group {
+    flex: none;
+    gap: var(--ds-spacing-0-5);
+    margin-left: auto;
+  }
+
+  .ds-eval-compare__body {
+    min-width: 0;
+    padding: var(--ds-spacing-2);
+  }
+
+  /* The columns of the head and of every row: the chevron, the name, both scores and the verdict. */
+  .ds-eval-compare__columns,
+  .ds-eval-compare__case {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) 48px 48px 80px;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .ds-eval-compare__columns {
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-align: end;
+  }
+
+  .ds-eval-compare__columns > :first-child {
+    grid-column: 2;
+    text-align: start;
+  }
+
+  .ds-eval-compare__cases {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-eval-compare__case {
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ds-eval-compare__case:hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  .ds-eval-compare__case[aria-expanded='true'] {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-eval-compare__case:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-eval-compare__case > svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+    transition: transform var(--ds-duration-150) var(--ds-ease-out);
+  }
+
+  .ds-eval-compare__case[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+  }
+
+  .ds-eval-compare__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-eval-compare__score {
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    text-align: end;
+  }
+
+  .ds-eval-compare__score--after {
+    color: var(--ds-foreground);
+  }
+
+  .ds-eval-compare__verdict {
+    display: flex;
+    justify-content: flex-end;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-eval-compare__verdict--fail,
+  .ds-eval-compare__fail {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-compare__outputs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-8);
+  }
+
+  .ds-eval-compare__outputs p {
+    margin: 0;
+  }
+
+  .ds-eval-compare__outputs > .ds-eval-compare__expected {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-eval-compare__sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-eval-compare__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-eval-compare__side-title {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-eval-compare__side-title > strong {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-eval-compare__none {
+    margin: 0;
+    padding: var(--ds-spacing-6) var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+    text-align: center;
+  }
+
+  .ds-eval-compare__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-eval-compare__footer > .ds-button {
+    flex: none;
+  }
+
+  .ds-eval-compare__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--ds-text-sm--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-eval-compare__fixed {
+    margin-right: var(--ds-spacing-3);
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-eval-compare__regressed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-eval-compare__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* On a narrow card the outputs stand under each other. */
+  @media (width < 480px) {
+    .ds-eval-compare__sides {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-eval-compare__case > svg {
+      transition: none;
+    }
+  }
+}

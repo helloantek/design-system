@@ -1,0 +1,105 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-eval-compare. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-eval-compare__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-eval-compare__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-eval-compare__body"
+  },
+  "Columns": {
+   "selector": ".ds-eval-compare__columns"
+  },
+  "Case": {
+   "selector": ".ds-eval-compare__case"
+  },
+  "Open case": {
+   "selector": ".ds-eval-compare__case[aria-expanded=\"true\"]"
+  },
+  "Outputs": {
+   "selector": ".ds-eval-compare__outputs"
+  },
+  "Outputs/Row": {
+   "selector": ".ds-eval-compare__sides"
+  },
+  "Outputs/v13": {
+   "selector": ".ds-eval-compare__side",
+   "stroke": "inset-shadow"
+  },
+  "Outputs/v14": {
+   "selector": ".ds-eval-compare__side:last-child",
+   "stroke": "inset-shadow"
+  },
+  "Outputs/v13/Row": {
+   "selector": ".ds-eval-compare__side-title"
+  },
+  "Compare runs": {
+   "selector": ".ds-eval-compare__title"
+  },
+  "v13 → v14 · 120 cases": {
+   "selector": ".ds-eval-compare__runs"
+  },
+  "T:Case": {
+   "selector": ".ds-eval-compare__columns > span"
+  },
+  "v13": {
+   "selector": ".ds-eval-compare__columns > :nth-child(2)"
+  },
+  "Verdict": {
+   "selector": ".ds-eval-compare__columns > :last-child"
+  },
+  "Name": {
+   "selector": ".ds-eval-compare__name"
+  },
+  "Before": {
+   "selector": ".ds-eval-compare__score"
+  },
+  "After": {
+   "selector": ".ds-eval-compare__score--after"
+  },
+  "5 fixed": {
+   "selector": ".ds-eval-compare__fixed"
+  },
+  "4 regressed": {
+   "selector": ".ds-eval-compare__regressed"
+  },
+  "pass": {
+   "selector": ".ds-eval-compare__verdict--pass"
+  },
+  "fail": {
+   "selector": ".ds-eval-compare__verdict--fail"
+  },
+  "Expected: the refund amount in EUR, as on invoice FV/2026/1184": {
+   "selector": ".ds-eval-compare__expected"
+  },
+  "v13 (output)": {
+   "selector": ".ds-eval-compare__side-title > strong"
+  },
+  "0.88 · pass": {
+   "selector": ".ds-eval-compare__side-title > span"
+  },
+  "0.31 · fail": {
+   "selector": ".ds-eval-compare__fail"
+  },
+  "We will refund €184.00 to your card within 5 days.": {
+   "selector": ".ds-eval-compare__side > :last-child"
+  },
+  "6 of 120 fail in v14, 4 of them new": {
+   "selector": ".ds-eval-compare__note"
+  }
+ }
+}

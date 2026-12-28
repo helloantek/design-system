@@ -1,0 +1,106 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-prompt-versions. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-prompt-versions__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-prompt-versions__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-prompt-versions__body"
+  },
+  "Sparkline": {
+   "selector": ".ds-prompt-versions__bars"
+  },
+  "Sparkline/First": {
+   "selector": ".ds-prompt-versions__bars > span"
+  },
+  "Sparkline/Last": {
+   "selector": ".ds-prompt-versions__bars > :last-child"
+  },
+  "Version v11": {
+   "selector": "li:last-child > .ds-prompt-versions__version"
+  },
+  "Version v11/Stack": {
+   "selector": "li:last-child .ds-prompt-versions__about"
+  },
+  "Version v11/Stack/Row": {
+   "selector": "li:last-child .ds-prompt-versions__name"
+  },
+  "Diff": {
+   "selector": ".ds-prompt-versions__diff"
+  },
+  "Diff/Row": {
+   "selector": ".ds-prompt-versions__diff-title"
+  },
+  "Diff/Text": {
+   "selector": ".ds-prompt-versions__text"
+  },
+  "Note": {
+   "selector": ".ds-prompt-versions__restored"
+  },
+  "Prompt versions": {
+   "selector": ".ds-prompt-versions__title"
+  },
+  "support-reply": {
+   "selector": ".ds-prompt-versions__prompt"
+  },
+  "scores of the last 5": {
+   "selector": ".ds-prompt-versions__trend"
+  },
+  "v11": {
+   "selector": "li:last-child .ds-prompt-versions__label"
+  },
+  "First version with examples": {
+   "selector": "li:last-child .ds-prompt-versions__name > span"
+  },
+  "Dec 3 · Ola": {
+   "selector": "li:last-child .ds-prompt-versions__by"
+  },
+  "83%": {
+   "selector": "li:last-child .ds-prompt-versions__score"
+  },
+  "—": {
+   "selector": "li:last-child .ds-prompt-versions__change"
+  },
+  "Tick two versions to compare": {
+   "selector": ".ds-prompt-versions__note"
+  },
+  "v12 and v14 picked": {
+   "selector": ".ds-prompt-versions__note"
+  },
+  "v12 → v14": {
+   "selector": ".ds-prompt-versions__diff-title > strong"
+  },
+  "+11 words": {
+   "selector": ".ds-prompt-versions__added"
+  },
+  "−6 words": {
+   "selector": ".ds-prompt-versions__removed"
+  },
+  "87% → 91%": {
+   "selector": ".ds-prompt-versions__scores"
+  },
+  "You are a support agent for Sklep Antek…": {
+   "selector": ".ds-prompt-versions__text"
+  },
+  "v12 is live again. Replies use it from now on.": {
+   "selector": ".ds-prompt-versions__restored"
+  },
+  "Restored by you, just now": {
+   "selector": ".ds-prompt-versions__note"
+  }
+ }
+}

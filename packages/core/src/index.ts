@@ -123,3 +123,9 @@ export { formatTokenPace, tokenBudgetOrder, tokenBudgetPace, tokenBudgetPast, to
 export type { TokenBudgetItemLike, TokenBudgetState } from './token-budget.ts';
 export { evalChange, evalMetricPasses, evalPasses, formatEvalDelta } from './eval-scorecard.ts';
 export type { EvalMetricLike, EvalStatus } from './eval-scorecard.ts';
+export { evalCompareCounts, evalCompareShows, evalVerdict } from './eval-compare.ts';
+export type { EvalCompareCaseLike, EvalCompareFilter, EvalVerdict } from './eval-compare.ts';
+export { promptDiff, promptPicks, promptScoreBars, promptScoreChange } from './prompt-versions.ts';
+export type { PromptDiff, PromptDiffPart } from './prompt-versions.ts';
+export { formatRunCost, promptLines, promptMissing, tokensPerSecond } from './prompt-run.ts';
+export type { PromptPiece, PromptRunStatus } from './prompt-run.ts';

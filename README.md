@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (92):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
+- **Patterns (95):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2612,6 +2612,73 @@ A pattern from the Sort UI 2.0 **Patterns** page: the result of one eval run, ju
 | Empty | Neither `done` nor `score`: the `estimate` and Run eval (`onRun`) | `__empty` · `__empty-title` |
 | Footer | The `facts` once it passed, what it blocks once it regressed; Compare runs (`onCompare`), Open cases or View all failures (`onOpenCases`) | `__footer` · `__note` |
 | — | `labels` | |
+
+## Eval Compare
+
+A pattern from the Sort UI 2.0 **Patterns** page: two runs of the same eval side by side (**Eval Compare**, node `8138:16184`).
+
+```tsx
+<EvalCompare before="v13" after="v14" cases={cases} defaultFilter="changed" onOpenRun={openRun} />
+```
+
+```html
+<section dsEvalCompare before="v13" after="v14" [cases]="cases" [(filter)]="filter" [(openCase)]="openCase" openRunButton (openRun)="openRun()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Scales icon, "Compare runs", the versions `before` and `after` and how many `cases` | `ds-eval-compare` · `__header` · `__title` · `__runs` |
+| All, Changed, Failing | A Toggle Group with its counts (`evalCompareCounts`): `filter`, `defaultFilter`, `onFilterChange` | |
+| Case | A row per case (`id`, `name`, `before` and `after` with `score`, `pass`, `output`): both scores and the verdict (`evalVerdict`) | `__columns` · `__cases` · `__case` · `__name` · `__score` · `__score--after` · `__verdict` · `--pass` · `--fail` |
+| Open row | What was `expected` and both outputs; `openCase`, `defaultOpenCase`, `onOpenCaseChange` | `__outputs` · `__expected` · `__sides` · `__side` · `__side-title` · `__fail` |
+| Footer | How many are fixed and regressed, or how many fail and are new; Show more past `visibleRows`, Open run (`onOpenRun`) under Failing | `__footer` · `__note` · `__fixed` · `__regressed` |
+| — | Nothing changed, or nothing fails | `__none` |
+| — | `labels` | |
+
+## Prompt Versions
+
+A pattern from the Sort UI 2.0 **Patterns** page: every saved version of one prompt (**Prompt Versions**, node `8138:16814`).
+
+```tsx
+<PromptVersions prompt="support-reply" versions={versions} live={live} onLiveChange={setLive} />
+```
+
+```html
+<section dsPromptVersions prompt="support-reply" [versions]="versions" [(live)]="live" [(picked)]="picked"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Commit icon, "Prompt versions", the `prompt`, and bars of the last `scores` | `ds-prompt-versions` · `__header` · `__title` · `__prompt` · `__trend` · `__bars` |
+| Version | `versions`, newest first (`id`, `label`, `note`, `date`, `author`, `score`, `text`), with the change against the one before (`promptScoreChange`); a click anywhere on the row ticks it | `__list` · `__version` · `__label` · `__about` · `__name` · `__by` · `__score` · `__change` |
+| Live | `live`, `defaultLive`, `onLiveChange` | |
+| Two ticked | `picked`, `defaultPicked`, `onPickedChange`; a third tick drops the oldest pick (`promptPicks`) | `__version--picked` |
+| Compare | The word diff (`promptDiff`) in `<ins>` and `<del>`, with its counts and both scores; `defaultComparing` | `__diff` · `__diff-title` · `__added` · `__removed` · `__scores` · `__text` |
+| Restored | What Restore did, with Undo; `defaultRestoredFrom` (Angular `restoredFrom`) starts there | `__restored` |
+| Footer | What is picked, Clear and Compare; Back and Restore; Undo | `__footer` · `__note` |
+| — | `labels` | |
+
+## Prompt Playground
+
+A pattern from the Sort UI 2.0 **Patterns** page: one try of a prompt before it is saved (**Prompt Playground**, node `8138:17337`).
+
+```tsx
+<PromptPlayground prompt="support-answers · v13" template={template} models={models} run={run} onRun={(prompt) => send(prompt)} onStop={stop} onSave={save} nextVersion="v14" />
+```
+
+```html
+<section dsPromptPlayground prompt="support-answers · v13" [template]="template" [models]="models" [(values)]="values" [run]="run()" nextVersion="v14" saveButton (start)="send($event.prompt)" (stop)="stop()" (save)="save($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Braces icon, "Playground", the `prompt`, and a Select of the `models` (`model`, `defaultModel`, `onModelChange`) | `ds-prompt-playground` · `__header` · `__title` · `__prompt` |
+| Template | The `template`, a paragraph per line (`promptLines`); each `{variable}` is a chip with its value that opens its field | `__template` · `__label` · `__line` · `__variable` · `__variable--empty` |
+| Variables | An Input per variable: `values`, `defaultValues`, `onValuesChange`, `placeholders` | `__fields` · `__field` · `__name` |
+| Missing value | A field left empty asks to be filled in, the footer names it and Run waits (`promptMissing`) | `__note--missing` |
+| Thinking, Streaming, Done | `run` (`status`, `output`, `seconds`, `tokensIn`, `tokensOut`, `cost`, `note`), with its figures (`tokensPerSecond`, `formatRunCost`); the fields fold away | `__output` · `__row` · `__text` · `__caret` |
+| Footer | Save as version (`onSave`, `nextVersion`), Copy (`onCopy`), Run and Run again (`onRun`, also ⌘ ↵), Stop (`onStop`) | `__footer` · `__note` |
+| — | `labels`, `currency` | |
 
 ## Integration Settings
 

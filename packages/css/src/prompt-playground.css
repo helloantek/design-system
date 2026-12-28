@@ -1,0 +1,265 @@
+/*
+ * Prompt Playground (Sort UI 2.0 Patterns, 8138:17337): one try of a prompt with real values. Every {variable} of the
+ * template is a chip that shows its value and a field to fill it in; a run streams its answer under the template.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-prompt-playground" aria-labelledby="t">
+ *     <div class="ds-prompt-playground__header"><svg/><h3 class="ds-prompt-playground__title" id="t">Playground</h3><span class="ds-prompt-playground__prompt">support-answers · v13</span>…sm Select…</div>
+ *     <div class="ds-prompt-playground__body">
+ *       <div class="ds-prompt-playground__template"><p class="ds-prompt-playground__label">Template</p>
+ *         <p class="ds-prompt-playground__line">Reply in <button class="ds-prompt-playground__variable [ds-prompt-playground__variable--empty]">Polish</button>.</p>…</div>
+ *       [<div class="ds-prompt-playground__fields"><div class="ds-prompt-playground__field"><label class="ds-prompt-playground__name" for="f">language</label>…Input…</div>…</div>]
+ *       [<div class="ds-prompt-playground__output" tabindex="-1" aria-busy="true"><p class="ds-prompt-playground__row">…sm Spinner…<strong>Streaming</strong><span>1.2 s · 38 tok/s</span></p>
+ *         <p class="ds-prompt-playground__text">Dzień dobry!<span class="ds-prompt-playground__caret"></span></p></div>]
+ *     </div>
+ *     <div class="ds-prompt-playground__footer"><span class="ds-prompt-playground__note [ds-prompt-playground__note--missing]">5 variables</span>…sm Buttons…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-prompt-playground {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-prompt-playground__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-prompt-playground__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-prompt-playground__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-prompt-playground__prompt {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-prompt-playground__header .ds-field {
+    flex: none;
+    width: calc(var(--ds-spacing-40) + var(--ds-spacing-5));
+    margin-left: auto;
+  }
+
+  .ds-prompt-playground__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    min-width: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-2);
+  }
+
+  .ds-prompt-playground__body p {
+    margin: 0;
+  }
+
+  .ds-prompt-playground__template {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-prompt-playground__label {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-prompt-playground__line {
+    min-height: var(--ds-text-sm--line-height);
+    color: var(--ds-foreground);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  /* A variable in the template: its value on a blue tint, or its {name} on amber until it has one. */
+  .ds-prompt-playground__variable {
+    display: inline;
+    margin: 0;
+    padding: 0 var(--ds-spacing-1);
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    outline: none;
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-palette-blue-text);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+    text-align: start;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    cursor: pointer;
+  }
+
+  .ds-prompt-playground__variable--empty {
+    background-color: var(--ds-palette-amber-tint);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-prompt-playground__variable:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-prompt-playground__variable:disabled {
+    cursor: default;
+  }
+
+  .ds-prompt-playground__fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-prompt-playground__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+  }
+
+  /* The error sits 4 px under its field, as the name above it. */
+  .ds-prompt-playground__field .ds-field {
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-prompt-playground__name {
+    width: fit-content;
+    color: var(--ds-muted-foreground);
+    font-family: var(--ds-font-mono);
+    font-size: var(--ds-text-2xs);
+    letter-spacing: 0;
+    line-height: var(--ds-text-2xs--line-height);
+  }
+
+  .ds-prompt-playground__output {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-prompt-playground__output:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-prompt-playground__row {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-prompt-playground__row > strong {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-prompt-playground__row > :last-child {
+    margin-left: auto;
+  }
+
+  .ds-prompt-playground__text {
+    color: var(--ds-foreground);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .ds-prompt-playground__caret {
+    display: inline-block;
+    width: var(--ds-spacing-0-5);
+    height: var(--ds-spacing-4);
+    margin-left: var(--ds-spacing-0-5);
+    background-color: var(--ds-foreground);
+    vertical-align: -3px;
+    animation: ds-prompt-playground-caret 1s steps(1) infinite;
+  }
+
+  @keyframes ds-prompt-playground-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .ds-prompt-playground__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-prompt-playground__footer > .ds-button {
+    flex: none;
+  }
+
+  .ds-prompt-playground__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--ds-text-sm--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-prompt-playground__note--missing {
+    color: var(--ds-destructive-foreground);
+  }
+
+  .ds-prompt-playground__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* On a narrow card a field takes the whole width. */
+  @media (width < 480px) {
+    .ds-prompt-playground__fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-prompt-playground__caret {
+      animation: none;
+    }
+  }
+}

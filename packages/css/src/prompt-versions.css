@@ -1,0 +1,291 @@
+/*
+ * Prompt Versions (Sort UI 2.0 Patterns, 8138:16814): the saved versions of one prompt, newest first, with their eval
+ * scores. Two ticked ones compare word by word; Restore makes an older one live again. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-prompt-versions" aria-labelledby="t">
+ *     <div class="ds-prompt-versions__header"><svg/><h3 class="ds-prompt-versions__title" id="t">Prompt versions</h3><span class="ds-prompt-versions__prompt">support-reply</span>
+ *       <span class="ds-prompt-versions__trend"><span class="ds-prompt-versions__bars" aria-hidden="true"><span style="--bar: 0.33"></span>…</span>scores of the last 5</span></div>
+ *     <div class="ds-prompt-versions__body">
+ *       [<p class="ds-prompt-versions__restored" tabindex="-1"><svg/>v12 is live again. Replies use it from now on.</p>]
+ *       <ul class="ds-prompt-versions__list">
+ *         <li><label class="ds-prompt-versions__version [ds-prompt-versions__version--picked]">…Checkbox…<span class="ds-prompt-versions__label">v14</span>
+ *           <span class="ds-prompt-versions__about"><span class="ds-prompt-versions__name"><span>Ask one question at a time</span>…Badge Live…</span><span class="ds-prompt-versions__by">Dec 24 · Ola</span></span>
+ *           <span class="ds-prompt-versions__score">91%</span><span class="ds-prompt-versions__change">…Badge…</span></label></li>…</ul>
+ *     </div>
+ *     (compared: <div class="ds-prompt-versions__diff" tabindex="-1"><p class="ds-prompt-versions__diff-title"><strong>v12 → v14</strong><span class="ds-prompt-versions__added">+11 words</span><span class="ds-prompt-versions__removed">−6 words</span><span>87% → 91%</span></p>
+ *       <p class="ds-prompt-versions__text">Answer in a <ins>short,</ins> friendly tone and <del>list every option</del>…</p></div>)
+ *     <div class="ds-prompt-versions__footer"><span class="ds-prompt-versions__note">Tick two versions to compare</span>…sm Buttons…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-prompt-versions {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-prompt-versions__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-prompt-versions__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-prompt-versions__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-prompt-versions__prompt {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-prompt-versions__trend {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  /* A 10 px bar per score, 3.5 px apart, on a 16 px line; the newest in the foreground colour. */
+  .ds-prompt-versions__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3.5px;
+    height: 16px;
+  }
+
+  .ds-prompt-versions__bars > span {
+    width: 10px;
+    height: calc(var(--bar, 0) * 15px);
+    border-radius: 2px;
+    background-color: var(--ds-fill-3);
+  }
+
+  .ds-prompt-versions__bars > :last-child {
+    background-color: var(--ds-foreground);
+  }
+
+  .ds-prompt-versions__body {
+    min-width: 0;
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-prompt-versions__restored {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-palette-green-tint);
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-prompt-versions__restored > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-prompt-versions__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A label, so that the whole row ticks its version. */
+  .ds-prompt-versions__version {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+  }
+
+  .ds-prompt-versions__version:hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  .ds-prompt-versions__version--picked,
+  .ds-prompt-versions__version--picked:hover {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-prompt-versions__version .ds-checkbox {
+    flex: none;
+  }
+
+  .ds-prompt-versions__label {
+    flex: none;
+    min-width: 28px;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-prompt-versions__about {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .ds-prompt-versions__name {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+  }
+
+  .ds-prompt-versions__name > :first-child {
+    flex: 1 1 0;
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-prompt-versions__by {
+    display: block;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-prompt-versions__score {
+    flex: none;
+    width: 36px;
+    color: var(--ds-foreground);
+    text-align: end;
+  }
+
+  .ds-prompt-versions__change {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    width: 48px;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-prompt-versions__diff {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    outline: none;
+  }
+
+  .ds-prompt-versions__diff > p {
+    margin: 0;
+  }
+
+  .ds-prompt-versions__diff-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-prompt-versions__diff-title > strong {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-prompt-versions__scores {
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-prompt-versions__added {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-prompt-versions__removed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-prompt-versions__text {
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-prompt-versions__text > ins {
+    color: var(--ds-palette-green-text);
+    font-weight: var(--ds-font-weight-medium);
+    text-decoration: none;
+  }
+
+  .ds-prompt-versions__text > del {
+    color: var(--ds-palette-red-text);
+    text-decoration: line-through;
+  }
+
+  .ds-prompt-versions__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-prompt-versions__footer > .ds-button {
+    flex: none;
+  }
+
+  .ds-prompt-versions__note {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--ds-text-sm--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-prompt-versions__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Eval Compare (8138:16184): the card of each state frame (1x PNG, get_screenshot). renderers/eval-compare.tsx renders them.",
+ "component": "eval-compare",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8138:16184",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "all",
+   "nodeId": "8151:16492",
+   "props": {
+    "State": "All"
+   },
+   "target": "#target .ds-eval-compare",
+   "nodeW": 640,
+   "nodeH": 366,
+   "viewport": {
+    "width": 720,
+    "height": 446
+   }
+  },
+  {
+   "slug": "changed",
+   "nodeId": "8151:16654",
+   "props": {
+    "State": "Changed"
+   },
+   "target": "#target .ds-eval-compare",
+   "nodeW": 640,
+   "nodeH": 366,
+   "viewport": {
+    "width": 720,
+    "height": 446
+   }
+  },
+  {
+   "slug": "open-row",
+   "nodeId": "8151:16826",
+   "props": {
+    "State": "Open row"
+   },
+   "target": "#target .ds-eval-compare",
+   "nodeW": 640,
+   "nodeH": 390,
+   "viewport": {
+    "width": 720,
+    "height": 470
+   }
+  },
+  {
+   "slug": "failing",
+   "nodeId": "8151:16965",
+   "props": {
+    "State": "Failing"
+   },
+   "target": "#target .ds-eval-compare",
+   "nodeW": 640,
+   "nodeH": 334,
+   "viewport": {
+    "width": 720,
+    "height": 414
+   }
+  }
+ ]
+}

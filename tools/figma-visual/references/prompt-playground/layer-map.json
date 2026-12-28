@@ -1,0 +1,114 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-prompt-playground. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-prompt-playground__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-prompt-playground__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-prompt-playground__body"
+  },
+  "Template": {
+   "selector": ".ds-prompt-playground__template",
+   "stroke": "inset-shadow"
+  },
+  "Template/Line": {
+   "selector": ".ds-prompt-playground__line",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma draws each word as a layer 4 px apart; here the line is text, with the spaces of the template."
+  },
+  "Variable company": {
+   "selector": ".ds-prompt-playground__variable"
+  },
+  "Variable message": {
+   "selector": ".ds-prompt-playground__line:nth-of-type(3) > button"
+  },
+  "Variable {message}": {
+   "selector": ".ds-prompt-playground__variable--empty"
+  },
+  "Variables": {
+   "selector": ".ds-prompt-playground__fields"
+  },
+  "Variables/Field company": {
+   "selector": ".ds-prompt-playground__field"
+  },
+  "Variables/Field message": {
+   "selector": ".ds-prompt-playground__field:nth-child(3)"
+  },
+  "Output": {
+   "selector": ".ds-prompt-playground__output"
+  },
+  "Output/Row": {
+   "selector": ".ds-prompt-playground__row"
+  },
+  "Output/Caret": {
+   "selector": ".ds-prompt-playground__caret"
+  },
+  "Playground": {
+   "selector": ".ds-prompt-playground__title"
+  },
+  "support-answers · v13": {
+   "selector": ".ds-prompt-playground__prompt"
+  },
+  "T:Template": {
+   "selector": ".ds-prompt-playground__label"
+  },
+  "You answer customers of": {
+   "selector": ".ds-prompt-playground__line"
+  },
+  "Acme Cloud": {
+   "selector": ".ds-prompt-playground__variable"
+  },
+  "company": {
+   "selector": ".ds-prompt-playground__name"
+  },
+  "5 variables": {
+   "selector": ".ds-prompt-playground__note"
+  },
+  "Thinking": {
+   "selector": ".ds-prompt-playground__row > strong"
+  },
+  "Streaming": {
+   "selector": ".ds-prompt-playground__row > strong"
+  },
+  "T:Output": {
+   "selector": ".ds-prompt-playground__row > strong"
+  },
+  "0.4 s": {
+   "selector": ".ds-prompt-playground__row > :last-child"
+  },
+  "1.2 s · 38 tok/s": {
+   "selector": ".ds-prompt-playground__row > :last-child"
+  },
+  "412 in · 61 out · 2.4 s · 25 tok/s · $0.002": {
+   "selector": ".ds-prompt-playground__row > :last-child"
+  },
+  "Dzień dobry! Niestety zwrot…": {
+   "selector": ".ds-prompt-playground__text"
+  },
+  "Run 3 · same values as run 2": {
+   "selector": ".ds-prompt-playground__note"
+  },
+  "{message}": {
+   "selector": ".ds-prompt-playground__variable--empty"
+  },
+  "Fill in {message} to run": {
+   "selector": ".ds-prompt-playground__note--missing"
+  }
+ }
+}
