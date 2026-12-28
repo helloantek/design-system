@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Cost Estimate (8136:15990): the card of each state frame (1x PNG, get_screenshot). renderers/cost-estimate.tsx renders them.",
+ "component": "cost-estimate",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8136:15990",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "estimating",
+   "nodeId": "8150:16485",
+   "props": {
+    "State": "Estimating"
+   },
+   "target": "#target .ds-cost-estimate",
+   "nodeW": 500,
+   "nodeH": 264,
+   "viewport": {
+    "width": 580,
+    "height": 344
+   }
+  },
+  {
+   "slug": "ready",
+   "nodeId": "8150:16574",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-cost-estimate",
+   "nodeW": 500,
+   "nodeH": 264,
+   "viewport": {
+    "width": 580,
+    "height": 344
+   }
+  },
+  {
+   "slug": "another-model",
+   "nodeId": "8150:16654",
+   "props": {
+    "State": "Another model"
+   },
+   "target": "#target .ds-cost-estimate",
+   "nodeW": 500,
+   "nodeH": 296,
+   "viewport": {
+    "width": 580,
+    "height": 376
+   }
+  },
+  {
+   "slug": "over",
+   "nodeId": "8150:16735",
+   "props": {
+    "State": "Over the credits"
+   },
+   "target": "#target .ds-cost-estimate",
+   "nodeW": 500,
+   "nodeH": 334,
+   "viewport": {
+    "width": 580,
+    "height": 414
+   }
+  }
+ ]
+}

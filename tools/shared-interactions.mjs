@@ -5855,6 +5855,81 @@ export const sharedTests = {
     await page.getByRole('button', { name: 'Use fallback' }).waitFor();
   },
 
+  'cost estimate: a model counts the figures to its own; a run above the credits waits, Top up lets it go and focuses Run': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-cost-estimate--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Estimate' });
+    const cost = card.locator('.ds-cost-estimate__value').nth(1).locator('[aria-hidden]');
+    const run = card.locator('.ds-cost-estimate__footer .ds-button').last();
+    await run.waitFor();
+    assert.equal(await cost.textContent(), '$4.40');
+    await card.getByText('Small', { exact: true }).click();
+    await settles(() => cost.textContent(), '$1.05', 'the cost counts to the small model');
+    assert.equal(await run.textContent(), 'Run for ~$1.05');
+    assert.match(await card.locator('.ds-cost-estimate__hint').textContent(), /^Small scored 82%/);
+    await card.getByText('Large', { exact: true }).click();
+    await page.getByRole('button', { name: 'Ten times the tickets' }).click();
+    await settles(() => run.isDisabled(), true, 'Run waits for the estimate');
+    assert.equal(await card.locator('.ds-cost-estimate__note').textContent(), 'Counting tokens in 12,400 tickets…');
+    // The estimate takes 1.5 s.
+    await card.getByText('$2.00 more than you have left').waitFor();
+    assert.equal(await run.isDisabled(), true, 'Run waits for the credits');
+    await card.getByRole('button', { name: 'Top up' }).click();
+    await settles(() => run.evaluate((el) => el === document.activeElement), true, 'focus moves to Run');
+    assert.equal(await card.locator('.ds-cost-estimate__left').textContent(), '$44.00 of $92.00 left');
+    await page.keyboard.press('Enter');
+    await settles(() => card.locator('.ds-cost-estimate__left').textContent(), '$44.00 of $48.00 left', 'the run takes its price');
+  },
+
+  'token budget: the alert moves by keys and recolours the bars, Teams sums them, days add up until shares are over': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-token-budget--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Token budget' });
+    const status = card.getByRole('status');
+    await status.waitFor();
+    assert.equal(await status.textContent(), '1 agent past the alert');
+    await card.getByRole('slider', { name: 'Alert at' }).focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+    await settles(() => card.locator('.ds-token-budget__alert-row strong').textContent(), '55%', 'the arrows move the alert');
+    await settles(() => status.textContent(), '2 agents past the alert', 'another agent passes it');
+    assert.equal(await card.locator('.ds-token-budget__row--alert').count(), 2);
+    assert.equal(await card.getByRole('meter', { name: 'support-bot' }).getAttribute('aria-valuetext'), '1.2M of 2M, 60%, past the alert');
+    await card.getByText('Teams', { exact: true }).click();
+    await settles(() => card.locator('.ds-token-budget__row').count(), 3, 'a block per team');
+    assert.equal(await status.textContent(), '2 teams past the alert');
+    await card.getByText('Agents', { exact: true }).click();
+    const next = page.getByRole('button', { name: 'Next day' });
+    for (let i = 0; i < 5; i++) await next.click();
+    await settles(() => status.textContent(), '4 agents past the alert, 3 over', 'the days use the shares up');
+    assert.match(await card.locator('.ds-token-budget__pace').textContent(), / over$/);
+    await card.getByRole('button', { name: 'Edit shares' }).click();
+    await settles(() => status.textContent(), '4 agents past the alert', 'larger shares are no longer over');
+  },
+
+  'eval scorecard: Run eval works through the cases and focuses the result; a failing metric folds; Stop goes back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-eval-scorecard--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Eval' });
+    const start = card.getByRole('button', { name: 'Run eval' });
+    await start.click();
+    const stop = card.getByRole('button', { name: 'Stop' });
+    await settles(() => stop.evaluate((el) => el === document.activeElement), true, 'focus moves to Stop');
+    assert.equal(await card.getByRole('progressbar').getAttribute('aria-valuemax'), '200');
+    await page.keyboard.press('Enter');
+    await settles(() => start.evaluate((el) => el === document.activeElement), true, 'Stop goes back to Run eval');
+    await page.keyboard.press('Enter');
+    // The run takes 4 s.
+    await card.getByText('Regressed', { exact: true }).waitFor();
+    await settles(() => card.locator('.ds-eval-scorecard__overall').evaluate((el) => el === document.activeElement), true, 'focus moves to the result');
+    assert.equal(await card.getByRole('status').textContent(), 'Regressed, 84% overall');
+    const tone = card.getByRole('button', { name: /^Tone/ });
+    assert.equal(await tone.getAttribute('aria-expanded'), 'true', 'a metric below its mark starts open');
+    assert.equal(await card.locator('.ds-eval-scorecard__case').count(), 3);
+    await tone.click();
+    await settles(() => card.locator('.ds-eval-scorecard__case').count(), 0, 'the metric folds');
+    assert.equal(await tone.getAttribute('aria-expanded'), 'false');
+    await page.getByText('Every metric passes').click();
+    await card.getByText('Passed', { exact: true }).waitFor();
+    assert.equal(await card.getByRole('button', { name: 'Compare runs' }).isVisible(), true);
+  },
+
   'changeset review: Accept and Reject give a hunk its verdict and focus Undo; a rejected hunk takes a reason; Apply folds it, Undo brings it back': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-changeset-review--playground&viewMode=story`);
     const card = page.getByRole('region', { name: 'Changeset' });

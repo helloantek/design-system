@@ -130,6 +130,9 @@ import { renderAgentTerminal } from './agent-terminal';
 import { renderRunLogs } from './run-logs';
 import { renderSessionReplay } from './session-replay';
 import { renderRetryTimeline } from './retry-timeline';
+import { renderEvalScorecard } from './eval-scorecard';
+import { renderTokenBudget } from './token-budget';
+import { renderCostEstimate } from './cost-estimate';
 import { renderChangesetReview } from './changeset-review';
 import { renderTrustLevels } from './trust-levels';
 import { renderCompactBreakdown } from './compact-breakdown';
@@ -280,6 +283,9 @@ export const renderers: Record<string, Renderer> = {
   'run-logs': renderRunLogs,
   'session-replay': renderSessionReplay,
   'retry-timeline': renderRetryTimeline,
+  'eval-scorecard': renderEvalScorecard,
+  'token-budget': renderTokenBudget,
+  'cost-estimate': renderCostEstimate,
   'changeset-review': renderChangesetReview,
   'trust-levels': renderTrustLevels,
   'compact-breakdown': renderCompactBreakdown,

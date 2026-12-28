@@ -1,0 +1,104 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-cost-estimate. Text layers are named after their text (T: where a frame has the same name).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-cost-estimate__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer": {
+   "selector": ".ds-cost-estimate__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the section's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Body": {
+   "selector": ".ds-cost-estimate__body"
+  },
+  "Model": {
+   "selector": ".ds-cost-estimate__model"
+  },
+  "Figures": {
+   "selector": ".ds-cost-estimate__figures"
+  },
+  "Tokens": {
+   "selector": ".ds-cost-estimate__figure"
+  },
+  "Tokens/Row": {
+   "selector": ".ds-cost-estimate__name"
+  },
+  "Cost": {
+   "selector": ".ds-cost-estimate__figure:nth-child(2)"
+  },
+  "Time": {
+   "selector": ".ds-cost-estimate__figure:nth-child(3)"
+  },
+  "Credits": {
+   "selector": ".ds-cost-estimate__credits"
+  },
+  "Credits/Bar": {
+   "selector": ".ds-cost-estimate__bar"
+  },
+  "Credits/Bar/Rectangle": {
+   "selector": ".ds-cost-estimate__used"
+  },
+  "Note": {
+   "selector": ".ds-cost-estimate__warning"
+  },
+  "Note/Text": {
+   "selector": ".ds-cost-estimate__warning-text",
+   "skip": [
+    "w"
+   ],
+   "$why": "Figma rounds the width of the text beside the button down to a whole pixel."
+  },
+  "Estimate": {
+   "selector": ".ds-cost-estimate__title"
+  },
+  "Summarise 1,240 support tickets": {
+   "selector": ".ds-cost-estimate__task"
+  },
+  "T:Model": {
+   "selector": ".ds-cost-estimate__model > .ds-cost-estimate__label"
+  },
+  "T:Tokens": {
+   "selector": ".ds-cost-estimate__name"
+  },
+  "3.2M": {
+   "selector": ".ds-cost-estimate__value"
+  },
+  "32M": {
+   "selector": ".ds-cost-estimate__value"
+  },
+  "T:Credits": {
+   "selector": ".ds-cost-estimate__credits-row > .ds-cost-estimate__label"
+  },
+  "$4.40 of $42.00 left": {
+   "selector": ".ds-cost-estimate__left"
+  },
+  "$1.05 of $42.00 left": {
+   "selector": ".ds-cost-estimate__left"
+  },
+  "$44.00 of $42.00 left": {
+   "selector": ".ds-cost-estimate__left"
+  },
+  "$2.00 more than you have left": {
+   "selector": ".ds-cost-estimate__warning-title"
+  },
+  "Top up, pick a smaller model or fewer tickets.": {
+   "selector": ".ds-cost-estimate__warning-title + p"
+  },
+  "Small scored 82% on the last eval of this prompt, Large 91%.": {
+   "selector": ".ds-cost-estimate__hint"
+  },
+  "Counting tokens in 1,240 tickets…": {
+   "selector": ".ds-cost-estimate__note"
+  }
+ }
+}

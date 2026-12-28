@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (89):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
+- **Patterns (92):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2543,6 +2543,76 @@ A pattern from the Sort UI 2.0 **Patterns** page: a failing step and its tries, 
 | Failed | After `maxAttempts`: Use fallback (`onUseFallback`) and Retry | |
 | — | `labels` | |
 
+## Cost Estimate
+
+A pattern from the Sort UI 2.0 **Patterns** page: what a run will cost before it starts (**Cost Estimate**, node `8136:15990`).
+
+```tsx
+<CostEstimate task="Summarise 1,240 support tickets" models={models} defaultModel="large" credits={42} estimating={counting} progress="Counting tokens in 1,240 tickets…" onRun={run} onCancel={close} onTopUp={topUp} />
+```
+
+```html
+<section dsCostEstimate task="Summarise 1,240 support tickets" [models]="models" [(model)]="model" [credits]="42" [estimating]="counting()" progress="Counting tokens in 1,240 tickets…" topUpButton (run)="run($event)" (cancel)="close()" (topUp)="topUp()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Coins icon, "Estimate", the `task` | `ds-cost-estimate` · `__header` · `__title` · `__task` |
+| Model | A Toggle Group of the `models` (`id`, `name`, `tokens`, `cost`, `seconds`, `hint`); `model`, `defaultModel`, `onModelChange` | `__model` · `__label` |
+| Figures | Tokens, cost (in `currency`) and time; they count to the picked model's (`countTo`, `formatTokenAmount`, `formatRoughTime` in ds-core) | `__figures` · `__figure` · `__name` · `__value` |
+| Credits | What the run takes of the `credits` left, a `meter` (`estimateCredits`); without `credits` it is hidden | `__credits` · `__credits-row` · `__left` · `__bar` · `__used` |
+| Estimating | `estimating`: the figures dim, `progress` says what it waits for, Run waits | `--estimating` · `__note` |
+| Another model | Its `hint` under the credits | `__hint` |
+| Over the credits left | An amber meter and warning with Top up (`onTopUp`); Run waits | `--over` · `__alert` · `__warning` · `__warning-text` · `__warning-title` |
+| Footer | Cancel (`onCancel`) and Run with its price (`onRun`, with the model's id) | `__footer` |
+| — | `labels` | |
+
+## Token Budget
+
+A pattern from the Sort UI 2.0 **Patterns** page: a month's tokens, shared out among agents (**Token Budget**, node `8136:16462`).
+
+```tsx
+<TokenBudget budget={5_500_000} items={agents} month="December" day={25} daysInMonth={31} end="Dec 31" resets="Jan 1" onAlertChange={saveAlert} onEditShares={editShares} />
+```
+
+```html
+<section dsTokenBudget [budget]="5500000" [items]="agents()" month="December" [day]="25" [daysInMonth]="31" end="Dec 31" resets="Jan 1" [(alert)]="alert" editSharesButton (editShares)="editShares()"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Chart icon, "Token budget", the day of the month; Agents and Teams (`view`, `defaultView`, `onViewChange`) once the items have a `team` | `ds-token-budget` · `__header` · `__title` · `__period` |
+| Month | What everyone used of the `budget`, and the bar with a part per row; the line is where today's pace ends the month (`tokenBudgetPace`), red when that is over | `__month` · `__month-row` · `__percent` · `__pace` · `--over` · `__stack` · `__part` · `__line` |
+| Budget | A block per item (`id`, `name`, `team`, `used`, `share`), the fullest first (`tokenBudgetOrder`); Teams sums them (`tokenBudgetTeams`) | `__rows` · `__row` · `__name` · `__value` · `__meter` · `__used` · `__state` |
+| Past the alert, over the share | Amber, then red with an Over Badge (`tokenBudgetState`) | `__row--alert` · `__row--over` |
+| Tick | The alert on every bar, in a gap of the background colour so it shows on a full bar too | `__tick` |
+| Alert at | The stepped Slider (`alert`, `defaultAlert`, `onAlertChange`, `alertMin`, `alertMax`) and how many are past it | `__alert` · `__alert-row` |
+| Footer | When it `resets`, and Edit shares (`onEditShares`), an Outline Button while a share is over | `__footer` · `__note` |
+| — | `labels` | |
+
+## Eval Scorecard
+
+A pattern from the Sort UI 2.0 **Patterns** page: the result of one eval run, judged against its pass marks (**Eval Scorecard**, node `8136:17029`).
+
+```tsx
+<EvalScorecard name="support-answers" version="v13" baseline="v12" cases={200} score={84} passMark={85} delta={-1} metrics={metrics} onCompare={compare} onOpenCases={openFailures} onOpenCase={openCase} />
+```
+
+```html
+<section dsEvalScorecard name="support-answers" version="v13" baseline="v12" [cases]="200" [score]="84" [passMark]="85" [delta]="-1" [metrics]="metrics" compareButton openCasesButton caseButtons (compare)="compare()" (openCases)="openFailures()" (openCase)="openCase($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Flask icon, "Eval", the `name`, `version` and `cases`, and a Running, Passed or Regressed Badge | `ds-eval-scorecard` · `--running` · `--passed` · `--regressed` · `--empty` · `__header` · `__title` · `__run` |
+| Running | `done` of the `cases` with the time `remaining`; the metrics say "so far"; Stop (`onStop`) | `__progress` · `__progress-row` · `__bar` · `__done` |
+| Score | The overall `score`, its `passMark` and `delta` since the `baseline` | `__overall` · `__overall--pass` · `__overall--fail` · `__score` |
+| Metric | `metrics` (`name`, `score`, `passMark`, `delta`): a bar with its pass mark; it passed when all of them reach theirs (`evalPasses`) | `__metrics` · `__metric` · `--pass` · `--fail` · `__meter` · `__fill` · `__mark` · `__value` · `__change` · `--better` · `--worse` |
+| Failed cases | A metric's `cases` (`id`, `title`, `detail`) and how many are `failing`; the metric's row opens and folds them; with `onOpenCase` each one is a button | `__cases` · `__cases-title` · `__case` · `__id` · `__case-name` · `__got` |
+| Empty | Neither `done` nor `score`: the `estimate` and Run eval (`onRun`) | `__empty` · `__empty-title` |
+| Footer | The `facts` once it passed, what it blocks once it regressed; Compare runs (`onCompare`), Open cases or View all failures (`onOpenCases`) | `__footer` · `__note` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4452,6 +4522,7 @@ These come from the Figma files, not the code:
 - Agent Fleet (2.0): Figma's header says 14 sub-agents, but its agents add up to 13 (3 + 4 from "2 of 4 running" + 3 + 3); the code counts them, and the running count (7) holds only when leads and sub-agents are counted together, so it does. Figma fades the agents that are not opened to 55 % opacity, which takes their names, tasks and costs under 4.5:1 contrast: the code turns that text muted and fades only logos, tools and marks. Figma draws Release manager's connector 12 px below its middle; the code links the middles. Figma draws no sub-agents for Support lead and Market analyst; the fixtures give them the ones their footers count.
 - Agent Queue (2.0): Figma draws Idle and Paused workers as an Outline badge (control fill, the card's line), a style the Badge does not have; the pattern sets it on a bordered Badge. Figma's Drained frame shows Failed 0 in the foreground and the other frames in red, so the code turns it red only when something failed. Figma draws the chart on a fixed 0–40 scale; the code keeps it and raises it to a round number when the queue grows past 40.
 - Agent Lanes (2.0): Figma places the blocks and hand-offs by hand on a 440 px axis; the code places them from minutes ago, so the axis grows with the card and the hand-offs are drawn between the blocks they link. Figma leaves 18 px after the axis inside the body's padding; the code keeps it as right padding. The block that needs you opens a question under it in Figma's Waiting block opened frame, which hangs below the card; the code shows it in place (not in a layer above the page), so a page gives the card room below or lets it overflow.
+- Eval Scorecard (2.0): Failed says 26 cases failed Tone, while Tone scores 74% of 200 cases (52 failed), and the tick on the overall bar sits 1 px off its pass mark. The code shows the numbers it is given and places every tick by its mark.
 - Fan-out Grid (2.0): Running's header and legend say 134 done and 89 waiting, while its grid draws 131 done and 92 waiting; the code counts the cells, so it shows 131 and 92. The grid is laid out by hand (cells at 14 px steps); the code lays the cells out in rows of `columns`. Hovering a failed task, the legend is drawn over the task's card (Figma stacks the legend above the grid); the code keeps the card on top. Figma draws no card for a cell that is not failed; the code gives each status its mark (done, running, retrying, waiting).
 - Delegate Board (2.0): In Dragging onto Writer, the lifted card and the ghost in Writer's queue are drawn as two separate cards; the code draws the ghost in the queue and, for the keyboard, the lifted card over it (a pointer drag uses the browser's own drag image). Auto on's busy-until times (Researcher 13:08 to 13:15, Ops 13:05 to 13:12) do not add up to the minutes of the tasks they took; the code previews the old time plus the task's `minutes`. Figma's lock and grip are 12 and 14 px Remix icons, which the code styles by position so both adapters render the same markup.
 - Agent Findings (2.0): the header adds up the agents’ own counts (Done with findings: 3 critical, 2 warnings), not the feed, which shows the latest findings only and lists notes too; the code does the same. In Finding opened the agents have run 12 + 10 + 6 + 8 = 36 checks but the header says 34; the code adds them up (36). Clean is titled "Latest findings" and the done list "All findings"; the code says "All findings" only when the done list has findings. Figma’s Separators are drawn as the header’s and the agent list’s bottom borders.
