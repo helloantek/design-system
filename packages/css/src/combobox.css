@@ -103,10 +103,13 @@
     --combobox-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-alpha-ring-30);
   }
 
-  /* Figma State=Invalid: a destructive-foreground stroke and red ring; focus keeps them. */
+  /* Figma State=Invalid: a destructive-foreground stroke. The ring is only for focus (red then), so an error at rest does not look focused. */
   .ds-combobox__field--invalid,
   .ds-combobox__field--invalid:focus-within {
     --combobox-stroke: var(--ds-destructive-foreground);
+  }
+
+  .ds-combobox__field--invalid:focus-within {
     --combobox-ring: 0 0 0 var(--ds-stroke-width-4) var(--ds-invalid-ring);
   }
 

@@ -62,17 +62,17 @@
     --switch-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
   }
 
-  .ds-switch__input:focus-visible:not(:checked) {
+  .ds-switch__input:focus-visible:not(:checked, [aria-invalid='true']) {
     --switch-stroke: var(--switch-focus-stroke, var(--ds-foreground));
   }
 
-  /* Figma State=Invalid: the invalid-border stroke (primary when checked) and the invalid ring. */
+  /* Figma State=Invalid: a destructive-foreground stroke, on or off. The ring is only for focus (red then), so an error at rest does not look focused. */
   .ds-switch__input[aria-invalid='true'] {
-    --switch-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-invalid-ring);
+    --switch-stroke: var(--ds-destructive-foreground);
   }
 
-  .ds-switch__input[aria-invalid='true']:not(:checked) {
-    --switch-stroke: var(--ds-invalid-border);
+  .ds-switch__input[aria-invalid='true']:focus-visible {
+    --switch-ring: 0 0 0 calc(var(--ds-stroke-width-4) + var(--ds-stroke-width-1)) var(--ds-invalid-ring);
   }
 
   /* Figma State=Disabled: the whole switch at 50 %. */

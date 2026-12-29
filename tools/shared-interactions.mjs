@@ -1547,6 +1547,11 @@ export const sharedTests = {
     await page.goto(`${base}/iframe.html?id=components-switch--invalid&viewMode=story`);
     const twoFactor = page.getByRole('switch', { name: 'Two-factor authentication' });
     assert.equal(await twoFactor.getAttribute('aria-invalid'), 'true');
+    const switchShadow = () => twoFactor.evaluate((el) => getComputedStyle(el).boxShadow);
+    assert.match(await switchShadow(), /^rgb\(193, 0, 7\)/, 'Invalid: a red stroke');
+    assert.doesNotMatch(await switchShadow(), / 0px 0px 0px 3px/, 'and no ring at rest');
+    await page.keyboard.press('Tab');
+    assert.match(await switchShadow(), /^rgb\(193, 0, 7\).* 0px 0px 0px 3px/, 'keyboard focus adds the ring');
     assert.equal(await page.locator(`#${await twoFactor.getAttribute('aria-describedby')}`).textContent(), 'Required for admins — turn it on to keep the role.');
   },
   'popover: the trigger controls a named non-modal dialog; focus moves in; Escape returns focus; a click outside and a close button close it': async (page, base) => {
@@ -2000,6 +2005,11 @@ export const sharedTests = {
     assert.equal(await inputs.count(), 3, 'the Field label names each Input');
     assert.equal(await page.getByRole('textbox', { name: 'Label', description: 'Description This field is required.' }).getAttribute('aria-invalid'), 'true', 'Invalid: described by the description and the error, marked invalid');
     assert.equal(await page.locator('.ds-field--invalid > .ds-field__label').evaluate((el) => getComputedStyle(el).color), 'rgb(193, 0, 7)', 'and the label turns red');
+    // The ring is the shadow's second layer: "rgb(…) 0px 0px 0px 1px inset, rgba(…) 0px 0px 0px 2px, …".
+    const invalidRing = () => page.locator('.ds-input--invalid').evaluate((el) => / 0px 0px 0px 2px(,|$)/.test(getComputedStyle(el).boxShadow));
+    assert.equal(await invalidRing(), false, 'an error at rest has no ring');
+    await inputs.nth(1).focus();
+    assert.equal(await invalidRing(), true, 'a focused one has it');
     assert.equal(await inputs.nth(2).isDisabled(), true, 'Disabled: the Input is disabled');
     assert.equal(await page.locator('.ds-field--disabled > .ds-field__label').evaluate((el) => getComputedStyle(el).opacity), '0.5');
     await page.goto(`${base}/iframe.html?id=components-field--validation&viewMode=story`);
