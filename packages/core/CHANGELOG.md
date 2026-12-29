@@ -1,5 +1,19 @@
 # @helloantek/ds-core
 
+## 2.79.0
+
+### Minor Changes
+
+- 4f83823: Cost Estimate (Patterns/Cost Estimate): what a run will cost before it starts. Picking a model counts the tokens, the cost and the time to its figures, and Run names its price; a run above the credits left waits and offers Top up. React `CostEstimate`, Angular `<section dsCostEstimate>`; `estimateCredits`, `countTo`, `formatTokenAmount` and `formatRoughTime` in ds-core.
+- ef07745: Eval Compare (Patterns/Eval Compare): two runs of the same eval side by side. Each case is fixed, regressed or unchanged; All, Changed and Failing filter them with their counts, and a row opens both outputs. React `EvalCompare`, Angular `<section dsEvalCompare>`; `evalVerdict`, `evalCompareShows` and `evalCompareCounts` in ds-core.
+- 4f83823: Eval Scorecard (Patterns/Eval Scorecard): the result of one eval run, judged against a pass mark overall and per metric. It runs with progress and scores so far, passes or regresses, and a failing metric opens its cases. React `EvalScorecard`, Angular `<section dsEvalScorecard>`; `evalPasses`, `evalMetricPasses`, `evalChange` and `formatEvalDelta` in ds-core.
+- ef07745: Prompt Playground (Patterns/Prompt Playground): one try of a prompt before it is saved. Every {variable} is a field and a chip in the template; Run waits while one is empty, then the answer streams in with its tokens, time and cost. React `PromptPlayground`, Angular `<section dsPromptPlayground>`; `promptLines`, `promptMissing`, `tokensPerSecond` and `formatRunCost` in ds-core.
+- ef07745: Prompt Versions (Patterns/Prompt Versions): every saved version of one prompt with its eval score. Ticking two compares them word by word; Restore makes an older one live again, with Undo. React `PromptVersions`, Angular `<section dsPromptVersions>`; `promptDiff`, `promptPicks`, `promptScoreChange` and `promptScoreBars` in ds-core.
+- 3948c68: Retry Timeline (Patterns/Retry Timeline): a failing step and its tries, each wait twice as long as the last. A countdown leads to the next try, Hold stops it, Retry now skips it, and each try shows its error. After the last one come Use fallback and Retry. React `RetryTimeline`, Angular `<section dsRetryTimeline>`; `retryDelay`, `retryState` and `retryPositions` in ds-core.
+- 3948c68: Run Logs (Patterns/Run Logs): the console of a run. New lines follow the newest one until you scroll up or press Pause; Jump to latest follows again. Level filters show their counts, a search marks the phrase in each line (Esc clears), an error opens to its details, a line copies itself on click or Enter, and Copy takes every line shown. React `RunLogs`, Angular `<section dsRunLogs>`; `filterLogs`, `logCounts`, `logMatches` and more in ds-core.
+- 3948c68: Session Replay (Patterns/Session Replay): a finished run played back step by step. The timeline is a slider with a block per step (LLM calls violet, tools cyan, failures red) to drag or move with the arrow keys; Play runs through the steps at 1× or 2×, and the list and the output follow. A failed step can open in the logs. React `SessionReplay`, Angular `<section dsSessionReplay>`; `replayWindow`, `replayStepAt`, `replayWait` and more in ds-core.
+- 4f83823: Token Budget (Patterns/Token Budget): a month's tokens, shared out among agents. The month's bar shows where today's pace ends, a block per agent or team turns amber past the alert and red over its share, and the Alert at slider moves the mark on every bar. React `TokenBudget`, Angular `<section dsTokenBudget>`; `tokenBudgetState`, `tokenBudgetPace`, `tokenBudgetOrder`, `tokenBudgetTeams` and `tokenBudgetPast` in ds-core.
+
 ## 2.78.0
 
 ### Minor Changes
