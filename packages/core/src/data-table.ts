@@ -148,3 +148,45 @@ export function historyRedo<T>(h: History<T>): History<T> {
   if (!h.future.length) return h;
   return { past: [...h.past, h.present], present: h.future[h.future.length - 1], future: h.future.slice(0, -1) };
 }
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const isoOf = (y: number, m: number, d: number) => {
+  const date = new Date(y, m - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== m - 1 || date.getDate() !== d) return null;
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+};
+const same = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * Typed or pasted text of a date cell back into an ISO day ("2026-03-12"), read the way `format` writes dates, so
+ * "12.03.2026" from a day-first format stays 12 March. Text that `format` writes for `current` keeps `current` (an edit
+ * opened and closed without a change). `null` when the text does not read as a date.
+ */
+export function parseDateCell(text: string, format: (iso: string) => string, current?: string): string | null {
+  const t = text.trim();
+  if (!t) return null;
+  if (current && ISO_DAY.test(current) && same(format(current), t)) return current;
+  if (ISO_DAY.test(t)) return isoOf(+t.slice(0, 4), +t.slice(5, 7), +t.slice(8, 10));
+  const native = new Date(t);
+  const nativeIso = Number.isNaN(native.getTime()) ? null : isoOf(native.getFullYear(), native.getMonth() + 1, native.getDate());
+  const numbers = t.match(/\d+/g)?.map(Number) ?? [];
+  if (numbers.length !== 3) return nativeIso;
+  // The order of day, month and year in `format`, read from a day whose parts all differ (22 November 2033).
+  const sample = format('2033-11-22').match(/\d+/g)?.map(Number) ?? [];
+  const order = sample.length === 3 && [2033, 33].some((y) => sample.includes(y)) && sample.includes(11) && sample.includes(22)
+    ? sample.map((n) => (n === 22 ? 'd' : n === 11 ? 'm' : 'y'))
+    : null;
+  const read = (o: string[]) => {
+    const part = (k: string) => numbers[o.indexOf(k)]!;
+    const y = part('y');
+    return isoOf(y < 100 ? 2000 + y : y, part('m'), part('d'));
+  };
+  const orders = [order, ['y', 'm', 'd'], ['d', 'm', 'y'], ['m', 'd', 'y']].filter((o): o is string[] => !!o);
+  // The reading that `format` writes back as the same text wins; else the format's own order; else the browser's.
+  for (const o of orders) {
+    const iso = read(o);
+    if (iso && same(format(iso), t)) return iso;
+  }
+  if (nativeIso && same(format(nativeIso), t)) return nativeIso;
+  return (order && read(order)) ?? nativeIso;
+}

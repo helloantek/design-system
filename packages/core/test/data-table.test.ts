@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cellCount, cellRange, historyPush, historyRedo, historyStart, historyUndo, inCellRange, moveCell, nextSort, parseTsv, pasteCells, sortRows, toTsv } from '../src/data-table.ts';
+import { cellCount, cellRange, historyPush, historyRedo, historyStart, historyUndo, inCellRange, moveCell, nextSort, parseDateCell, parseTsv, pasteCells, sortRows, toTsv } from '../src/data-table.ts';
 
 test('cellRange: any two corners make the same range; inCellRange and cellCount', () => {
   const r = cellRange({ row: 3, col: 1 }, { row: 1, col: 1 });
@@ -59,4 +59,24 @@ test('history: undo and redo walk the states; a new state clears the redo side',
   h = historyPush(h, 'z');
   assert.deepEqual(h.future, []);
   assert.equal(historyRedo(h), h);
+});
+
+test('parseDateCell: reads dates the way the format writes them', () => {
+  const dmy = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+  const us = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const noYear = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // An edit opened and closed without a change keeps the value (report: 12.03.2026 became 2026-12-03).
+  assert.equal(parseDateCell('12.03.2026', dmy, '2026-03-12'), '2026-03-12');
+  assert.equal(parseDateCell('Mar 12', noYear, '2024-03-12'), '2024-03-12');
+  // Typed or pasted text follows the format's order, not the browser's month-first reading.
+  assert.equal(parseDateCell('12.03.2026', dmy), '2026-03-12');
+  assert.equal(parseDateCell('05.04.2026', dmy, '2026-03-12'), '2026-04-05');
+  assert.equal(parseDateCell('5.4.26', dmy), '2026-04-05');
+  assert.equal(parseDateCell('2026-04-05', dmy), '2026-04-05');
+  assert.equal(parseDateCell('Mar 12, 2026', us), '2026-03-12');
+  assert.equal(parseDateCell('3/12/2026', us), '2026-03-12');
+  assert.equal(parseDateCell(' Apr 5, 2026 ', us, '2026-03-12'), '2026-04-05');
+  assert.equal(parseDateCell('31.02.2026', dmy), null);
+  assert.equal(parseDateCell('not a date', dmy), null);
+  assert.equal(parseDateCell('', dmy), null);
 });

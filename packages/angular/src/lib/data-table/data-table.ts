@@ -8,6 +8,7 @@ import {
   inCellRange,
   moveCell,
   nextSort,
+  parseDateCell,
   parseTsv,
   pasteCells,
   sortRows,
@@ -96,12 +97,11 @@ const dateText = (iso: string) => {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
-const pad = (n: number) => String(n).padStart(2, '0');
-const toValue = (column: DataTableColumn, text: string) => {
+/** Typed or pasted text back into a column's value: a date to ISO when it reads as one (as `format` writes dates). */
+const toValue = (column: DataTableColumn, text: string, format: (iso: string) => string, current?: string) => {
   const t = text.trim();
-  if (column.type !== 'date' || !t || /^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
-  const d = new Date(t);
-  return Number.isNaN(d.getTime()) ? t : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  if (column.type !== 'date' || !t) return t;
+  return parseDateCell(t, format, current) ?? t;
 };
 
 const HEAD = 40;
@@ -412,7 +412,7 @@ export class DsDataTable implements OnInit, OnDestroy {
       const row = view[c.row];
       const column = columns[c.col];
       if (!row || !column) continue;
-      byId.set(row.id, { ...(byId.get(row.id) ?? row.values), [column.id]: toValue(column, c.value) });
+      byId.set(row.id, { ...(byId.get(row.id) ?? row.values), [column.id]: toValue(column, c.value, this.formatDate(), row.values[column.id]) });
     }
     if (byId.size) this.commit(this.rows().map((r) => (byId.has(r.id) ? { ...r, values: byId.get(r.id)! } : r)));
   }
