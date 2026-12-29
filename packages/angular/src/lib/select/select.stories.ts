@@ -372,6 +372,35 @@ export const Menu: StoryObj = {
 };
 
 /** Light and Dark, driven only by tokens. */
+const formFrameworks: SelectItem[] = ['Astro', 'Next.js', 'Remix'].map((label) => ({ value: label.toLowerCase().replace(/\W/g, ''), label }));
+const formSizes: SelectItem[] = [
+  { value: 'sm', label: 'Small' },
+  { value: 'md', label: 'Medium' },
+  { value: 'lg', label: 'Large' },
+];
+const showSubmitted = (event: SubmitEvent) => {
+  event.preventDefault();
+  const form = event.target as HTMLFormElement;
+  const output = form.querySelector('output');
+  if (output) output.textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
+};
+
+/** Like a native select in a form: a required Select stops an empty submit and takes the focus; Reset brings back the first value, with or without a \`name\`. */
+export const RequiredInAForm: StoryObj = {
+  render: () => ({
+    props: { formFrameworks, formSizes, showSubmitted },
+    template: `<form style="display: grid; gap: 16px; width: 320px;" (submit)="showSubmitted($event)">
+      <ds-select label="Framework" name="framework" required placeholder="Select a framework" [options]="formFrameworks" />
+      <ds-select label="Size" value="md" [options]="formSizes" />
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button dsButton type="reset" variant="outline">Reset</button>
+        <button dsButton type="submit">Save</button>
+      </div>
+      <output data-testid="submitted"></output>
+    </form>`,
+  }),
+};
+
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => ({

@@ -544,14 +544,23 @@ export function Select(props: SelectProps) {
             );
           })}
         </div>
+        {/* Like a native <select>, the field takes part in its form: this input is checked for `required` (an empty
+            Select stops the submit and the browser's message points here, under the trigger, which takes the focus),
+            carries a single value and hears the form's reset. A multiple select adds one hidden input per value. */}
+        <input
+          ref={hiddenRef}
+          className="ds-select__validator"
+          tabIndex={-1}
+          aria-hidden="true"
+          name={multiple ? undefined : name}
+          value={values[0] ?? ''}
+          required={required || undefined}
+          disabled={disabled}
+          onChange={() => {}}
+          onFocus={() => triggerRef.current?.focus()}
+        />
       </div>
-      {name !== undefined && (
-        // One input carries the form reset listener even with nothing selected; a multiple select adds one per value.
-        <>
-          <input ref={hiddenRef} type="hidden" name={multiple ? undefined : name} value={values[0] ?? ''} disabled={disabled} />
-          {multiple && values.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
-        </>
-      )}
+      {name !== undefined && multiple && values.map((v) => <input key={v} type="hidden" name={name} value={v} disabled={disabled} />)}
       {tags && (
         <span className="ds-select__status" aria-live="polite">
           {status}

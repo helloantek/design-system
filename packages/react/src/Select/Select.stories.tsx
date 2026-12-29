@@ -370,6 +370,37 @@ export const Menu: StoryObj = {
 };
 
 /** Light and Dark, driven only by tokens. */
+const formFrameworks: SelectItem[] = ['Astro', 'Next.js', 'Remix'].map((label) => ({ value: label.toLowerCase().replace(/\W/g, ''), label }));
+const formSizes: SelectItem[] = [
+  { value: 'sm', label: 'Small' },
+  { value: 'md', label: 'Medium' },
+  { value: 'lg', label: 'Large' },
+];
+
+/** Like a native select in a form: a required Select stops an empty submit and takes the focus; Reset brings back the first value, with or without a `name`. */
+export const RequiredInAForm: StoryObj = {
+  render: () => (
+    <form
+      style={{ display: 'grid', gap: 16, width: 320 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const output = event.currentTarget.querySelector('output');
+        if (output) output.textContent = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)));
+      }}
+    >
+      <Select label="Framework" name="framework" required placeholder="Select a framework" options={formFrameworks} />
+      <Select label="Size" defaultValue="md" options={formSizes} />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button type="reset" variant="outline">
+          Reset
+        </Button>
+        <Button type="submit">Save</Button>
+      </div>
+      <output data-testid="submitted" />
+    </form>
+  ),
+};
+
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => (

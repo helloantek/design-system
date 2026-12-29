@@ -4,6 +4,9 @@ import { useField } from '../Field/FieldContext';
 import type { SelectCaption, SelectGroup, SelectItem, SelectOption, SelectSeparator } from '../Select';
 import { revealInList } from '@helloantek/ds-core';
 
+/** The browser's message when typed text matches no option of a required Combobox. */
+const CHOOSE_AN_OPTION = 'Choose an option from the list.';
+
 // Styles live in @helloantek/ds-css (classes ds-field*, ds-combobox*, and ds-select* for the menu and its options);
 // this component renders the markup and the WAI-ARIA combobox with list autocomplete
 // (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/): typing filters the
@@ -186,6 +189,12 @@ export function Combobox(props: ComboboxProps) {
     if (!open || query === null) return;
     setStatus(flat.length ? `${flat.length} ${flat.length === 1 ? 'result' : 'results'}` : typeof emptyMessage === 'string' ? emptyMessage : 'No results');
   }, [open, query, flat.length]);
+
+  // A required Combobox needs a chosen option: text that matches none stops the submit like an empty field does.
+  const unchosen = !!required && !values.length && text.trim() !== '';
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(unchosen ? CHOOSE_AN_OPTION : '');
+  }, [unchosen]);
 
   // Like a native field, an uncontrolled Combobox goes back to defaultValue when its form is reset; typed text goes.
   const defaultsKey = (toList(props.defaultValue) ?? []).join('\n');

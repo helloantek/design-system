@@ -115,6 +115,27 @@ export const InAForm: StoryObj = {
   }),
 };
 
+const showSubmitted = (event: SubmitEvent) => {
+  event.preventDefault();
+  const form = event.target as HTMLFormElement;
+  const output = form.querySelector('output');
+  if (output) output.textContent = JSON.stringify(Object.fromEntries(new FormData(form)));
+};
+
+/** A required Combobox in a form: an empty field or text that matches no option stops the submit. */
+export const RequiredInAForm: StoryObj = {
+  render: () => ({
+    props: { frameworks, showSubmitted },
+    template: `<form style="display: grid; gap: 16px; width: 320px;" (submit)="showSubmitted($event)">
+      <ds-combobox label="Framework" name="framework" required [options]="frameworks" placeholder="Search frameworks" />
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button dsButton type="submit">Save</button>
+      </div>
+      <output data-testid="submitted"></output>
+    </form>`,
+  }),
+};
+
 /** Figma demo "Sizes": default, lg and xl. */
 export const Sizes: StoryObj = {
   render: () => ({
