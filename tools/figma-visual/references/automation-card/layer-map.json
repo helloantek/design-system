@@ -1,0 +1,91 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-automation-card. The first step stands for the others.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-automation-card__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Name": {
+   "selector": ".ds-automation-card__heading"
+  },
+  "Name/TEXT": {
+   "selector": ".ds-automation-card__name"
+  },
+  "Name/TEXT#1": {
+   "selector": ".ds-automation-card__subtitle"
+  },
+  "Body": {
+   "selector": ".ds-automation-card__body"
+  },
+  "Status": {
+   "selector": ".ds-automation-card__status"
+  },
+  "Steps": {
+   "selector": ".ds-automation-card__steps"
+  },
+  "When": {
+   "selector": ".ds-automation-card__step"
+  },
+  "Rail": {
+   "selector": ".ds-automation-card__rail"
+  },
+  "Tile": {
+   "selector": ".ds-automation-card__tile",
+   "stroke": "inset-shadow"
+  },
+  "Connector": {
+   "selector": ".ds-automation-card__link"
+  },
+  "Text": {
+   "selector": ".ds-automation-card__text"
+  },
+  "Top": {
+   "selector": ".ds-automation-card__top"
+  },
+  "Top/TEXT": {
+   "selector": ".ds-automation-card__kind"
+  },
+  "Text/TEXT#1": {
+   "selector": ".ds-automation-card__title"
+  },
+  "Text/TEXT#2": {
+   "selector": ".ds-automation-card__description"
+  },
+  "Done": {
+   "selector": ".ds-automation-card__done"
+  },
+  "Pulse": {
+   "selector": ".ds-automation-card__pulse",
+   "stroke": "inset-shadow",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "The ring's 25% lives in the paint's opacity, which the spec does not keep (it reads the variable's own alpha); the pixels check it."
+  },
+  "Pulse#1": {
+   "selector": ".ds-automation-card__pulse--outer",
+   "stroke": "inset-shadow",
+   "skip": [
+    "stroke"
+   ],
+   "$why": "The ring's 12% lives in the paint's opacity, which the spec does not keep; the pixels check it."
+  },
+  "Footer": {
+   "selector": ".ds-automation-card__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the footer's border, 1 px of its height (the card's height still checks the sum)."
+  }
+ }
+}

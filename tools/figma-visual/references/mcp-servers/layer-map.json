@@ -1,0 +1,91 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-mcp-servers. The first server and tool stand for the others.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-mcp-servers__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-mcp-servers__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-mcp-servers__subtitle"
+  },
+  "Badge": {
+   "selector": ".ds-mcp-servers__on",
+   "skip": [
+    "w",
+    "p",
+    "g",
+    "fill"
+   ],
+   "$why": "A library Badge (Secondary = soft neutral): Badge's own visual check covers its box and fill; here only its place counts."
+  },
+  "Name": {
+   "selector": ".ds-mcp-servers__add > .ds-field"
+  },
+  "Actions": {
+   "selector": ".ds-mcp-servers__actions"
+  },
+  "Body": {
+   "selector": ".ds-mcp-servers__list"
+  },
+  "GitHub": {
+   "selector": ".ds-mcp-servers__server"
+  },
+  "Row": {
+   "selector": ".ds-mcp-servers__row"
+  },
+  "Tile": {
+   "selector": ".ds-mcp-servers__tile",
+   "stroke": "inset-shadow"
+  },
+  "Text": {
+   "selector": ".ds-mcp-servers__text"
+  },
+  "GitHub/TEXT": {
+   "selector": ".ds-mcp-servers__name"
+  },
+  "Status": {
+   "selector": ".ds-mcp-servers__status",
+   "skip": [
+    "w"
+   ],
+   "$why": "The row hugs its text, whose width follows the font build (±1 px)."
+  },
+  "Dot": {
+   "selector": ".ds-mcp-servers__dot"
+  },
+  "Status/TEXT": {
+   "selector": ".ds-mcp-servers__status"
+  },
+  "Tools": {
+   "selector": ".ds-mcp-servers__tools"
+  },
+  "Search issues": {
+   "selector": ".ds-mcp-servers__tool"
+  },
+  "Search issues/TEXT": {
+   "selector": ".ds-mcp-servers__tool-name"
+  },
+  "Search issues/TEXT#1": {
+   "selector": ".ds-mcp-servers__read-only"
+  },
+  "Slack/Status/TEXT": {
+   "selector": ".ds-mcp-servers__status--signin"
+  },
+  "Figma/Status/TEXT": {
+   "selector": ".ds-mcp-servers__status--error"
+  }
+ }
+}

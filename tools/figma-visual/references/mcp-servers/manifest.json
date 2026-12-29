@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern MCP Servers (8299:17522): the card of each state frame (1x PNG, get_screenshot). renderers/mcp-servers.tsx renders them.",
+ "component": "mcp-servers",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8299:17522",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "list",
+   "nodeId": "8299:17533",
+   "props": {
+    "State": "Servers"
+   },
+   "target": "#target .ds-mcp-servers",
+   "nodeW": 500,
+   "nodeH": 355,
+   "viewport": {
+    "width": 580,
+    "height": 435
+   }
+  },
+  {
+   "slug": "open",
+   "nodeId": "8299:17647",
+   "props": {
+    "State": "Open server"
+   },
+   "target": "#target .ds-mcp-servers",
+   "nodeW": 500,
+   "nodeH": 491,
+   "viewport": {
+    "width": 580,
+    "height": 571
+   }
+  },
+  {
+   "slug": "add",
+   "nodeId": "8299:17783",
+   "props": {
+    "State": "Connecting"
+   },
+   "target": "#target .ds-mcp-servers",
+   "nodeW": 500,
+   "nodeH": 548,
+   "viewport": {
+    "width": 580,
+    "height": 628
+   }
+  },
+  {
+   "slug": "error",
+   "nodeId": "8299:17927",
+   "props": {
+    "State": "Couldn’t add"
+   },
+   "target": "#target .ds-mcp-servers",
+   "nodeW": 500,
+   "nodeH": 574,
+   "viewport": {
+    "width": 580,
+    "height": 654
+   }
+  }
+ ]
+}

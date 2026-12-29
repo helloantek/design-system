@@ -1,0 +1,82 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-tool-catalog. The first group, tool and badge stand for the others.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-tool-catalog__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-tool-catalog__title"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-tool-catalog__agent"
+  },
+  "Header/TEXT#2": {
+   "selector": ".ds-tool-catalog__header .ds-tool-catalog__count"
+  },
+  "Body": {
+   "selector": ".ds-tool-catalog__body"
+  },
+  "Groups": {
+   "selector": ".ds-tool-catalog__groups"
+  },
+  "Files": {
+   "selector": ".ds-tool-catalog__group-head"
+  },
+  "Files/TEXT": {
+   "selector": ".ds-tool-catalog__group-name"
+  },
+  "Files/TEXT#1": {
+   "selector": ".ds-tool-catalog__group-head .ds-tool-catalog__count"
+  },
+  "Read files": {
+   "selector": ".ds-tool-catalog__tool"
+  },
+  "Row": {
+   "selector": ".ds-tool-catalog__row"
+  },
+  "Badge": {
+   "selector": ".ds-tool-catalog__badge",
+   "stroke": "inset-shadow",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "A library Badge: Badge's own visual check covers its box and fill (Figma pads the text 6 px in a hugging frame, the library pads the badge); here only its place and colour count."
+  },
+  "Access": {
+   "selector": ".ds-tool-catalog__access",
+   "skip": [
+    "w"
+   ],
+   "$why": "Two Toggles that hug their labels, whose width follows the font build (±1 px each)."
+  },
+  "Risk": {
+   "selector": ".ds-tool-catalog__risk"
+  },
+  "Risk/TEXT": {
+   "selector": ".ds-tool-catalog__risk"
+  },
+  "Footer": {
+   "selector": ".ds-tool-catalog__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the footer's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-tool-catalog__note"
+  }
+ }
+}

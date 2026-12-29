@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Tool Catalog (8298:17388): the card of each state frame (1x PNG, get_screenshot). renderers/tool-catalog.tsx renders them.",
+ "component": "tool-catalog",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8298:17388",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "default",
+   "nodeId": "8298:17399",
+   "props": {
+    "State": "As saved"
+   },
+   "target": "#target .ds-tool-catalog",
+   "nodeW": 500,
+   "nodeH": 572,
+   "viewport": {
+    "width": 580,
+    "height": 652
+   }
+  },
+  {
+   "slug": "changed",
+   "nodeId": "8298:17542",
+   "props": {
+    "State": "Changed"
+   },
+   "target": "#target .ds-tool-catalog",
+   "nodeW": 500,
+   "nodeH": 596,
+   "viewport": {
+    "width": 580,
+    "height": 676
+   }
+  },
+  {
+   "slug": "search",
+   "nodeId": "8298:17704",
+   "props": {
+    "State": "Searching"
+   },
+   "target": "#target .ds-tool-catalog",
+   "nodeW": 500,
+   "nodeH": 238,
+   "viewport": {
+    "width": 580,
+    "height": 318
+   }
+  },
+  {
+   "slug": "saved",
+   "nodeId": "8298:17747",
+   "props": {
+    "State": "Saved"
+   },
+   "target": "#target .ds-tool-catalog",
+   "nodeW": 500,
+   "nodeH": 596,
+   "viewport": {
+    "width": 580,
+    "height": 676
+   }
+  }
+ ]
+}

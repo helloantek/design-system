@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Automation Card (8300:17683): the card of each state frame (1x PNG, get_screenshot). renderers/automation-card.tsx renders them.",
+ "component": "automation-card",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8300:17683",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "on",
+   "nodeId": "8300:17694",
+   "props": {
+    "State": "On"
+   },
+   "target": "#target .ds-automation-card",
+   "nodeW": 440,
+   "nodeH": 384,
+   "viewport": {
+    "width": 520,
+    "height": 464
+   }
+  },
+  {
+   "slug": "running",
+   "nodeId": "8300:17782",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-automation-card",
+   "nodeW": 440,
+   "nodeH": 384,
+   "viewport": {
+    "width": 520,
+    "height": 464
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "8300:17876",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target .ds-automation-card",
+   "nodeW": 440,
+   "nodeH": 384,
+   "viewport": {
+    "width": 520,
+    "height": 464
+   }
+  },
+  {
+   "slug": "error",
+   "nodeId": "8300:17946",
+   "props": {
+    "State": "Error"
+   },
+   "target": "#target .ds-automation-card",
+   "nodeW": 440,
+   "nodeH": 384,
+   "viewport": {
+    "width": 520,
+    "height": 464
+   }
+  }
+ ]
+}
