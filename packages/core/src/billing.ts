@@ -28,12 +28,20 @@ export function billingMissing(line: BillingLineLike) {
   return line.kind === 'product' && !line.metered && !(typeof line.price === 'number' && line.price > 0);
 }
 
-/** A discount's amount over the phase (positive): its share of the target's price for the months it runs. */
+/**
+ * A discount's amount on one invoice of its target (positive), in cents as billed. `0` for a metered target: its price
+ * is known only at the end, so a discount on it is left out of both totals.
+ */
+function discountPerPeriod(line: BillingLineLike, target: BillingLineLike | undefined) {
+  if (line.kind !== 'discount' || !target || target.metered || typeof target.price !== 'number') return 0;
+  return round((target.price * (line.percent ?? 0)) / 100);
+}
+
+/** A discount's amount over the phase (positive): its amount per invoice for the months it runs. */
 export function billingDiscount(line: BillingLineLike, lines: readonly BillingLineLike[], months: number | null) {
   const target = lines.find((l) => l.id === line.target);
-  if (line.kind !== 'discount' || !target || typeof target.price !== 'number') return 0;
-  const periods = target.repeat === 'month' ? Math.min(line.months ?? months ?? 1, months ?? 1) : 1;
-  return round((target.price * (line.percent ?? 0)) / 100 * periods);
+  const periods = target?.repeat === 'month' ? Math.min(line.months ?? months ?? 1, months ?? 1) : 1;
+  return round(discountPerPeriod(line, target) * periods);
 }
 
 export interface BillingTotals {
@@ -64,7 +72,8 @@ export function billingTotals(lines: readonly BillingLineLike[], months: number 
     if (l.kind !== 'discount') continue;
     total -= billingDiscount(l, lines, months);
     const target = products.find((p) => p.id === l.target);
-    if (target && typeof target.price === 'number' && target.timing !== 'arrears') first -= (target.price * (l.percent ?? 0)) / 100;
+    // The first invoice takes the same rounded amount as each invoice counted in the total.
+    if (target && target.timing !== 'arrears') first -= discountPerPeriod(l, target);
   }
   const minimum = Math.max(0, ...lines.filter((l) => l.kind === 'minimum').map((l) => (l.price ?? 0) * (l.repeat === 'month' ? (months ?? 1) : 1)));
   return { firstInvoice: round(first), phaseTotal: round(Math.max(total, minimum)), atLeast };
