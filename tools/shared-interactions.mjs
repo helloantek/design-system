@@ -5088,6 +5088,14 @@ export const sharedTests = {
     await settles(() => count.textContent(), '4/10');
     await page.getByRole('button', { name: 'Remove maya@acme.com' }).click();
     await settles(() => count.textContent(), '3/10', 'a chip’s × removes it');
+    // A value typed and added before the page renders still empties the field.
+    await input.evaluate((el) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'zoe@acme.com'); // as typing does, also for React
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    await settles(() => count.textContent(), '4/10', 'a value added before a render lands');
+    await settles(() => input.inputValue(), '', 'and the field empties');
   },
   'filter bar: Save view names a new view that opens as a tab; a taken name is refused; on a saved view Save keeps the filters in it': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-filter-bar--playground&viewMode=story`);
@@ -5543,6 +5551,14 @@ export const sharedTests = {
     await settles(() => thread.locator('.ds-comment-thread__working').last().textContent(), 'On it…', 'asking @Atlas sets it to work');
     assert.equal(await reply.inputValue(), '', 'the reply empties');
     assert.equal(await thread.locator('.ds-comment-thread__count').textContent(), '4 messages');
+    // A reply typed and sent before the page renders still empties the field.
+    await reply.evaluate((el) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'Looks good'); // as typing does, also for React
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.form.requestSubmit();
+    });
+    await settles(() => thread.locator('.ds-comment-thread__count').textContent(), '5 messages', 'a reply sent before a render lands');
+    await settles(() => reply.inputValue(), '', 'and the field empties');
     await thread.getByRole('button', { name: 'Resolve' }).click();
     await settles(() => thread.getByRole('button', { name: 'Reopen' }).count(), 1, 'Resolve becomes Reopen');
     assert.equal(await thread.evaluate((el) => el.classList.contains('ds-comment-thread--resolved')), true);
@@ -5572,6 +5588,14 @@ export const sharedTests = {
     assert.equal(await comments.first().locator('.ds-badge').textContent(), '/edit');
     await settles(() => edits.textContent(), 'Edits3');
     await settles(() => field.inputValue(), '', 'the composer empties');
+    // A comment typed and sent before the page renders still empties the field.
+    await field.evaluate((el) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'Nice'); // as typing does, also for React
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.form.requestSubmit();
+    });
+    await settles(() => comments.first().locator('.ds-comments-panel__text').textContent(), 'Nice', 'a comment sent before a render lands');
+    await settles(() => field.inputValue(), '', 'and the field empties');
   },
   'notification stack: the newest notice in front with a counter; pointing fans the stack out; dismissing takes a notice off and moves the counter': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-notification-stack--playground&viewMode=story`);
