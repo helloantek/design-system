@@ -163,6 +163,13 @@ export class DsTagInput {
       if (this.focusNext) this.field()?.nativeElement.focus();
       this.focusNext = false;
     });
+    // Keeps the field in step with the text, also when a value is typed and added before a render: the binding
+    // would see '' as unchanged and leave the typed value in the field.
+    afterRenderEffect(() => {
+      const text = this.text();
+      const field = this.field()?.nativeElement;
+      if (field && field.value !== text) field.value = text;
+    });
   }
 
   protected chipClass(index: number) {
