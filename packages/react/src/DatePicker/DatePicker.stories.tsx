@@ -103,6 +103,17 @@ export const Input: StoryObj = {
   },
 };
 
+/** A typed date on the first or last allowed day counts, even when `min` and `max` carry a time of day (noon here). */
+export const InputWithLimits: StoryObj = {
+  render: () => (
+    <div style={{ ...box, display: 'grid', gap: 12, alignContent: 'start' }}>
+      <Field label="Delivery date" description="Any day in September 2026.">
+        <DatePicker input min={new Date(2026, 8, 1, 12)} max={new Date(2026, 8, 30, 12)} today={today} calendarWidth="240px" />
+      </Field>
+    </div>
+  ),
+};
+
 /** Field error, disabled, and a placeholder before anything is picked. */
 export const States: StoryObj = {
   render: () => (

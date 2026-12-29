@@ -4,6 +4,7 @@ import { Button } from '../Button';
 import { Calendar, type CalendarCaptionLayout, type DateRange } from '../Calendar';
 import { useField } from '../Field';
 import { Input, InputAction } from '../Input';
+import { dayBefore } from '@helloantek/ds-core';
 
 // Styles live in @helloantek/ds-css (classes ds-date-picker*). A button (or a text input) that opens a Calendar in a
 // non-modal dialog 4 px below. Opening moves focus to the calendar's day; picking a date (or the second date of a
@@ -203,7 +204,7 @@ export function DatePicker(props: DatePickerProps) {
     if (t === '') setValue(null);
     else {
       const d = parse(t);
-      if (d && !(min && d < min) && !(max && d > max) && !isDateDisabled?.(d)) setValue(d);
+      if (d && !(min && dayBefore(d, min)) && !(max && dayBefore(max, d)) && !isDateDisabled?.(d)) setValue(d);
     }
     setText(null);
   };

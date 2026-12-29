@@ -8,6 +8,15 @@ test('sliderSnap rounds to the step, clamps, and drops float noise', () => {
   assert.equal(sliderSnap(0.31, 0, 1, 0.1), 0.3);
 });
 
+test('sliderSnap keeps the decimals of min: steps count from it', () => {
+  assert.equal(sliderSnap(1.5, 0.5, 10.5, 1), 1.5);
+  assert.equal(sliderSnap(1.4, 0.5, 10.5, 1), 1.5);
+  assert.equal(sliderSnap(0.15, 0.05, 1, 0.1), 0.15);
+  assert.equal(sliderSnap(0.26, 0.05, 1, 0.1), 0.25);
+  assert.equal(sliderSnap(10.5, 0.5, 10.5, 1), 10.5);
+  assert.equal(sliderSnap(3e-7, 0, 1e-6, 1e-7), 3e-7);
+});
+
 test('sliderFraction and sliderKeyTarget', () => {
   assert.equal(sliderFraction(40, 0, 160), 0.25);
   assert.equal(sliderFraction(5, 5, 5), 0);

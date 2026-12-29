@@ -52,8 +52,10 @@ const minus = (
   </svg>
 );
 
+// A pattern with the g or y flag keeps lastIndex between test() calls and would skip every other character.
+const stateless = (pattern: RegExp) => (pattern.global || pattern.sticky ? new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, '')) : pattern);
 const accepts = (pattern: InputOTPPattern, ch: string) =>
-  pattern === 'digits' ? /^[0-9]$/.test(ch) : pattern === 'alphanumeric' ? /^[a-zA-Z0-9]$/.test(ch) : pattern.test(ch);
+  pattern === 'digits' ? /^[0-9]$/.test(ch) : pattern === 'alphanumeric' ? /^[a-zA-Z0-9]$/.test(ch) : stateless(pattern).test(ch);
 
 /** Figma "Input OTP": a one-time code in a row of slots. */
 export function InputOTP({

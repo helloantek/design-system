@@ -6,6 +6,7 @@ import { DsInput, DsInputAction } from '../input/input';
 import { uniqueId } from '../internal/ids';
 import { popupPlacement } from '../internal/placement';
 import { DsLeadingIcon, DsTrailingIcon } from '../slots/slots';
+import { dayBefore } from '@helloantek/ds-core';
 
 // Styles live in @helloantek/ds-css (classes ds-date-picker*); this renders ds-react's DatePicker markup. A button (or
 // a text input) that opens a Calendar in a non-modal dialog 4 px below. Opening moves focus to the calendar's day;
@@ -282,7 +283,7 @@ export class DsDatePicker {
       const d = this.parse()(t);
       const min = this.min();
       const max = this.max();
-      if (d && !(min && d < min) && !(max && d > max) && !this.isDateDisabled()?.(d)) this.value.set(d);
+      if (d && !(min && dayBefore(d, min)) && !(max && dayBefore(max, d)) && !this.isDateDisabled()?.(d)) this.value.set(d);
     }
     this.text.set(null);
   }
