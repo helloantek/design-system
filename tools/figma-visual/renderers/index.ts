@@ -136,6 +136,9 @@ import { renderEvalCompare } from './eval-compare';
 import { renderEvalScorecard } from './eval-scorecard';
 import { renderTokenBudget } from './token-budget';
 import { renderCostEstimate } from './cost-estimate';
+import { renderAgentBuilder } from './agent-builder';
+import { renderAgentCard } from './agent-card';
+import { renderAgentGallery } from './agent-gallery';
 import { renderChangesetReview } from './changeset-review';
 import { renderTrustLevels } from './trust-levels';
 import { renderCompactBreakdown } from './compact-breakdown';
@@ -292,6 +295,9 @@ export const renderers: Record<string, Renderer> = {
   'eval-scorecard': renderEvalScorecard,
   'token-budget': renderTokenBudget,
   'cost-estimate': renderCostEstimate,
+  'agent-builder': renderAgentBuilder,
+  'agent-card': renderAgentCard,
+  'agent-gallery': renderAgentGallery,
   'changeset-review': renderChangesetReview,
   'trust-levels': renderTrustLevels,
   'compact-breakdown': renderCompactBreakdown,

@@ -299,3 +299,16 @@ export { DsCostEstimate, type CostEstimateLabels, type CostEstimateModel } from 
 export { DsTokenBudget, type TokenBudgetItem, type TokenBudgetLabels, type TokenBudgetState, type TokenBudgetView } from './lib/token-budget/token-budget';
 export { DsEvalCompare, type EvalCompareCase, type EvalCompareFilter, type EvalCompareLabels, type EvalCompareResult, type EvalVerdict } from './lib/eval-compare/eval-compare';
 export { DsEvalScorecard, type EvalCase, type EvalFact, type EvalMetric, type EvalScorecardLabels, type EvalStatus } from './lib/eval-scorecard/eval-scorecard';
+export { DsAgentCard, DsAgentCardIcon, type AgentCardFigure, type AgentCardLabels, type AgentCardTool, type AgentStatus } from './lib/agent-card/agent-card';
+export { DsAgentGallery, DsAgentGalleryIcon, type AgentGalleryLabels, type GalleryAgent, type GalleryApp, type GalleryCategory, type GallerySample } from './lib/agent-gallery/agent-gallery';
+export {
+  DsAgentBuilder,
+  DsAgentBuilderComposer,
+  DsAgentBuilderIcon,
+  type AgentBuilderLabels,
+  type BuilderAvatar,
+  type BuilderFile,
+  type BuilderStep,
+  type BuilderTest,
+  type BuilderTool,
+} from './lib/agent-builder/agent-builder';

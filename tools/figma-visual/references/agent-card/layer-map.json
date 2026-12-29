@@ -1,0 +1,33 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-agent-card. Text layers are named after their text; TEXT#n is the n-th text of a frame.",
+ "layers": {
+  "root": { "stroke": "inset-shadow", "skip": ["p"], "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card." },
+  "Header": { "selector": ".ds-agent-card__header", "skip": ["h"], "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)." },
+  "Tile": { "selector": ".ds-agent-card__tile", "stroke": "inset-shadow" },
+  "Name": { "selector": ".ds-agent-card__name" },
+  "Title": { "selector": ".ds-agent-card__title", "skip": ["w"], "$why": "The title row fills the name column here; Figma hugs the name and the badge." },
+  "Front Desk": { "selector": ".ds-agent-card__heading" },
+  "Badge": { "selector": ".ds-agent-card__title > .ds-badge", "skip": ["w", "p", "g"], "$why": "The design-system Badge (checked on its own) hugs its label with its own padding and gap." },
+  "Body": { "selector": ".ds-agent-card__body" },
+  "Status": { "selector": ".ds-agent-card__status, .ds-agent-card--sm .ds-agent-card__name > .ds-agent-card__state", "skip": ["w"], "$why": "The small card's state line fills its column; Figma hugs it." },
+  "Status/TEXT": { "selector": ".ds-agent-card__status > .ds-agent-card__state, .ds-agent-card--sm .ds-agent-card__name > .ds-agent-card__state" },
+  "Status/TEXT#1": { "selector": ".ds-agent-card__note" },
+  "Indicator": { "selector": ".ds-agent-card__indicator" },
+  "Dot": { "selector": ".ds-agent-card__dot" },
+  "Spinner": { "selector": ".ds-agent-card__indicator > .ds-spinner", "skip": ["p", "g"], "$why": "The Spinner has its own reference (spinner)." },
+  "Can use": { "selector": ".ds-agent-card__can-use" },
+  "Can use/TEXT": { "selector": ".ds-agent-card__label" },
+  "Tools": { "selector": ".ds-agent-card__tools" },
+  "Tools/Badge": { "selector": ".ds-agent-card__tool", "stroke": "inset-shadow", "skip": ["w", "p", "g"], "$why": "The design-system Badge (checked on its own) hugs its label with its own padding and gap." },
+  "Figures": { "selector": ".ds-agent-card__figures" },
+  "Runs, 30 days": { "selector": ".ds-agent-card__figure" },
+  "Runs, 30 days/TEXT": { "selector": ".ds-agent-card__figure > dt" },
+  "Runs, 30 days/TEXT#1": { "selector": ".ds-agent-card__figure > dd" },
+  "Asks first": { "selector": ".ds-agent-card__asks" },
+  "Asks first/TEXT": { "selector": ".ds-agent-card__asks" },
+  "Footer": { "selector": ".ds-agent-card__footer", "skip": ["h"], "$why": "Figma draws the separator as a 1 px layer of its own; here it is the footer's border, 1 px of its height (the card's height still checks the sum)." },
+  "View activity": { "selector": ".ds-agent-card__footer > .ds-button:first-child", "skip": ["w", "p", "g", "fill", "stroke", "opacity"], "$why": "The Button has its own reference (button); its width follows its label." },
+  "Assign task": { "selector": ".ds-agent-card__footer > .ds-button:last-child", "skip": ["w", "p", "g", "fill", "stroke", "opacity"], "$why": "The Button has its own reference (button); its width follows its label." },
+  "Books visits and answers patient questions": { "selector": ".ds-agent-card__role" }
+ }
+}

@@ -1,6 +1,9 @@
 /* All @helloantek/ds components. Load a brand from @helloantek/ds-tokens first. */
 @import './interaction.css';
 @import './accordion.css';
+@import './agent-builder.css';
+@import './agent-card.css';
+@import './agent-gallery.css';
 @import './ai-answer.css';
 @import './ai-chat-composer.css';
 @import './ai-trace.css';

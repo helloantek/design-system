@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Card (8294:16718): the card of each state frame (1x PNG, get_screenshot). renderers/agent-card.tsx renders them.",
+ "component": "agent-card",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8294:16718",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "ready",
+   "nodeId": "8294:16729",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-agent-card",
+   "nodeW": 380,
+   "nodeH": 338,
+   "viewport": {
+    "width": 460,
+    "height": 418
+   }
+  },
+  {
+   "slug": "working",
+   "nodeId": "8294:16845",
+   "props": {
+    "State": "Working"
+   },
+   "target": "#target .ds-agent-card",
+   "nodeW": 380,
+   "nodeH": 338,
+   "viewport": {
+    "width": 460,
+    "height": 418
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "8294:16958",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target .ds-agent-card",
+   "nodeW": 380,
+   "nodeH": 338,
+   "viewport": {
+    "width": 460,
+    "height": 418
+   }
+  },
+  {
+   "slug": "offline",
+   "nodeId": "8294:17070",
+   "props": {
+    "State": "Offline"
+   },
+   "target": "#target .ds-agent-card",
+   "nodeW": 380,
+   "nodeH": 338,
+   "viewport": {
+    "width": 460,
+    "height": 418
+   }
+  },
+  {
+   "slug": "hover",
+   "nodeId": "8294:17199",
+   "props": {
+    "State": "Hover card"
+   },
+   "target": "#target .ds-agent-card--sm",
+   "nodeW": 280,
+   "nodeH": 146,
+   "viewport": {
+    "width": 460,
+    "height": 426
+   }
+  }
+ ]
+}

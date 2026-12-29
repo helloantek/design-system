@@ -1,0 +1,360 @@
+/*
+ * Agent Card (Sort UI 2.0 Patterns, 8294:16718): who an agent is before you give it work. Its tile and name, what it
+ * does, its state, the apps it can use, three numbers from the last 30 days and what it asks a person first; View
+ * activity and Assign task. Offline dims its tools. --sm is the hover card of an @mention. Values are Sort UI 2.0
+ * tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-agent-card ds-agent-card--ready|working|paused|offline [ds-agent-card--sm]" aria-labelledby="n">
+ *     <div class="ds-agent-card__header">
+ *       <span class="ds-agent-card__tile" aria-hidden="true"><svg/></span>
+ *       <div class="ds-agent-card__name">
+ *         <div class="ds-agent-card__title"><h3 class="ds-agent-card__heading" id="n">Front Desk</h3>…tint Badge (Agent)…</div>
+ *         <p class="ds-agent-card__role">Books visits…</p>            (--sm: <p class="ds-agent-card__state"><span class="ds-agent-card__dot"></span>Ready for work</p>)
+ *       </div>
+ *     </div>
+ *     <div class="ds-agent-card__body">
+ *       <div class="ds-agent-card__status" role="status">
+ *         <span class="ds-agent-card__indicator" aria-hidden="true"><span class="ds-agent-card__dot"></span> | …sm Spinner… | <svg/></span>
+ *         <span class="ds-agent-card__state">Ready for work</span><span class="ds-agent-card__note">Last run 12 min ago</span>
+ *       </div>                                                       (--sm: <p class="ds-agent-card__role">…</p>)
+ *       <div class="ds-agent-card__can-use"><span class="ds-agent-card__label" id="u">Can use</span>
+ *         <ul class="ds-agent-card__tools" aria-labelledby="u"><li>…Badge with border and icon, class ds-agent-card__tool…</li>…</ul></div>
+ *       <dl class="ds-agent-card__figures"><div class="ds-agent-card__figure"><dt>Approved</dt><dd>96%</dd></div>…</dl>
+ *       <p class="ds-agent-card__asks"><svg/>Asks a person before it cancels a visit</p>
+ *     </div>
+ *     <div class="ds-agent-card__footer">…sm Buttons (View activity, Assign task)…</div>
+ *   </section>
+ *
+ * In a Hover Card: <a class="ds-agent-card__mention">@Front Desk</a> opens <div class="ds-hover-card__content ds-agent-card__popover">.
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-agent-card {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-agent-card__tile {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-10);
+    height: var(--ds-spacing-10);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-card__tile > svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .ds-agent-card__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-agent-card__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+  }
+
+  .ds-agent-card__heading {
+    overflow: hidden;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-card__title > .ds-badge {
+    flex: none;
+  }
+
+  .ds-agent-card__role {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-agent-card__status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-agent-card__indicator {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Working: the 12 px spinner takes its own width, as in Figma. */
+  .ds-agent-card--working .ds-agent-card__indicator {
+    width: auto;
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-card__indicator > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-agent-card__dot {
+    flex: none;
+    width: var(--ds-spacing-2);
+    height: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-agent-card--offline .ds-agent-card__dot,
+  .ds-agent-card--paused .ds-agent-card__dot {
+    background-color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-card__state {
+    min-width: 0;
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-card--offline .ds-agent-card__status > .ds-agent-card__state {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-card__note {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-card__can-use {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-card__label {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-card__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  .ds-agent-card__tools > li {
+    display: flex;
+  }
+
+  .ds-agent-card--offline .ds-agent-card__tools {
+    opacity: 0.5;
+  }
+
+  /* Figma's Outline badge: the control fill and the card's line, the label in the foreground. */
+  .ds-badge.ds-badge--border.ds-agent-card__tool {
+    --badge-bg: var(--ds-control);
+    --badge-fg: var(--ds-foreground);
+    --badge-icon: var(--ds-foreground);
+    --badge-stroke: var(--ds-border);
+  }
+
+  .ds-agent-card__figures {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+  }
+
+  .ds-agent-card__figure {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-card__figure > dt {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-card__figure > dd {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-lg);
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: -0.01em;
+    line-height: var(--ds-text-lg--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-card__asks {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-card__asks > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-agent-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  /* --sm: the hover card of an @mention, 280 px, on the popover surface. */
+  .ds-agent-card--sm {
+    width: 280px;
+    max-width: 100%;
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+  }
+
+  .ds-agent-card--sm .ds-agent-card__header {
+    padding: var(--ds-spacing-3);
+    border-bottom: 0;
+  }
+
+  .ds-agent-card--sm .ds-agent-card__tile {
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+  }
+
+  .ds-agent-card--sm .ds-agent-card__tile > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-agent-card--sm .ds-agent-card__name {
+    gap: 0;
+  }
+
+  .ds-agent-card--sm .ds-agent-card__state {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-card--sm .ds-agent-card__dot {
+    width: var(--ds-spacing-1-5);
+    height: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-card--sm .ds-agent-card__body {
+    gap: var(--ds-spacing-2);
+    padding: 0 var(--ds-spacing-3) var(--ds-spacing-3);
+  }
+
+  .ds-agent-card__mention {
+    border-radius: var(--ds-radius-xs);
+    color: var(--ds-palette-blue-text);
+    font-weight: var(--ds-font-weight-medium);
+    text-decoration: none;
+  }
+
+  .ds-agent-card__mention:hover {
+    text-decoration: underline;
+  }
+
+  .ds-agent-card__mention:focus-visible {
+    outline: var(--ds-stroke-width-2) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  /* The hover card's own box gives way to the small card (hover-card.css loads after this file). */
+  .ds-hover-card > .ds-hover-card__content.ds-agent-card__popover {
+    width: auto;
+    padding: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .ds-agent-card__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-agent-card__tools {
+      transition: none;
+    }
+  }
+}

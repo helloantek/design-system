@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Gallery (8296:16887): the card of each state frame (1x PNG, get_screenshot). renderers/agent-gallery.tsx renders them.",
+ "component": "agent-gallery",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8296:16887",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "all",
+   "nodeId": "8296:16898",
+   "props": {
+    "State": "All agents"
+   },
+   "target": "#target .ds-agent-gallery",
+   "nodeW": 640,
+   "nodeH": 397,
+   "viewport": {
+    "width": 720,
+    "height": 477
+   }
+  },
+  {
+   "slug": "category",
+   "nodeId": "8296:17036",
+   "props": {
+    "State": "A category"
+   },
+   "target": "#target .ds-agent-gallery",
+   "nodeW": 640,
+   "nodeH": 249,
+   "viewport": {
+    "width": 720,
+    "height": 329
+   }
+  },
+  {
+   "slug": "preview",
+   "nodeId": "8296:17114",
+   "props": {
+    "State": "Preview"
+   },
+   "target": "#target .ds-agent-gallery",
+   "nodeW": 640,
+   "nodeH": 520,
+   "viewport": {
+    "width": 720,
+    "height": 600
+   }
+  },
+  {
+   "slug": "added",
+   "nodeId": "8296:17310",
+   "props": {
+    "State": "Added"
+   },
+   "target": "#target .ds-agent-gallery",
+   "nodeW": 640,
+   "nodeH": 586,
+   "viewport": {
+    "width": 720,
+    "height": 666
+   }
+  }
+ ]
+}

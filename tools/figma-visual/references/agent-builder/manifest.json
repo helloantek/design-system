@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Builder (8297:17047): the card of each state frame (1x PNG, get_screenshot). renderers/agent-builder.tsx renders them.",
+ "component": "agent-builder",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8297:17047",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "setup",
+   "nodeId": "8297:17058",
+   "props": {
+    "State": "Setting up"
+   },
+   "target": "#target .ds-agent-builder",
+   "nodeW": 792,
+   "nodeH": 732,
+   "viewport": {
+    "width": 872,
+    "height": 812
+   }
+  },
+  {
+   "slug": "testing",
+   "nodeId": "8297:17261",
+   "props": {
+    "State": "Testing"
+   },
+   "target": "#target .ds-agent-builder",
+   "nodeW": 792,
+   "nodeH": 684,
+   "viewport": {
+    "width": 872,
+    "height": 764
+   }
+  },
+  {
+   "slug": "answered",
+   "nodeId": "8297:17459",
+   "props": {
+    "State": "Answered"
+   },
+   "target": "#target .ds-agent-builder",
+   "nodeW": 792,
+   "nodeH": 684,
+   "viewport": {
+    "width": 872,
+    "height": 764
+   }
+  },
+  {
+   "slug": "tool-off",
+   "nodeId": "8297:17663",
+   "props": {
+    "State": "A tool off"
+   },
+   "target": "#target .ds-agent-builder",
+   "nodeW": 792,
+   "nodeH": 684,
+   "viewport": {
+    "width": 872,
+    "height": 764
+   }
+  }
+ ]
+}
