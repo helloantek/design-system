@@ -1,4 +1,5 @@
 import { createContext, useContext, useId, useState, type CSSProperties, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-radio*, ds-field*, ds-fieldset*); these components render the markup
 // around native radio inputs. Radios in a RadioGroup share a name, so the browser handles the arrow keys and forms.
@@ -64,7 +65,7 @@ export function RadioMark({ checked }: { checked: boolean }) {
 }
 
 /** Figma "Radio". Inside a RadioGroup, `checked` and `name` come from the group. */
-export function Radio(props: RadioProps) {
+export const Radio = withRef(function Radio(props: RadioProps) {
   const { label, caption, control = 'start', card = false, className, invalid = false, value, id: idProp, onChange, 'aria-describedby': describedBy, ...rest } = props;
   const group = useContext(RadioGroupContext);
   const autoId = useId();
@@ -109,7 +110,7 @@ export function Radio(props: RadioProps) {
       </div>
     </div>
   );
-}
+});
 
 export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'onChange' | 'defaultValue'> {
   ref?: Ref<HTMLFieldSetElement>;
@@ -138,7 +139,7 @@ export interface RadioGroupProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSe
 }
 
 /** Figma "Radio Group": radios under a legend, 12 px apart; one of them can be checked. */
-export function RadioGroup({ label, caption, error, invalid = false, value: valueProp, defaultValue = null, onValueChange, name: nameProp, required, columns, className, children, ...rest }: RadioGroupProps) {
+export const RadioGroup = withRef(function RadioGroup({ label, caption, error, invalid = false, value: valueProp, defaultValue = null, onValueChange, name: nameProp, required, columns, className, children, ...rest }: RadioGroupProps) {
   const id = useId();
   const [uncontrolled, setUncontrolled] = useState<string | null>(defaultValue);
   const value = valueProp === undefined ? uncontrolled : valueProp;
@@ -167,4 +168,4 @@ export function RadioGroup({ label, caption, error, invalid = false, value: valu
       </fieldset>
     </RadioGroupContext.Provider>
   );
-}
+});

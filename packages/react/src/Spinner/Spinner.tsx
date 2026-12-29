@@ -1,4 +1,5 @@
 import type { HTMLAttributes, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-spinner*); this component only renders the markup.
 
@@ -24,7 +25,7 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Figma "Spinner": a turning indicator for work in progress. */
-export function Spinner({ variant = 'default', size = 'default', label = 'Loading', decorative = false, className, ...rest }: SpinnerProps) {
+export const Spinner = withRef(function Spinner({ variant = 'default', size = 'default', label = 'Loading', decorative = false, className, ...rest }: SpinnerProps) {
   const semantics = decorative ? { 'aria-hidden': true } : { role: 'status', 'aria-label': label };
   return (
     <span {...semantics} {...rest} className={['ds-spinner', variant === 'gradient' && 'ds-spinner--gradient', size !== 'default' && `ds-spinner--${size}`, className].filter(Boolean).join(' ')}>
@@ -35,4 +36,4 @@ export function Spinner({ variant = 'default', size = 'default', label = 'Loadin
       )}
     </span>
   );
-}
+});

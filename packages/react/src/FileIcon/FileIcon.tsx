@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type Ref, type SVGAttributes } from 'react';
 import { fileIconFor, type FileIconVariant } from '@helloantek/ds-core';
 import { FILE_ICONS } from './icons';
+import { withRef } from '../internal/withRef';
 
 export { fileIconFor };
 export type { FileIconVariant };
@@ -30,7 +31,7 @@ export interface FileIconProps extends Omit<SVGAttributes<SVGSVGElement>, 'child
 }
 
 /** Figma "File Icons": a file's type as a small illustration. */
-export function FileIcon({ variant = 'file', size, title, className, style, ...rest }: FileIconProps) {
+export const FileIcon = withRef(function FileIcon({ variant = 'file', size, title, className, style, ...rest }: FileIconProps) {
   const id = useId().replace(/:/g, '');
   const sizeStyle = size != null ? ({ '--file-icon-size': typeof size === 'number' ? `${size}px` : size } as CSSProperties) : undefined;
   return (
@@ -48,4 +49,4 @@ export function FileIcon({ variant = 'file', size, title, className, style, ...r
       {FILE_ICONS[DRAW[variant]](`file-icon-${id}`)}
     </svg>
   );
-}
+});

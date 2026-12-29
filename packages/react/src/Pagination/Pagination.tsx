@@ -1,5 +1,6 @@
 import { paginationRange } from '@helloantek/ds-core';
 import type { HTMLAttributes, MouseEvent, ReactNode } from 'react';
+import { withRef } from '../internal/withRef';
 
 export { paginationRange };
 
@@ -61,7 +62,7 @@ export interface PaginationProps extends Omit<HTMLAttributes<HTMLElement>, 'onCh
 }
 
 /** Page links with Previous and Next: Sort UI 2.0 "Pagination". */
-export function Pagination({
+export const Pagination = withRef(function Pagination({
   page,
   pageCount,
   onPageChange,
@@ -147,4 +148,4 @@ export function Pagination({
       </ul>
     </nav>
   );
-}
+});

@@ -1,4 +1,5 @@
 import type { AriaRole, HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-alert*); this component only renders the markup.
 
@@ -28,7 +29,7 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 }
 
 /** Figma "Alert": a callout with an icon, a title, a description and an optional action. */
-export function Alert({ variant = 'default', title, description, icon, action, className, children, ...rest }: AlertProps) {
+export const Alert = withRef(function Alert({ variant = 'default', title, description, icon, action, className, children, ...rest }: AlertProps) {
   const role = 'role' in rest ? rest.role : variant === 'destructive' ? 'alert' : 'status';
   return (
     <div {...rest} role={role} className={cx('ds-alert', variant === 'destructive' && 'ds-alert--destructive', className)}>
@@ -49,4 +50,4 @@ export function Alert({ variant = 'default', title, description, icon, action, c
       {action && <div className="ds-alert__action">{action}</div>}
     </div>
   );
-}
+});

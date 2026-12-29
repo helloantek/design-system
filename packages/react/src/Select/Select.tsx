@@ -5,6 +5,7 @@ import { Badge } from '../Badge';
 import { CheckboxMark } from '../Checkbox/Checkbox';
 import { RadioMark } from '../Radio/Radio';
 import { firstEnabled, lastEnabled, moveEnabled, pageEnabled, revealInList, Typeahead } from '@helloantek/ds-core';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-field*, ds-select*); this component renders the markup and the
 // WAI-ARIA select-only combobox behaviour (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/).
@@ -142,7 +143,7 @@ const checkMark = (
 );
 const toList = (value: string | string[] | null | undefined) => (value === undefined ? undefined : value === null ? [] : Array.isArray(value) ? value : [value]);
 
-export function Select(props: SelectProps) {
+export const Select = withRef(function Select(props: SelectProps) {
   const {
     ref,
     options,
@@ -573,4 +574,4 @@ export function Select(props: SelectProps) {
       )}
     </div>
   );
-}
+});

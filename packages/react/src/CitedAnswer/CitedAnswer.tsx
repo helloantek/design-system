@@ -1,6 +1,7 @@
 import { RiArrowRightLine } from '@remixicon/react';
 import { Fragment, useId, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-cited-answer*); this component only renders the markup.
 
@@ -62,7 +63,7 @@ const isClaim = (part: CitedAnswerPart): part is { text: ReactNode; cite: number
  * An answer wired to its sources: each claim ends in a numbered citation; point at one and its sentences and source
  * light up while the rest fades; click a citation or a source for the passage it quotes, and Follow up.
  */
-export function CitedAnswer({ sources, paragraphs, meta, open: openProp, defaultOpen = null, onOpenChange, onFollowUp, labels = {}, className, ...rest }: CitedAnswerProps) {
+export const CitedAnswer = withRef(function CitedAnswer({ sources, paragraphs, meta, open: openProp, defaultOpen = null, onOpenChange, onFollowUp, labels = {}, className, ...rest }: CitedAnswerProps) {
   const t = { ...LABELS, ...labels };
   const id = useId();
   const [uncontrolled, setUncontrolled] = useState<number | null>(defaultOpen);
@@ -179,4 +180,4 @@ export function CitedAnswer({ sources, paragraphs, meta, open: openProp, default
       </footer>
     </article>
   );
-}
+});

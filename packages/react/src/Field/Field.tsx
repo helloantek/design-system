@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, useId, type FieldsetHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type Ref } from 'react';
 import { FieldContext, type FieldState } from './FieldContext';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-field*, ds-fieldset*); these components only render the markup.
 
@@ -19,7 +20,7 @@ export interface FieldLabelProps extends Omit<HTMLAttributes<HTMLLabelElement>, 
 }
 
 /** Figma "Field Label", Variant=Label: the label row of a Field. */
-export function FieldLabel({ required = false, helper, addon, className, children, ...rest }: FieldLabelProps) {
+export const FieldLabel = withRef(function FieldLabel({ required = false, helper, addon, className, children, ...rest }: FieldLabelProps) {
   const label = (
     <label {...rest} className={['ds-field__label', className].filter(Boolean).join(' ')}>
       {children}
@@ -39,7 +40,7 @@ export function FieldLabel({ required = false, helper, addon, className, childre
       <span className="ds-field__addon">{addon}</span>
     </div>
   );
-}
+});
 
 export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   ref?: Ref<HTMLDivElement>;
@@ -73,7 +74,7 @@ export interface FieldProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
 }
 
 /** Figma "Field": a label, a control and a description or error, wired for screen readers. */
-export function Field({ label, description, error, invalid: invalidProp = false, disabled = false, required = false, helper, labelAddon, orientation = 'vertical', control = 'start', htmlFor, className, children, ...rest }: FieldProps) {
+export const Field = withRef(function Field({ label, description, error, invalid: invalidProp = false, disabled = false, required = false, helper, labelAddon, orientation = 'vertical', control = 'start', htmlFor, className, children, ...rest }: FieldProps) {
   const autoId = useId();
   const id = htmlFor ?? `${autoId}-control`;
   const labelId = `${autoId}-label`;
@@ -156,7 +157,7 @@ export function Field({ label, description, error, invalid: invalidProp = false,
       </div>
     </FieldContext.Provider>
   );
-}
+});
 
 export interface FieldGroupProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -165,9 +166,9 @@ export interface FieldGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Field Group": fields stacked 20 px apart. */
-export function FieldGroup({ className, ...rest }: FieldGroupProps) {
+export const FieldGroup = withRef(function FieldGroup({ className, ...rest }: FieldGroupProps) {
   return <div {...rest} className={['ds-field-group', className].filter(Boolean).join(' ')} />;
-}
+});
 
 export interface FieldSetProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetElement>, 'title'> {
   ref?: Ref<HTMLFieldSetElement>;
@@ -180,7 +181,7 @@ export interface FieldSetProps extends Omit<FieldsetHTMLAttributes<HTMLFieldSetE
 }
 
 /** Figma "Field Set": related fields under a legend and a description (a native `<fieldset>`; `disabled` disables them all). */
-export function FieldSet({ legend, description, className, children, 'aria-describedby': describedBy, ...rest }: FieldSetProps) {
+export const FieldSet = withRef(function FieldSet({ legend, description, className, children, 'aria-describedby': describedBy, ...rest }: FieldSetProps) {
   const id = useId();
   const descriptionId = `${id}-description`;
   return (
@@ -194,7 +195,7 @@ export function FieldSet({ legend, description, className, children, 'aria-descr
       <div className="ds-fieldset__fields">{children}</div>
     </fieldset>
   );
-}
+});
 
 export interface FieldSeparatorProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -203,10 +204,10 @@ export interface FieldSeparatorProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Field Separator": a line between groups of fields, optionally with text ("or"); decorative. */
-export function FieldSeparator({ className, children, ...rest }: FieldSeparatorProps) {
+export const FieldSeparator = withRef(function FieldSeparator({ className, children, ...rest }: FieldSeparatorProps) {
   return (
     <div role="none" {...rest} className={['ds-field-separator', className].filter(Boolean).join(' ')}>
       {children !== undefined && <span className="ds-field-separator__content">{children}</span>}
     </div>
   );
-}
+});

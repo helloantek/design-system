@@ -1,4 +1,5 @@
 import { Children, createContext, isValidElement, useContext, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-message*); these components only render the markup.
 
@@ -35,7 +36,7 @@ export interface MessageProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chil
 }
 
 /** Figma "Message": one sender's bubbles with their avatar, header and footer. */
-export function Message({ children, align: alignProp, avatar: avatarProp, avatarSpace, sender, badge, header, footer, className, ...rest }: MessageProps) {
+export const Message = withRef(function Message({ children, align: alignProp, avatar: avatarProp, avatarSpace, sender, badge, header, footer, className, ...rest }: MessageProps) {
   const group = useContext(Group);
   const align = alignProp ?? group?.align ?? 'start';
   const avatar = group ? (group.last ? (avatarProp ?? group.avatar) : undefined) : avatarProp;
@@ -54,7 +55,7 @@ export function Message({ children, align: alignProp, avatar: avatarProp, avatar
       {footer !== undefined && <div className="ds-message__footer">{footer}</div>}
     </div>
   );
-}
+});
 
 export interface MessageGroupProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -67,7 +68,7 @@ export interface MessageGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A run of messages from one sender, 8 px apart, with the avatar on the last one (the demos' "Message Group"). */
-export function MessageGroup({ align = 'start', avatar, className, children, ...rest }: MessageGroupProps) {
+export const MessageGroup = withRef(function MessageGroup({ align = 'start', avatar, className, children, ...rest }: MessageGroupProps) {
   const items = Children.toArray(children).filter(isValidElement);
   return (
     <div {...rest} className={cx('ds-message-group', className)}>
@@ -78,7 +79,7 @@ export function MessageGroup({ align = 'start', avatar, className, children, ...
       ))}
     </div>
   );
-}
+});
 
 export interface MessageTypingProps extends HTMLAttributes<HTMLParagraphElement> {
   ref?: Ref<HTMLParagraphElement>;
@@ -87,6 +88,6 @@ export interface MessageTypingProps extends HTMLAttributes<HTMLParagraphElement>
 }
 
 /** The demos' typing line: a 12/16 Medium muted status with a light sweeping across it (still with reduced motion). */
-export function MessageTyping({ className, ...rest }: MessageTypingProps) {
+export const MessageTyping = withRef(function MessageTyping({ className, ...rest }: MessageTypingProps) {
   return <p role="status" {...rest} className={cx('ds-message-typing', className)} />;
-}
+});

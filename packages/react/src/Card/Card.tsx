@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-card*); these components only render the markup.
 
@@ -18,13 +19,13 @@ export interface CardProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Figma "Card": a surface (20 px radius, outside border, Surface/Card) for related content and actions. */
-export function Card({ size = 'default', as: Element = 'div', className, children, ...rest }: CardProps) {
+export const Card = withRef(function Card({ size = 'default', as: Element = 'div', className, children, ...rest }: CardProps) {
   return (
     <Element {...(rest as HTMLAttributes<HTMLElement>)} className={cx('ds-card', size === 'sm' && 'ds-card--sm', className)}>
       {children}
     </Element>
   );
-}
+});
 
 export interface CardMediaProps extends HTMLAttributes<HTMLDivElement> {
   /** Width ÷ height (Figma: 16 / 9). */
@@ -34,13 +35,13 @@ export interface CardMediaProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Media": a picture over the card's full width, above the header. */
-export function CardMedia({ ratio, className, style, children, ...rest }: CardMediaProps) {
+export const CardMedia = withRef(function CardMedia({ ratio, className, style, children, ...rest }: CardMediaProps) {
   return (
     <div {...rest} className={cx('ds-card__media', className)} style={ratio ? ({ '--card-media-ratio': ratio, ...style } as CSSProperties) : style}>
       {children}
     </div>
   );
-}
+});
 
 export interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Figma "Title" (16/24 medium). */
@@ -56,7 +57,7 @@ export interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
 }
 
 /** Figma "header" slot: title, description and an action. */
-export function CardHeader({ title, titleAs: Title = 'h3', description, icon, action, className, children, ...rest }: CardHeaderProps) {
+export const CardHeader = withRef(function CardHeader({ title, titleAs: Title = 'h3', description, icon, action, className, children, ...rest }: CardHeaderProps) {
   return (
     <div {...rest} className={cx('ds-card__header', className)}>
       {icon && <span className="ds-card__icon">{icon}</span>}
@@ -68,12 +69,12 @@ export function CardHeader({ title, titleAs: Title = 'h3', description, icon, ac
       {action && <div className="ds-card__action">{action}</div>}
     </div>
   );
-}
+});
 
 /** Figma "content" slot: anything, along the card's sides. */
-export function CardContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export const CardContent = withRef(function CardContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div {...rest} className={cx('ds-card__content', className)} />;
-}
+});
 
 export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
   /** Where the footer's items go: `end` (default, Figma), `start` or `between` (spread to both ends). */
@@ -83,6 +84,6 @@ export interface CardFooterProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "footer" slot: actions, 8 px apart. */
-export function CardFooter({ justify = 'end', muted = false, className, ...rest }: CardFooterProps) {
+export const CardFooter = withRef(function CardFooter({ justify = 'end', muted = false, className, ...rest }: CardFooterProps) {
   return <div {...rest} className={cx('ds-card__footer', justify !== 'end' && `ds-card__footer--${justify}`, muted && 'ds-card__footer--muted', className)} />;
-}
+});

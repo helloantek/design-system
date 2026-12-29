@@ -1,5 +1,6 @@
 import { useId, useState, type AnchorHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { RiArrowDownSLine, RiArrowRightSLine } from '@remixicon/react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-trace*); these components render the markup: a column of steps, each a
 // line (a link or a button when it acts), and collapsible steps whose trigger opens what the step returned.
@@ -18,9 +19,9 @@ export interface TraceProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Trace": the steps an AI agent took, 8 px apart. */
-export function Trace({ className, ...rest }: TraceProps) {
+export const Trace = withRef(function Trace({ className, ...rest }: TraceProps) {
   return <div {...rest} className={cx('ds-trace', className)} />;
-}
+});
 
 interface LineParts {
   /** Figma "Status" (default `done`): `running` sweeps a light over the title, `error` is red, `pending` is faded. */
@@ -78,7 +79,7 @@ export interface TraceLineProps extends LineParts, Omit<HTMLAttributes<HTMLEleme
 }
 
 /** Figma "Trace Line" Type=Line: one step. With `href` it is a link, with `onClick` a button. */
-export function TraceLine({ status, icon, description, trailingIcon, statusLabel, href, target, rel, children, className, onClick, ref, ...rest }: TraceLineProps) {
+export const TraceLine = withRef(function TraceLine({ status, icon, description, trailingIcon, statusLabel, href, target, rel, children, className, onClick, ref, ...rest }: TraceLineProps) {
   const content = lineContent({ status, icon, description, trailingIcon, statusLabel }, children);
   const cls = lineClass(status, className);
   if (href != null)
@@ -98,7 +99,7 @@ export function TraceLine({ status, icon, description, trailingIcon, statusLabel
       {content}
     </div>
   );
-}
+});
 
 export interface TraceCollapsibleProps extends LineParts, Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   ref?: Ref<HTMLDivElement>;
@@ -114,7 +115,7 @@ export interface TraceCollapsibleProps extends LineParts, Omit<HTMLAttributes<HT
 }
 
 /** Figma "Trace Line" Type=Trigger / Trigger open with its "Trace Content": a step that opens to show what it returned. */
-export function TraceCollapsible({ title, status, icon, description, trailingIcon, statusLabel, open: openProp, defaultOpen = false, onOpenChange, children, className, ...rest }: TraceCollapsibleProps) {
+export const TraceCollapsible = withRef(function TraceCollapsible({ title, status, icon, description, trailingIcon, statusLabel, open: openProp, defaultOpen = false, onOpenChange, children, className, ...rest }: TraceCollapsibleProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const contentId = `${useId()}-content`;
@@ -133,22 +134,22 @@ export function TraceCollapsible({ title, status, icon, description, trailingIco
       </TraceContent>
     </div>
   );
-}
+});
 
 export interface TraceContentProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
 }
 
 /** Figma "Trace Content": what a step returned, 24 px in with a rule under the step's icon. */
-export function TraceContent({ className, children, ...rest }: TraceContentProps) {
+export const TraceContent = withRef(function TraceContent({ className, children, ...rest }: TraceContentProps) {
   return (
     <div {...rest} className={cx('ds-trace-content', className)}>
       <div className="ds-trace-content__body">{children}</div>
     </div>
   );
-}
+});
 
 /** The demos' command output in a Trace Content: 12/16 Geist Mono on fill-1. */
-export function TraceCode({ className, ...rest }: HTMLAttributes<HTMLPreElement>) {
+export const TraceCode = withRef(function TraceCode({ className, ...rest }: HTMLAttributes<HTMLPreElement>) {
   return <pre {...rest} className={cx('ds-trace-code', className)} />;
-}
+});

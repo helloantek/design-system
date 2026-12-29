@@ -1,4 +1,5 @@
 import { cloneElement, createContext, isValidElement, useContext, useId, useState, type ButtonHTMLAttributes, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-collapsible*). A disclosure: the trigger is a button with
 // aria-expanded and aria-controls pointing at the content, which is hidden while closed.
@@ -32,7 +33,7 @@ export interface CollapsibleProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Shows or hides its CollapsibleContent from a CollapsibleTrigger: Sort UI 2.0 "Collapsible". */
-export function Collapsible({ open: openProp, defaultOpen = false, onOpenChange, disabled = false, className, children, ...rest }: CollapsibleProps) {
+export const Collapsible = withRef(function Collapsible({ open: openProp, defaultOpen = false, onOpenChange, disabled = false, className, children, ...rest }: CollapsibleProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const contentId = `${useId()}-content`;
@@ -48,7 +49,7 @@ export function Collapsible({ open: openProp, defaultOpen = false, onOpenChange,
       </div>
     </Context.Provider>
   );
-}
+});
 
 // Figma "chevron-down" / "chevron-up": 16 px, 1.25 px stroke.
 const chevron = (up: boolean) => (
@@ -66,7 +67,7 @@ export interface CollapsibleTriggerProps extends ButtonHTMLAttributes<HTMLButton
 }
 
 /** The button that opens and closes the Collapsible: the Figma sample's text and chevron, or any button with `asChild`. */
-export function CollapsibleTrigger({ asChild = false, showChevron = true, className, onClick, children, ...rest }: CollapsibleTriggerProps) {
+export const CollapsibleTrigger = withRef(function CollapsibleTrigger({ asChild = false, showChevron = true, className, onClick, children, ...rest }: CollapsibleTriggerProps) {
   const { open, toggle, disabled, contentId } = useCollapsible('CollapsibleTrigger');
   const behaviour = {
     'aria-expanded': open,
@@ -99,7 +100,7 @@ export function CollapsibleTrigger({ asChild = false, showChevron = true, classN
       {showChevron && chevron(open)}
     </button>
   );
-}
+});
 
 export interface CollapsibleContentProps extends HTMLAttributes<HTMLDivElement> {
   /** Keep the content in the DOM while closed (default true). With false it is removed as soon as it closes, so it
@@ -109,7 +110,7 @@ export interface CollapsibleContentProps extends HTMLAttributes<HTMLDivElement> 
 
 /** What the trigger shows and hides (16 px below it). It animates its height open and closed and is hidden
  * (visibility) once collapsed, so closed content leaves the tab order and the accessibility tree. */
-export function CollapsibleContent({ keepMounted = true, className, children, ...rest }: CollapsibleContentProps) {
+export const CollapsibleContent = withRef(function CollapsibleContent({ keepMounted = true, className, children, ...rest }: CollapsibleContentProps) {
   const { open, contentId } = useCollapsible('CollapsibleContent');
   return (
     <div id={contentId} className="ds-collapsible__panel" data-state={open ? 'open' : 'closed'}>
@@ -120,4 +121,4 @@ export function CollapsibleContent({ keepMounted = true, className, children, ..
       </div>
     </div>
   );
-}
+});

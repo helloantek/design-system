@@ -1,4 +1,5 @@
 import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-avatar*); this component only renders the markup.
 
@@ -35,7 +36,7 @@ const person = (
   </svg>
 );
 
-export function Avatar({
+export const Avatar = withRef(function Avatar({
   ref,
   src,
   initials,
@@ -74,4 +75,4 @@ export function Avatar({
       {bottomBadge && <span className="ds-avatar__badge ds-avatar__badge--bottom">{bottomBadge}</span>}
     </span>
   );
-}
+});

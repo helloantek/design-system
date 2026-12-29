@@ -4,6 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Kbd } from '../Kbd';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-trail*); this component only renders the markup.
 
@@ -143,7 +144,7 @@ function StatusMark({ status, needsYou, label }: { status: AgentStepStatus; need
  * The steps of one agent run as a quiet trail: done steps green with their time, the step at work with its sub-steps
  * and a live timer, a step that needs you in amber with its two buttons, a failure in red with Retry step and Skip.
  */
-export function AgentTrail({
+export const AgentTrail = withRef(function AgentTrail({
   title,
   meta,
   status = 'working',
@@ -329,4 +330,4 @@ export function AgentTrail({
       </ol>
     </section>
   );
-}
+});

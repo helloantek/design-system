@@ -4,6 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
 import { contextCells, formatTokens } from '@helloantek/ds-core';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-context-window*); this component only renders the markup.
 
@@ -94,7 +95,7 @@ export interface ContextWindowProps extends Omit<HTMLAttributes<HTMLElement>, 'c
  * coloured by what fills it, and each part with its size. A part with items (files) opens into a list to remove
  * from; Compact squeezes the conversation into a summary; close to full it turns amber and offers a new chat.
  */
-export function ContextWindow({
+export const ContextWindow = withRef(function ContextWindow({
   total,
   parts,
   model,
@@ -212,4 +213,4 @@ export function ContextWindow({
       </footer>
     </section>
   );
-}
+});

@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { RiCloseFill } from '@remixicon/react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-badge*); this component only renders the markup.
 
@@ -40,7 +41,7 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'color
   removeButton?: boolean;
 }
 
-export function Badge({
+export const Badge = withRef(function Badge({
   ref,
   children,
   variant = 'soft',
@@ -95,4 +96,4 @@ export function Badge({
       )}
     </span>
   );
-}
+});

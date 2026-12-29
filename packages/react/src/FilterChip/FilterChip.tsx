@@ -1,5 +1,6 @@
 import { RiArrowDownSLine, RiCloseLine } from '@remixicon/react';
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-filter-chip*); this component only renders the markup.
 
@@ -27,7 +28,7 @@ export interface FilterChipProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
  * Figma "Filter Chip": one active filter in a Filter Bar. The chip is a button that opens the field's values; the ×
  * after it removes the filter. An empty chip (a pinned field) has a chevron instead of the ×.
  */
-export function FilterChip({ field, values, state = 'applied', onRemove, removeLabel, className, type = 'button', ...rest }: FilterChipProps) {
+export const FilterChip = withRef(function FilterChip({ field, values, state = 'applied', onRemove, removeLabel, className, type = 'button', ...rest }: FilterChipProps) {
   const empty = state === 'empty';
   return (
     <span className={['ds-filter-chip', state !== 'applied' && `ds-filter-chip--${state}`, className].filter(Boolean).join(' ')}>
@@ -47,4 +48,4 @@ export function FilterChip({ field, values, state = 'applied', onRemove, removeL
       )}
     </span>
   );
-}
+});

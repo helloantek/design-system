@@ -3,6 +3,7 @@ import { RiCheckLine } from '@remixicon/react';
 import { useId, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Badge } from '../Badge';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-plan-vs-actual*); this component only renders the markup.
 
@@ -87,7 +88,7 @@ const pct = (seconds: number, scale: number) => `${Math.round((seconds / scale) 
  * blue, time over plan in amber; lines for now, the planned finish and the ETA. The header compares time and cost with
  * the plan and says how far off the run is.
  */
-export function PlanVsActual({ ref, title, task, steps, now = 0, cost, scale: scaleProp, labels: labelsProp = {}, className, ...rest }: PlanVsActualProps) {
+export const PlanVsActual = withRef(function PlanVsActual({ ref, title, task, steps, now = 0, cost, scale: scaleProp, labels: labelsProp = {}, className, ...rest }: PlanVsActualProps) {
   const t = { ...defaultLabels, ...labelsProp };
   const id = useId();
   const { rows, plan, eta, finished, scale, tick } = planTimeline(steps, now, scaleProp);
@@ -208,4 +209,4 @@ export function PlanVsActual({ ref, title, task, steps, now = 0, cost, scale: sc
       </footer>
     </section>
   );
-}
+});

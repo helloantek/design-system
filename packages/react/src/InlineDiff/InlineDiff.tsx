@@ -2,6 +2,7 @@ import { RiArrowGoBackLine, RiArrowLeftSLine, RiArrowRightSLine, RiCommandLine, 
 import { Fragment, useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
 import { Kbd, KbdGroup } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-inline-diff*); this component only renders the markup.
 
@@ -68,7 +69,7 @@ const isEdit = (segment: InlineDiffSegment): segment is InlineDiffEdit => typeof
  * Accept (Y) or Reject (N); ‹ › and Tab move between edits; Reject all and Accept all close it out, and decided edits
  * leave plain text with Undo.
  */
-export function InlineDiff({ segments, label, decisions: decisionsProp, defaultDecisions = {}, onDecisionsChange, labels = {}, className, ...rest }: InlineDiffProps) {
+export const InlineDiff = withRef(function InlineDiff({ segments, label, decisions: decisionsProp, defaultDecisions = {}, onDecisionsChange, labels = {}, className, ...rest }: InlineDiffProps) {
   const t = { ...LABELS, ...labels };
   const [uncontrolled, setUncontrolled] = useState<Record<string, InlineDiffDecision>>(defaultDecisions);
   const decisions = decisionsProp ?? uncontrolled;
@@ -207,4 +208,4 @@ export function InlineDiff({ segments, label, decisions: decisionsProp, defaultD
       </footer>
     </section>
   );
-}
+});

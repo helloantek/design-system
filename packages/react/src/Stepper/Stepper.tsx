@@ -1,5 +1,6 @@
 import { RiCheckLine, RiCloseLine } from '@remixicon/react';
 import { Children, createContext, useContext, type HTMLAttributes, type LiHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-stepper*); these components only render the markup.
 
@@ -45,7 +46,7 @@ const stateFor = (index: number, current: number, step: StepperStep): StepperIte
   step.error ? 'error' : index < current ? 'complete' : index === current ? 'current' : 'upcoming';
 
 /** Figma "Stepper": the steps of a flow in order, as an ordered list. Name it with `aria-label`. */
-export function Stepper({ orientation = 'horizontal', variant = 'indicator', steps, current = 0, children, className, ...rest }: StepperProps) {
+export const Stepper = withRef(function Stepper({ orientation = 'horizontal', variant = 'indicator', steps, current = 0, children, className, ...rest }: StepperProps) {
   const items = steps
     ? steps.map((step, i) => <StepperItem key={i} state={stateFor(i, current, step)} label={step.label} caption={step.caption} />)
     : Children.toArray(children);
@@ -63,7 +64,7 @@ export function Stepper({ orientation = 'horizontal', variant = 'indicator', ste
       </StepperContext.Provider>
     </ol>
   );
-}
+});
 
 const defaultStatus: Record<StepperItemState, string | undefined> = { upcoming: undefined, current: undefined, complete: 'completed', error: 'error' };
 
@@ -87,7 +88,7 @@ export interface StepperItemProps extends Omit<LiHTMLAttributes<HTMLLIElement>, 
 }
 
 /** Figma "Stepper Item": one step, with its marker (Figma "Stepper Indicator") or bar, label and caption. */
-export function StepperItem({ state = 'upcoming', label, caption, number, showLine, statusLabel, className, ...rest }: StepperItemProps) {
+export const StepperItem = withRef(function StepperItem({ state = 'upcoming', label, caption, number, showLine, statusLabel, className, ...rest }: StepperItemProps) {
   const { variant } = useContext(StepperContext);
   const place = useContext(StepNumberContext);
   const mark = state === 'complete' ? <RiCheckLine aria-hidden /> : state === 'error' ? <RiCloseLine aria-hidden /> : (number ?? place);
@@ -124,4 +125,4 @@ export function StepperItem({ state = 'upcoming', label, caption, number, showLi
       )}
     </li>
   );
-}
+});

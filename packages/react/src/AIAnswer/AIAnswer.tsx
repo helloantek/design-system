@@ -2,6 +2,7 @@ import { RiAlertFill, RiArrowRightSLine, RiPauseLine, RiRefreshLine, RiSparkling
 import { useId, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-ai-answer*); these components only render the markup.
 
@@ -77,7 +78,7 @@ export interface AIAnswerProps extends Omit<HTMLAttributes<HTMLElement>, 'childr
  * key words in bold and a citation chip after each claim, related questions to go on with, and the actions with how
  * long it took. It streams in word by word; stopped early, it says so.
  */
-export function AIAnswer({
+export const AIAnswer = withRef(function AIAnswer({
   question,
   sources = [],
   moreSources = 0,
@@ -206,7 +207,7 @@ export function AIAnswer({
       </footer>
     </article>
   );
-}
+});
 
 /** A citation chip after a claim: "Notion +1". */
 export function AIAnswerCitation({ children, className }: { children?: ReactNode; className?: string }) {
@@ -218,9 +219,9 @@ export function AIAnswerCitation({ children, className }: { children?: ReactNode
 }
 
 /** The answer's points, each with a dot. */
-export function AIAnswerPoints({ className, ...rest }: HTMLAttributes<HTMLUListElement>) {
+export const AIAnswerPoints = withRef(function AIAnswerPoints({ className, ...rest }: HTMLAttributes<HTMLUListElement>) {
   return <ul {...rest} className={['ds-ai-answer__points', className].filter(Boolean).join(' ')} />;
-}
+});
 
 export interface AIAnswerPointProps extends HTMLAttributes<HTMLLIElement> {
   /** The point's key words, in bold: "Sent the same day:". */
@@ -230,7 +231,7 @@ export interface AIAnswerPointProps extends HTMLAttributes<HTMLLIElement> {
 }
 
 /** One point: its key words in bold, the claim, its citation. */
-export function AIAnswerPoint({ lead, cite, children, className, ...rest }: AIAnswerPointProps) {
+export const AIAnswerPoint = withRef(function AIAnswerPoint({ lead, cite, children, className, ...rest }: AIAnswerPointProps) {
   return (
     <li {...rest} className={['ds-ai-answer__point', className].filter(Boolean).join(' ')}>
       {lead !== undefined && <strong>{lead}</strong>} {children}
@@ -242,9 +243,9 @@ export function AIAnswerPoint({ lead, cite, children, className, ...rest }: AIAn
       )}
     </li>
   );
-}
+});
 
 /** The caret at the end of the words while the answer streams in. */
-export function AIAnswerCaret({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+export const AIAnswerCaret = withRef(function AIAnswerCaret({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
   return <span {...rest} aria-hidden className={['ds-ai-answer__caret', className].filter(Boolean).join(' ')} />;
-}
+});

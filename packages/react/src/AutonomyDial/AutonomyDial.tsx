@@ -3,6 +3,7 @@ import { useId, useState, type HTMLAttributes, type ReactNode, type Ref } from '
 import { Badge } from '../Badge';
 import { ToggleGroup, ToggleGroupItem } from '../ToggleGroup';
 import { Tooltip } from '../Tooltip';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-autonomy*); this component only renders the markup.
 
@@ -60,7 +61,7 @@ export interface AutonomyDialProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
 }
 
 /** How much one agent may do on its own: a three-stop dial, and its actions split between "Runs on its own" and "Asks you first". */
-export function AutonomyDial({ agent, agentIcon, description, value, defaultValue = 'risky', onValueChange, actions, labels = {}, className, ...rest }: AutonomyDialProps) {
+export const AutonomyDial = withRef(function AutonomyDial({ agent, agentIcon, description, value, defaultValue = 'risky', onValueChange, actions, labels = {}, className, ...rest }: AutonomyDialProps) {
   const id = useId();
   const t = {
     description: 'What it may do without asking you',
@@ -167,4 +168,4 @@ export function AutonomyDial({ agent, agentIcon, description, value, defaultValu
       </div>
     </section>
   );
-}
+});

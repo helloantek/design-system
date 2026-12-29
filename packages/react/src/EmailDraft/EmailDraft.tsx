@@ -6,6 +6,7 @@ import { Kbd, KbdGroup } from '../Kbd';
 import { Select, type SelectOption } from '../Select';
 import { Spinner } from '../Spinner';
 import { ToggleGroup, ToggleGroupItem } from '../ToggleGroup';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-email-draft*); this component renders the markup.
 
@@ -130,7 +131,7 @@ function useControllable<T>(value: T | undefined, initial: T, onChange?: (value:
  * text to edit in place and its tone to switch. Send (⌘↵) or Discard; once sent it folds to one line with Undo for a
  * few seconds, a discarded draft to one with Restore.
  */
-export function EmailDraft({
+export const EmailDraft = withRef(function EmailDraft({
   title,
   status,
   subtitle,
@@ -379,4 +380,4 @@ export function EmailDraft({
       </footer>
     </section>
   );
-}
+});

@@ -1,6 +1,7 @@
 import { Children, cloneElement, createContext, Fragment, isValidElement, useContext, type AnchorHTMLAttributes, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { DropdownMenu } from '../DropdownMenu';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-breadcrumb*). A nav landmark holding an ordered list; separators are
 // drawn between the items and hidden from assistive technology; the current page has aria-current="page".
@@ -46,7 +47,7 @@ export interface BreadcrumbProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** A trail of links to the current page: Sort UI 2.0 "Breadcrumb". */
-export function Breadcrumb({ separator = 'chevron', 'aria-label': ariaLabel = 'Breadcrumb', className, children, ...rest }: BreadcrumbProps) {
+export const Breadcrumb = withRef(function Breadcrumb({ separator = 'chevron', 'aria-label': ariaLabel = 'Breadcrumb', className, children, ...rest }: BreadcrumbProps) {
   const items = Children.toArray(children).filter(isValidElement);
   return (
     <SeparatorContext.Provider value={separator}>
@@ -62,7 +63,7 @@ export function Breadcrumb({ separator = 'chevron', 'aria-label': ariaLabel = 'B
       </nav>
     </SeparatorContext.Provider>
   );
-}
+});
 
 /** Figma "Breadcrumb Separator": drawn by Breadcrumb between the items; use it directly only to build a list by hand. */
 export function BreadcrumbSeparator({ type }: { type?: BreadcrumbSeparatorType }) {
@@ -94,7 +95,7 @@ export interface BreadcrumbItemProps extends BreadcrumbItemBaseProps, Omit<Ancho
 }
 
 /** One step of the trail: Figma "Breadcrumb Item" (type=link, active or dropdown). */
-export function BreadcrumbItem({ current = false, menu, menuLabel, asChild = false, icon: iconNode, className, children, ...rest }: BreadcrumbItemProps) {
+export const BreadcrumbItem = withRef(function BreadcrumbItem({ current = false, menu, menuLabel, asChild = false, icon: iconNode, className, children, ...rest }: BreadcrumbItemProps) {
   let content: ReactNode;
   if (current) {
     content = (
@@ -140,7 +141,7 @@ export function BreadcrumbItem({ current = false, menu, menuLabel, asChild = fal
     );
   }
   return <li className={cx('ds-breadcrumb__item', className)}>{content}</li>;
-}
+});
 
 export interface BreadcrumbEllipsisProps {
   /** DropdownMenuItems for the hidden steps. */

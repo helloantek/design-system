@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-button*); this component only renders the markup.
 
@@ -37,7 +38,7 @@ export interface IconButtonProps extends CommonProps {
 
 export type ButtonProps = LabelButtonProps | IconButtonProps;
 
-export function Button(props: ButtonProps) {
+export const Button = withRef(function Button(props: ButtonProps) {
   const { variant = 'default', size = 'default', type = 'button', className, icon, leadingIcon, trailingIcon, badge, children, ...rest } = props;
   const iconOnly = icon !== undefined;
   const classes = ['ds-button', `ds-button--${variant}`, `ds-button--size-${size}`, iconOnly && 'ds-button--icon-only', className].filter(Boolean).join(' ');
@@ -66,4 +67,4 @@ export function Button(props: ButtonProps) {
       )}
     </button>
   );
-}
+});

@@ -3,6 +3,7 @@ import { useId, useState, type HTMLAttributes, type KeyboardEvent, type LiHTMLAt
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Kbd } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-gates*, ds-gate*); these components only render the markup.
 
@@ -33,7 +34,7 @@ export interface ApprovalGatesProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** The approvals of one agent run: a summary, the gate to decide now on top, and what is decided. */
-export function ApprovalGates({ run, status = 'waiting', waiting, decided, total, progress, children, labels = {}, className, ...rest }: ApprovalGatesProps) {
+export const ApprovalGates = withRef(function ApprovalGates({ run, status = 'waiting', waiting, decided, total, progress, children, labels = {}, className, ...rest }: ApprovalGatesProps) {
   const id = useId();
   const [color, text] = statusBadge[status];
   return (
@@ -71,7 +72,7 @@ export function ApprovalGates({ run, status = 'waiting', waiting, decided, total
       {children}
     </section>
   );
-}
+});
 
 /** "Edited: --tag latest → next": the first words that differ between the old and the new arguments. */
 function describeEdit(before: string, after: string) {
@@ -118,7 +119,7 @@ export interface ApprovalGateProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
 }
 
 /** The gate to decide now: who asks, what and why, the arguments; R rejects, A approves, Change it edits first. */
-export function ApprovalGate({
+export const ApprovalGate = withRef(function ApprovalGate({
   agent,
   agentIcon,
   meta,
@@ -275,7 +276,7 @@ export function ApprovalGate({
       ))}
     </div>
   );
-}
+});
 
 export interface ApprovalGatesStoppedProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   ref?: Ref<HTMLDivElement>;
@@ -286,7 +287,7 @@ export interface ApprovalGatesStoppedProps extends Omit<HTMLAttributes<HTMLDivEl
 }
 
 /** A rejected gate stopped the run: nothing behind it runs. */
-export function ApprovalGatesStopped({ title = 'The run stopped', description, className, ...rest }: ApprovalGatesStoppedProps) {
+export const ApprovalGatesStopped = withRef(function ApprovalGatesStopped({ title = 'The run stopped', description, className, ...rest }: ApprovalGatesStoppedProps) {
   return (
     <div {...rest} role="status" className={['ds-gates__stopped', className].filter(Boolean).join(' ')}>
       <span className="ds-gates__status ds-gates__status--stopped" aria-hidden>
@@ -296,7 +297,7 @@ export function ApprovalGatesStopped({ title = 'The run stopped', description, c
       {description !== undefined && <p>{description}</p>}
     </div>
   );
-}
+});
 
 export interface ApprovalGatesDoneProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   ref?: Ref<HTMLDivElement>;
@@ -307,7 +308,7 @@ export interface ApprovalGatesDoneProps extends Omit<HTMLAttributes<HTMLDivEleme
 }
 
 /** Every gate decided: the run goes on and the gates fold away. */
-export function ApprovalGatesDone({ title, description, className, ...rest }: ApprovalGatesDoneProps) {
+export const ApprovalGatesDone = withRef(function ApprovalGatesDone({ title, description, className, ...rest }: ApprovalGatesDoneProps) {
   return (
     <div {...rest} role="status" className={['ds-gates__done', className].filter(Boolean).join(' ')}>
       <span className="ds-gates__status ds-gates__status--approved" aria-hidden>
@@ -319,7 +320,7 @@ export function ApprovalGatesDone({ title, description, className, ...rest }: Ap
       </div>
     </div>
   );
-}
+});
 
 export interface ApprovalGatesDecidedProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -330,7 +331,7 @@ export interface ApprovalGatesDecidedProps extends HTMLAttributes<HTMLDivElement
 }
 
 /** The gates already decided, as a list. */
-export function ApprovalGatesDecided({ children, heading = 'Decided', className, ...rest }: ApprovalGatesDecidedProps) {
+export const ApprovalGatesDecided = withRef(function ApprovalGatesDecided({ children, heading = 'Decided', className, ...rest }: ApprovalGatesDecidedProps) {
   const id = useId();
   return (
     <div {...rest} className={['ds-gates__decided', className].filter(Boolean).join(' ')}>
@@ -340,7 +341,7 @@ export function ApprovalGatesDecided({ children, heading = 'Decided', className,
       <ul aria-labelledby={id}>{children}</ul>
     </div>
   );
-}
+});
 
 const outcomeText: Record<ApprovalGateOutcome, string> = { approved: 'Approved', rejected: 'Rejected', stopped: 'Stopped the run' };
 
@@ -361,7 +362,7 @@ export interface ApprovalGatesDecidedItemProps extends Omit<LiHTMLAttributes<HTM
 }
 
 /** One decided gate: its outcome, who asked and when; it opens to the reason. */
-export function ApprovalGatesDecidedItem({ title, outcome, outcomeLabel, agent, time, reason, defaultOpen = false, className, ...rest }: ApprovalGatesDecidedItemProps) {
+export const ApprovalGatesDecidedItem = withRef(function ApprovalGatesDecidedItem({ title, outcome, outcomeLabel, agent, time, reason, defaultOpen = false, className, ...rest }: ApprovalGatesDecidedItemProps) {
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
   const expandable = reason !== undefined && reason !== null;
@@ -393,4 +394,4 @@ export function ApprovalGatesDecidedItem({ title, outcome, outcomeLabel, agent, 
       )}
     </li>
   );
-}
+});

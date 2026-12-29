@@ -6,6 +6,7 @@ import { Button } from '../Button';
 import { Checkbox } from '../Checkbox';
 import { Kbd } from '../Kbd';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-approval-card*); this component only renders the markup.
 
@@ -53,7 +54,7 @@ export interface ApprovalCardProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
 }
 
 /** An agent asks before it acts: Deny (Esc) or Approve (Enter, ↵), then one line with the outcome. */
-export function ApprovalCard({
+export const ApprovalCard = withRef(function ApprovalCard({
   title,
   description,
   icon,
@@ -167,7 +168,7 @@ export function ApprovalCard({
       </div>
     </article>
   );
-}
+});
 
 export interface ApprovalCardDetailsProps extends HTMLAttributes<HTMLDListElement> {
   ref?: Ref<HTMLDListElement>;
@@ -176,7 +177,7 @@ export interface ApprovalCardDetailsProps extends HTMLAttributes<HTMLDListElemen
 }
 
 /** The facts of the action as name–value rows. */
-export function ApprovalCardDetails({ items, className, ...rest }: ApprovalCardDetailsProps) {
+export const ApprovalCardDetails = withRef(function ApprovalCardDetails({ items, className, ...rest }: ApprovalCardDetailsProps) {
   return (
     <dl {...rest} className={['ds-approval-card__details', className].filter(Boolean).join(' ')}>
       {items.map(([name, value], i) => (
@@ -187,17 +188,17 @@ export function ApprovalCardDetails({ items, className, ...rest }: ApprovalCardD
       ))}
     </dl>
   );
-}
+});
 
 /** A sentence about the action. */
-export function ApprovalCardSummary({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
+export const ApprovalCardSummary = withRef(function ApprovalCardSummary({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p {...rest} className={['ds-approval-card__summary', className].filter(Boolean).join(' ')} />;
-}
+});
 
 /** What will change, in a monospace box (a command, files, a diff). */
-export function ApprovalCardPreview({ className, ...rest }: HTMLAttributes<HTMLPreElement>) {
+export const ApprovalCardPreview = withRef(function ApprovalCardPreview({ className, ...rest }: HTMLAttributes<HTMLPreElement>) {
   return <pre {...rest} className={['ds-approval-card__preview', className].filter(Boolean).join(' ')} />;
-}
+});
 
 export interface ApprovalCardRecipientsProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -210,7 +211,7 @@ export interface ApprovalCardRecipientsProps extends HTMLAttributes<HTMLDivEleme
 }
 
 /** Who the action reaches: overlapping avatars, the first names and "+N more". */
-export function ApprovalCardRecipients({ people, total, moreLabel = (n) => `+${n} more`, className, ...rest }: ApprovalCardRecipientsProps) {
+export const ApprovalCardRecipients = withRef(function ApprovalCardRecipients({ people, total, moreLabel = (n) => `+${n} more`, className, ...rest }: ApprovalCardRecipientsProps) {
   const more = (total ?? people.length) - people.length;
   return (
     <div {...rest} className={['ds-approval-card__recipients', className].filter(Boolean).join(' ')}>
@@ -223,4 +224,4 @@ export function ApprovalCardRecipients({ people, total, moreLabel = (n) => `+${n
       {more > 0 && <span className="ds-approval-card__more">{moreLabel(more)}</span>}
     </div>
   );
-}
+});

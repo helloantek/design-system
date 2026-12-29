@@ -9,6 +9,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-sidebar*). A page layout with a sidebar that collapses to an icon rail
 // (SidebarTrigger), groups of links with optional collapsible sections, and nested sub menus. Narrow screens start
@@ -56,7 +57,7 @@ export interface SidebarLayoutProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** The page: a Sidebar beside a SidebarInset, sharing the collapsed state. */
-export function SidebarLayout({ collapsed: collapsedProp, defaultCollapsed, onCollapsedChange, className, children, onClick, onKeyDown, ...rest }: SidebarLayoutProps) {
+export const SidebarLayout = withRef(function SidebarLayout({ collapsed: collapsedProp, defaultCollapsed, onCollapsedChange, className, children, onClick, onKeyDown, ...rest }: SidebarLayoutProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultCollapsed ?? false);
   const collapsed = collapsedProp ?? uncontrolled;
   const sidebarId = `${useId()}-sidebar`;
@@ -87,7 +88,7 @@ export function SidebarLayout({ collapsed: collapsedProp, defaultCollapsed, onCo
       </div>
     </LayoutContext.Provider>
   );
-}
+});
 
 export interface SidebarProps extends HTMLAttributes<HTMLElement> {
   /** Figma Type: `default` (full height, a line on its end edge) or `floating` (a rounded card 8 px in). */
@@ -99,14 +100,14 @@ export interface SidebarProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Sort UI 2.0 "Sidebar". */
-export function Sidebar({ variant = 'default', className, children, ...rest }: SidebarProps) {
+export const Sidebar = withRef(function Sidebar({ variant = 'default', className, children, ...rest }: SidebarProps) {
   const layout = useContext(LayoutContext);
   return (
     <aside id={layout?.sidebarId} {...rest} className={cx('ds-sidebar', variant === 'floating' && 'ds-sidebar--floating', className)}>
       <div className="ds-sidebar__panel">{children}</div>
     </aside>
   );
-}
+});
 
 export interface SidebarSectionProps extends HTMLAttributes<HTMLDivElement> {
   /** No line toward the content. */
@@ -114,19 +115,19 @@ export interface SidebarSectionProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Header": 8 px padding, a line under it. */
-export function SidebarHeader({ plain = false, className, ...rest }: SidebarSectionProps) {
+export const SidebarHeader = withRef(function SidebarHeader({ plain = false, className, ...rest }: SidebarSectionProps) {
   return <div {...rest} className={cx('ds-sidebar__header', plain && 'ds-sidebar__header--plain', className)} />;
-}
+});
 
 /** Figma "Content": the scrolling groups. */
-export function SidebarContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export const SidebarContent = withRef(function SidebarContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div {...rest} className={cx('ds-sidebar__content', className)} />;
-}
+});
 
 /** Figma "Footer": 8 px padding, a line over it. */
-export function SidebarFooter({ plain = false, className, ...rest }: SidebarSectionProps) {
+export const SidebarFooter = withRef(function SidebarFooter({ plain = false, className, ...rest }: SidebarSectionProps) {
   return <div {...rest} className={cx('ds-sidebar__footer', plain && 'ds-sidebar__footer--plain', className)} />;
-}
+});
 
 export interface SidebarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Figma "Sidebar Group Label". Without it the group is a plain list. */
@@ -144,7 +145,7 @@ export interface SidebarGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 /** Figma "Sidebar Group": a labelled list of items. */
-export function SidebarGroup({ label, labelSize = 'default', action, collapsible = false, defaultOpen = true, className, children, ...rest }: SidebarGroupProps) {
+export const SidebarGroup = withRef(function SidebarGroup({ label, labelSize = 'default', action, collapsible = false, defaultOpen = true, className, children, ...rest }: SidebarGroupProps) {
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
   const labelClass = cx('ds-sidebar__group-label', labelSize === 'sm' && 'ds-sidebar__group-label--sm');
@@ -175,7 +176,7 @@ export function SidebarGroup({ label, labelSize = 'default', action, collapsible
       )}
     </div>
   );
-}
+});
 
 export interface SidebarMenuItemProps extends Omit<AnchorHTMLAttributes<HTMLElement>, 'title' | 'children'> {
   /** The item's name (Figma "Menu Item"). */
@@ -204,7 +205,7 @@ export interface SidebarMenuItemProps extends Omit<AnchorHTMLAttributes<HTMLElem
 }
 
 /** Figma "Sidebar Menu Item" with its "Sidebar Menu Button" (and "Sidebar Menu Sub Item"s when it has children). */
-export function SidebarMenuItem({ label, icon, href, active = false, size = 'default', description, badge, action, endIcon, children, defaultOpen = false, disabled = false, className, onClick, ...rest }: SidebarMenuItemProps) {
+export const SidebarMenuItem = withRef(function SidebarMenuItem({ label, icon, href, active = false, size = 'default', description, badge, action, endIcon, children, defaultOpen = false, disabled = false, className, onClick, ...rest }: SidebarMenuItemProps) {
   const layout = useContext(LayoutContext);
   const id = useId();
   const [open, setOpen] = useState(defaultOpen);
@@ -283,7 +284,7 @@ export function SidebarMenuItem({ label, icon, href, active = false, size = 'def
       )}
     </li>
   );
-}
+});
 
 export interface SidebarTriggerProps extends HTMLAttributes<HTMLButtonElement> {
   /** The button's name (default "Toggle sidebar"). */
@@ -291,7 +292,7 @@ export interface SidebarTriggerProps extends HTMLAttributes<HTMLButtonElement> {
 }
 
 /** The panel-icon button that collapses and expands the sidebar. */
-export function SidebarTrigger({ className, onClick, 'aria-label': ariaLabel = 'Toggle sidebar', ...rest }: SidebarTriggerProps) {
+export const SidebarTrigger = withRef(function SidebarTrigger({ className, onClick, 'aria-label': ariaLabel = 'Toggle sidebar', ...rest }: SidebarTriggerProps) {
   const layout = useContext(LayoutContext);
   return (
     <button
@@ -309,7 +310,7 @@ export function SidebarTrigger({ className, onClick, 'aria-label': ariaLabel = '
       {panelIcon}
     </button>
   );
-}
+});
 
 export interface SidebarInsetProps extends HTMLAttributes<HTMLElement> {
   /** `main` (default) for the page's content, `div` when the layout sits inside a page that has its main. */
@@ -317,6 +318,6 @@ export interface SidebarInsetProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** The page content beside the sidebar. */
-export function SidebarInset({ as: Root = 'main', className, ...rest }: SidebarInsetProps) {
+export const SidebarInset = withRef(function SidebarInset({ as: Root = 'main', className, ...rest }: SidebarInsetProps) {
   return <Root {...rest} className={cx('ds-sidebar-inset', className)} />;
-}
+});

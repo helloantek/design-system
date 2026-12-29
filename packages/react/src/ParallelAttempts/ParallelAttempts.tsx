@@ -3,6 +3,7 @@ import { RiArrowGoBackLine } from '@remixicon/react';
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type Ref } from 'react';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-parallel-attempts*); this component only renders the markup.
 
@@ -94,7 +95,7 @@ export interface ParallelAttemptsProps extends Omit<HTMLAttributes<HTMLElement>,
  * Once all have finished they are ranked: the best is marked and picked, a failed one says why, and another can be
  * picked (Use this one), with Undo back to the best.
  */
-export function ParallelAttempts({ ref, title, task, attempts, cost, summary, picked: pickedProp, defaultPicked, onPickedChange, onOpen, labels: labelsProp = {}, className, ...rest }: ParallelAttemptsProps) {
+export const ParallelAttempts = withRef(function ParallelAttempts({ ref, title, task, attempts, cost, summary, picked: pickedProp, defaultPicked, onPickedChange, onOpen, labels: labelsProp = {}, className, ...rest }: ParallelAttemptsProps) {
   const t = { ...defaultLabels, ...labelsProp };
   const id = useId();
   const best = bestAttempt(attempts);
@@ -215,4 +216,4 @@ export function ParallelAttempts({ ref, title, task, attempts, cost, summary, pi
       )}
     </section>
   );
-}
+});

@@ -1,5 +1,6 @@
 import { cloneElement, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type CSSProperties, type DialogHTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Shared by Dialog and Sheet (internal; not exported from the package). A native <dialog> opened with showModal()
 // (https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/): focus moves inside and stays there, the page behind is
@@ -46,7 +47,7 @@ export interface ModalPanelProps extends Omit<DialogHTMLAttributes<HTMLDialogEle
 }
 
 /** The modal panel itself; `block` is the BEM block (Dialog's or Sheet's), `modifiers` its modifier classes. */
-export function ModalPanel({
+export const ModalPanel = withRef(function ModalPanel({
   block,
   modifiers = [],
   trigger,
@@ -171,7 +172,7 @@ export function ModalPanel({
       </dialog>
     </>
   );
-}
+});
 
 /** Closes the panel from a part drawn inside it. */
 export const useModalClose = () => useContext(CloseContext);

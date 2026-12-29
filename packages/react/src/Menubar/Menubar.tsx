@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { DropdownMenu } from '../DropdownMenu';
 import { itemsOf } from '../DropdownMenu/DropdownMenu';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-menubar*, menus ds-dropdown*). The WAI-ARIA menubar pattern
 // (https://www.w3.org/WAI/ARIA/apg/patterns/menubar/): one Tab stop; Arrow Left / Right (Home / End) move between
@@ -29,7 +30,7 @@ const triggersOf = (bar: HTMLElement) =>
   Array.from(bar.querySelectorAll<HTMLButtonElement>(':scope > .ds-dropdown > .ds-menubar__trigger')).filter((el) => !el.disabled);
 
 /** Sort UI 2.0 "Menubar". */
-export function Menubar({ children, className, defaultValue, onKeyDown, ...rest }: MenubarProps) {
+export const Menubar = withRef(function Menubar({ children, className, defaultValue, onKeyDown, ...rest }: MenubarProps) {
   const [open, setOpen] = useState<string | null>(defaultValue ?? null);
   const ref = useRef<HTMLDivElement>(null);
   // The trigger that holds the Tab stop (roving tabindex): the last one focused, the first one at the start.
@@ -95,7 +96,7 @@ export function Menubar({ children, className, defaultValue, onKeyDown, ...rest 
       </div>
     </MenubarContext.Provider>
   );
-}
+});
 
 export interface MenubarMenuProps {
   /** The trigger's label (Figma "Label"). */

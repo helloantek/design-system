@@ -2,6 +2,7 @@ import { RiCheckLine, RiTimeLine } from '@remixicon/react';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-thinking*); this component only renders the markup.
 
@@ -26,7 +27,7 @@ export interface ThinkingLoaderProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** The small pill an AI reply shows before its first word: a spinner and what it is doing, then how long it thought. */
-export function ThinkingLoader({ status = 'thinking', children, elapsed, onStop, labels = {}, className, ...rest }: ThinkingLoaderProps) {
+export const ThinkingLoader = withRef(function ThinkingLoader({ status = 'thinking', children, elapsed, onStop, labels = {}, className, ...rest }: ThinkingLoaderProps) {
   const t = { slow: 'Taking longer than usual', stop: 'Stop', ...labels };
   const working = status === 'thinking' || status === 'slow';
   return (
@@ -43,4 +44,4 @@ export function ThinkingLoader({ status = 'thinking', children, elapsed, onStop,
       )}
     </div>
   );
-}
+});

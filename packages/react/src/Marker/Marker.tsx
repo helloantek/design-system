@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-marker*); this component only renders the markup.
 
@@ -27,7 +28,7 @@ const spinner = (
 );
 
 /** Figma "Marker": a quiet line in a feed or a chat (an event, a date, a step). */
-export function Marker({ variant = 'default', icon, trailingIcon, loading = false, className, children, ...rest }: MarkerProps) {
+export const Marker = withRef(function Marker({ variant = 'default', icon, trailingIcon, loading = false, className, children, ...rest }: MarkerProps) {
   const lead = loading ? spinner : icon;
   return (
     <div {...rest} className={['ds-marker', variant !== 'default' && `ds-marker--${variant}`, className].filter(Boolean).join(' ')}>
@@ -44,4 +45,4 @@ export function Marker({ variant = 'default', icon, trailingIcon, loading = fals
       )}
     </div>
   );
-}
+});

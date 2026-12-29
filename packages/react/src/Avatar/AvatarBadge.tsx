@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-avatar-badge*); this component only renders the markup.
 
@@ -14,7 +15,7 @@ export interface AvatarBadgeProps extends HTMLAttributes<HTMLSpanElement> {
  * Figma "Avatar Badge": a primary dot, put in an Avatar's `bottomBadge` (Figma "badge"). Its size follows the avatar:
  * 8 px up to sm, 10 px in default, 12 px from lg.
  */
-export function AvatarBadge({ ref, icon, label, className, ...rest }: AvatarBadgeProps) {
+export const AvatarBadge = withRef(function AvatarBadge({ ref, icon, label, className, ...rest }: AvatarBadgeProps) {
   return (
     <span
       {...rest}
@@ -25,4 +26,4 @@ export function AvatarBadge({ ref, icon, label, className, ...rest }: AvatarBadg
       {icon}
     </span>
   );
-}
+});

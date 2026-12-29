@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type FieldsetHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-checkbox*, ds-field*, ds-fieldset*); this component only renders the
 // markup around a native checkbox.
@@ -74,7 +75,7 @@ interface CheckboxOnlyProps extends CheckboxBaseProps {
 
 export type CheckboxProps = CheckboxFieldProps | (CheckboxOnlyProps & ({ 'aria-label': string } | { 'aria-labelledby': string }));
 
-export function Checkbox(props: CheckboxProps) {
+export const Checkbox = withRef(function Checkbox(props: CheckboxProps) {
   const { ref, label, caption, error, control = 'start', card = false, className, indeterminate = false, invalid = false, onChange, onCheckedChange, id: idProp, 'aria-describedby': describedBy, ...rest } = props;
   const autoId = useId();
   const id = idProp ?? autoId;
@@ -130,7 +131,7 @@ export function Checkbox(props: CheckboxProps) {
       </div>
     </div>
   );
-}
+});
 
 export interface CheckboxGroupProps extends FieldsetHTMLAttributes<HTMLFieldSetElement> {
   ref?: Ref<HTMLFieldSetElement>;
@@ -147,7 +148,7 @@ export interface CheckboxGroupProps extends FieldsetHTMLAttributes<HTMLFieldSetE
 }
 
 /** Figma "Field Group": related checkboxes under a legend, 12 px apart. */
-export function CheckboxGroup({ label, caption, error, className, children, ...rest }: CheckboxGroupProps) {
+export const CheckboxGroup = withRef(function CheckboxGroup({ label, caption, error, className, children, ...rest }: CheckboxGroupProps) {
   const id = useId();
   const hasError = error !== undefined && error !== null && error !== false;
   const help = hasError ? error : caption;
@@ -162,4 +163,4 @@ export function CheckboxGroup({ label, caption, error, className, children, ...r
       <div className="ds-fieldset__fields">{children}</div>
     </fieldset>
   );
-}
+});

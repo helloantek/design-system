@@ -1,4 +1,5 @@
 import type { HTMLAttributes, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-separator*); this component only renders the markup.
 
@@ -17,7 +18,7 @@ export interface SeparatorProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Separator": a 1 px line between groups of content. */
-export function Separator({ orientation = 'horizontal', decorative = true, className, ...rest }: SeparatorProps) {
+export const Separator = withRef(function Separator({ orientation = 'horizontal', decorative = true, className, ...rest }: SeparatorProps) {
   const semantics = decorative ? { role: 'none' } : { role: 'separator', 'aria-orientation': orientation === 'vertical' ? ('vertical' as const) : undefined };
   return <div {...semantics} {...rest} className={['ds-separator', orientation === 'vertical' && 'ds-separator--vertical', className].filter(Boolean).join(' ')} />;
-}
+});

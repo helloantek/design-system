@@ -4,6 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { Kbd } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-decision*); this component only renders the markup.
 
@@ -71,7 +72,7 @@ export interface DecisionCardProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
 }
 
 /** An agent's question right above the composer: numbered answers, preview tiles, or your own words. */
-export function DecisionCard({
+export const DecisionCard = withRef(function DecisionCard({
   question,
   context,
   details,
@@ -270,4 +271,4 @@ export function DecisionCard({
       </div>
     </section>
   );
-}
+});

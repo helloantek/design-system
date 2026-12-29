@@ -1,5 +1,6 @@
 import { Children, createContext, isValidElement, useContext, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { Toggle, type ToggleSize, type ToggleVariant } from '../Toggle';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-toggle-group*); the items are Toggles (`<button aria-pressed>`) in a
 // role="group". One Tab stop for the whole group: arrow keys (and Home / End) move between the items.
@@ -56,7 +57,7 @@ export type ToggleGroupProps = SingleToggleGroupProps | MultipleToggleGroupProps
 const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(' ');
 
 /** Figma "Toggle Group". */
-export function ToggleGroup(props: ToggleGroupProps) {
+export const ToggleGroup = withRef(function ToggleGroup(props: ToggleGroupProps) {
   const { type, value: valueProp, defaultValue, onValueChange, variant = 'default', size = 'default', spacing = 2, orientation = 'horizontal', disabled = false, className, children, onKeyDown, ...rest } = props;
   const initial = defaultValue === undefined ? [] : Array.isArray(defaultValue) ? defaultValue : defaultValue === '' ? [] : [defaultValue];
   const [uncontrolled, setUncontrolled] = useState<string[]>(initial);
@@ -97,7 +98,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       </div>
     </Context.Provider>
   );
-}
+});
 
 export interface ToggleGroupItemProps {
   /** The value this item stands for. */

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttrib
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-handoff*); this component only renders the markup.
 
@@ -164,7 +165,7 @@ function Status({ handoff }: { handoff: Handoff }) {
  * latest on top. Opening a handoff shows the items that went along; a lost one says why and can be added back. A
  * handoff can be dragged (or moved with Alt+→) only further down the relay, onto the agent that takes it.
  */
-export function AgentHandoff({ ref, agents, handoffs, opened: openedProp, defaultOpened = null, onOpenedChange, onGive, onAddBack, narrow = false, labels: labelsProp = {}, className, style, ...rest }: AgentHandoffProps) {
+export const AgentHandoff = withRef(function AgentHandoff({ ref, agents, handoffs, opened: openedProp, defaultOpened = null, onOpenedChange, onGive, onAddBack, narrow = false, labels: labelsProp = {}, className, style, ...rest }: AgentHandoffProps) {
   const t = { ...defaultLabels, ...labelsProp, status: { ...defaultLabels.status, ...labelsProp.status } };
   const id = useId();
   const root = useRef<HTMLElement | null>(null);
@@ -423,4 +424,4 @@ export function AgentHandoff({ ref, agents, handoffs, opened: openedProp, defaul
       </span>
     </section>
   );
-}
+});

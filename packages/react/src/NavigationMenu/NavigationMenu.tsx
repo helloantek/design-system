@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePlacement } from '../internal/usePlacement';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-navigation-menu*). A nav landmark with a list of triggers and links.
 // A trigger is a button with aria-expanded that opens its panel of links under it: on click, on Enter / Space /
@@ -49,7 +50,7 @@ export interface NavigationMenuProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Sort UI 2.0 "Navigation Menu". */
-export function NavigationMenu({ children, className, 'aria-label': ariaLabel = 'Main', defaultValue, onKeyDown, ...rest }: NavigationMenuProps) {
+export const NavigationMenu = withRef(function NavigationMenu({ children, className, 'aria-label': ariaLabel = 'Main', defaultValue, onKeyDown, ...rest }: NavigationMenuProps) {
   const [open, setOpen] = useState<string | null>(defaultValue ?? null);
   const ref = useRef<HTMLElement>(null);
 
@@ -84,7 +85,7 @@ export function NavigationMenu({ children, className, 'aria-label': ariaLabel = 
       </nav>
     </MenuContext.Provider>
   );
-}
+});
 
 export interface NavigationMenuItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'children'> {
   /** The trigger's label (Figma "Label"). */
@@ -112,7 +113,7 @@ export interface NavigationMenuItemProps extends Omit<HTMLAttributes<HTMLLIEleme
 }
 
 /** A top-level item: Figma "Navigation Menu Trigger" with its panel, or Type=Link. */
-export function NavigationMenuItem({
+export const NavigationMenuItem = withRef(function NavigationMenuItem({
   label,
   value,
   href,
@@ -267,7 +268,7 @@ export function NavigationMenuItem({
       </div>
     </li>
   );
-}
+});
 
 export interface NavigationMenuListProps extends HTMLAttributes<HTMLUListElement> {
   /** Equal columns ("Grid" demo); default 1. */
@@ -277,7 +278,7 @@ export interface NavigationMenuListProps extends HTMLAttributes<HTMLUListElement
 }
 
 /** A list of links in a panel: a column, or a grid of `columns`. */
-export function NavigationMenuList({ columns = 1, className, style, children, ...rest }: NavigationMenuListProps) {
+export const NavigationMenuList = withRef(function NavigationMenuList({ columns = 1, className, style, children, ...rest }: NavigationMenuListProps) {
   return (
     <ul {...rest} className={cx('ds-navigation-menu__links', className)} style={{ ...(columns !== 1 ? ({ '--navigation-menu-columns': columns } as CSSProperties) : {}), ...style }}>
       {Children.toArray(children).map((child, i) => (
@@ -285,7 +286,7 @@ export function NavigationMenuList({ columns = 1, className, style, children, ..
       ))}
     </ul>
   );
-}
+});
 
 export interface NavigationMenuLinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'title'> {
   href: string;
@@ -302,7 +303,7 @@ export interface NavigationMenuLinkProps extends Omit<AnchorHTMLAttributes<HTMLA
 }
 
 /** Figma "Navigation Menu Link". */
-export function NavigationMenuLink({ title, description, icon, iconPlacement = 'start', active = false, className, ...rest }: NavigationMenuLinkProps) {
+export const NavigationMenuLink = withRef(function NavigationMenuLink({ title, description, icon, iconPlacement = 'start', active = false, className, ...rest }: NavigationMenuLinkProps) {
   return (
     <a aria-current={active ? 'page' : undefined} {...rest} className={cx('ds-navigation-menu__link', icon !== undefined && iconPlacement === 'top' && 'ds-navigation-menu__link--top', className)}>
       {icon !== undefined && (
@@ -316,4 +317,4 @@ export function NavigationMenuLink({ title, description, icon, iconPlacement = '
       </span>
     </a>
   );
-}
+});

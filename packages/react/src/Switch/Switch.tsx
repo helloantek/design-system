@@ -1,5 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { CheckboxGroup, type CheckboxGroupProps } from '../Checkbox';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-switch*, ds-field*); this component only renders the markup around
 // a native checkbox with role="switch".
@@ -52,7 +53,7 @@ interface SwitchOnlyProps extends SwitchBaseProps {
 export type SwitchProps = SwitchFieldProps | (SwitchOnlyProps & ({ 'aria-label': string } | { 'aria-labelledby': string }));
 
 /** Figma "Switch": turns a setting on or off at once (use a Checkbox for choices sent with a form). */
-export function Switch(props: SwitchProps) {
+export const Switch = withRef(function Switch(props: SwitchProps) {
   const { label, caption, error, control = 'end', card = false, size = 'default', className, invalid = false, onChange, onCheckedChange, id: idProp, 'aria-describedby': describedBy, ...rest } = props;
   const autoId = useId();
   const id = idProp ?? autoId;
@@ -95,11 +96,11 @@ export function Switch(props: SwitchProps) {
       </div>
     </div>
   );
-}
+});
 
 export type SwitchGroupProps = CheckboxGroupProps;
 
 /** Figma "Field Group" of switches (the "Switch" demo's Collections): a fieldset with a legend, switches 12 px apart. */
-export function SwitchGroup(props: SwitchGroupProps) {
+export const SwitchGroup = withRef(function SwitchGroup(props: SwitchGroupProps) {
   return <CheckboxGroup {...props} />;
-}
+});

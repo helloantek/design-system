@@ -2,6 +2,7 @@ import { RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiCloseLine, RiFileCo
 import { Children, useEffect, useId, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-tool-call*); these components only render the markup.
 
@@ -61,7 +62,7 @@ export interface ToolCallProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** One tool call: a line that opens to its arguments and result. */
-export function ToolCall({
+export const ToolCall = withRef(function ToolCall({
   name,
   summary,
   icon,
@@ -158,7 +159,7 @@ export function ToolCall({
       </div>
     </div>
   );
-}
+});
 
 export interface ToolCallGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   ref?: Ref<HTMLDivElement>;
@@ -181,7 +182,7 @@ export interface ToolCallGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /** The tool calls of one turn: while running a line over the calls; then a card that sums them up and folds. */
-export function ToolCallGroup({ children, status = 'done', duration, failed = 0, icon, open: openProp, defaultOpen, onOpenChange, labels = {}, className, ...rest }: ToolCallGroupProps) {
+export const ToolCallGroup = withRef(function ToolCallGroup({ children, status = 'done', duration, failed = 0, icon, open: openProp, defaultOpen, onOpenChange, labels = {}, className, ...rest }: ToolCallGroupProps) {
   const count = Children.toArray(children).length;
   const running = status === 'running';
   const [own, setOwn] = useState(defaultOpen ?? running);
@@ -232,4 +233,4 @@ export function ToolCallGroup({ children, status = 'done', duration, failed = 0,
       </div>
     </div>
   );
-}
+});

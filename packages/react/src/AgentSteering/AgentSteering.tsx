@@ -4,6 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Kbd, KbdGroup } from '../Kbd';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-steering*); this component only renders the markup.
 
@@ -127,7 +128,7 @@ function Mark({ status, label }: { status: AgentSteeringStepStatus; label: strin
  * or interrupt now (Ctrl+Enter); a queued note waits under the step it will join, with Now and Remove, and once picked
  * up becomes part of that step. Pause and Resume sit in the header.
  */
-export function AgentSteering({
+export const AgentSteering = withRef(function AgentSteering({
   ref,
   title,
   meta,
@@ -306,4 +307,4 @@ export function AgentSteering({
       )}
     </section>
   );
-}
+});

@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { usePlacement } from '../internal/usePlacement';
 import { Avatar } from '../Avatar';
+import { elementRef, withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-dropdown*); these components render the markup and the WAI-ARIA
 // menu button behaviour (https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/): focus moves onto the items.
@@ -177,7 +178,8 @@ export function DropdownMenu({ trigger, children, open: openProp, defaultOpen = 
     };
   });
 
-  const { ref: triggerOwnRef, onClick, onKeyDown } = trigger.props;
+  const { onClick, onKeyDown } = trigger.props;
+  const triggerOwnRef = elementRef<HTMLElement>(trigger);
   const setTriggerRef = (node: HTMLElement | null) => {
     triggerRef.current = node;
     if (typeof triggerOwnRef === 'function') triggerOwnRef(node);
@@ -243,7 +245,7 @@ export interface DropdownMenuContentProps extends HTMLAttributes<HTMLDivElement>
  * Figma "Dropdown Menu Content" on its own: a menu that is always shown, in the page flow (e.g. inside a panel or
  * a context menu the app positions). Name it with `aria-label` or `aria-labelledby`.
  */
-export function DropdownMenuContent({ children, onClose, className, onKeyDown, onMouseLeave, ...rest }: DropdownMenuContentProps) {
+export const DropdownMenuContent = withRef(function DropdownMenuContent({ children, onClose, className, onKeyDown, onMouseLeave, ...rest }: DropdownMenuContentProps) {
   const onKeys = useMenuKeys();
   return (
     <RootContext.Provider value={{ close: () => onClose?.() }}>
@@ -266,7 +268,7 @@ export function DropdownMenuContent({ children, onClose, className, onKeyDown, o
       </div>
     </RootContext.Provider>
   );
-}
+});
 
 /** Figma Type: Item or Destructive. */
 export type DropdownMenuItemType = 'item' | 'destructive';
@@ -305,7 +307,7 @@ function ItemContent({ icon, children, shortcut }: { icon?: ReactNode; children:
 }
 
 /** Figma "Dropdown Menu Item", Type=Item or Destructive. A click runs `onClick` and closes the menu unless it calls `preventDefault()`. */
-export function DropdownMenuItem({ type = 'item', icon, shortcut, inset = false, disabled = false, className, children, onClick, onMouseMove, ...rest }: DropdownMenuItemProps) {
+export const DropdownMenuItem = withRef(function DropdownMenuItem({ type = 'item', icon, shortcut, inset = false, disabled = false, className, children, onClick, onMouseMove, ...rest }: DropdownMenuItemProps) {
   const root = useRoot();
   return (
     <div
@@ -329,7 +331,7 @@ export function DropdownMenuItem({ type = 'item', icon, shortcut, inset = false,
       </ItemContent>
     </div>
   );
-}
+});
 
 /** Figma Type=Checkbox (check mark on the right) or Menubar checkbox (on the left). */
 export type DropdownMenuCheckType = 'checkbox' | 'menubar';
@@ -379,7 +381,7 @@ export interface DropdownMenuCheckboxItemProps extends CheckItemProps {
 }
 
 /** Figma "Dropdown Menu Item", Type=Checkbox or Menubar checkbox. */
-export function DropdownMenuCheckboxItem({ checked: checkedProp, defaultChecked = false, onCheckedChange, ...rest }: DropdownMenuCheckboxItemProps) {
+export const DropdownMenuCheckboxItem = withRef(function DropdownMenuCheckboxItem({ checked: checkedProp, defaultChecked = false, onCheckedChange, ...rest }: DropdownMenuCheckboxItemProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultChecked);
   const checked = checkedProp ?? uncontrolled;
   const toggle = () => {
@@ -387,7 +389,7 @@ export function DropdownMenuCheckboxItem({ checked: checkedProp, defaultChecked 
     onCheckedChange?.(!checked);
   };
   return <CheckItem {...rest} role="menuitemcheckbox" checked={checked} onToggle={toggle} />;
-}
+});
 
 interface RadioContextValue {
   value: string | null;
@@ -406,7 +408,7 @@ export interface DropdownMenuRadioGroupProps extends Omit<HTMLAttributes<HTMLDiv
 }
 
 /** One choice out of several items; Figma draws them as Type=Checkbox items. */
-export function DropdownMenuRadioGroup({ value: valueProp, defaultValue = null, onValueChange, label, children, ...rest }: DropdownMenuRadioGroupProps) {
+export const DropdownMenuRadioGroup = withRef(function DropdownMenuRadioGroup({ value: valueProp, defaultValue = null, onValueChange, label, children, ...rest }: DropdownMenuRadioGroupProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const value = valueProp === undefined ? uncontrolled : valueProp;
   const select = (next: string) => {
@@ -420,18 +422,18 @@ export function DropdownMenuRadioGroup({ value: valueProp, defaultValue = null, 
       </DropdownMenuGroup>
     </RadioContext.Provider>
   );
-}
+});
 
 export interface DropdownMenuRadioItemProps extends CheckItemProps {
   value: string;
 }
 
 /** An item of a DropdownMenuRadioGroup. */
-export function DropdownMenuRadioItem({ value, ...rest }: DropdownMenuRadioItemProps) {
+export const DropdownMenuRadioItem = withRef(function DropdownMenuRadioItem({ value, ...rest }: DropdownMenuRadioItemProps) {
   const group = useContext(RadioContext);
   if (!group) throw new Error('<DropdownMenuRadioItem> must be used inside <DropdownMenuRadioGroup>');
   return <CheckItem {...rest} role="menuitemradio" checked={group.value === value} onToggle={() => group.select(value)} />;
-}
+});
 
 export interface DropdownMenuSubProps extends Omit<ItemBaseProps, 'children' | 'ref'> {
   /** Figma "Label" of the sub trigger. */
@@ -443,7 +445,7 @@ export interface DropdownMenuSubProps extends Omit<ItemBaseProps, 'children' | '
 }
 
 /** Figma "Dropdown Menu Item", Type=Sub trigger, with its submenu (a Dropdown Menu Content). */
-export function DropdownMenuSub({ label, icon, inset = false, disabled = false, className, contentClassName, children, onClick, onMouseMove, onKeyDown, ...rest }: DropdownMenuSubProps) {
+export const DropdownMenuSub = withRef(function DropdownMenuSub({ label, icon, inset = false, disabled = false, className, contentClassName, children, onClick, onMouseMove, onKeyDown, ...rest }: DropdownMenuSubProps) {
   useRoot();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -530,7 +532,7 @@ export function DropdownMenuSub({ label, icon, inset = false, disabled = false, 
       </div>
     </div>
   );
-}
+});
 
 /** Figma "Dropdown Menu Label" Size: xs (12 px text, default) or sm (14 px). */
 export type DropdownMenuLabelSize = 'xs' | 'sm';
@@ -544,13 +546,13 @@ export interface DropdownMenuLabelProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Dropdown Menu Label": a heading in the menu. To name the items under it, use DropdownMenuGroup's `label`. */
-export function DropdownMenuLabel({ size = 'xs', inset = false, className, children, ...rest }: DropdownMenuLabelProps) {
+export const DropdownMenuLabel = withRef(function DropdownMenuLabel({ size = 'xs', inset = false, className, children, ...rest }: DropdownMenuLabelProps) {
   return (
     <div role="presentation" {...rest} className={cx('ds-dropdown__label', size === 'sm' && 'ds-dropdown__label--sm', inset && 'ds-dropdown__label--inset', className)}>
       <span>{children}</span>
     </div>
   );
-}
+});
 
 export interface DropdownMenuGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** A Dropdown Menu Label above the items, which names the group. */
@@ -562,7 +564,7 @@ export interface DropdownMenuGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Items that belong together, optionally under a Dropdown Menu Label. */
-export function DropdownMenuGroup({ label, labelSize, labelInset, children, ...rest }: DropdownMenuGroupProps) {
+export const DropdownMenuGroup = withRef(function DropdownMenuGroup({ label, labelSize, labelInset, children, ...rest }: DropdownMenuGroupProps) {
   const id = useId();
   return (
     <div role="group" aria-labelledby={label !== undefined ? id : undefined} {...rest}>
@@ -574,7 +576,7 @@ export function DropdownMenuGroup({ label, labelSize, labelInset, children, ...r
       {children}
     </div>
   );
-}
+});
 
 export interface DropdownMenuRowProps extends HTMLAttributes<HTMLDivElement> {
   /** Names the row, e.g. "Reactions". */
@@ -584,13 +586,13 @@ export interface DropdownMenuRowProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A row of icon items spread across the menu (Context Menu "Chat message" demo: Reactions). */
-export function DropdownMenuRow({ className, children, ...rest }: DropdownMenuRowProps) {
+export const DropdownMenuRow = withRef(function DropdownMenuRow({ className, children, ...rest }: DropdownMenuRowProps) {
   return (
     <div role="group" {...rest} className={cx('ds-dropdown__row', className)}>
       {children}
     </div>
   );
-}
+});
 
 export interface DropdownMenuIconItemProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   ref?: Ref<HTMLDivElement>;
@@ -602,7 +604,7 @@ export interface DropdownMenuIconItemProps extends Omit<HTMLAttributes<HTMLDivEl
 }
 
 /** A 32 px square item in a DropdownMenuRow. A click runs `onClick` and closes the menu unless it calls `preventDefault()`. */
-export function DropdownMenuIconItem({ disabled = false, className, children, onClick, onMouseMove, ...rest }: DropdownMenuIconItemProps) {
+export const DropdownMenuIconItem = withRef(function DropdownMenuIconItem({ disabled = false, className, children, onClick, onMouseMove, ...rest }: DropdownMenuIconItemProps) {
   const root = useRoot();
   return (
     <div
@@ -624,12 +626,12 @@ export function DropdownMenuIconItem({ disabled = false, className, children, on
       {children}
     </div>
   );
-}
+});
 
 /** Figma "Dropdown Menu Separator". */
-export function DropdownMenuSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export const DropdownMenuSeparator = withRef(function DropdownMenuSeparator({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div role="separator" {...rest} className={cx('ds-dropdown__separator', className)} />;
-}
+});
 
 /** Figma "Dropdown Menu User Profile" Size: lg (32 px avatar, name and handle, default) or default (20 px avatar, name). */
 export type DropdownMenuUserProfileSize = 'lg' | 'default';
@@ -649,7 +651,7 @@ export interface DropdownMenuUserProfileProps extends HTMLAttributes<HTMLDivElem
 }
 
 /** Figma "Dropdown Menu User Profile": an item for the signed-in person. A click runs `onClick` and closes the menu. */
-export function DropdownMenuUserProfile({ size = 'lg', name, handle, src, initials, disabled = false, className, onClick, onMouseMove, ...rest }: DropdownMenuUserProfileProps) {
+export const DropdownMenuUserProfile = withRef(function DropdownMenuUserProfile({ size = 'lg', name, handle, src, initials, disabled = false, className, onClick, onMouseMove, ...rest }: DropdownMenuUserProfileProps) {
   const root = useRoot();
   const lg = size === 'lg';
   return (
@@ -680,4 +682,4 @@ export function DropdownMenuUserProfile({ size = 'lg', name, handle, src, initia
       </span>
     </div>
   );
-}
+});

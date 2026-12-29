@@ -1,6 +1,7 @@
 import { Children, isValidElement, useEffect, useId, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
 import { toneUnder, type CarouselTone } from './tone';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-carousel*); this component only renders the markup and moves the track.
 
@@ -65,7 +66,7 @@ const flip = (under: CarouselTone | null): CarouselTone => (under === 'dark' ? '
  * named "n of total" and slides out of view are hidden from screen readers and the Tab order. Previous / Next, the
  * indicators, the arrow keys on the focused viewport and a swipe move it.
  */
-export function Carousel({
+export const Carousel = withRef(function Carousel({
   children,
   orientation = 'horizontal',
   perView = 1,
@@ -200,7 +201,7 @@ export function Carousel({
       {!(overlay && perView === 1) && dots}
     </section>
   );
-}
+});
 
 export interface CarouselSlideProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -209,6 +210,6 @@ export interface CarouselSlideProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** The content of one slide; the carousel wraps it in the slide group. Fills the slide's box. */
-export function CarouselSlide({ tone, className, style, ...rest }: CarouselSlideProps) {
+export const CarouselSlide = withRef(function CarouselSlide({ tone, className, style, ...rest }: CarouselSlideProps) {
   return <div data-tone={tone} {...rest} className={className} style={{ height: '100%', boxSizing: 'border-box', ...style }} />;
-}
+});

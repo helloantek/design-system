@@ -14,6 +14,7 @@ import {
   type Ref,
 } from 'react';
 import { itemsOf, RootContext, unhover, useMenuKeys } from '../DropdownMenu/DropdownMenu';
+import { elementRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-context-menu, ds-dropdown*); this component renders the markup and
 // the behaviour: a right-click (or Shift+F10 / the Menu key) opens a WAI-ARIA menu at the pointer, and focus moves
@@ -115,7 +116,8 @@ export function ContextMenu({ trigger, children, 'aria-label': ariaLabel, onOpen
     };
   });
 
-  const { ref: triggerOwnRef, onContextMenu, onKeyDown, tabIndex } = trigger.props;
+  const { onContextMenu, onKeyDown, tabIndex } = trigger.props;
+  const triggerOwnRef = elementRef<HTMLElement>(trigger);
   const setTriggerRef = (node: HTMLElement | null) => {
     triggerRef.current = node;
     if (typeof triggerOwnRef === 'function') triggerOwnRef(node);

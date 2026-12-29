@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { Input, type InputProps } from '../Input';
 import { revealInList } from '@helloantek/ds-core';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-command*, the search field ds-input*). A command palette: the search
 // field is a combobox that keeps focus while Arrow Up / Down (Home / End) move the selected option of the listbox
@@ -79,7 +80,7 @@ export interface CommandProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onCh
 }
 
 /** Sort UI 2.0 "Command". */
-export function Command({
+export const Command = withRef(function Command({
   label = 'Commands',
   search: searchProp,
   defaultSearch = '',
@@ -145,7 +146,7 @@ export function Command({
       </div>
     </CommandContext.Provider>
   );
-}
+});
 
 export interface CommandInputProps extends Omit<InputProps, 'value' | 'defaultValue' | 'onChange' | 'size' | 'leadIcon' | 'label'> {
   /** Placeholder text (Figma "Placeholder"). */
@@ -153,7 +154,7 @@ export interface CommandInputProps extends Omit<InputProps, 'value' | 'defaultVa
 }
 
 /** Figma "Search": the search field, a combobox that controls the list. */
-export function CommandInput({ placeholder = 'Type a command or search…', onKeyDown, ...rest }: CommandInputProps) {
+export const CommandInput = withRef(function CommandInput({ placeholder = 'Type a command or search…', onKeyDown, ...rest }: CommandInputProps) {
   const cmd = useCommand();
   const keys = (event: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
@@ -187,7 +188,7 @@ export function CommandInput({ placeholder = 'Type a command or search…', onKe
       />
     </div>
   );
-}
+});
 
 export interface CommandListProps extends HTMLAttributes<HTMLDivElement> {
   /** Groups, items, separators and a CommandEmpty. */
@@ -200,7 +201,7 @@ export interface CommandListProps extends HTMLAttributes<HTMLDivElement> {
  * Figma "list": the scrolling list. Its items and groups form the listbox; a CommandEmpty is placed after the listbox
  * (a listbox may only hold options and groups), where it shows when no item is visible.
  */
-export function CommandList({ children, maxHeight, className, style, ...rest }: CommandListProps) {
+export const CommandList = withRef(function CommandList({ children, maxHeight, className, style, ...rest }: CommandListProps) {
   const cmd = useCommand();
   const parts = Children.toArray(children);
   const empty = parts.filter((child) => isValidElement(child) && child.type === CommandEmpty);
@@ -213,7 +214,7 @@ export function CommandList({ children, maxHeight, className, style, ...rest }: 
       {empty}
     </div>
   );
-}
+});
 
 export interface CommandGroupProps extends HTMLAttributes<HTMLDivElement> {
   /** Figma "Command Group Heading". */
@@ -222,7 +223,7 @@ export interface CommandGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A labelled group of items; hidden while a search leaves it empty. */
-export function CommandGroup({ heading, children, className, ...rest }: CommandGroupProps) {
+export const CommandGroup = withRef(function CommandGroup({ heading, children, className, ...rest }: CommandGroupProps) {
   const headingId = useId();
   return (
     <div role="group" aria-labelledby={heading !== undefined ? headingId : undefined} {...rest} className={cx('ds-command__group', className)}>
@@ -234,7 +235,7 @@ export function CommandGroup({ heading, children, className, ...rest }: CommandG
       {children}
     </div>
   );
-}
+});
 
 /** Figma "Command Separator". */
 export function CommandSeparator() {
@@ -264,7 +265,7 @@ export interface CommandItemProps extends Omit<HTMLAttributes<HTMLDivElement>, '
 }
 
 /** Figma "Command Item": an option; State=Selected follows the keyboard and the pointer. */
-export function CommandItem({ children, value, keywords = [], icon, description, shortcut, checked, disabled = false, onSelect, className, onClick, onPointerMove, id: idProp, ...rest }: CommandItemProps) {
+export const CommandItem = withRef(function CommandItem({ children, value, keywords = [], icon, description, shortcut, checked, disabled = false, onSelect, className, onClick, onPointerMove, id: idProp, ...rest }: CommandItemProps) {
   const cmd = useCommand();
   const autoId = useId();
   // The id ties the item to the input's aria-activedescendant; a given id is used as is.
@@ -304,7 +305,7 @@ export function CommandItem({ children, value, keywords = [], icon, description,
       {checked && <span className="ds-command__check">{checkIcon}</span>}
     </div>
   );
-}
+});
 
 export interface CommandEmptyProps extends HTMLAttributes<HTMLDivElement> {
   /** Figma Variant=Empty: shown when no item matches (e.g. an Empty). */
@@ -312,13 +313,13 @@ export interface CommandEmptyProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma Command Variant=Empty: the content shown when the search matches nothing. */
-export function CommandEmpty({ children, className, ...rest }: CommandEmptyProps) {
+export const CommandEmpty = withRef(function CommandEmpty({ children, className, ...rest }: CommandEmptyProps) {
   return (
     <div {...rest} className={cx('ds-command__empty', className)}>
       {children}
     </div>
   );
-}
+});
 
 export interface CommandDialogProps extends Omit<CommandProps, 'plain'> {
   open: boolean;
@@ -329,7 +330,7 @@ export interface CommandDialogProps extends Omit<CommandProps, 'plain'> {
  * The command palette in a modal window (a native <dialog>): the search field takes focus; Escape, a click on the
  * backdrop and running an item (call `onOpenChange(false)` in `onSelect`) close it, and focus returns to where it was.
  */
-export function CommandDialog({ open, onOpenChange, width, children, ...rest }: CommandDialogProps) {
+export const CommandDialog = withRef(function CommandDialog({ open, onOpenChange, width, children, ...rest }: CommandDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -357,4 +358,4 @@ export function CommandDialog({ open, onOpenChange, width, children, ...rest }: 
       {open && <Command {...rest}>{children}</Command>}
     </dialog>
   );
-}
+});

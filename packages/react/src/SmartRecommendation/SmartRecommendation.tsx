@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type HTMLAttributes, type Ref } fro
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '../DropdownMenu';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-smart-recommendation* and ds-signal*); this component only renders the markup.
 
@@ -86,7 +87,7 @@ export function SignalBars({ level, toned = false }: { level: SignalLevel; toned
  * Alternatives opens a menu of radio items, each with its own signal; Accept turns into a confirmation with Undo; the
  * heading folds the card.
  */
-export function SmartRecommendation({
+export const SmartRecommendation = withRef(function SmartRecommendation({
   ref,
   title,
   options,
@@ -229,4 +230,4 @@ export function SmartRecommendation({
       </div>
     </section>
   );
-}
+});
