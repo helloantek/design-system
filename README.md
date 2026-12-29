@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (95):** Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
+- **Patterns (98):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2680,6 +2680,77 @@ A pattern from the Sort UI 2.0 **Patterns** page: one try of a prompt before it 
 | Footer | Save as version (`onSave`, `nextVersion`), Copy (`onCopy`), Run and Run again (`onRun`, also ⌘ ↵), Stop (`onStop`) | `__footer` · `__note` |
 | — | `labels`, `currency` | |
 
+## Agent Card
+
+A pattern from the Sort UI 2.0 **Patterns** page: who an agent is before you give it work (**Agent Card**, node `8294:16718`).
+
+```tsx
+<AgentCard name="Front Desk" role="Books visits and answers patient questions" status="working" tasks={3} tools={tools} figures={figures} asksFirst="Asks a person before it cancels a visit" onViewActivity={open} onAssign={assign} />
+```
+
+```html
+<section dsAgentCard name="Front Desk" role="Books visits and answers patient questions" status="working" [tasks]="3" [tools]="tools" [figures]="figures" viewActivityButton assignButton (assign)="assign()">
+  <ng-template dsAgentCardIcon="calendar"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The agent's tile (`icon`, a robot by default), `name`, an Agent badge and its `role` | `ds-agent-card` · `__header` · `__tile` · `__name` · `__title` · `__heading` · `__role` |
+| Ready, Working, Paused, Offline | `status`, with `tasks`, `pausedBy`, `statusText` and a `note`; a live region with a dot, a spinner or a pause icon (`agentTakesWork`) | `--ready` · `--working` · `--paused` · `--offline` · `__status` · `__indicator` · `__dot` · `__state` · `__note` |
+| Can use | The `tools` (`id`, `name`, `icon`) as outline badges; they dim while offline | `__can-use` · `__label` · `__tools` · `__tool` |
+| Last 30 days | Three `figures` (`label`, `value`) | `__figures` · `__figure` |
+| Asks first | `asksFirst`, with a lock | `__asks` |
+| Footer | View activity (`onViewActivity`), Assign task (`onAssign`), which waits while paused or offline | `__footer` |
+| Hover card | `size="sm"` in a Hover Card with `className="ds-agent-card__popover"`, on a link with `ds-agent-card__mention`; three apps and "+N" | `--sm` · `__popover` · `__mention` · `__hidden` |
+| — | `labels` | |
+
+## Agent Gallery
+
+A pattern from the Sort UI 2.0 **Patterns** page: ready-made agents to add to a workspace (**Agent Gallery**, node `8296:16887`).
+
+```tsx
+<AgentGallery agents={agents} categories={categories} added={added} onAdd={(id) => setAdded([...added, id])} />
+```
+
+```html
+<section dsAgentGallery [agents]="agents" [categories]="categories" [added]="added" (add)="add($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Grid icon, "Agents", a subtitle and how many there are and are added | `ds-agent-gallery` · `__header` · `__title` · `__subtitle` · `__count` |
+| Categories | A Toggle Group of the `categories` and All (`galleryShows`): `category`, `defaultCategory`, `onCategoryChange` | `__categories` |
+| Card | A button per agent (`id`, `name`, `category`, `description`, `icon`, `runs`, `apps`): its tile, what it does, the apps it touches and how often it ran; two rows show, the rest scroll | `__grid` · `__card` · `__top` · `__tile` · `__name` · `__agent` · `__category` · `__description` · `__apps` · `__app` · `__runs` |
+| Preview | A sheet over the gallery, a dialog with a scrim: the agent's `steps`, the tools it uses and what each may do (`access`), and a `sample` run that plays (`runStepStates`, or `sampleProgress`); `open`, `defaultOpen`, `onOpenChange` | `--open` · `__scrim` · `__sheet` · `__sheet-header` · `__close` · `__sheet-body` · `__section` · `__label` · `__steps` · `__tools` · `__tool-icon` · `__tool` · `__access` · `__run` · `__input` · `__run-steps` · `__run-step` · `--done` · `--running` · `__output` |
+| Added | `added` (ids): a green Added badge on the card, a disabled Added button on the sheet; Add to workspace calls `onAdd` and is read out | `__sheet-footer` · `__hidden` |
+| — | `labels` | |
+
+## Agent Builder
+
+A pattern from the Sort UI 2.0 **Patterns** page: make an agent and try it in a chat beside the form (**Agent Builder**, node `8297:17047`).
+
+```tsx
+<AgentBuilder defaultName="Deal Desk" avatars={avatars} tools={tools} toolsOn={on} onToolsOnChange={setOn} files={files} onAddFile={pick} test={test} composer={<AIChatComposer layout="column" onSubmit={ask} />} onCreate={save} />
+```
+
+```html
+<section dsAgentBuilder [(name)]="name" [avatars]="avatars" [tools]="tools" [(toolsOn)]="on" [files]="files" addFileButton [test]="test" (create)="save()">
+  <div dsAIChatComposer dsAgentBuilderComposer layout="column" (submit)="ask($event)"></div>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Robot icon, "New agent" and a subtitle | `ds-agent-builder` · `__header` · `__title` · `__subtitle` |
+| Name, Avatar | An Input (`name`, `defaultName`, `onNameChange`) and a Toggle Group of `avatars` (`id`, `label`, `icon`; `avatar`, `defaultAvatar`, `onAvatarChange`) | `__main` · `__setup` · `__field` · `__label` · `__avatars` |
+| Instructions | A Textarea with a count (`textCount`); past `instructionsLimit` the count turns `destructive-foreground`, the field invalid and Create agent waits | `__label-row` · `__count` · `__count--over` |
+| Tools | A row per tool (`id`, `name`, `description`, `icon`) with a Switch: `toolsOn`, `defaultToolsOn`, `onToolsOnChange` | `__tools` · `__tool` · `__tool-icon` · `__tool-text` · `__tool-name` · `__tool-description` |
+| Knowledge | The `files` (`name`, `size`, `status`, `progress`): Ready, or Uploading with a bar; Add file (`onAddFile`) | `__files` · `__file` · `__file-row` · `__file-name` · `__file-size` · `__file-progress` · `__bar` · `__bar-fill` · `__add` |
+| Test chat | A badge of what the test can use; the `test` (`question`, `steps` that spin and check off, `answer`) in a log; the `composer` under it | `__chat` · `__chat-header` · `__chat-title` · `__messages` · `__empty` · `__question` · `__answer` · `__steps` · `__step` · `--done` · `--running` · `__done` · `__reply` · `__composer` |
+| Footer | Cancel (`onCancel`) and Create agent (`onCreate`), which waits for a name | `__footer` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4634,6 +4705,7 @@ These come from the Figma files, not the code:
 - Plan vs Actual (2.0): in the Behind frame the second step's plan bar has no stroke (Finished draws it) and starts at the plan's 0:20 while the step started at 0:16; everywhere else a plan bar starts where its step did, and the code draws them all that way.
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
+- Agent Card, Agent Gallery and Agent Builder (2.0): the small Agent Card (the @mention's hover card) wraps its four apps onto two lines in Figma's 320 px; the code shows three and "+1" (the hidden names are read out). The gallery's Added button on the sheet is Disabled and also at 50 % opacity, which fades it twice; the code uses the Disabled button alone. In the Added frame the last sample step still says "Drafting a reply" although it is checked off. The builder's avatar toggles are 41.3 px wide in Figma (six share the row); the code draws square 32 px toggles. The composer's Send is drawn enabled with an empty prompt; the code keeps it disabled until there is a question (the Playground story sends the sample question). Agent Builder is 792 px wide, past the 640 px of the compact rule, because the form and the chat sit side by side. An offline Agent Card dims its apps to 50 %, so their names are 3.7:1 (axe reports it).
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.
 - Email Draft (2.0): Send email (Button sm) was radius 6 and the recipient Select sm 6 where the library draws both 8; "Draft discarded" had Restore 16 px from the edge where Undo (and every footer button) is 8; while editing, the tone toggles moved 8 px left with the field; the open recipient list had 8 px padding with 4 at the bottom and rows of radius 6 and 10. Fixed in Figma: 8, 8, 8 px, the toggles back at 16, the list 4 px all round with radius 6 rows. The Select trigger in code shows the name only; Figma's also shows the address.
 - Writing Assistant (2.0): the header was 8 px in on the left and 16 on the right (the mark sat 8 px from the edge where everything else is 16), "Reply ready" had its conversation 8 px in where the other states are 16, and the composer was Layout=Row, whose placeholder "Ask about anything…" wrapped to two lines in the 368 px panel. Fixed in Figma: 16 px on both sides, and the composer is Layout=Column where it holds the placeholder (the recording one stays a row).

@@ -129,3 +129,5 @@ export { promptDiff, promptPicks, promptScoreBars, promptScoreChange } from './p
 export type { PromptDiff, PromptDiffPart } from './prompt-versions.ts';
 export { formatRunCost, promptLines, promptMissing, tokensPerSecond } from './prompt-run.ts';
 export type { PromptPiece, PromptRunStatus } from './prompt-run.ts';
+export { agentTakesWork, galleryShows, runStepStates, textCount } from './agent-setup.ts';
+export type { AgentStatus, RunStepState } from './agent-setup.ts';

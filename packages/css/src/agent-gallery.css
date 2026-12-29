@@ -1,0 +1,463 @@
+/*
+ * Agent Gallery (Sort UI 2.0 Patterns, 8296:16887): ready-made agents to add to a workspace. Categories, a card per
+ * agent (two rows show, the rest scroll), and a sheet over the gallery with the agent's steps, its tools and a sample
+ * run that plays. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-agent-gallery [ds-agent-gallery--open]" aria-labelledby="t">
+ *     <div class="ds-agent-gallery__main" [inert]>
+ *       <div class="ds-agent-gallery__header"><svg/><h3 class="ds-agent-gallery__title" id="t">Agents</h3>
+ *         <span class="ds-agent-gallery__subtitle">Ready-made…</span><span class="ds-agent-gallery__count">6 agents · 1 added</span></div>
+ *       <div class="ds-agent-gallery__body">
+ *         …sm Toggle Group, class ds-agent-gallery__categories…
+ *         <ul class="ds-agent-gallery__grid"><li><button class="ds-agent-gallery__card" aria-haspopup="dialog" aria-expanded="false">
+ *           <span class="ds-agent-gallery__top"><span class="ds-agent-gallery__tile"><svg/></span>
+ *             <span class="ds-agent-gallery__name"><span class="ds-agent-gallery__agent">Inbox Triage</span><span class="ds-agent-gallery__category">Support</span></span>
+ *             […green tint Badge (Added)…]</span>
+ *           <span class="ds-agent-gallery__description">…</span>
+ *           <span class="ds-agent-gallery__apps"><span class="ds-agent-gallery__app"><svg/><span class="ds-agent-gallery__hidden">Gmail</span></span>…
+ *             <span class="ds-agent-gallery__runs">18.2k runs</span></span>
+ *         </button></li>…</ul>
+ *       </div>
+ *     </div>
+ *     [<div class="ds-agent-gallery__scrim"></div>
+ *      <div class="ds-agent-gallery__sheet" role="dialog" aria-labelledby="s">
+ *        <div class="ds-agent-gallery__sheet-header">tile, name (h4#s) and "Support · 18.2k runs", …xs ghost Button ds-agent-gallery__close…</div>
+ *        <div class="ds-agent-gallery__sheet-body">
+ *          <div class="ds-agent-gallery__section"><h5 class="ds-agent-gallery__label">What it does</h5><ol class="ds-agent-gallery__steps"><li>…</li></ol></div>
+ *          <div class="ds-agent-gallery__section"><h5 …>Tools it uses</h5><ul class="ds-agent-gallery__tools"><li><span class="ds-agent-gallery__tool-icon"><svg/></span>
+ *            <span class="ds-agent-gallery__tool">Gmail</span><span class="ds-agent-gallery__access">read, draft</span></li></ul></div>
+ *          <div class="ds-agent-gallery__section"><h5 …>Sample run</h5><div class="ds-agent-gallery__run"><p class="ds-agent-gallery__input">…</p>
+ *            <ul class="ds-agent-gallery__run-steps"><li class="ds-agent-gallery__run-step ds-agent-gallery__run-step--done|running">
+ *              <span class="ds-agent-gallery__done"><svg/></span> | …sm Spinner… Read the ticket</li></ul>
+ *            [<p class="ds-agent-gallery__output">…</p>]</div></div>
+ *        </div>
+ *        <div class="ds-agent-gallery__sheet-footer">…sm Buttons (Close, Add to workspace | Added)…</div>
+ *      </div>]
+ *     <span role="status" class="ds-agent-gallery__hidden">Inbox Triage added to your workspace</span>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-agent-gallery {
+    position: relative;
+    box-sizing: border-box;
+    padding: var(--ds-stroke-width-1);
+    display: grid;
+    grid-template: 'stack' auto / minmax(0, 1fr);
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-agent-gallery__main {
+    display: flex;
+    flex-direction: column;
+    grid-area: stack;
+    align-self: start;
+    min-width: 0;
+  }
+
+  .ds-agent-gallery__header,
+  .ds-agent-gallery__sheet-header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-agent-gallery__header > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-foreground);
+  }
+
+  .ds-agent-gallery__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    white-space: nowrap;
+  }
+
+  .ds-agent-gallery__subtitle {
+    overflow: hidden;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-gallery__count {
+    flex: none;
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-gallery__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-agent-gallery__categories.ds-toggle-group {
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-0-5);
+    padding: 0 var(--ds-spacing-2);
+  }
+
+  /* Two rows of cards; the rest scroll. */
+  .ds-agent-gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    grid-auto-rows: max-content;
+    gap: var(--ds-spacing-1-5);
+    overflow-y: auto;
+    max-height: calc(2 * var(--agent-gallery-card, 142px) + var(--ds-spacing-1-5));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+
+  .ds-agent-gallery__grid > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  /* Figma lays the card's stroke out: its content sits 1 px further in. */
+  .ds-agent-gallery__card {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: calc(var(--ds-spacing-3) + var(--ds-stroke-width-1));
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--ds-duration-150) var(--ds-ease-out);
+  }
+
+  .ds-agent-gallery__card:hover {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-gallery__card:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-agent-gallery__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+  }
+
+  .ds-agent-gallery__tile {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-gallery__tile > svg,
+  .ds-agent-gallery__app > svg,
+  .ds-agent-gallery__tool-icon > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-agent-gallery__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-agent-gallery__agent {
+    overflow: hidden;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-agent-gallery__category {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-gallery__top > .ds-badge {
+    flex: none;
+  }
+
+  .ds-agent-gallery__description {
+    display: -webkit-box;
+    overflow: hidden;
+    min-height: calc(2 * var(--ds-text-sm--line-height));
+    color: var(--ds-muted-foreground);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ds-agent-gallery__apps {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-gallery__app {
+    display: flex;
+    flex: none;
+  }
+
+  .ds-agent-gallery__runs {
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-gallery__scrim {
+    grid-area: stack;
+    margin: calc(-1 * var(--ds-stroke-width-1));
+    border-radius: inherit;
+    background-color: var(--ds-alpha-black-10);
+    animation: ds-agent-gallery-fade var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  /* The sheet lies over the gallery, 8 px in; the gallery grows to hold it. */
+  .ds-agent-gallery__sheet {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    grid-area: stack;
+    align-self: start;
+    justify-self: end;
+    width: min(320px, calc(100% - 2 * var(--ds-spacing-2)));
+    margin: calc(var(--ds-spacing-2) - var(--ds-stroke-width-1));
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+    animation: ds-agent-gallery-in var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  .ds-agent-gallery__sheet-header {
+    gap: var(--ds-spacing-2-5);
+  }
+
+  .ds-agent-gallery__sheet-header > .ds-agent-gallery__close {
+    flex: none;
+  }
+
+  .ds-agent-gallery__sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-agent-gallery__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-agent-gallery__label {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-agent-gallery__steps,
+  .ds-agent-gallery__tools,
+  .ds-agent-gallery__run-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-agent-gallery__steps {
+    counter-reset: ds-agent-gallery-step;
+  }
+
+  .ds-agent-gallery__steps > li {
+    display: flex;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-foreground);
+    counter-increment: ds-agent-gallery-step;
+  }
+
+  .ds-agent-gallery__steps > li::before {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-weight: var(--ds-font-weight-medium);
+    content: counter(ds-agent-gallery-step);
+  }
+
+  .ds-agent-gallery__tools > li {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-agent-gallery__tool-icon {
+    display: flex;
+    flex: none;
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-gallery__tool {
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-gallery__access {
+    margin-left: auto;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-agent-gallery__run {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-agent-gallery__input {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-agent-gallery__run-step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    color: var(--ds-foreground);
+    animation: ds-agent-gallery-fade var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  .ds-agent-gallery__run-step--running {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-gallery__run-step > .ds-spinner {
+    flex: none;
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-gallery__done {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-agent-gallery__done > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-agent-gallery__output {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    animation: ds-agent-gallery-fade var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  .ds-agent-gallery__sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ds-spacing-2);
+    margin-top: auto;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-agent-gallery__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes ds-agent-gallery-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ds-agent-gallery-in {
+    from {
+      opacity: 0;
+      translate: var(--ds-spacing-2) 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-agent-gallery__card,
+    .ds-agent-gallery__scrim,
+    .ds-agent-gallery__sheet,
+    .ds-agent-gallery__run-step,
+    .ds-agent-gallery__output {
+      transition: none;
+      animation: none;
+    }
+  }
+}
