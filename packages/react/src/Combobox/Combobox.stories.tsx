@@ -124,6 +124,26 @@ export const InAForm: StoryObj = {
   ),
 };
 
+/** A required Combobox in a form: an empty field or text that matches no option stops the submit. */
+export const RequiredInAForm: StoryObj = {
+  render: () => (
+    <form
+      style={{ display: 'grid', gap: 16, width: 320 }}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const output = event.currentTarget.querySelector('output');
+        if (output) output.textContent = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)));
+      }}
+    >
+      <Combobox label="Framework" name="framework" required options={frameworks} placeholder="Search frameworks" />
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <Button type="submit">Save</Button>
+      </div>
+      <output data-testid="submitted" />
+    </form>
+  ),
+};
+
 /** Figma demo "Sizes": default, lg and xl. */
 export const Sizes: StoryObj = {
   render: () => (

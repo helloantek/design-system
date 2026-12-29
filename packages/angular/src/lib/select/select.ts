@@ -230,14 +230,24 @@ type Row =
             }
           }
         </div>
+        <!-- Like a native <select>, the field takes part in its form: this input is checked for required (an empty
+             Select stops the submit and the browser's message points here, under the trigger, which takes the focus),
+             carries a single value and hears the form's reset. A multiple select adds one hidden input per value. -->
+        <input
+          #hiddenInput
+          class="ds-select__validator"
+          tabindex="-1"
+          aria-hidden="true"
+          [attr.name]="multiple() || !name() ? null : name()"
+          [value]="values()[0] ?? ''"
+          [required]="isRequired()"
+          [disabled]="isDisabled()"
+          (focus)="focusTrigger()"
+        />
       </div>
-      @if (name()) {
-        <!-- One input carries the form reset listener even with nothing selected; a multiple select adds one per value. -->
-        <input #hiddenInput type="hidden" [attr.name]="multiple() ? null : name()" [value]="values()[0] ?? ''" [disabled]="isDisabled()" />
-        @if (multiple()) {
-          @for (v of values(); track v) {
-            <input type="hidden" [attr.name]="name()" [value]="v" [disabled]="isDisabled()" />
-          }
+      @if (name() && multiple()) {
+        @for (v of values(); track v) {
+          <input type="hidden" [attr.name]="name()" [value]="v" [disabled]="isDisabled()" />
         }
       }
       @if (tags()) {

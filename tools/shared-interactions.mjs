@@ -4940,6 +4940,47 @@ export const sharedTests = {
     await done.getByRole('button', { name: 'Undo' }).click();
     await settles(() => done.locator('.ds-experiment-card__phase').textContent(), 'Done', 'Undo takes it back');
   },
+  'select in a form: an empty required Select stops the submit and takes the focus; its value is submitted; Reset brings back the first value of a Select with no name': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-select--required-in-a-form&viewMode=story`);
+    const form = page.locator('form');
+    await form.waitFor();
+    const submitted = page.getByTestId('submitted');
+    const framework = page.getByRole('combobox', { name: 'Framework' });
+    await page.getByRole('button', { name: 'Save' }).click();
+    assert.equal(await form.evaluate((f) => f.checkValidity()), false, 'an empty required Select makes the form invalid');
+    assert.equal(await submitted.textContent(), '', 'and stops the submit');
+    await settles(() => framework.evaluate((el) => el === document.activeElement), true, 'the Select takes the focus');
+    await framework.click();
+    await page.getByRole('option', { name: 'Next.js' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await settles(() => submitted.textContent(), '{"framework":"nextjs"}', 'the chosen value is submitted');
+    const size = page.getByRole('combobox', { name: 'Size' });
+    await size.click();
+    await page.getByRole('option', { name: 'Large' }).click();
+    await settles(() => size.textContent().then((t) => t.trim()), 'Large', 'Large chosen');
+    await page.getByRole('button', { name: 'Reset' }).click();
+    await settles(() => size.textContent().then((t) => t.trim()), 'Medium', 'Reset brings back Medium on a Select with no name');
+    await settles(() => framework.textContent().then((t) => t.trim()), 'Select a framework', 'and empties the required one');
+  },
+  'combobox in a form: an empty required Combobox, or text that matches no option, stops the submit; a chosen option is submitted': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-combobox--required-in-a-form&viewMode=story`);
+    const form = page.locator('form');
+    await form.waitFor();
+    const submitted = page.getByTestId('submitted');
+    const input = page.getByRole('combobox', { name: 'Framework' });
+    await page.getByRole('button', { name: 'Save' }).click();
+    assert.equal(await form.evaluate((f) => f.checkValidity()), false, 'an empty required Combobox');
+    await input.fill('Unknown');
+    await input.press('Enter');
+    assert.equal(await form.evaluate((f) => f.checkValidity()), false, 'text that matches no option');
+    assert.equal(await input.evaluate((el) => el.validationMessage), 'Choose an option from the list.');
+    assert.equal(await submitted.textContent(), '', 'neither is submitted');
+    await input.fill('nex');
+    await page.getByRole('option', { name: 'Next.js' }).click();
+    assert.equal(await form.evaluate((f) => f.checkValidity()), true, 'a chosen option fills it');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await settles(() => submitted.textContent(), '{"framework":"nextjs"}', 'the chosen value is submitted');
+  },
   'data table: a click selects a cell and Shift-click grows the range; copy shows a note; a paste fills cells and Undo takes it back; double-click edits (Enter saves, Esc cancels); a header sorts; ticked rows get Delete; Add row opens an editor': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-data-table--playground&viewMode=story`);
     const card = page.getByRole('region', { name: 'Design stack' });

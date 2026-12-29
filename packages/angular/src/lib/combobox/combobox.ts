@@ -9,6 +9,9 @@ import { popupPlacement } from '../internal/placement';
 import type { SelectGroup, SelectItem, SelectOption, SelectSeparator } from '../select/select';
 import { DsLeadingIcon } from '../slots/slots';
 
+/** The browser's message when typed text matches no option of a required Combobox. */
+const CHOOSE_AN_OPTION = 'Choose an option from the list.';
+
 // Styles live in @helloantek/ds-css (ds-field*, ds-combobox*, and ds-select* for the menu and its options); this
 // component renders ds-react's Combobox markup and the WAI-ARIA combobox with list autocomplete
 // (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/): typing filters the options,
@@ -384,6 +387,8 @@ export class DsCombobox implements FormValueControl<string | string[] | null>, C
       this.destroyRef.onDestroy(() => form.removeEventListener('reset', reset));
     });
     // Keep the highlighted option in view.
+    // Also when the value comes from outside (a form control, a binding).
+    afterRenderEffect(() => this.syncValidity());
     afterRenderEffect(() => {
       const value = this.highlighted();
       if (this.open() && value !== null) revealInList(document.getElementById(this.optionId(value)));
@@ -400,6 +405,12 @@ export class DsCombobox implements FormValueControl<string | string[] | null>, C
     return this.values().includes(option.value);
   }
 
+  /** A required Combobox needs a chosen option: text that matches none stops the submit like an empty field does. Set at once, so a submit right after a pick (Enter) sees it. */
+  private syncValidity() {
+    const unchosen = this.isRequired() && !this.values().length && this.text().trim() !== '';
+    this.inputEl().nativeElement.setCustomValidity(unchosen ? CHOOSE_AN_OPTION : '');
+  }
+
   private update(next: string[]) {
     if (this.multiple()) {
       this.value.set(next);
@@ -408,10 +419,12 @@ export class DsCombobox implements FormValueControl<string | string[] | null>, C
       this.value.set(next[0] ?? null);
       this.onChange(next[0] ?? null);
     }
+    this.syncValidity();
   }
   private setText(next: string | null) {
     this.query.set(next);
     this.inputChange.emit(next ?? '');
+    this.syncValidity();
   }
   private close() {
     this.open.set(false);
