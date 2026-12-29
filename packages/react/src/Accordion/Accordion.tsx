@@ -1,4 +1,5 @@
 import { createContext, useContext, useId, useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-accordion*). WAI-ARIA accordion: each header is a heading holding a
 // button with aria-expanded / aria-controls; its panel is a role="region" labelled by the button. Up / Down, Home and
@@ -70,7 +71,7 @@ export interface AccordionMultipleProps extends AccordionBaseProps {
 export type AccordionProps = AccordionSingleProps | AccordionMultipleProps;
 
 /** A list of AccordionItems: Sort UI 2.0 "Accordion". */
-export function Accordion(props: AccordionProps) {
+export const Accordion = withRef(function Accordion(props: AccordionProps) {
   const { type, value: valueProp, defaultValue, onValueChange, collapsible, variant = 'card', headingLevel = 3, className, children, onKeyDown, ...rest } = props;
   const multiple = type === 'multiple';
   const [uncontrolled, setUncontrolled] = useState<string | string[]>(defaultValue ?? (multiple ? [] : ''));
@@ -111,7 +112,7 @@ export function Accordion(props: AccordionProps) {
       </div>
     </Context.Provider>
   );
-}
+});
 
 export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
   /** Names the item in `value`. */
@@ -124,7 +125,7 @@ export interface AccordionItemProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** One header and its panel: Figma "Accordion Item". */
-export function AccordionItem({ value, disabled = false, divider = true, className, children, ...rest }: AccordionItemProps) {
+export const AccordionItem = withRef(function AccordionItem({ value, disabled = false, divider = true, className, children, ...rest }: AccordionItemProps) {
   const { isOpen, base } = useAccordion('AccordionItem');
   const open = isOpen(value);
   const safe = value.replace(/[^\w-]/g, '_');
@@ -135,7 +136,7 @@ export function AccordionItem({ value, disabled = false, divider = true, classNa
       </div>
     </Item.Provider>
   );
-}
+});
 
 // Figma "chevron-down" at 17.33 px: the 16 px icon scaled 13/12, its 1.25 px stroke kept.
 const chevron = (
@@ -151,7 +152,7 @@ export interface AccordionTriggerProps extends ButtonHTMLAttributes<HTMLButtonEl
 }
 
 /** The item's header button, inside a heading. */
-export function AccordionTrigger({ icon, className, onClick, children, ...rest }: AccordionTriggerProps) {
+export const AccordionTrigger = withRef(function AccordionTrigger({ icon, className, onClick, children, ...rest }: AccordionTriggerProps) {
   const { toggle, headingLevel } = useAccordion('AccordionTrigger');
   const { value, open, disabled, triggerId, contentId } = useItem('AccordionTrigger');
   const Heading = `h${headingLevel}` as const;
@@ -178,11 +179,11 @@ export function AccordionTrigger({ icon, className, onClick, children, ...rest }
       </button>
     </Heading>
   );
-}
+});
 
 /** The item's panel: a region labelled by its trigger. It animates its height open and closed, and is hidden
  * (visibility) once collapsed, so closed content leaves the tab order and the accessibility tree. */
-export function AccordionContent({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export const AccordionContent = withRef(function AccordionContent({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   const { open, triggerId, contentId } = useItem('AccordionContent');
   return (
     <div id={contentId} role="region" aria-labelledby={triggerId} className="ds-accordion__panel" data-state={open ? 'open' : 'closed'}>
@@ -193,4 +194,4 @@ export function AccordionContent({ className, children, ...rest }: HTMLAttribute
       </div>
     </div>
   );
-}
+});

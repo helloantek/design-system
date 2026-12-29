@@ -1,4 +1,5 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-bubble*); these components only render the markup.
 
@@ -37,7 +38,7 @@ const chevron = (
 );
 
 /** Figma "Bubble": a chat message. Put a run of messages from one sender in a `BubbleGroup`. */
-export function Bubble({ children, variant = 'default', align: alignProp, reactions, reactionsPlacement, collapsible, moreLabel = 'Show more', lessLabel = 'Show less', className, style, ...rest }: BubbleProps) {
+export const Bubble = withRef(function Bubble({ children, variant = 'default', align: alignProp, reactions, reactionsPlacement, collapsible, moreLabel = 'Show more', lessLabel = 'Show less', className, style, ...rest }: BubbleProps) {
   const groupAlign = useContext(GroupAlign);
   const align = alignProp ?? groupAlign;
   const textId = useId();
@@ -80,7 +81,7 @@ export function Bubble({ children, variant = 'default', align: alignProp, reacti
       {reactions !== undefined && <div className="ds-bubble__reactions">{reactions}</div>}
     </div>
   );
-}
+});
 
 export interface BubbleGroupProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -92,11 +93,11 @@ export interface BubbleGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A run of bubbles from one sender, 8 px apart, aligned to the start or the end, with an optional meta line. */
-export function BubbleGroup({ align = 'start', footer, className, children, ...rest }: BubbleGroupProps) {
+export const BubbleGroup = withRef(function BubbleGroup({ align = 'start', footer, className, children, ...rest }: BubbleGroupProps) {
   return (
     <div {...rest} className={cx('ds-bubble-group', align === 'end' && 'ds-bubble-group--end', className)}>
       <GroupAlign.Provider value={align}>{children}</GroupAlign.Provider>
       {footer !== undefined && <p className="ds-bubble-group__footer">{footer}</p>}
     </div>
   );
-}
+});

@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-button-group*); these components only render the markup.
 
@@ -20,7 +21,7 @@ interface ButtonGroupBaseProps extends HTMLAttributes<HTMLDivElement> {
 export type ButtonGroupProps = ButtonGroupBaseProps & ({ 'aria-label': string } | { 'aria-labelledby': string });
 
 /** Figma "Button Group". */
-export function ButtonGroup({ orientation = 'horizontal', className, children, ...rest }: ButtonGroupProps) {
+export const ButtonGroup = withRef(function ButtonGroup({ orientation = 'horizontal', className, children, ...rest }: ButtonGroupProps) {
   return (
     <div
       role="group"
@@ -30,7 +31,7 @@ export function ButtonGroup({ orientation = 'horizontal', className, children, .
       {children}
     </div>
   );
-}
+});
 
 export interface ButtonGroupTextProps extends HTMLAttributes<HTMLSpanElement> {
   ref?: Ref<HTMLSpanElement>;
@@ -41,11 +42,11 @@ export interface ButtonGroupTextProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Figma "Button Group Text": a label segment in a group, e.g. a unit or a prefix next to an Input. */
-export function ButtonGroupText({ icon, className, children, ...rest }: ButtonGroupTextProps) {
+export const ButtonGroupText = withRef(function ButtonGroupText({ icon, className, children, ...rest }: ButtonGroupTextProps) {
   return (
     <span {...rest} className={['ds-button-group__text', className].filter(Boolean).join(' ')}>
       {icon}
       <span>{children}</span>
     </span>
   );
-}
+});

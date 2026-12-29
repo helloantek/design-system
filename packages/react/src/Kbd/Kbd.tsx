@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-kbd*); this component only renders the markup.
 
@@ -26,7 +27,7 @@ export interface KbdProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Figma "Kbd": one keyboard key. */
-export function Kbd({ variant = 'default', size = 'default', icon, label, className, children, ...rest }: KbdProps) {
+export const Kbd = withRef(function Kbd({ variant = 'default', size = 'default', icon, label, className, children, ...rest }: KbdProps) {
   return (
     <kbd {...rest} className={['ds-kbd', variant === 'inverted' && 'ds-kbd--inverted', size === 'sm' && 'ds-kbd--sm', className].filter(Boolean).join(' ')}>
       {label === undefined ? (
@@ -45,7 +46,7 @@ export function Kbd({ variant = 'default', size = 'default', icon, label, classN
       )}
     </kbd>
   );
-}
+});
 
 export interface KbdGroupProps extends HTMLAttributes<HTMLElement> {
   ref?: Ref<HTMLElement>;
@@ -54,10 +55,10 @@ export interface KbdGroupProps extends HTMLAttributes<HTMLElement> {
 }
 
 /** Figma "Kbd Group": the keys of one shortcut, 2 px apart (a `<kbd>` of `<kbd>`s, as HTML marks a key combination). */
-export function KbdGroup({ className, children, ...rest }: KbdGroupProps) {
+export const KbdGroup = withRef(function KbdGroup({ className, children, ...rest }: KbdGroupProps) {
   return (
     <kbd {...rest} className={['ds-kbd-group', className].filter(Boolean).join(' ')}>
       {children}
     </kbd>
   );
-}
+});

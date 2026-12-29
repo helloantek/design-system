@@ -4,6 +4,7 @@ import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Kbd } from '../Kbd';
 import { ToggleGroup, ToggleGroupItem } from '../ToggleGroup';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-permission*); these components only render the markup.
 
@@ -72,7 +73,7 @@ export interface PermissionRequestProps extends Omit<HTMLAttributes<HTMLElement>
 }
 
 /** An agent asks for one specific right, for a set time; once answered it folds to one line. */
-export function PermissionRequest({
+export const PermissionRequest = withRef(function PermissionRequest({
   agent,
   action,
   icon = <RiRobotLine />,
@@ -242,7 +243,7 @@ export function PermissionRequest({
       </div>
     </article>
   );
-}
+});
 
 export interface PermissionRequestScopeProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -254,7 +255,7 @@ export interface PermissionRequestScopeProps extends HTMLAttributes<HTMLDivEleme
 }
 
 /** What the right covers: "It can" with green checks, "It cannot" with muted crosses. */
-export function PermissionRequestScope({ can = [], cannot = [], labels = {}, className, ...rest }: PermissionRequestScopeProps) {
+export const PermissionRequestScope = withRef(function PermissionRequestScope({ can = [], cannot = [], labels = {}, className, ...rest }: PermissionRequestScopeProps) {
   const list = (kind: 'can' | 'cannot', items: ReactNode[], heading: string) =>
     items.length > 0 && (
       <div className="ds-permission__list">
@@ -275,7 +276,7 @@ export function PermissionRequestScope({ can = [], cannot = [], labels = {}, cla
       {list('cannot', cannot, labels.cannot ?? 'It cannot')}
     </div>
   );
-}
+});
 
 export interface PermissionRequestFilesProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -287,7 +288,7 @@ export interface PermissionRequestFilesProps extends HTMLAttributes<HTMLDivEleme
 }
 
 /** The files the right touches: the count, the first few with their size, and "N more". */
-export function PermissionRequestFiles({ files, total, labels = {}, className, ...rest }: PermissionRequestFilesProps) {
+export const PermissionRequestFiles = withRef(function PermissionRequestFiles({ files, total, labels = {}, className, ...rest }: PermissionRequestFilesProps) {
   const all = total ?? files.length;
   const more = all - files.length;
   const heading = labels.files ?? 'Files';
@@ -309,4 +310,4 @@ export function PermissionRequestFiles({ files, total, labels = {}, className, .
       {more > 0 && <p className="ds-permission__more">{labels.more ? labels.more(more) : `${more} more`}</p>}
     </div>
   );
-}
+});

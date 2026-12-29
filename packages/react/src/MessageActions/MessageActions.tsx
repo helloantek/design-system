@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type
 import { Button } from '../Button';
 import { Popover, PopoverClose } from '../Popover';
 import { Toggle } from '../Toggle';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-message-actions*); this component only renders the markup.
 
@@ -79,7 +80,7 @@ export interface MessageActionsProps extends Omit<HTMLAttributes<HTMLDivElement>
  * The quiet bar under an AI message: Copy, Regenerate (with ‹ 2 / 3 › between versions), thumbs up and down, Read
  * aloud. Copy turns into a check for 2 s; thumbs down asks what was wrong; reading aloud shows a wave and Pause.
  */
-export function MessageActions({
+export const MessageActions = withRef(function MessageActions({
   copyText,
   onCopy,
   onRegenerate,
@@ -194,4 +195,4 @@ export function MessageActions({
       </span>
     </div>
   );
-}
+});

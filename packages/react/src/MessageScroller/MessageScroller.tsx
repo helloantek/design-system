@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-message-scroller*); this component renders the markup and keeps the
 // transcript where the reader expects it: at the live edge while they follow it, with a new anchored turn near the top
@@ -81,7 +82,7 @@ const ArrowUp = () => (
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /** Figma "Message Scroller": a chat transcript in a fixed height that keeps the reader's place. */
-export function MessageScroller({
+export const MessageScroller = withRef(function MessageScroller({
   children,
   className,
   fade = true,
@@ -373,7 +374,7 @@ export function MessageScroller({
       {scrollToEndButton && <Button className="ds-message-scroller__to-end" variant="outline" size="sm" icon={<ArrowDown />} aria-label={scrollToEndLabel} hidden={edge.atEnd} onClick={() => jump('end')} />}
     </div>
   );
-}
+});
 
 export interface MessageScrollerItemProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -383,6 +384,6 @@ export interface MessageScrollerItemProps extends HTMLAttributes<HTMLDivElement>
 }
 
 /** One turn in the transcript; give it an `id` to jump to it or follow it in an outline. */
-export function MessageScrollerItem({ scrollAnchor = false, className, ...rest }: MessageScrollerItemProps) {
+export const MessageScrollerItem = withRef(function MessageScrollerItem({ scrollAnchor = false, className, ...rest }: MessageScrollerItemProps) {
   return <div {...rest} className={cx('ds-message-scroller__item', className)} data-scroll-anchor={scrollAnchor ? '' : undefined} />;
-}
+});

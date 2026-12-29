@@ -1,5 +1,6 @@
 import { createContext, useContext, type ButtonHTMLAttributes, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { RiExpandVerticalLine } from '@remixicon/react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-diff*); these components render the markup of a file's changes:
 // a card with the file's header, then lines with their numbers, signs and code. `diffLines` turns two versions of a
@@ -30,7 +31,7 @@ export interface DiffProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
 }
 
 /** Figma "Diff": a file's changes in a card. */
-export function Diff({ title, icon, added, removed, numbers = 'both', children, className, ...rest }: DiffProps) {
+export const Diff = withRef(function Diff({ title, icon, added, removed, numbers = 'both', children, className, ...rest }: DiffProps) {
   const split = Array.isArray(children) ? false : (children as { type?: unknown } | null)?.type === DiffSplit;
   return (
     <figure {...rest} className={cx('ds-diff', className)}>
@@ -68,7 +69,7 @@ export function Diff({ title, icon, added, removed, numbers = 'both', children, 
       </NumbersContext.Provider>
     </figure>
   );
-}
+});
 
 export interface DiffSplitProps extends HTMLAttributes<HTMLDivElement> {
   /** The old file's lines (left). */
@@ -78,7 +79,7 @@ export interface DiffSplitProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** The split view: old lines and new lines side by side, each with one number. */
-export function DiffSplit({ before, after, className, ...rest }: DiffSplitProps) {
+export const DiffSplit = withRef(function DiffSplit({ before, after, className, ...rest }: DiffSplitProps) {
   return (
     <div {...rest} className={cx('ds-diff__content', 'ds-diff__split', className)}>
       <NumbersContext.Provider value="single">
@@ -91,7 +92,7 @@ export function DiffSplit({ before, after, className, ...rest }: DiffSplitProps)
       </NumbersContext.Provider>
     </div>
   );
-}
+});
 
 function Gutter({ numbers, oldNumber, newNumber, number, rule }: { numbers: DiffNumbers; oldNumber?: ReactNode; newNumber?: ReactNode; number?: ReactNode; rule?: boolean }) {
   return (
@@ -130,7 +131,7 @@ export interface DiffLineProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Diff Line": one line of a diff. */
-export function DiffLine({ type = 'context', oldNumber, newNumber, number, numbers: numbersProp, indent, children, className, style, ...rest }: DiffLineProps) {
+export const DiffLine = withRef(function DiffLine({ type = 'context', oldNumber, newNumber, number, numbers: numbersProp, indent, children, className, style, ...rest }: DiffLineProps) {
   const inherited = useContext(NumbersContext);
   const numbers = numbersProp ?? inherited;
   const spaces = indent ?? (typeof children === 'string' ? children.length - children.trimStart().length : 0);
@@ -151,7 +152,7 @@ export function DiffLine({ type = 'context', oldNumber, newNumber, number, numbe
       </span>
     </div>
   );
-}
+});
 
 export interface DiffFoldProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   ref?: Ref<HTMLButtonElement>;
@@ -163,7 +164,7 @@ export interface DiffFoldProps extends Omit<ButtonHTMLAttributes<HTMLButtonEleme
 }
 
 /** Figma "Diff Line" Type=Folded: unchanged lines, folded; a button that shows them. */
-export function DiffFold({ label, numbers: numbersProp, icon, className, ...rest }: DiffFoldProps) {
+export const DiffFold = withRef(function DiffFold({ label, numbers: numbersProp, icon, className, ...rest }: DiffFoldProps) {
   const inherited = useContext(NumbersContext);
   const numbers = numbersProp ?? inherited;
   const iconEl = (
@@ -179,7 +180,7 @@ export function DiffFold({ label, numbers: numbersProp, icon, className, ...rest
       </span>
     </button>
   );
-}
+});
 
 export interface DiffActionsProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -189,7 +190,7 @@ export interface DiffActionsProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Diff Line" Type=Actions: buttons under a change. */
-export function DiffActions({ numbers: numbersProp, children, className, ...rest }: DiffActionsProps) {
+export const DiffActions = withRef(function DiffActions({ numbers: numbersProp, children, className, ...rest }: DiffActionsProps) {
   const inherited = useContext(NumbersContext);
   const numbers = numbersProp ?? inherited;
   return (
@@ -200,20 +201,20 @@ export function DiffActions({ numbers: numbersProp, children, className, ...rest
       </span>
     </div>
   );
-}
+});
 
 /** A changed word inside a line (tinted again, in the line's colour). */
-export function DiffWord({ className, ...rest }: HTMLAttributes<HTMLElement>) {
+export const DiffWord = withRef(function DiffWord({ className, ...rest }: HTMLAttributes<HTMLElement>) {
   return <mark {...rest} className={cx('ds-diff-word', className)} />;
-}
+});
 
 /** Figma "syntax" colours. */
 export type DiffTokenKind = 'keyword' | 'string' | 'constant' | 'function' | 'variable' | 'tag' | 'comment';
 
 /** A highlighted piece of code. */
-export function DiffToken({ kind, className, ...rest }: HTMLAttributes<HTMLSpanElement> & { kind: DiffTokenKind }) {
+export const DiffToken = withRef(function DiffToken({ kind, className, ...rest }: HTMLAttributes<HTMLSpanElement> & { kind: DiffTokenKind }) {
   return <span {...rest} className={cx('ds-diff-token', `ds-diff-token--${kind}`, className)} />;
-}
+});
 
 export { diffLines, diffWords } from '@helloantek/ds-core';
 export type { DiffRow } from '@helloantek/ds-core';

@@ -1,5 +1,6 @@
 import { createContext, useContext, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react';
 import { useField } from '../Field/FieldContext';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-field*, ds-input*); this component only renders the markup.
 
@@ -59,7 +60,7 @@ const spinner = (
   </svg>
 );
 
-export function Input(props: InputProps) {
+export const Input = withRef(function Input(props: InputProps) {
   const {
     ref,
     label,
@@ -192,7 +193,7 @@ export function Input(props: InputProps) {
       )}
     </div>
   );
-}
+});
 
 export interface InputActionProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
@@ -201,10 +202,10 @@ export interface InputActionProps extends ButtonHTMLAttributes<HTMLButtonElement
 }
 
 /** The button inside an Input (Figma Input Group T slot, Button Outline or Ghost xs). Disabled together with its Input. */
-export function InputAction({ type = 'button', variant = 'outline', className, disabled, ...rest }: InputActionProps) {
+export const InputAction = withRef(function InputAction({ type = 'button', variant = 'outline', className, disabled, ...rest }: InputActionProps) {
   const inputDisabled = useContext(DisabledContext);
   return <button {...rest} type={type} disabled={disabled ?? inputDisabled} className={['ds-input__action', variant === 'ghost' && 'ds-input__action--ghost', className].filter(Boolean).join(' ')} />;
-}
+});
 
 export interface InputDropdownProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
@@ -225,7 +226,7 @@ const chevronDown = (
  * Figma "Input Group Dropdown": a menu button in the T slot, e.g. a currency or a scope. Use it as a DropdownMenu's
  * `trigger` and pass the menu as the Input's `action`. Disabled together with its Input.
  */
-export function InputDropdown({ type = 'button', icon, className, disabled, children, ...rest }: InputDropdownProps) {
+export const InputDropdown = withRef(function InputDropdown({ type = 'button', icon, className, disabled, children, ...rest }: InputDropdownProps) {
   const inputDisabled = useContext(DisabledContext);
   return (
     <button {...rest} type={type} disabled={disabled ?? inputDisabled} className={['ds-input__dropdown', className].filter(Boolean).join(' ')}>
@@ -234,4 +235,4 @@ export function InputDropdown({ type = 'button', icon, className, disabled, chil
       {chevronDown}
     </button>
   );
-}
+});

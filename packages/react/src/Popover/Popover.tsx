@@ -16,6 +16,7 @@ import {
   type Ref,
 } from 'react';
 import { usePlacement } from '../internal/usePlacement';
+import { elementRef, withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-popover*); these components only render the markup.
 
@@ -98,7 +99,8 @@ export function Popover({ trigger, title, description, children, open: openProp,
     };
   });
 
-  const { ref: triggerOwnRef, onClick } = trigger.props;
+  const { onClick } = trigger.props;
+  const triggerOwnRef = elementRef<HTMLElement>(trigger);
   const setTriggerRef = (node: HTMLElement | null) => {
     triggerRef.current = node;
     if (typeof triggerOwnRef === 'function') triggerOwnRef(node);
@@ -159,9 +161,9 @@ export function Popover({ trigger, title, description, children, open: openProp,
 }
 
 /** Figma "Actions": buttons side by side, 8 px apart, at the end of the content. */
-export function PopoverActions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
+export const PopoverActions = withRef(function PopoverActions({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div {...rest} className={['ds-popover__actions', className].filter(Boolean).join(' ')} />;
-}
+});
 
 /** Wraps a button that closes the popover (and returns focus to the trigger) after its own click. */
 export function PopoverClose({ children }: { children: ReactElement<HTMLAttributes<HTMLElement>> }) {

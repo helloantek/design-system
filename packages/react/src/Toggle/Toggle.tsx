@@ -1,4 +1,5 @@
 import { useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-toggle*); this component renders a button with aria-pressed.
 
@@ -43,7 +44,7 @@ export type ToggleProps = LabelToggleProps | IconToggleProps;
 const cx = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(' ');
 
 /** Figma "Toggle": a button that is on or off. */
-export function Toggle(props: ToggleProps) {
+export const Toggle = withRef(function Toggle(props: ToggleProps) {
   const { variant = 'default', size = 'default', pressed: pressedProp, defaultPressed = false, onPressedChange, icon, leadingIcon, trailingIcon, children, className, onClick, type = 'button', ...rest } = props;
   const [uncontrolled, setUncontrolled] = useState(defaultPressed);
   const pressed = pressedProp ?? uncontrolled;
@@ -82,4 +83,4 @@ export function Toggle(props: ToggleProps) {
       )}
     </button>
   );
-}
+});

@@ -2,6 +2,7 @@ import { RiArrowGoBackLine, RiCheckLine, RiFileTextLine } from '@remixicon/react
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
 import { Kbd } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-review*); these components only render the markup.
 
@@ -44,7 +45,7 @@ export interface ReviewCenterProps extends Omit<HTMLAttributes<HTMLElement>, 'ti
  * left, the item to decide on the right. A key named by a button (`aria-keyshortcuts`: A, R, E, S, Z, 1–4, Esc)
  * presses it from anywhere in the center, except while typing.
  */
-export function ReviewCenter({
+export const ReviewCenter = withRef(function ReviewCenter({
   reviewed,
   total,
   meta,
@@ -141,7 +142,7 @@ export function ReviewCenter({
       </div>
     </section>
   );
-}
+});
 
 export interface ReviewCenterQueueItemProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
   ref?: Ref<HTMLButtonElement>;
@@ -158,7 +159,7 @@ export interface ReviewCenterQueueItemProps extends Omit<ButtonHTMLAttributes<HT
 }
 
 /** One proposal in the queue; a click shows it on the right. */
-export function ReviewCenterQueueItem({ icon, title, meta, time, selected = false, className, ...rest }: ReviewCenterQueueItemProps) {
+export const ReviewCenterQueueItem = withRef(function ReviewCenterQueueItem({ icon, title, meta, time, selected = false, className, ...rest }: ReviewCenterQueueItemProps) {
   return (
     <li>
       <button type="button" {...rest} aria-current={selected || undefined} className={['ds-review__entry', className].filter(Boolean).join(' ')}>
@@ -173,7 +174,7 @@ export function ReviewCenterQueueItem({ icon, title, meta, time, selected = fals
       </button>
     </li>
   );
-}
+});
 
 /** A field that matters: "Amount $12,480.00". `changed` marks an unusual value, with a `note`. */
 export interface ReviewCenterField {
@@ -217,7 +218,7 @@ export interface ReviewCenterItemProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 
 /** The item to decide: who asks, what and why, the fields that matter, its attachments and the actions. */
-export function ReviewCenterItem({
+export const ReviewCenterItem = withRef(function ReviewCenterItem({
   agent,
   agentIcon,
   model,
@@ -342,7 +343,7 @@ export function ReviewCenterItem({
       )}
     </article>
   );
-}
+});
 
 export interface ReviewCenterDoneProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   ref?: Ref<HTMLElement>;
@@ -356,7 +357,7 @@ export interface ReviewCenterDoneProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 
 /** All reviewed: what was decided, with Undo last. */
-export function ReviewCenterDone({ title = 'Nothing left to review', description, onUndo, labels = {}, className, onKeyDown, ...rest }: ReviewCenterDoneProps) {
+export const ReviewCenterDone = withRef(function ReviewCenterDone({ title = 'Nothing left to review', description, onUndo, labels = {}, className, onKeyDown, ...rest }: ReviewCenterDoneProps) {
   const id = useId();
   const t = { undo: 'Undo last', ...labels };
   return (
@@ -390,4 +391,4 @@ export function ReviewCenterDone({ title = 'Nothing left to review', description
       </div>
     </section>
   );
-}
+});

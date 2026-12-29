@@ -5,6 +5,7 @@ import { Button } from '../Button';
 import { Input } from '../Input';
 import { Kbd } from '../Kbd';
 import { Switch } from '../Switch';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-memory-panel*); this component renders the markup.
 
@@ -116,7 +117,7 @@ const NEW = '\u0000new';
  * it came from and when. Point at one to edit, pause or forget it (forgetting with Undo); add one yourself. Off, it
  * keeps what it knows but learns nothing new.
  */
-export function MemoryPanel({
+export const MemoryPanel = withRef(function MemoryPanel({
   memories: memoriesProp,
   defaultMemories = [],
   onMemoriesChange,
@@ -364,4 +365,4 @@ export function MemoryPanel({
       <footer className="ds-memory-panel__footer">{enabled ? t.summary(memories.length, paused) : t.off}</footer>
     </section>
   );
-}
+});

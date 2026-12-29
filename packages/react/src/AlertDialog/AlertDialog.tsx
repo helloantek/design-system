@@ -1,5 +1,6 @@
 import { cloneElement, createContext, useContext, useEffect, useId, useRef, useState, type DialogHTMLAttributes, type MouseEvent, type ReactElement, type ReactNode } from 'react';
 import { Button, type LabelButtonProps } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-alert-dialog*). The dialog is a native <dialog> opened with
 // showModal() (https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/): focus stays inside and starts on Cancel, the
@@ -36,7 +37,7 @@ export interface AlertDialogProps extends Omit<DialogHTMLAttributes<HTMLDialogEl
 }
 
 /** Figma "Alert Dialog": a modal that asks to confirm an action. */
-export function AlertDialog({ trigger, open: openProp, defaultOpen = false, onOpenChange, size = 'default', variant = 'default', media, title, titleAs: Title = 'h2', description, children, className, onCancel, onClose, ...rest }: AlertDialogProps) {
+export const AlertDialog = withRef(function AlertDialog({ trigger, open: openProp, defaultOpen = false, onOpenChange, size = 'default', variant = 'default', media, title, titleAs: Title = 'h2', description, children, className, onCancel, onClose, ...rest }: AlertDialogProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const open = openProp ?? uncontrolled;
   const dialog = useRef<HTMLDialogElement>(null);
@@ -118,12 +119,12 @@ export function AlertDialog({ trigger, open: openProp, defaultOpen = false, onOp
       </dialog>
     </>
   );
-}
+});
 
 export type AlertDialogButtonProps = Omit<LabelButtonProps, 'size'>;
 
 /** The safe answer: an Outline button that closes the dialog; it has focus when the dialog opens. */
-export function AlertDialogCancel({ variant = 'outline', onClick, ...rest }: AlertDialogButtonProps) {
+export const AlertDialogCancel = withRef(function AlertDialogCancel({ variant = 'outline', onClick, ...rest }: AlertDialogButtonProps) {
   const close = useContext(CloseContext);
   return (
     <Button
@@ -136,10 +137,10 @@ export function AlertDialogCancel({ variant = 'outline', onClick, ...rest }: Ale
       }}
     />
   );
-}
+});
 
 /** The action: a Default button (or `variant="destructive"`); it closes the dialog unless `onClick` calls `event.preventDefault()`. */
-export function AlertDialogAction({ variant = 'default', onClick, ...rest }: AlertDialogButtonProps) {
+export const AlertDialogAction = withRef(function AlertDialogAction({ variant = 'default', onClick, ...rest }: AlertDialogButtonProps) {
   const close = useContext(CloseContext);
   return (
     <Button
@@ -151,4 +152,4 @@ export function AlertDialogAction({ variant = 'default', onClick, ...rest }: Ale
       }}
     />
   );
-}
+});

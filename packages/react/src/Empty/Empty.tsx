@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-empty*); this component only renders the markup.
 
@@ -21,7 +22,7 @@ export interface EmptyProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 }
 
 /** Figma "Empty": what a view shows when it has nothing yet, with a way forward. */
-export function Empty({ icon, media, title, titleAs: Title = 'h3', description, actions, className, children, ...rest }: EmptyProps) {
+export const Empty = withRef(function Empty({ icon, media, title, titleAs: Title = 'h3', description, actions, className, children, ...rest }: EmptyProps) {
   const hasContent = actions !== undefined || children !== undefined;
   return (
     <div {...rest} className={['ds-empty', className].filter(Boolean).join(' ')}>
@@ -46,4 +47,4 @@ export function Empty({ icon, media, title, titleAs: Title = 'h3', description, 
       )}
     </div>
   );
-}
+});

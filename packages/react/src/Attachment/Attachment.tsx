@@ -1,5 +1,6 @@
 import type { HTMLAttributes, HTMLAttributeAnchorTarget, ReactNode, Ref } from 'react';
 import { FileIcon, fileIconFor } from '../FileIcon';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-attachment*); these components only render the markup.
 
@@ -38,7 +39,7 @@ export interface AttachmentProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
 }
 
 /** Figma "Attachment": a file added to a message or a composer. */
-export function Attachment({ type = 'file', state = 'done', title, description, error, uploadingLabel = 'Uploading…', typeLabel, icon, src, href, target, actions, className, style, ...rest }: AttachmentProps) {
+export const Attachment = withRef(function Attachment({ type = 'file', state = 'done', title, description, error, uploadingLabel = 'Uploading…', typeLabel, icon, src, href, target, actions, className, style, ...rest }: AttachmentProps) {
   const row = type === 'file' || type === 'file-sm';
   const picture = type === 'image' && state === 'done' && src;
   const second = state === 'error' ? error : state === 'uploading' ? uploadingLabel : description;
@@ -64,7 +65,7 @@ export function Attachment({ type = 'file', state = 'done', title, description, 
       {actions !== undefined && <span className="ds-attachment__actions">{actions}</span>}
     </div>
   );
-}
+});
 
 export interface AttachmentGroupProps extends HTMLAttributes<HTMLDivElement> {
   ref?: Ref<HTMLDivElement>;
@@ -76,6 +77,6 @@ export interface AttachmentGroupProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Attachments side by side or stacked, 8 px apart (the "Group" demo). */
-export function AttachmentGroup({ direction = 'row', className, ...rest }: AttachmentGroupProps) {
+export const AttachmentGroup = withRef(function AttachmentGroup({ direction = 'row', className, ...rest }: AttachmentGroupProps) {
   return <div role="group" {...rest} className={cx('ds-attachment-group', direction === 'column' && 'ds-attachment-group--column', className)} />;
-}
+});

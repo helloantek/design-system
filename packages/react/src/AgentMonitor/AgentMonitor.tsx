@@ -5,6 +5,7 @@ import { Button } from '../Button';
 import { Kbd } from '../Kbd';
 import { Popover } from '../Popover';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-monitor*); this component only renders the markup.
 
@@ -131,7 +132,7 @@ function StatusIcon({ status, icon }: { status: AgentMonitorStatus; icon?: React
  * One agent at work, as a compact card: who it is, the bill so far and its status; the step it is on and its clock;
  * where the time went; the last finished steps, each opening its details; the controls and the log.
  */
-export function AgentMonitor({
+export const AgentMonitor = withRef(function AgentMonitor({
   name,
   description,
   icon,
@@ -359,4 +360,4 @@ export function AgentMonitor({
       )}
     </section>
   );
-}
+});

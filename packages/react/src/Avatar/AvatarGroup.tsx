@@ -1,5 +1,6 @@
 import { Children, cloneElement, isValidElement, type HTMLAttributes, type ReactElement, type Ref } from 'react';
 import type { AvatarProps, AvatarSize } from './Avatar';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-avatar-group*); this component only renders the markup.
 
@@ -16,7 +17,7 @@ export interface AvatarGroupProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Figma "Avatar Group": overlapping avatars and an optional "+N" count. */
-export function AvatarGroup({ ref, children, size = 'default', max, total, className, ...rest }: AvatarGroupProps) {
+export const AvatarGroup = withRef(function AvatarGroup({ ref, children, size = 'default', max, total, className, ...rest }: AvatarGroupProps) {
   const avatars = Children.toArray(children).filter(isValidElement) as ReactElement<AvatarProps>[];
   const shown = max === undefined ? avatars : avatars.slice(0, max);
   const hidden = (total ?? avatars.length) - shown.length;
@@ -30,4 +31,4 @@ export function AvatarGroup({ ref, children, size = 'default', max, total, class
       )}
     </span>
   );
-}
+});

@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-table*). A native <table> in a scroll container: header, body and
 // footer rows, cells aligned left or right, selected rows, sortable column headers and a caption.
@@ -28,7 +29,7 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 }
 
 /** Sort UI 2.0 "Table". */
-export function Table({ variant = 'default', caption, containerClassName, className, children, ...rest }: TableProps) {
+export const Table = withRef(function Table({ variant = 'default', caption, containerClassName, className, children, ...rest }: TableProps) {
   return (
     <div className={cx('ds-table', variant === 'card' && 'ds-table--card', containerClassName)}>
       <table {...rest} className={cx('ds-table__table', className)}>
@@ -37,22 +38,22 @@ export function Table({ variant = 'default', caption, containerClassName, classN
       </table>
     </div>
   );
-}
+});
 
 /** Figma "header" slot (Table Row Type=Head). */
-export function TableHeader(props: HTMLAttributes<HTMLTableSectionElement>) {
+export const TableHeader = withRef(function TableHeader(props: HTMLAttributes<HTMLTableSectionElement>) {
   return <thead {...props} />;
-}
+});
 
 /** Figma "body" slot (Table Row Type=Body). */
-export function TableBody(props: HTMLAttributes<HTMLTableSectionElement>) {
+export const TableBody = withRef(function TableBody(props: HTMLAttributes<HTMLTableSectionElement>) {
   return <tbody {...props} />;
-}
+});
 
 /** Figma "footer" slot (Table Row Type=Footer). */
-export function TableFooter(props: HTMLAttributes<HTMLTableSectionElement>) {
+export const TableFooter = withRef(function TableFooter(props: HTMLAttributes<HTMLTableSectionElement>) {
   return <tfoot {...props} />;
-}
+});
 
 export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   /** Figma State=Selected (fill-2). Hover (fill-1) comes from the pointer. */
@@ -60,9 +61,9 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
 }
 
 /** Figma "Table Row". */
-export function TableRow({ selected = false, ...rest }: TableRowProps) {
+export const TableRow = withRef(function TableRow({ selected = false, ...rest }: TableRowProps) {
   return <tr data-state={selected ? 'selected' : undefined} {...rest} />;
-}
+});
 
 /** Sort direction of a column (`aria-sort`). */
 export type TableSort = 'none' | 'ascending' | 'descending';
@@ -79,7 +80,7 @@ export interface TableHeadProps extends ThHTMLAttributes<HTMLTableCellElement> {
 }
 
 /** Figma "Table Cell" Type=Head: a column header (`scope="col"` by default). */
-export function TableHead({ align = 'left', fit = false, sort, onSort, className, children, ...rest }: TableHeadProps) {
+export const TableHead = withRef(function TableHead({ align = 'left', fit = false, sort, onSort, className, children, ...rest }: TableHeadProps) {
   return (
     <th
       scope="col"
@@ -97,7 +98,7 @@ export function TableHead({ align = 'left', fit = false, sort, onSort, className
       )}
     </th>
   );
-}
+});
 
 export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
   /** Figma Align (default `left`). */
@@ -109,11 +110,11 @@ export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
 }
 
 /** Figma "Table Cell" Type=Cell (in the footer: Type=Footer). */
-export function TableCell({ align = 'left', fit = false, wrap = false, className, ...rest }: TableCellProps) {
+export const TableCell = withRef(function TableCell({ align = 'left', fit = false, wrap = false, className, ...rest }: TableCellProps) {
   return (
     <td
       {...rest}
       className={cx('ds-table__cell', align === 'right' && 'ds-table__cell--right', fit && 'ds-table__cell--fit', wrap && 'ds-table__cell--wrap', className)}
     />
   );
-}
+});

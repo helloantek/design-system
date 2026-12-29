@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type MouseEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-toaster*, ds-toast*). `toast()` adds a notification to a shared
 // store and every mounted <Toaster> shows it: in a polite live region, so screen readers read it out; it closes after
@@ -57,7 +58,7 @@ export interface ToastProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
 }
 
 /** Figma "Sonner": one toast, without timing. Use `toast()` and `<Toaster>` to show notifications. */
-export function Toast({ type = 'default', title, description, icon: iconProp, actions, onClose, closeLabel = 'Close notification', as: Element = 'div', className, ...rest }: ToastProps) {
+export const Toast = withRef(function Toast({ type = 'default', title, description, icon: iconProp, actions, onClose, closeLabel = 'Close notification', as: Element = 'div', className, ...rest }: ToastProps) {
   const shownIcon = iconProp === undefined ? (type === 'default' ? null : typeIcons[type]) : iconProp;
   return (
     <Element {...(rest as HTMLAttributes<HTMLElement>)} className={cx('ds-toast', type !== 'default' && `ds-toast--${type}`, className)}>
@@ -78,7 +79,7 @@ export function Toast({ type = 'default', title, description, icon: iconProp, ac
       {actions && <div className="ds-toast__actions">{actions}</div>}
     </Element>
   );
-}
+});
 
 export type ToastId = string | number;
 

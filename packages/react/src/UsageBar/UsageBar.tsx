@@ -1,5 +1,6 @@
 import { type CSSProperties, type HTMLAttributes, type LiHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Tooltip, type TooltipProps } from '../Tooltip';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-usage-bar*); these components only render the markup.
 
@@ -20,7 +21,7 @@ export interface UsageBarProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Usage Bar": how a whole splits into parts, as segments in one bar. Name it with `aria-label` or `aria-labelledby`. */
-export function UsageBar({ children, axis, className, ...rest }: UsageBarProps) {
+export const UsageBar = withRef(function UsageBar({ children, axis, className, ...rest }: UsageBarProps) {
   return (
     <div role="group" {...rest} className={cx('ds-usage-bar', className)}>
       <div className="ds-usage-bar__track">{children}</div>
@@ -39,7 +40,7 @@ export function UsageBar({ children, axis, className, ...rest }: UsageBarProps) 
       )}
     </div>
   );
-}
+});
 
 const isTick = (node: ReactNode) => typeof node === 'object' && node !== null && 'type' in node && node.type === UsageBarTick;
 
@@ -62,7 +63,7 @@ export interface UsageBarSegmentProps extends Omit<HTMLAttributes<HTMLSpanElemen
 }
 
 /** Figma "Usage Bar Segment": one part of the bar. */
-export function UsageBarSegment({ value, variant = 'default', active, color, label, tooltip, tooltipProps, className, style, tabIndex, ...rest }: UsageBarSegmentProps) {
+export const UsageBarSegment = withRef(function UsageBarSegment({ value, variant = 'default', active, color, label, tooltip, tooltipProps, className, style, tabIndex, ...rest }: UsageBarSegmentProps) {
   const share = { '--usage-bar-value': Math.max(0, value) } as CSSProperties;
   const segment = (
     <span
@@ -83,7 +84,7 @@ export function UsageBarSegment({ value, variant = 'default', active, color, lab
       </Tooltip>
     </span>
   );
-}
+});
 
 /** Figma "Align" of a tick: where its value hangs from the tick line. */
 export type UsageBarTickAlign = 'start' | 'center' | 'end';
@@ -97,13 +98,13 @@ export interface UsageBarTickProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Figma "Usage Bar Tick": a line on the axis over its value. */
-export function UsageBarTick({ align = 'center', children, className, ...rest }: UsageBarTickProps) {
+export const UsageBarTick = withRef(function UsageBarTick({ align = 'center', children, className, ...rest }: UsageBarTickProps) {
   return (
     <span {...rest} className={cx('ds-usage-bar-tick', align !== 'center' && `ds-usage-bar-tick--${align}`, className)}>
       <span className="ds-usage-bar-tick__label">{children}</span>
     </span>
   );
-}
+});
 
 export interface UsageBarLegendProps extends HTMLAttributes<HTMLUListElement> {
   ref?: Ref<HTMLUListElement>;
@@ -113,7 +114,7 @@ export interface UsageBarLegendProps extends HTMLAttributes<HTMLUListElement> {
 }
 
 /** The legend of a usage bar: `UsageBarLegendItem`s in a row, or in columns. */
-export function UsageBarLegend({ columns, className, style, ...rest }: UsageBarLegendProps) {
+export const UsageBarLegend = withRef(function UsageBarLegend({ columns, className, style, ...rest }: UsageBarLegendProps) {
   return (
     <ul
       {...rest}
@@ -121,7 +122,7 @@ export function UsageBarLegend({ columns, className, style, ...rest }: UsageBarL
       style={{ ...(columns !== undefined && { '--usage-bar-legend-columns': columns }), ...style } as CSSProperties}
     />
   );
-}
+});
 
 export interface UsageBarLegendItemProps extends Omit<LiHTMLAttributes<HTMLLIElement>, 'color' | 'value'> {
   ref?: Ref<HTMLLIElement>;
@@ -136,7 +137,7 @@ export interface UsageBarLegendItemProps extends Omit<LiHTMLAttributes<HTMLLIEle
 }
 
 /** Figma "Usage Bar Legend Item": a swatch and what it stands for. */
-export function UsageBarLegendItem({ variant = 'default', color, value, children, className, style, ...rest }: UsageBarLegendItemProps) {
+export const UsageBarLegendItem = withRef(function UsageBarLegendItem({ variant = 'default', color, value, children, className, style, ...rest }: UsageBarLegendItemProps) {
   return (
     <li
       {...rest}
@@ -148,4 +149,4 @@ export function UsageBarLegendItem({ variant = 'default', color, value, children
       {value !== undefined && <span className="ds-usage-bar-legend__value">{value}</span>}
     </li>
   );
-}
+});

@@ -1,4 +1,5 @@
 import { Children, createContext, isValidElement, useContext, useEffect, useId, useState, type HTMLAttributes, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-tabs*). WAI-ARIA tabs: a role="tablist" of role="tab" buttons, each
 // controlling a role="tabpanel". One Tab stop for the list: arrow keys (and Home / End) move between the tabs and
@@ -49,7 +50,7 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, 'default
 }
 
 /** Holds a TabsList and its TabsContent panels and knows which tab is selected. */
-export function Tabs({ value: valueProp, defaultValue = '', onValueChange, variant = 'default', size = 'default', orientation = 'horizontal', className, children, ...rest }: TabsProps) {
+export const Tabs = withRef(function Tabs({ value: valueProp, defaultValue = '', onValueChange, variant = 'default', size = 'default', orientation = 'horizontal', className, children, ...rest }: TabsProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const value = valueProp ?? uncontrolled;
   const base = useId();
@@ -77,7 +78,7 @@ export function Tabs({ value: valueProp, defaultValue = '', onValueChange, varia
       </div>
     </Context.Provider>
   );
-}
+});
 
 export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
   /** Not a Figma property ("Full width" demo): the list fills its container and the tabs share it. */
@@ -88,7 +89,7 @@ export interface TabsListProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Tabs List": the row (or column) of TabsTriggers. */
-export function TabsList({ fullWidth = false, className, children, onKeyDown, ...rest }: TabsListProps) {
+export const TabsList = withRef(function TabsList({ fullWidth = false, className, children, onKeyDown, ...rest }: TabsListProps) {
   const tabs = useTabs('TabsList');
   // One Tab stop: the selected tab, or the first enabled tab when none is selected.
   const triggers = Children.toArray(children).filter((c): c is ReactElement<TabsTriggerProps> => isValidElement<TabsTriggerProps>(c) && typeof c.props.value === 'string');
@@ -126,7 +127,7 @@ export function TabsList({ fullWidth = false, className, children, onKeyDown, ..
       </div>
     </ListContext.Provider>
   );
-}
+});
 
 export interface TabsTriggerProps {
   /** The value this tab selects; its TabsContent has the same value. */
@@ -208,7 +209,7 @@ export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A panel shown while its tab is selected. It takes one Tab stop so keyboard users reach content without controls. */
-export function TabsContent({ value, forceMount = false, className, children, ...rest }: TabsContentProps) {
+export const TabsContent = withRef(function TabsContent({ value, forceMount = false, className, children, ...rest }: TabsContentProps) {
   const tabs = useTabs('TabsContent');
   const selected = tabs.value === value;
   const { registerPanel } = tabs;
@@ -219,4 +220,4 @@ export function TabsContent({ value, forceMount = false, className, children, ..
       {selected || forceMount ? children : null}
     </div>
   );
-}
+});

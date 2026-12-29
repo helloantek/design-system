@@ -1,4 +1,5 @@
 import { Children, isValidElement, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type HTMLAttributes, type LabelHTMLAttributes, type ReactNode } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-item*). A row with optional header, media, title and description,
 // actions and footer. Rows with their own buttons stay a <div>; a whole-row action makes the row a link (href), a
@@ -80,13 +81,13 @@ export interface ItemMediaProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Figma "Item Media". Decorative: it is hidden from assistive technology unless it is a picture with alt text. */
-export function ItemMedia({ variant = 'icon', className, children, ...rest }: ItemMediaProps) {
+export const ItemMedia = withRef(function ItemMedia({ variant = 'icon', className, children, ...rest }: ItemMediaProps) {
   return (
     <span aria-hidden={variant === 'icon' || undefined} {...rest} className={cx('ds-item-media', variant === 'image' && 'ds-item-media--image', className)}>
       {children}
     </span>
   );
-}
+});
 
 /** Figma "Item Separator": a line between rows of an ItemGroup. */
 export function ItemSeparator() {
@@ -101,7 +102,7 @@ export interface ItemGroupProps extends HTMLAttributes<HTMLUListElement> {
 }
 
 /** A list of Items: Figma "Item Group". */
-export function ItemGroup({ variant = 'stack', className, children, ...rest }: ItemGroupProps) {
+export const ItemGroup = withRef(function ItemGroup({ variant = 'stack', className, children, ...rest }: ItemGroupProps) {
   return (
     <ul role="list" {...rest} className={cx('ds-item-group', variant === 'joined' && 'ds-item-group--joined', className)}>
       {Children.toArray(children).map((child, i) =>
@@ -115,4 +116,4 @@ export function ItemGroup({ variant = 'stack', className, children, ...rest }: I
       )}
     </ul>
   );
-}
+});

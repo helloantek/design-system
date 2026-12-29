@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-status-badge*); this component only renders the markup.
 
@@ -31,7 +32,7 @@ const checkmarkRing =
 const checkmark =
   'M10.016 2.146C8.62 1.694 7.103 2.323 6.435 3.629L5.633 5.199C5.538 5.386 5.386 5.538 5.199 5.633L3.629 6.435C2.323 7.103 1.694 8.62 2.146 10.016L2.689 11.694C2.754 11.893 2.754 12.108 2.689 12.307L2.146 13.985C1.694 15.381 2.323 16.898 3.629 17.565L5.199 18.367C5.386 18.463 5.538 18.615 5.633 18.801L6.435 20.372C7.103 21.678 8.62 22.306 10.016 21.855L11.694 21.312C11.893 21.247 12.108 21.247 12.307 21.312L13.985 21.855C15.381 22.306 16.898 21.678 17.565 20.372L18.367 18.801C18.463 18.615 18.615 18.463 18.801 18.367L20.372 17.565C21.678 16.898 22.307 15.381 21.855 13.985L21.312 12.307C21.247 12.108 21.247 11.893 21.312 11.694L21.855 10.016C22.307 8.62 21.678 7.103 20.372 6.435L18.801 5.633C18.615 5.538 18.463 5.386 18.367 5.199L17.565 3.629C16.898 2.323 15.381 1.694 13.985 2.146L12.307 2.689C12.108 2.754 11.893 2.754 11.694 2.689L10.016 2.146ZM6.782 11.759L8.19 10.35L11.007 13.167L16.64 7.534L18.048 8.942L11.007 15.983L6.782 11.759Z';
 
-export function StatusBadge({ ref, variant = 'checkmark', icon, image, label, className, ...rest }: StatusBadgeProps) {
+export const StatusBadge = withRef(function StatusBadge({ ref, variant = 'checkmark', icon, image, label, className, ...rest }: StatusBadgeProps) {
   const name = label ?? defaultLabels[variant];
   const content = variant === 'icon' ? icon : variant === 'logo' ? image : null;
   return (
@@ -59,4 +60,4 @@ export function StatusBadge({ ref, variant = 'checkmark', icon, image, label, cl
       {content && <span className="ds-status-badge__content">{content}</span>}
     </span>
   );
-}
+});

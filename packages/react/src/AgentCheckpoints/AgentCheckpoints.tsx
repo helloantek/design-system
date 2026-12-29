@@ -3,6 +3,7 @@ import { RiArrowGoBackLine, RiFolder3Line, RiGitBranchLine } from '@remixicon/re
 import { useId, type HTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-checkpoints*); this component only renders the markup.
 
@@ -86,7 +87,7 @@ function Line({ line }: { line: CheckpointLine }) {
  * focused, Rewind (`onRewind`) takes the place of its files and time; a new attempt then branches out, and the
  * checkpoints it left (`abandoned`) fade back but stay.
  */
-export function AgentCheckpoints({ ref, title, task, meta, checkpoints, current, onRewind, labels: labelsProp = {}, className, ...rest }: AgentCheckpointsProps) {
+export const AgentCheckpoints = withRef(function AgentCheckpoints({ ref, title, task, meta, checkpoints, current, onRewind, labels: labelsProp = {}, className, ...rest }: AgentCheckpointsProps) {
   const t = { ...defaultLabels, ...labelsProp };
   const id = useId();
   const currentIndex = current === undefined ? undefined : checkpoints.findIndex((c) => c.id === current);
@@ -155,4 +156,4 @@ export function AgentCheckpoints({ ref, title, task, meta, checkpoints, current,
       </ol>
     </section>
   );
-}
+});

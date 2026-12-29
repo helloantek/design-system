@@ -4,6 +4,7 @@ import { Badge, type BadgeColor } from '../Badge';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { Kbd, KbdGroup } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-prompt-library*); this component renders the markup.
 
@@ -113,7 +114,7 @@ function useControllable<T>(value: T | undefined, initial: T, onChange?: (value:
  * Saved prompt templates with variables: pick one from the list (search, categories), type straight into the gaps in
  * its sentence, and watch the prompt assemble below with its token count. Use prompt turns on once every gap is filled.
  */
-export function PromptLibrary({
+export const PromptLibrary = withRef(function PromptLibrary({
   templates,
   selected: selectedProp,
   defaultSelected,
@@ -284,4 +285,4 @@ export function PromptLibrary({
       </footer>
     </section>
   );
-}
+});

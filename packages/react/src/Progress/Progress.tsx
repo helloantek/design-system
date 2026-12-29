@@ -1,4 +1,5 @@
 import { useId, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from 'react';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-progress*); these components only render the markup.
 
@@ -27,7 +28,7 @@ export interface ProgressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'chi
 const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value));
 
 /** Figma "Progress": how far a task has got, as a bar with an optional header and footer. */
-export function Progress({ value, max = 100, variant = 'default', label, valueLabel, description, className, 'aria-label': ariaLabel, ...rest }: ProgressProps) {
+export const Progress = withRef(function Progress({ value, max = 100, variant = 'default', label, valueLabel, description, className, 'aria-label': ariaLabel, ...rest }: ProgressProps) {
   const id = useId();
   const known = value !== undefined && value !== null;
   const current = known ? clamp(value, max) : 0;
@@ -75,7 +76,7 @@ export function Progress({ value, max = 100, variant = 'default', label, valueLa
       )}
     </div>
   );
-}
+});
 
 export interface ProgressCircleProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   ref?: Ref<HTMLDivElement>;
@@ -94,7 +95,7 @@ export interface ProgressCircleProps extends Omit<HTMLAttributes<HTMLDivElement>
 }
 
 /** Figma "Progress circle": a ring filling clockwise from 12 o'clock. Name it with `aria-label` or `aria-labelledby`. */
-export function ProgressCircle({ value, max = 100, variant = 'default', size, thickness, label, className, style, ...rest }: ProgressCircleProps) {
+export const ProgressCircle = withRef(function ProgressCircle({ value, max = 100, variant = 'default', size, thickness, label, className, style, ...rest }: ProgressCircleProps) {
   const current = clamp(value, max);
   const percent = max > 0 ? (current / max) * 100 : 0;
   const vars = { '--progress': percent, ...(size !== undefined && { '--progress-circle-size': size }), ...(thickness !== undefined && { '--progress-circle-thickness': thickness }) } as CSSProperties;
@@ -120,4 +121,4 @@ export function ProgressCircle({ value, max = 100, variant = 'default', size, th
       )}
     </div>
   );
-}
+});

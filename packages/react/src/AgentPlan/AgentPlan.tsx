@@ -5,6 +5,7 @@ import { Button } from '../Button';
 import { Input } from '../Input';
 import { Kbd, KbdGroup } from '../Kbd';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-agent-plan*); this component only renders the markup.
 
@@ -124,7 +125,7 @@ interface Drag {
  * The steps an agent means to take: to review before it starts (rename, reorder, remove, add, then Run plan) and to
  * follow while it runs, each step done, running or still to do, with its time; the step that failed says why.
  */
-export function AgentPlan({
+export const AgentPlan = withRef(function AgentPlan({
   title,
   steps: stepsProp,
   defaultSteps = [],
@@ -483,4 +484,4 @@ export function AgentPlan({
       )}
     </section>
   );
-}
+});

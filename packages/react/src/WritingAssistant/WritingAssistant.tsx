@@ -2,6 +2,7 @@ import { RiCloseLine, RiCornerDownLeftLine, RiFileCopyLine, RiPauseLine, RiSpark
 import { useId, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
 import { Kbd } from '../Kbd';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-writing-assistant*); this component only renders the markup.
 
@@ -64,7 +65,7 @@ export interface WritingAssistantProps extends Omit<HTMLAttributes<HTMLElement>,
  * An AI panel for writing next to your text: the text you selected, suggestions to start from, and a composer you can
  * also dictate into. The reply streams in with Stop, then lands with Replace, Insert below and Copy.
  */
-export function WritingAssistant({
+export const WritingAssistant = withRef(function WritingAssistant({
   selection,
   suggestions = [],
   onSuggestion,
@@ -184,4 +185,4 @@ export function WritingAssistant({
       {composer !== undefined && <div className="ds-writing-assistant__composer">{composer}</div>}
     </section>
   );
-}
+});

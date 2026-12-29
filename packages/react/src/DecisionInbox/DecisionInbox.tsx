@@ -1,6 +1,7 @@
 import { RiAlertFill, RiArrowGoBackLine, RiArrowRightSLine, RiCheckLine } from '@remixicon/react';
 import { createContext, useContext, useEffect, useId, useRef, type HTMLAttributes, type LiHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Button } from '../Button';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-inbox*); these components only render the markup.
 
@@ -28,7 +29,7 @@ export interface DecisionInboxProps extends Omit<HTMLAttributes<HTMLElement>, 't
 }
 
 /** The open decisions that wait on you, each with two quick answers. */
-export function DecisionInbox({ count, children, folded = false, onOpen, meta, emptyDescription, labels = {}, className, ...rest }: DecisionInboxProps) {
+export const DecisionInbox = withRef(function DecisionInbox({ count, children, folded = false, onOpen, meta, emptyDescription, labels = {}, className, ...rest }: DecisionInboxProps) {
   const id = useId();
   const answeredHere = useRef(false);
   const t = {
@@ -91,7 +92,7 @@ export function DecisionInbox({ count, children, folded = false, onOpen, meta, e
       </ul>
     </section>
   );
-}
+});
 
 /** One quick answer; the first is the main one. */
 export interface DecisionInboxAnswer {
@@ -110,7 +111,7 @@ export interface DecisionInboxItemProps extends Omit<LiHTMLAttributes<HTMLLIElem
 }
 
 /** An open decision: what to decide, why now and who asks, with its answers. */
-export function DecisionInboxItem({ question, context, answers, className, ...rest }: DecisionInboxItemProps) {
+export const DecisionInboxItem = withRef(function DecisionInboxItem({ question, context, answers, className, ...rest }: DecisionInboxItemProps) {
   const id = useId();
   return (
     <li {...rest} aria-labelledby={id} className={['ds-inbox__item', className].filter(Boolean).join(' ')}>
@@ -129,7 +130,7 @@ export function DecisionInboxItem({ question, context, answers, className, ...re
       </div>
     </li>
   );
-}
+});
 
 export interface DecisionInboxAnsweredProps extends Omit<LiHTMLAttributes<HTMLLIElement>, 'title'> {
   ref?: Ref<HTMLLIElement>;
@@ -147,7 +148,7 @@ export interface DecisionInboxAnsweredProps extends Omit<LiHTMLAttributes<HTMLLI
 }
 
 /** A just-answered decision: confirms in place with Undo, then folds away. */
-export function DecisionInboxAnswered({ title, description, onUndo, dismissAfter, onDismiss, labels = {}, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest }: DecisionInboxAnsweredProps) {
+export const DecisionInboxAnswered = withRef(function DecisionInboxAnswered({ title, description, onUndo, dismissAfter, onDismiss, labels = {}, className, onMouseEnter, onMouseLeave, onFocus, onBlur, ...rest }: DecisionInboxAnsweredProps) {
   const t = { undo: 'Undo', ...labels };
   const undo = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -208,4 +209,4 @@ export function DecisionInboxAnswered({ title, description, onUndo, dismissAfter
       )}
     </li>
   );
-}
+});

@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSPro
 import { RiArrowUpLine, RiCloseLine, RiCollapseDiagonalLine, RiExpandDiagonalLine, RiStopLine, RiVoiceprintLine } from '@remixicon/react';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-ai-composer*); this component renders the markup, sizes the prompt to
 // its text, highlights /commands and switches from a row to a column when the text no longer fits on one line.
@@ -96,7 +97,7 @@ function highlight(text: string, pattern: RegExp | false): ReactNode {
 }
 
 /** Figma "AI Chat Composer": the prompt box of an AI chat. */
-export function AIChatComposer({
+export const AIChatComposer = withRef(function AIChatComposer({
   value: valueProp,
   defaultValue = '',
   onValueChange,
@@ -255,9 +256,9 @@ export function AIChatComposer({
       </span>
     </div>
   );
-}
+});
 
 /** Figma "AI Chat Composer Token": a /command, e.g. in a sent message. */
-export function AIChatComposerToken({ className, ...rest }: HTMLAttributes<HTMLElement>) {
+export const AIChatComposerToken = withRef(function AIChatComposerToken({ className, ...rest }: HTMLAttributes<HTMLElement>) {
   return <mark {...rest} className={cx('ds-ai-composer-token', className)} />;
-}
+});

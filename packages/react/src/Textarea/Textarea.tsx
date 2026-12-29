@@ -1,6 +1,7 @@
 import { useId, useState, type ChangeEvent, type ReactNode, type Ref, type TextareaHTMLAttributes } from 'react';
 import { useField } from '../Field/FieldContext';
 import { ProgressCircle } from '../Progress';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-field*, ds-textarea*); this component only renders the markup.
 
@@ -33,7 +34,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 /** Figma "Textarea": a multi-line text field, 64 px tall at least, growing with its text. */
-export function Textarea(props: TextareaProps) {
+export const Textarea = withRef(function Textarea(props: TextareaProps) {
   const { label, caption, error, invalid: invalidProp = false, showCount = false, limit, variant = 'default', resizable = false, className, id: idProp, 'aria-describedby': describedByProp, disabled: disabledProp, required: requiredProp, onChange, ...rest } = props;
   // Inside a Field: its ids, its description and its state.
   const field = useField();
@@ -98,4 +99,4 @@ export function Textarea(props: TextareaProps) {
       )}
     </div>
   );
-}
+});

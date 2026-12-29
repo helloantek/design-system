@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { chartColor, chartIndexAt, chartKeyTarget, clampPct, linearPath, monotonePath, niceMax, stepPath, type ChartPoint as Point } from '@helloantek/ds-core';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-chart*); these components compute the geometry and render the markup.
 
@@ -37,7 +38,7 @@ export interface ChartSwatchProps extends Omit<HTMLAttributes<HTMLSpanElement>, 
 }
 
 /** Figma "Swatch": the colour key of a series. Decorative: hidden from screen readers. */
-export function ChartSwatch({ variant = 'default', color, className, style, ...rest }: ChartSwatchProps) {
+export const ChartSwatch = withRef(function ChartSwatch({ variant = 'default', color, className, style, ...rest }: ChartSwatchProps) {
   return (
     <span
       aria-hidden
@@ -46,7 +47,7 @@ export function ChartSwatch({ variant = 'default', color, className, style, ...r
       style={{ ...(color !== undefined && { '--chart-color': color }), ...style } as CSSProperties}
     />
   );
-}
+});
 
 /** One row of a chart tooltip. */
 export interface ChartTooltipItem {
@@ -67,7 +68,7 @@ export interface ChartTooltipProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Chart Tooltip": the values at a point of a chart. The charts render it on hover; it also works on its own. */
-export function ChartTooltip({ label, items, description, className, ...rest }: ChartTooltipProps) {
+export const ChartTooltip = withRef(function ChartTooltip({ label, items, description, className, ...rest }: ChartTooltipProps) {
   return (
     <div {...rest} className={cx('ds-chart-tooltip', className)}>
       {label !== undefined && <p className="ds-chart-tooltip__label">{label}</p>}
@@ -83,7 +84,7 @@ export function ChartTooltip({ label, items, description, className, ...rest }: 
       {description !== undefined && <p className="ds-chart-tooltip__description">{description}</p>}
     </div>
   );
-}
+});
 
 /** One entry of a chart legend. */
 export interface ChartLegendItem {
@@ -104,7 +105,7 @@ export interface ChartLegendProps extends HTMLAttributes<HTMLUListElement> {
 }
 
 /** The colour key of a chart, as in the Figma demos' headers ("Delivery", "Pickup") and "Totals" cards. */
-export function ChartLegend({ items, variant = 'inline', columns, className, style, ...rest }: ChartLegendProps) {
+export const ChartLegend = withRef(function ChartLegend({ items, variant = 'inline', columns, className, style, ...rest }: ChartLegendProps) {
   return (
     <ul
       {...rest}
@@ -122,7 +123,7 @@ export function ChartLegend({ items, variant = 'inline', columns, className, sty
       ))}
     </ul>
   );
-}
+});
 
 export interface ChartGridProps extends HTMLAttributes<HTMLDivElement> {
   /** Intervals between the lines (default 6, so 7 lines). */
@@ -132,7 +133,7 @@ export interface ChartGridProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Chart Grid": evenly spread 1 px lines of foreground at 5 %. */
-export function ChartGrid({ lines = 6, vertical, className, ...rest }: ChartGridProps) {
+export const ChartGrid = withRef(function ChartGrid({ lines = 6, vertical, className, ...rest }: ChartGridProps) {
   return (
     <div aria-hidden {...rest} className={cx('ds-chart__grid', vertical && 'ds-chart__grid--vertical', className)}>
       {Array.from({ length: lines + 1 }, (_, i) => (
@@ -140,7 +141,7 @@ export function ChartGrid({ lines = 6, vertical, className, ...rest }: ChartGrid
       ))}
     </div>
   );
-}
+});
 
 export interface ChartAxisProps extends HTMLAttributes<HTMLDivElement> {
   /** Figma Axis: `x` under the plot, one tick per band; `y` beside it. */
@@ -150,7 +151,7 @@ export interface ChartAxisProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** Figma "Chart Axis": category labels, one per band (the charts render it; it also works on its own). */
-export function ChartAxis({ axis = 'x', ticks, className, ...rest }: ChartAxisProps) {
+export const ChartAxis = withRef(function ChartAxis({ axis = 'x', ticks, className, ...rest }: ChartAxisProps) {
   return (
     <div aria-hidden {...rest} className={cx('ds-chart__axis', axis === 'x' ? 'ds-chart__axis--x' : 'ds-chart__axis--y ds-chart__axis--categories', className)}>
       {ticks.map((tick, i) => (
@@ -160,7 +161,7 @@ export function ChartAxis({ axis = 'x', ticks, className, ...rest }: ChartAxisPr
       ))}
     </div>
   );
-}
+});
 
 /* ----------------------------------------------------------------------------------------------------------------
  * Cartesian charts
@@ -380,7 +381,7 @@ export interface BarChartProps extends CartesianProps {
 }
 
 /** A bar chart (Figma "Bar Chart" samples and the Revenue, listening-time, Orders, Sign-ups and destinations demos). */
-export function BarChart(props: BarChartProps) {
+export const BarChart = withRef(function BarChart(props: BarChartProps) {
   const { data, index, series: seriesProp, max, layout = 'vertical', variant = 'default', stacked, labels, tooltip = true, tooltipLabel, formatValue, activeIndex, defaultActiveIndex, onActiveIndexChange } = props;
   const tooltipId = useId();
   const series = seriesProp.map((s, i) => ({ ...s, color: s.color ?? chartColor(i) }));
@@ -439,7 +440,7 @@ export function BarChart(props: BarChartProps) {
       axis={horizontal ? null : <ChartAxis ticks={ticks} />}
     />
   );
-}
+});
 
 export interface LineChartProps extends CartesianProps {
   /** `monotone` (default, smooth), `linear` or `step`. */
@@ -455,7 +456,7 @@ export interface LineChartProps extends CartesianProps {
 }
 
 /** A line chart (Figma "Line Chart" samples and the Active users and Sessions demos); `area` makes an area chart. */
-export function LineChart(props: LineChartProps) {
+export const LineChart = withRef(function LineChart(props: LineChartProps) {
   const { data, index, series: seriesProp, max, min = 0, curve = 'monotone', dots, area, ticks, tooltip = true, tooltipLabel, formatValue, activeIndex, defaultActiveIndex, onActiveIndexChange } = props;
   const tooltipId = useId();
   const gradientId = useId();
@@ -536,14 +537,14 @@ export function LineChart(props: LineChartProps) {
       axis={axisTicks ? <ChartAxis ticks={axisTicks} /> : null}
     />
   );
-}
+});
 
 export type AreaChartProps = Omit<LineChartProps, 'area'>;
 
 /** An area chart (Figma "Area Chart" samples and the Deploys demo): a line chart filled under each line. */
-export function AreaChart(props: AreaChartProps) {
+export const AreaChart = withRef(function AreaChart(props: AreaChartProps) {
   return <LineChart {...props} area />;
-}
+});
 
 /* ----------------------------------------------------------------------------------------------------------------
  * Pie and radial charts
@@ -621,7 +622,7 @@ export interface PieChartProps extends RoundProps {
 }
 
 /** Figma "Pie Chart" samples (Default, Donut, Donut with Label): slices clockwise from 12 o'clock. Name it with `aria-label`. */
-export function PieChart({ variant = 'pie', data, ...rest }: PieChartProps) {
+export const PieChart = withRef(function PieChart({ variant = 'pie', data, ...rest }: PieChartProps) {
   const total = data.reduce((sum, d) => sum + Math.max(0, d.value), 0) || 1;
   const inner = variant === 'donut' ? 0.8 : 0;
   const width = 50 * (1 - inner);
@@ -639,7 +640,7 @@ export function PieChart({ variant = 'pie', data, ...rest }: PieChartProps) {
       </g>
     </RoundFrame>
   );
-}
+});
 
 export interface RadialChartProps extends RoundProps {
   /**
@@ -653,7 +654,7 @@ export interface RadialChartProps extends RoundProps {
 }
 
 /** Figma "Radial Chart" samples and the screen-time and Daily goal demos. Name it with `aria-label`. */
-export function RadialChart({ variant = 'rings', data, max, ...rest }: RadialChartProps) {
+export const RadialChart = withRef(function RadialChart({ variant = 'rings', data, max, ...rest }: RadialChartProps) {
   if (variant === 'progress') {
     const d = data[0] ?? { label: '', value: 0 };
     const width = 50 * (1 - 0.6887);
@@ -707,4 +708,4 @@ export function RadialChart({ variant = 'rings', data, max, ...rest }: RadialCha
       })}
     </RoundFrame>
   );
-}
+});

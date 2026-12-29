@@ -1,6 +1,7 @@
 import { RiAlertFill, RiArrowDownSLine, RiArrowRightSLine, RiCheckLine } from '@remixicon/react';
 import { useId, useState, type HTMLAttributes, type LiHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Spinner } from '../Spinner';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-thinking-state*, ds-thinking-step*); these components only render
 // the markup.
@@ -24,7 +25,7 @@ export interface ThinkingStateProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /** The AI at work, step by step, where the answer will appear; when the answer starts it folds into one line. */
-export function ThinkingState({ status = 'working', title, summary, open: openProp, defaultOpen = false, onOpenChange, children, labels = {}, className, ...rest }: ThinkingStateProps) {
+export const ThinkingState = withRef(function ThinkingState({ status = 'working', title, summary, open: openProp, defaultOpen = false, onOpenChange, children, labels = {}, className, ...rest }: ThinkingStateProps) {
   const id = useId();
   const [own, setOwn] = useState(defaultOpen);
   const done = status === 'done';
@@ -48,7 +49,7 @@ export function ThinkingState({ status = 'working', title, summary, open: openPr
       </ol>
     </div>
   );
-}
+});
 
 export interface ThinkingStepProps extends Omit<LiHTMLAttributes<HTMLLIElement>, 'title'> {
   ref?: Ref<HTMLLIElement>;
@@ -67,7 +68,7 @@ export interface ThinkingStepProps extends Omit<LiHTMLAttributes<HTMLLIElement>,
 }
 
 /** One step: its icon (a spinner while it runs), what it did and how long, with what it found under it. */
-export function ThinkingStep({ status = 'done', icon, label, detail, time, children, className, ...rest }: ThinkingStepProps) {
+export const ThinkingStep = withRef(function ThinkingStep({ status = 'done', icon, label, detail, time, children, className, ...rest }: ThinkingStepProps) {
   return (
     <li {...rest} className={['ds-thinking-step', status === 'running' && 'ds-thinking-step--running', className].filter(Boolean).join(' ')}>
       <div className="ds-thinking-step__line">
@@ -79,7 +80,7 @@ export function ThinkingStep({ status = 'done', icon, label, detail, time, child
       {children}
     </li>
   );
-}
+});
 
 /** A source it searched: a chip with its logo, a link when it has an `href`. */
 export interface ThinkingSource {
@@ -98,7 +99,7 @@ export interface ThinkingSourcesProps extends HTMLAttributes<HTMLUListElement> {
 }
 
 /** The sources a step searched, as chips that wrap. */
-export function ThinkingSources({ sources, more = 0, labels = {}, className, ...rest }: ThinkingSourcesProps) {
+export const ThinkingSources = withRef(function ThinkingSources({ sources, more = 0, labels = {}, className, ...rest }: ThinkingSourcesProps) {
   return (
     <ul {...rest} aria-label={labels.sources ?? 'Sources'} className={['ds-thinking-state__sources', className].filter(Boolean).join(' ')}>
       {sources.map((s, i) => (
@@ -123,14 +124,14 @@ export function ThinkingSources({ sources, more = 0, labels = {}, className, ...
       )}
     </ul>
   );
-}
+});
 
 /** Something that went wrong on the way and how it went on, in amber: "Couldn’t open GitHub – went on without it". */
-export function ThinkingNote({ children, className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
+export const ThinkingNote = withRef(function ThinkingNote({ children, className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p {...rest} className={['ds-thinking-state__note', className].filter(Boolean).join(' ')}>
       <RiAlertFill aria-hidden />
       {children}
     </p>
   );
-}
+});

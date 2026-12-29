@@ -3,6 +3,7 @@ import { usePlacement } from '../internal/usePlacement';
 import { useField } from '../Field/FieldContext';
 import type { SelectCaption, SelectGroup, SelectItem, SelectOption, SelectSeparator } from '../Select';
 import { revealInList } from '@helloantek/ds-core';
+import { withRef } from '../internal/withRef';
 
 /** The browser's message when typed text matches no option of a required Combobox. */
 const CHOOSE_AN_OPTION = 'Choose an option from the list.';
@@ -99,7 +100,7 @@ const removeIcon = (
 );
 
 /** Figma "Combobox": a text field that filters a list of options. */
-export function Combobox(props: ComboboxProps) {
+export const Combobox = withRef(function Combobox(props: ComboboxProps) {
   const {
     ref,
     options,
@@ -479,4 +480,4 @@ export function Combobox(props: ComboboxProps) {
       )}
     </div>
   );
-}
+});

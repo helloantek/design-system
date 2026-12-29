@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type PointerEvent, type ReactElement } from 'react';
 import { ModalClose, ModalPanel, useModalClose, type ModalPanelProps } from '../Dialog/ModalPanel';
+import { withRef } from '../internal/withRef';
 
 // Styles live in @helloantek/ds-css (classes ds-drawer*). The behaviour (a native modal <dialog>) is shared with
 // Dialog and Sheet in ModalPanel; the Drawer adds the swipe handle, which closes it when dragged far enough.
@@ -61,7 +62,7 @@ function SwipeHandle({ direction }: { direction: 'down' | 'up' }) {
 }
 
 /** Figma "Drawer": a rounded modal panel that comes in from the bottom, the top or the side, with a swipe handle. */
-export function Drawer({ direction = 'down', swipeHandle = true, closeButton = false, ...props }: DrawerProps) {
+export const Drawer = withRef(function Drawer({ direction = 'down', swipeHandle = true, closeButton = false, ...props }: DrawerProps) {
   const handle = swipeHandle && direction !== 'side' ? <SwipeHandle direction={direction} /> : undefined;
   return (
     <ModalPanel
@@ -73,9 +74,9 @@ export function Drawer({ direction = 'down', swipeHandle = true, closeButton = f
       after={direction === 'up' ? handle : undefined}
     />
   );
-}
+});
 
 /** Wraps a button that closes the drawer after its own click (unless it calls `event.preventDefault()`). */
-export function DrawerClose(props: { children: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }> }) {
+export const DrawerClose = withRef(function DrawerClose(props: { children: ReactElement<{ onClick?: (event: MouseEvent<HTMLElement>) => void }> }) {
   return <ModalClose {...props} />;
-}
+});
