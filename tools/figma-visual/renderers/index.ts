@@ -130,6 +130,9 @@ import { renderAgentTerminal } from './agent-terminal';
 import { renderRunLogs } from './run-logs';
 import { renderSessionReplay } from './session-replay';
 import { renderRetryTimeline } from './retry-timeline';
+import { renderPromptPlayground } from './prompt-playground';
+import { renderPromptVersions } from './prompt-versions';
+import { renderEvalCompare } from './eval-compare';
 import { renderEvalScorecard } from './eval-scorecard';
 import { renderTokenBudget } from './token-budget';
 import { renderCostEstimate } from './cost-estimate';
@@ -283,6 +286,9 @@ export const renderers: Record<string, Renderer> = {
   'run-logs': renderRunLogs,
   'session-replay': renderSessionReplay,
   'retry-timeline': renderRetryTimeline,
+  'prompt-playground': renderPromptPlayground,
+  'prompt-versions': renderPromptVersions,
+  'eval-compare': renderEvalCompare,
   'eval-scorecard': renderEvalScorecard,
   'token-budget': renderTokenBudget,
   'cost-estimate': renderCostEstimate,

@@ -5930,6 +5930,98 @@ export const sharedTests = {
     assert.equal(await card.getByRole('button', { name: 'Compare runs' }).isVisible(), true);
   },
 
+  'eval compare: Changed filters the cases, a row opens both outputs, Show more focuses the first new row, Failing counts them': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-eval-compare--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Compare runs' });
+    const rows = card.locator('.ds-eval-compare__case');
+    await rows.first().waitFor();
+    assert.equal(await rows.count(), 7);
+    await card.getByRole('button', { name: 'Show 113 more' }).click();
+    await settles(() => rows.count(), 120, 'every case shows');
+    await settles(() => rows.nth(7).evaluate((el) => el === document.activeElement), true, 'focus moves to the first revealed case');
+    await card.getByText('Changed 9', { exact: true }).click();
+    await settles(() => rows.count(), 7, 'a filter folds the list again');
+    const invoice = card.getByRole('button', { name: /^Invoice in EUR/ });
+    assert.equal(await invoice.getAttribute('aria-expanded'), 'false');
+    await invoice.focus();
+    await page.keyboard.press('Enter');
+    await settles(() => card.locator('.ds-eval-compare__side').count(), 2, 'both outputs show');
+    assert.equal(await invoice.getAttribute('aria-expanded'), 'true');
+    assert.match(await card.locator('.ds-eval-compare__side').last().textContent(), /0\.31 · fail\s*We will refund \$184\.00/);
+    await card.getByRole('button', { name: /^Refund after 30 days/ }).click();
+    await settles(() => invoice.getAttribute('aria-expanded'), 'false', 'one case is open at a time');
+    await card.getByText('Failing 6', { exact: true }).click();
+    await settles(() => rows.count(), 6, 'only the failing ones');
+    assert.equal((await card.getByRole('status').textContent()).trim(), '6 of 120 fail in v14, 4 of them new');
+    assert.equal(await card.getByRole('button', { name: 'Open v14 run' }).isVisible(), true);
+  },
+
+  'prompt versions: a third tick drops the oldest, Compare shows the word diff, Restore moves Live and Undo brings it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-prompt-versions--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Prompt versions' });
+    const note = card.getByRole('status');
+    const compare = card.getByRole('button', { name: 'Compare', exact: true });
+    const live = () => card.locator('li', { hasText: 'Live' }).locator('.ds-prompt-versions__label').textContent();
+    await note.waitFor();
+    assert.equal(await compare.isDisabled(), true);
+    // The whole row ticks its version.
+    await card.getByText('First version with examples').click();
+    await settles(() => note.textContent(), 'v11 picked, tick one more', 'one pick');
+    await card.getByRole('checkbox', { name: /^Compare v14/ }).focus();
+    await page.keyboard.press('Space');
+    await card.getByText('List every option').click();
+    await settles(() => note.textContent(), 'v12 and v14 picked', 'the oldest pick is dropped');
+    assert.equal(await card.getByRole('checkbox', { name: /^Compare v11/ }).isChecked(), false);
+    await compare.click();
+    const diff = card.getByRole('region', { name: 'Changes from v12 to v14' });
+    await settles(() => diff.evaluate((el) => el === document.activeElement), true, 'focus moves to the diff');
+    assert.equal(await diff.locator('.ds-prompt-versions__added').textContent(), '+11 words');
+    assert.equal(await diff.locator('del').count(), 1);
+    await card.getByRole('button', { name: 'Back' }).click();
+    await settles(() => compare.evaluate((el) => el === document.activeElement), true, 'Back goes to Compare');
+    await page.keyboard.press('Enter');
+    await card.getByRole('button', { name: 'Restore v12' }).click();
+    await settles(live, 'v12', 'Live moves to v12');
+    await settles(() => card.locator('.ds-prompt-versions__restored').evaluate((el) => el === document.activeElement), true, 'focus moves to the message');
+    assert.equal(await note.textContent(), 'Restored by you, just now');
+    await card.getByRole('button', { name: 'Undo' }).click();
+    await settles(live, 'v14', 'Undo brings v14 back');
+    assert.equal(await note.textContent(), 'Tick two versions to compare');
+  },
+
+  'prompt playground: an empty variable holds Run, ⌘ ↵ streams the answer, a chip opens its field again, Stop ends the run': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-prompt-playground--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Playground' });
+    const run = card.locator('.ds-prompt-playground__footer .ds-button').last();
+    const note = card.locator('.ds-prompt-playground__note');
+    await run.waitFor();
+    assert.equal(await run.isDisabled(), true);
+    assert.equal(await note.textContent(), 'Fill in {message} to run');
+    await card.getByRole('button', { name: 'message: empty' }).click();
+    const field = card.getByRole('textbox', { name: 'message' });
+    await settles(() => field.evaluate((el) => el === document.activeElement), true, 'the chip goes to its field');
+    assert.equal(await field.getAttribute('aria-invalid'), 'true');
+    await page.keyboard.type('Where is my order?');
+    await card.getByRole('button', { name: 'message: Where is my order?' }).waitFor();
+    await settles(() => note.textContent(), '5 variables', 'nothing is missing');
+    await page.keyboard.press('Control+Enter');
+    const stop = card.getByRole('button', { name: 'Stop' });
+    await settles(() => stop.evaluate((el) => el === document.activeElement), true, 'focus moves to Stop');
+    assert.equal(await card.getByRole('textbox').count(), 0, 'the fields fold away');
+    // It thinks for 0.8 s and streams for about 2 s.
+    await card.getByText('Output', { exact: true }).waitFor();
+    await settles(() => note.textContent(), 'Run 1', 'the run is done');
+    await settles(() => run.evaluate((el) => el === document.activeElement), true, 'focus moves to Run again');
+    assert.match(await card.locator('.ds-prompt-playground__row').textContent(), /412 in · 61 out · [\d.]+ s · \d+ tok\/s · \$0\.002/);
+    assert.equal(await card.getByRole('button', { name: 'Save as v14' }).isVisible(), true);
+    await card.getByRole('button', { name: 'language: Polish' }).click();
+    await settles(() => card.getByRole('textbox', { name: 'language' }).evaluate((el) => el === document.activeElement), true, 'a chip opens the fields again');
+    await page.keyboard.press('Control+Enter');
+    await card.locator('.ds-prompt-playground__caret').waitFor();
+    await stop.click();
+    await settles(() => note.textContent(), 'Run 2, stopped', 'Stop ends the run');
+  },
+
   'changeset review: Accept and Reject give a hunk its verdict and focus Undo; a rejected hunk takes a reason; Apply folds it, Undo brings it back': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-changeset-review--playground&viewMode=story`);
     const card = page.getByRole('region', { name: 'Changeset' });

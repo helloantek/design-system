@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Prompt Versions (8138:16814): the card of each state frame (1x PNG, get_screenshot). renderers/prompt-versions.tsx renders them.",
+ "component": "prompt-versions",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8138:16814",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "list",
+   "nodeId": "8151:17101",
+   "props": {
+    "State": "List"
+   },
+   "target": "#target .ds-prompt-versions",
+   "nodeW": 600,
+   "nodeH": 314,
+   "viewport": {
+    "width": 680,
+    "height": 394
+   }
+  },
+  {
+   "slug": "two-ticked",
+   "nodeId": "8151:17209",
+   "props": {
+    "State": "Two ticked"
+   },
+   "target": "#target .ds-prompt-versions",
+   "nodeW": 600,
+   "nodeH": 314,
+   "viewport": {
+    "width": 680,
+    "height": 394
+   }
+  },
+  {
+   "slug": "compare",
+   "nodeId": "8151:17328",
+   "props": {
+    "State": "Compare"
+   },
+   "target": "#target .ds-prompt-versions",
+   "nodeW": 600,
+   "nodeH": 218,
+   "viewport": {
+    "width": 680,
+    "height": 298
+   }
+  },
+  {
+   "slug": "restored",
+   "nodeId": "8151:17377",
+   "props": {
+    "State": "Restored"
+   },
+   "target": "#target .ds-prompt-versions",
+   "nodeW": 600,
+   "nodeH": 350,
+   "viewport": {
+    "width": 680,
+    "height": 430
+   }
+  }
+ ]
+}

@@ -63,6 +63,7 @@
 @import './dropzone.css';
 @import './email-draft.css';
 @import './empty.css';
+@import './eval-compare.css';
 @import './eval-scorecard.css';
 @import './experiment-card.css';
 @import './fallback-chain.css';
@@ -120,6 +121,8 @@
 @import './progress-tracker.css';
 @import './project-card.css';
 @import './prompt-library.css';
+@import './prompt-playground.css';
+@import './prompt-versions.css';
 @import './review-center.css';
 @import './radio.css';
 @import './retry-timeline.css';

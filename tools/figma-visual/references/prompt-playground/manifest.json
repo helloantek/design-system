@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Prompt Playground (8138:17337): the card of each state frame (1x PNG, get_screenshot). renderers/prompt-playground.tsx renders them.",
+ "component": "prompt-playground",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8138:17337",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "ready",
+   "nodeId": "8138:17558",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-prompt-playground",
+   "nodeW": 640,
+   "nodeH": 418,
+   "viewport": {
+    "width": 720,
+    "height": 498
+   }
+  },
+  {
+   "slug": "thinking",
+   "nodeId": "8152:16605",
+   "props": {
+    "State": "Thinking"
+   },
+   "target": "#target .ds-prompt-playground",
+   "nodeW": 640,
+   "nodeH": 286,
+   "viewport": {
+    "width": 720,
+    "height": 366
+   }
+  },
+  {
+   "slug": "streaming",
+   "nodeId": "8138:17683",
+   "props": {
+    "State": "Streaming"
+   },
+   "target": "#target .ds-prompt-playground",
+   "nodeW": 640,
+   "nodeH": 312,
+   "viewport": {
+    "width": 720,
+    "height": 392
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "8138:17754",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-prompt-playground",
+   "nodeW": 640,
+   "nodeH": 332,
+   "viewport": {
+    "width": 720,
+    "height": 412
+   }
+  },
+  {
+   "slug": "missing-value",
+   "nodeId": "8138:17854",
+   "props": {
+    "State": "Missing value"
+   },
+   "target": "#target .ds-prompt-playground",
+   "nodeW": 640,
+   "nodeH": 442,
+   "viewport": {
+    "width": 720,
+    "height": 522
+   }
+  }
+ ]
+}

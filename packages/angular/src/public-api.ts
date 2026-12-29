@@ -95,6 +95,8 @@ export {
 export { DsCitedAnswer, DsCitedAnswerIcon, type CitedAnswerLabels, type CitedAnswerPart, type CitedAnswerQuotePart, type CitedAnswerSource } from './lib/cited-answer/cited-answer';
 export { DsInlineDiff, type InlineDiffDecision, type InlineDiffEdit, type InlineDiffLabels, type InlineDiffSegment } from './lib/inline-diff/inline-diff';
 export { DsPromptLibrary, estimateTokens, fillPrompt, promptGaps, promptParts, type PromptLibraryLabels, type PromptTemplate, type PromptValues } from './lib/prompt-library/prompt-library';
+export { DsPromptPlayground, type PromptPlaygroundLabels, type PromptRun, type PromptRunStatus } from './lib/prompt-playground/prompt-playground';
+export { DsPromptVersions, type PromptVersion, type PromptVersionsLabels } from './lib/prompt-versions/prompt-versions';
 export { DsAgentTrail, type AgentStep, type AgentStepStatus, type AgentSubstep, type AgentTrailLabels } from './lib/agent-trail/agent-trail';
 export { DsAgentMonitor, DsAgentMonitorIcon, type AgentMonitorAsk, type AgentMonitorLabels, type AgentMonitorNow, type AgentMonitorStatus, type AgentMonitorStep } from './lib/agent-monitor/agent-monitor';
 export { DsAgentPlan, type AgentPlanLabels, type AgentPlanStatus, type AgentPlanStep, type AgentPlanStepStatus } from './lib/agent-plan/agent-plan';
@@ -295,4 +297,5 @@ export { DsSessionReplay, type ReplaySpeed, type ReplayStep, type ReplayStepKind
 export { DsRetryTimeline, type RetryAttempt, type RetryAttemptStatus, type RetryState, type RetryTimelineLabels } from './lib/retry-timeline/retry-timeline';
 export { DsCostEstimate, type CostEstimateLabels, type CostEstimateModel } from './lib/cost-estimate/cost-estimate';
 export { DsTokenBudget, type TokenBudgetItem, type TokenBudgetLabels, type TokenBudgetState, type TokenBudgetView } from './lib/token-budget/token-budget';
+export { DsEvalCompare, type EvalCompareCase, type EvalCompareFilter, type EvalCompareLabels, type EvalCompareResult, type EvalVerdict } from './lib/eval-compare/eval-compare';
 export { DsEvalScorecard, type EvalCase, type EvalFact, type EvalMetric, type EvalScorecardLabels, type EvalStatus } from './lib/eval-scorecard/eval-scorecard';
