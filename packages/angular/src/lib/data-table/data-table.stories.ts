@@ -52,7 +52,9 @@ const ICONS = [
   icon('drive', riDriveFill),
 ].join('');
 
-const props = { COLUMNS, ROWS, RANGE, EDITING, TICKED, SORT };
+const DAY_FIRST = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+
+const props = { COLUMNS, ROWS, RANGE, EDITING, TICKED, SORT, DAY_FIRST };
 const story = (attrs: string): StoryObj => ({
   render: () => ({ props, template: `<div style="width: 600px; padding-bottom: 12px;"><section dsDataTable title="Design stack" icon="doc" [columns]="COLUMNS" [rows]="ROWS" ${attrs}>${ICONS}</section></div>` }),
 });
@@ -71,6 +73,9 @@ export const EditingACell = story(`[editing]="EDITING"`);
 
 /** Figma's Rows ticked, sorted by Renews. */
 export const RowsTickedSortedByRenews = story(`[ticked]="TICKED" [sort]="SORT"`);
+
+/** Dates written day first ("12.03.2026"): typing or pasting a date reads it the same way, and opening a cell and closing it without a change keeps its day. */
+export const DayFirstDates = story(`[formatDate]="DAY_FIRST"`);
 
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },

@@ -51,6 +51,11 @@ export const RowsTickedSortedByRenews: StoryObj = {
   render: () => box(<DataTable {...base} defaultTicked={['figma', 'slack']} defaultSort={{ column: 'renews', direction: 'descending' }} />),
 };
 
+/** Dates written day first ("12.03.2026"): typing or pasting a date reads it the same way, and opening a cell and closing it without a change keeps its day. */
+export const DayFirstDates: StoryObj = {
+  render: () => box(<DataTable {...base} formatDate={(iso) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`} />),
+};
+
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
   render: () => (

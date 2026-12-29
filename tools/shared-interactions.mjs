@@ -4993,6 +4993,36 @@ export const sharedTests = {
     await settles(() => grid.locator('tbody tr').count(), 5, 'Add row adds one');
     await settles(() => grid.locator('tbody').textContent().then((t) => t.includes('Linear')), true, 'Enter saves the new row');
   },
+  'data table, day-first dates: Enter or leaving an unchanged date keeps its day; a typed or pasted date is read day first': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-data-table--day-first-dates&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Design stack' });
+    await card.waitFor();
+    const grid = card.getByRole('grid');
+    const cell = (at) => grid.locator(`[data-cell="${at}"]`);
+    const text = (at) => cell(at).textContent().then((t) => t.trim());
+    assert.equal(await text('0:3'), '12.03.2026');
+    await cell('0:3').dblclick();
+    const editor = card.getByRole('textbox', { name: /^Renews of / });
+    await editor.waitFor();
+    await editor.press('Enter');
+    await settles(() => text('0:3'), '12.03.2026', 'Enter without a change keeps 12 March');
+    await cell('0:3').dblclick();
+    await editor.waitFor();
+    await cell('1:0').click();
+    await settles(() => text('0:3'), '12.03.2026', 'leaving the editor without a change keeps 12 March');
+    await cell('0:3').dblclick();
+    await editor.waitFor();
+    await editor.fill('05.04.2026');
+    await editor.press('Enter');
+    await settles(() => text('0:3'), '05.04.2026', 'a typed date is read day first');
+    await cell('1:3').click();
+    await page.evaluate(() => {
+      const data = new DataTransfer();
+      data.setData('text/plain', '01.02.2027');
+      document.querySelector('[data-cell="1:3"]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    });
+    await settles(() => text('1:3'), '01.02.2027', 'a pasted date is read day first');
+  },
   'billing schedule: the first invoice and the phase total add up the lines; a repeat changed in its chip updates them; a missing price empties them until typed in; a minimum with metered use reads as at least': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=patterns-billing-schedule--monthly-with-a-discount&viewMode=story`);
     const card = page.getByRole('region', { name: 'Create a billing schedule' });
