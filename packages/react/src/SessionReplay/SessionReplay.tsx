@@ -130,11 +130,13 @@ export function SessionReplay({ run, steps, duration, step: stepProp, defaultSte
       if (at + 1 >= last) setPlaying(false);
     };
   });
+  // The wait depends on the step's times, not on the array: a parent that passes new, equal steps does not restart it.
+  const wait = playing && !ended ? replayWait(steps, at, speed, maxWait) : undefined;
   useEffect(() => {
-    if (!playing || ended) return;
-    const timer = setTimeout(() => tick.current(), replayWait(steps, at, speed, maxWait) * 1000);
+    if (wait === undefined) return;
+    const timer = setTimeout(() => tick.current(), wait * 1000);
     return () => clearTimeout(timer);
-  }, [playing, ended, at, speed, maxWait, steps]);
+  }, [wait, at]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;

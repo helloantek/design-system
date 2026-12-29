@@ -76,9 +76,27 @@ class LiveInvoice {
   }
 }
 
+/** The React stories' SlowStartInvoice: the countdown ends, but the app starts the try only later. */
+@Component({
+  selector: 'ds-slow-start-invoice',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DsRetryTimeline],
+  styles: ':host { display: contents; }',
+  template: `
+    <div style="display: grid; gap: 16px;">
+      <section dsRetryTimeline step="send-invoice · step 4" [attempts]="attempts" fallback stepLink (retry)="asked.set(asked() + 1)"></section>
+      <p style="margin: 0px; color: var(--ds-muted-foreground); font: 13px/20px var(--ds-font-sans);">Tries asked for: {{ asked() }}</p>
+    </div>
+  `,
+})
+class SlowStartInvoice {
+  protected readonly attempts = FAILED.slice(0, 2);
+  protected readonly asked = signal(0);
+}
+
 const meta = {
   title: 'Patterns/Retry Timeline',
-  decorators: [moduleMetadata({ imports: [DsRetryTimeline, LiveInvoice] })],
+  decorators: [moduleMetadata({ imports: [DsRetryTimeline, LiveInvoice, SlowStartInvoice] })],
   parameters: {
     docs: {
       description: {
@@ -115,6 +133,11 @@ export const Recovered = story('recovered');
 
 /** Figma's Gave up: the tries ran out. */
 export const GaveUp = story('gave-up');
+
+/** The countdown ends before the app starts the try: the line waits at 0 s and asks for the try once. */
+export const SlowStart: StoryObj = {
+  render: () => ({ template: `<div style="width: 560px;"><ds-slow-start-invoice /></div>` }),
+};
 
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },

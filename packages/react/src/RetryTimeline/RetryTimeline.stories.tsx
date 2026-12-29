@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { LiveInvoice, SendInvoice } from './RetryTimeline.fixtures';
+import { LiveInvoice, SendInvoice, SlowStartInvoice } from './RetryTimeline.fixtures';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=8135-16471';
 
@@ -52,6 +52,11 @@ export const Recovered: StoryObj = {
 /** Figma's Gave up: the tries ran out. */
 export const GaveUp: StoryObj = {
   render: () => box(<SendInvoice start="gave-up" />),
+};
+
+/** The countdown ends before the app starts the try: the line waits at 0 s and asks for the try once. */
+export const SlowStart: StoryObj = {
+  render: () => box(<SlowStartInvoice />),
 };
 
 export const Themes: StoryObj = {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
-import { BillingMigration } from './AgentTerminal.fixtures';
+import { BillingMigration, ReleaseQueue } from './AgentTerminal.fixtures';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=8097-15404';
 
@@ -45,6 +45,11 @@ export const Denied: StoryObj = {
 /** Figma's Failed: the exit code and the error, in red. */
 export const Failed: StoryObj = {
   render: () => box(<BillingMigration start="failed" />),
+};
+
+/** Two commands wait at once: each well answers for its own command. */
+export const TwoWaiting: StoryObj = {
+  render: () => box(<ReleaseQueue />),
 };
 
 export const Themes: StoryObj = {

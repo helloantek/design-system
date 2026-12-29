@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AgentTerminal, type TerminalCommand } from './AgentTerminal';
+import { AgentTerminal, type TerminalCommand, type TerminalCommandStatus } from './AgentTerminal';
 
 // Figma's Agent Terminal sample (8097:15404): the agent pulled, tested and now wants to migrate the production
 // database. One component drives every state, so the stories, the visual check and the Angular build show the same card.
@@ -47,4 +47,17 @@ export function BillingMigration({ start = 'waiting' }: BillingMigrationProps) {
       onStop={() => setState('failed')}
     />
   );
+}
+
+// Two commands the agent queued for the release: each waits behind its own Run and Deny.
+const QUEUE: TerminalCommand[] = [
+  { id: 'migrate', command: MIGRATE, status: 'waiting', reason: 'Applies the 2 new migrations to the production database. They can be undone with migrate:down.' },
+  { id: 'publish', command: 'npm publish --tag next', status: 'waiting', reason: 'Publishes billing-api 4.2.0 under the next tag, so nobody gets it by default yet.' },
+];
+
+/** Two commands wait at once: Enter and Esc answer the one whose well has focus, and focus moves to the other. */
+export function ReleaseQueue() {
+  const [status, setStatus] = useState<Record<string, TerminalCommandStatus>>({});
+  const set = (next: TerminalCommandStatus) => (id: string) => setStatus((s) => ({ ...s, [id]: next }));
+  return <AgentTerminal cwd="~/billing-api" commands={[...DONE, ...QUEUE.map((c) => ({ ...c, status: status[c.id] ?? c.status }))]} onRun={set('running')} onDeny={set('denied')} onStop={set('failed')} />;
 }

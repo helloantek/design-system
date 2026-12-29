@@ -1,6 +1,7 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular';
 import { moduleMetadata } from '@storybook/angular';
+import type { TerminalCommandStatus } from '@helloantek/ds-core';
 import { DsAgentTerminal, type TerminalCommand } from './agent-terminal';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=8097-15404';
@@ -76,6 +77,29 @@ export const Denied = story('denied');
 
 /** Figma's Failed: the exit code and the error, in red. */
 export const Failed = story('failed');
+
+// Two commands the agent queued for the release: each waits behind its own Run and Deny.
+const QUEUE: TerminalCommand[] = [
+  { id: 'migrate', command: MIGRATE, status: 'waiting', reason: 'Applies the 2 new migrations to the production database. They can be undone with migrate:down.' },
+  { id: 'publish', command: 'npm publish --tag next', status: 'waiting', reason: 'Publishes billing-api 4.2.0 under the next tag, so nobody gets it by default yet.' },
+];
+
+/** The React stories' ReleaseQueue: Enter and Esc answer the command whose well has focus. */
+class ReleaseQueue {
+  readonly status = signal<Record<string, TerminalCommandStatus>>({});
+  readonly commands = computed(() => [...DONE, ...QUEUE.map((c) => ({ ...c, status: this.status()[c.id] ?? c.status }))]);
+  set(id: string, next: TerminalCommandStatus) {
+    this.status.update((s) => ({ ...s, [id]: next }));
+  }
+}
+
+/** Two commands wait at once: each well answers for its own command. */
+export const TwoWaiting: StoryObj = {
+  render: () => ({
+    props: { q: new ReleaseQueue() },
+    template: `<div style="width: 500px;"><section dsAgentTerminal cwd="~/billing-api" [commands]="q.commands()" (run)="q.set($event, 'running')" (deny)="q.set($event, 'denied')" (stop)="q.set($event, 'failed')"></section></div>`,
+  }),
+};
 
 export const Themes: StoryObj = {
   parameters: { layout: 'fullscreen' },
