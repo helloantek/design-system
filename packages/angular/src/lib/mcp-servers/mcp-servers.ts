@@ -58,7 +58,6 @@ export interface McpServersLabels {
   signIn: string;
   retry: string;
   readOnly: string;
-  toolsOf: (server: string) => string;
   announceAdded: (name: string) => string;
 }
 
@@ -78,7 +77,6 @@ const LABELS: McpServersLabels = {
   signIn: 'Sign in',
   retry: 'Retry',
   readOnly: 'Read only',
-  toolsOf: (server) => `${server} tools`,
   announceAdded: (name) => `${name} added`,
 };
 
@@ -158,7 +156,6 @@ export class DsMcpServerIcon {
                 class="ds-mcp-servers__toggle"
                 [attr.aria-expanded]="isOpen(server)"
                 [attr.aria-controls]="id + '-' + server.id + '-tools'"
-                [attr.aria-label]="t().toolsOf(server.name)"
                 (click)="open.set(isOpen(server) ? null : server.id)"
               >
                 <ng-container [ngTemplateOutlet]="head" />

@@ -61,8 +61,6 @@ export interface McpServersLabels {
   signIn: string;
   retry: string;
   readOnly: string;
-  /** Names a server's tools for the button that opens them. */
-  toolsOf: (server: string) => string;
   /** Read out once a server is added. */
   announceAdded: (name: string) => string;
 }
@@ -83,7 +81,6 @@ const LABELS: McpServersLabels = {
   signIn: 'Sign in',
   retry: 'Retry',
   readOnly: 'Read only',
-  toolsOf: (server) => `${server} tools`,
   announceAdded: (name) => `${name} added`,
 };
 
@@ -217,7 +214,7 @@ export function McpServers({ servers, on: onProp, defaultOn, onOnChange, toolsOf
               <div className="ds-mcp-servers__row">
                 {server.status === 'connected' ? (
                   <>
-                    <button type="button" className="ds-mcp-servers__toggle" aria-expanded={isOpen} aria-controls={`${nameId}-tools`} aria-label={t.toolsOf(server.name)} onClick={() => setOpen(isOpen ? null : server.id)}>
+                    <button type="button" className="ds-mcp-servers__toggle" aria-expanded={isOpen} aria-controls={`${nameId}-tools`} onClick={() => setOpen(isOpen ? null : server.id)}>
                       {head}
                       {isOpen ? <RiArrowDownSLine aria-hidden /> : <RiArrowRightSLine aria-hidden />}
                     </button>

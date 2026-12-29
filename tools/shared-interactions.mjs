@@ -6303,7 +6303,7 @@ export const sharedTests = {
     const badge = () => panel.locator('.ds-mcp-servers__on').textContent().then((t) => t.trim());
     await panel.waitFor();
     assert.equal(await badge(), '2 of 3 on');
-    const github = panel.getByRole('button', { name: 'GitHub tools' });
+    const github = panel.getByRole('button', { name: /^GitHub/ });
     await github.click();
     await settles(() => github.getAttribute('aria-expanded'), 'true', 'the server opens');
     await panel.getByRole('checkbox', { name: 'Open pull requests' }).uncheck();
