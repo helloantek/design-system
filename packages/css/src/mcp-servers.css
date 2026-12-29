@@ -1,0 +1,258 @@
+/*
+ * MCP Servers (Sort UI 2.0 Patterns, 8299:17522): the servers an agent can reach and what it may do with them. A row per
+ * server with its logo on a tile, its state (connected with a tool count, needs sign-in, couldn’t connect) and a switch
+ * or the action that fixes it; a connected row opens its tools, each with a checkbox. Add server connects a new one and
+ * says why it could not under the field. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these
+ * classes works.
+ *
+ *   <section class="ds-mcp-servers" aria-labelledby="t">
+ *     <div class="ds-mcp-servers__header"><svg/><h3 class="ds-mcp-servers__title" id="t">MCP servers</h3>
+ *       <span class="ds-mcp-servers__subtitle">Tools the agent can use</span>…Badge, class ds-mcp-servers__on…
+ *       …Outline xs Button (Add server)…</div>
+ *     [<form class="ds-mcp-servers__add">…two Inputs…<div class="ds-mcp-servers__actions">…sm Buttons…</div></form>]
+ *     <ul class="ds-mcp-servers__list">
+ *       <li class="ds-mcp-servers__server [ds-mcp-servers__server--open]"><div class="ds-mcp-servers__row">
+ *         <button class="ds-mcp-servers__toggle" aria-expanded="true">   (a span when the server is not connected)
+ *           <span class="ds-mcp-servers__tile"><svg/></span>
+ *           <span class="ds-mcp-servers__text"><span class="ds-mcp-servers__name" id="s">GitHub</span>
+ *             <span class="ds-mcp-servers__status ds-mcp-servers__status--connected|signin|error">
+ *               [<span class="ds-mcp-servers__dot"></span>]4 tools</span></span><svg/></button>
+ *         …sm Switch, or an Outline xs Button (Sign in, Retry)…</div>
+ *         [<ul class="ds-mcp-servers__tools"><li class="ds-mcp-servers__tool [ds-mcp-servers__tool--off]">…Checkbox…
+ *           <label class="ds-mcp-servers__tool-name">Search issues</label><span class="ds-mcp-servers__read-only">Read only</span></li></ul>]
+ *       </li>
+ *     </ul>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-mcp-servers {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-mcp-servers__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-mcp-servers__header > svg,
+  .ds-mcp-servers__toggle > svg,
+  .ds-mcp-servers__tile > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-mcp-servers__title {
+    flex: none;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-mcp-servers__subtitle {
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-mcp-servers__header > .ds-badge,
+  .ds-mcp-servers__header > .ds-button {
+    flex: none;
+  }
+
+  .ds-mcp-servers__add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    margin: 0;
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-mcp-servers__add > .ds-field {
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-mcp-servers__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-mcp-servers__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-mcp-servers__server {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-mcp-servers__row,
+  .ds-mcp-servers__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-mcp-servers__toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+  }
+
+  button.ds-mcp-servers__toggle {
+    cursor: pointer;
+  }
+
+  button.ds-mcp-servers__toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-mcp-servers__toggle > svg {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-mcp-servers__row > .ds-switch,
+  .ds-mcp-servers__row > .ds-button {
+    flex: none;
+  }
+
+  /* The server's logo on a card tile, as in Integration Picker. */
+  .ds-mcp-servers__tile {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-mcp-servers__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-mcp-servers__name {
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-mcp-servers__status {
+    display: flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-mcp-servers__status--signin {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-mcp-servers__status--error {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-mcp-servers__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ds-radius-full);
+    background-color: currentColor;
+  }
+
+  .ds-mcp-servers__status--connected .ds-mcp-servers__dot {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-mcp-servers__tools {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--ds-spacing-1) 0 0 var(--ds-spacing-11);
+    list-style: none;
+  }
+
+  .ds-mcp-servers__tool {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1-5) 0;
+  }
+
+  .ds-mcp-servers__tool-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+    cursor: pointer;
+  }
+
+  .ds-mcp-servers__tool--off .ds-mcp-servers__tool-name {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-mcp-servers__read-only {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-mcp-servers__hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

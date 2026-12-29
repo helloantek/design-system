@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (98):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
+- **Patterns (101):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2751,6 +2751,73 @@ A pattern from the Sort UI 2.0 **Patterns** page: make an agent and try it in a 
 | Footer | Cancel (`onCancel`) and Create agent (`onCreate`), which waits for a name | `__footer` |
 | — | `labels` | |
 
+## Tool Catalog
+
+A pattern from the Sort UI 2.0 **Patterns** page: which tools an agent may use before it goes live (**Tool Catalog**, node `8298:17388`).
+
+```tsx
+<ToolCatalog agent="Support agent" groups={groups} saved={saved} onSave={setSaved} />
+```
+
+```html
+<section dsToolCatalog agent="Support agent" [groups]="groups" [saved]="saved" (save)="saved = $event">
+  <ng-template dsToolCatalogIcon="files"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Tools icon, "Tools", the `agent` and how many tools are on | `ds-tool-catalog` · `__header` · `__title` · `__agent` · `__count` |
+| Search | An Input; while searching only the matches show, in their groups, each counting its matches (`toolMatches`): `query`, `defaultQuery`, `onQueryChange` | `__body` · `__empty` |
+| Group | `groups` (`id`, `name`, `icon`, `tools`) that fold, each counting what is on: `openGroups`, `defaultOpenGroups`, `onOpenGroupsChange` | `__groups` · `__group` · `__group-heading` · `__group-head` · `__group-head--search` · `__group-icon` · `__group-name` |
+| Tool | A row per tool (`id`, `name`, `description`, `scope`, `risk`) with a Switch; while on, Read only (outline badge), Writes (amber badge) or a Read / Read and write Toggle Group for a tool that can do both, and what it risks | `__tools` · `__tool` · `__row` · `__text` · `__name` · `__description` · `__badge` · `__access` · `__risk` |
+| Footer | How many tools can change data (`toolChangesData`); Discard and Save while the `value` differs from `saved` (`sameToolSettings`), then Saved (`onSave`) | `__footer` · `__note` |
+| — | `value`, `defaultValue`, `onValueChange` (`on`, `access`); `labels` | |
+
+## MCP Servers
+
+A pattern from the Sort UI 2.0 **Patterns** page: the servers an agent can reach and what it may do with them (**MCP Servers**, node `8299:17522`).
+
+```tsx
+<McpServers servers={servers} on={on} onOnChange={setOn} onSignIn={signIn} onRetry={retry} onAdd={connect} />
+```
+
+```html
+<section dsMcpServers [servers]="servers" [(on)]="on" [connect]="connect" (signIn)="signIn($event)" (retry)="retry($event)">
+  <ng-template dsMcpServerIcon="github"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | Server icon, "MCP servers", a subtitle, how many connected servers are on, and Add server | `ds-mcp-servers` · `__header` · `__title` · `__subtitle` · `__on` |
+| Add server | A form with Name and URL or command; `onAdd` connects (Connecting… while its promise runs); if it throws, the message goes under the URL field, in `destructive-foreground`, and the button says Try again | `__add` · `__actions` |
+| Server | A row per server (`id`, `name`, `icon`, `status`, `error`, `tools`): its logo on a tile and its state with a dot (connected with a tool count, Needs sign-in in amber, why it couldn’t connect in red); a Switch, Sign in (`onSignIn`) or Retry (`onRetry`) | `__list` · `__server` · `__row` · `__toggle` · `__tile` · `__text` · `__name` · `__status` · `--connected` · `--signin` · `--error` · `__dot` |
+| Open server | A connected row opens its tools, each with a Checkbox and Read only for the ones that only read: `open`, `defaultOpen`, `onOpenChange`; `toolsOff`, `defaultToolsOff`, `onToolsOffChange` | `--open` · `__tools` · `__tool` · `--off` · `__tool-name` · `__read-only` |
+| — | `on`, `defaultOn`, `onOnChange`; `defaultAdding`; `labels` | `__hidden` |
+
+## Automation Card
+
+A pattern from the Sort UI 2.0 **Patterns** page: one When / Then automation, its run and what to fix when a step breaks (**Automation Card**, node `8300:17683`).
+
+```tsx
+<AutomationCard name="Invoice collector" subtitle="Acme Books · made by Riley Park" status="running" running={1} statusText="Run 15 · started 10:03" steps={steps} />
+```
+
+```html
+<section dsAutomationCard name="Invoice collector" status="running" [running]="1" statusText="Run 15 · started 10:03" [steps]="steps">
+  <ng-template dsAutomationCardIcon="mail"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `name`, a `subtitle` (where it runs, who made it) and a Switch: `on`, `defaultOn`, `onOnChange` | `ds-automation-card` · `__header` · `__heading` · `__name` · `__subtitle` |
+| On, Running, Paused, Error | `status` as a badge and `statusText` | `__body` · `__status` · `__status-text` |
+| Steps | The `steps` (`id`, `kind` When or Then, `icon`, `title`, `description`, `error`) on a rail (`automationStepStates`, `automationLinkState`): while `running`, the steps before it are checked off, it pulses (still with reduced motion) and the links to it turn blue; the `failed` step turns red and says its `error` | `__steps` · `__step` · `--done` · `--running` · `--waiting` · `--failed` · `--idle` · `__rail` · `__tile` · `__pulse` · `__link` · `--active` · `__text` · `__top` · `__kind` · `__done` · `__title` · `__description` · `__error` |
+| Footer | View runs (`onViewRuns`); Edit (`onEdit`) unless paused; on error the `reconnectLabel` button with `reconnectIcon` (`onReconnect`) | `__footer` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4706,6 +4773,7 @@ These come from the Figma files, not the code:
 - Agent Trail (2.0): a step not started that will ask for your OK has a dashed amber ring in the Working frame but a grey ring in the Long run frame (Drop the old table, with the same Needs you badge); the code draws the dashed amber ring for both, as the drafting rules say (needs you is a dashed amber ring). Figma's Spinner instance measures 17.3 px, the code's Spinner 16 px, so the step at work's words sit 1.3 px further left.
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Agent Card, Agent Gallery and Agent Builder (2.0): the small Agent Card (the @mention's hover card) wraps its four apps onto two lines in Figma's 320 px; the code shows three and "+1" (the hidden names are read out). The gallery's Added button on the sheet is Disabled and also at 50 % opacity, which fades it twice; the code uses the Disabled button alone. In the Added frame the last sample step still says "Drafting a reply" although it is checked off. The builder's avatar toggles are 41.3 px wide in Figma (six share the row); the code draws square 32 px toggles. The composer's Send is drawn enabled with an empty prompt; the code keeps it disabled until there is a question (the Playground story sends the sample question). Agent Builder is 792 px wide, past the 640 px of the compact rule, because the form and the chat sit side by side. An offline Agent Card dims its apps to 50 %, so their names are 3.7:1 (axe reports it).
+- Tool Catalog, MCP Servers and Automation Card (2.0): in the Searching frame the matched word “Send” is drawn in the foreground on a foreground highlight, so it cannot be seen; the code does not highlight matches. The MCP list shows GitHub with “4 tools” and the open server “4 tools · 1 off” (Open pull requests is off only there); the code counts what is off. The Saved frame of Tool Catalog counts the tools after the save (3 can change data), as the code does.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.
 - Email Draft (2.0): Send email (Button sm) was radius 6 and the recipient Select sm 6 where the library draws both 8; "Draft discarded" had Restore 16 px from the edge where Undo (and every footer button) is 8; while editing, the tone toggles moved 8 px left with the field; the open recipient list had 8 px padding with 4 at the bottom and rows of radius 6 and 10. Fixed in Figma: 8, 8, 8 px, the toggles back at 16, the list 4 px all round with radius 6 rows. The Select trigger in code shows the name only; Figma's also shows the address.
 - Writing Assistant (2.0): the header was 8 px in on the left and 16 on the right (the mark sat 8 px from the edge where everything else is 16), "Reply ready" had its conversation 8 px in where the other states are 16, and the composer was Layout=Row, whose placeholder "Ask about anything…" wrapped to two lines in the 368 px panel. Fixed in Figma: 16 px on both sides, and the composer is Layout=Column where it holds the placeholder (the recording one stays a row).

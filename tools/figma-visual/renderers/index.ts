@@ -137,6 +137,9 @@ import { renderEvalScorecard } from './eval-scorecard';
 import { renderTokenBudget } from './token-budget';
 import { renderCostEstimate } from './cost-estimate';
 import { renderAgentBuilder } from './agent-builder';
+import { renderToolCatalog } from './tool-catalog';
+import { renderMcpServers } from './mcp-servers';
+import { renderAutomationCard } from './automation-card';
 import { renderAgentCard } from './agent-card';
 import { renderAgentGallery } from './agent-gallery';
 import { renderChangesetReview } from './changeset-review';
@@ -296,6 +299,9 @@ export const renderers: Record<string, Renderer> = {
   'token-budget': renderTokenBudget,
   'cost-estimate': renderCostEstimate,
   'agent-builder': renderAgentBuilder,
+  'tool-catalog': renderToolCatalog,
+  'mcp-servers': renderMcpServers,
+  'automation-card': renderAutomationCard,
   'agent-card': renderAgentCard,
   'agent-gallery': renderAgentGallery,
   'changeset-review': renderChangesetReview,

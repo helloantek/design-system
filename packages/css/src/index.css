@@ -13,6 +13,7 @@
 @import './approval-gates.css';
 @import './aspect-ratio.css';
 @import './attachment.css';
+@import './automation-card.css';
 @import './autonomy-dial.css';
 @import './avatar.css';
 @import './away-summary.css';
@@ -34,6 +35,7 @@
 @import './command.css';
 @import './comment-thread.css';
 @import './comments-panel.css';
+@import './mcp-servers.css';
 @import './notification-stack.css';
 @import './profile-menu.css';
 @import './reaction-bar.css';
@@ -44,6 +46,7 @@
 @import './change-preview.css';
 @import './agent-terminal.css';
 @import './changeset-review.css';
+@import './tool-catalog.css';
 @import './trust-levels.css';
 @import './compact-breakdown.css';
 @import './conflict-radar.css';

@@ -1,0 +1,269 @@
+/*
+ * Automation Card (Sort UI 2.0 Patterns, 8300:17683): one When / Then automation. Its name and who made it, a switch to
+ * pause it, how often it ran, and its steps with the app of each, linked on a rail. While it runs the current step
+ * pulses and the link to it turns blue; a broken step turns red and says why. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-automation-card" aria-labelledby="n">
+ *     <div class="ds-automation-card__header"><div class="ds-automation-card__heading">
+ *       <h3 class="ds-automation-card__name" id="n">Invoice collector</h3><span class="ds-automation-card__subtitle">…</span></div>
+ *       …Switch…</div>
+ *     <div class="ds-automation-card__body">
+ *       <p class="ds-automation-card__status">…Badge…<span class="ds-automation-card__status-text">14 runs today</span></p>
+ *       <ol class="ds-automation-card__steps">
+ *         <li class="ds-automation-card__step ds-automation-card__step--done|running|waiting|failed|idle">
+ *           <span class="ds-automation-card__rail" aria-hidden="true">
+ *             <span class="ds-automation-card__tile"><svg/>[<span class="ds-automation-card__pulse"></span>
+ *               <span class="ds-automation-card__pulse ds-automation-card__pulse--outer"></span>]</span>
+ *             [<span class="ds-automation-card__link ds-automation-card__link--active|failed|idle"></span>]</span>
+ *           <span class="ds-automation-card__text">
+ *             <span class="ds-automation-card__top"><span class="ds-automation-card__kind">When</span>
+ *               [<span class="ds-automation-card__done" role="img" aria-label="Done"><svg/></span> | …sm Spinner…]</span>
+ *             <span class="ds-automation-card__title">An invoice arrives</span>
+ *             <span class="ds-automation-card__description">…</span> | <span class="ds-automation-card__error">…</span></span>
+ *         </li>
+ *       </ol>
+ *     </div>
+ *     <div class="ds-automation-card__footer">…ghost sm Button (View runs)… …sm Button (Edit, Reconnect)…</div>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-automation-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-automation-card__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-automation-card__heading {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-automation-card__name {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-automation-card__subtitle,
+  .ds-automation-card__status-text,
+  .ds-automation-card__kind,
+  .ds-automation-card__description,
+  .ds-automation-card__error {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-automation-card__header > .ds-switch {
+    flex: none;
+  }
+
+  .ds-automation-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-automation-card__status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+  }
+
+  .ds-automation-card__status > .ds-badge {
+    flex: none;
+  }
+
+  .ds-automation-card__steps {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-automation-card__step {
+    display: flex;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-automation-card__rail {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+  }
+
+  .ds-automation-card__tile {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+  }
+
+  .ds-automation-card__tile > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-automation-card__step--failed .ds-automation-card__tile {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-text);
+  }
+
+  /* The running step pulses: two blue rings round its tile, fading out as they grow (still with reduced motion). */
+  .ds-automation-card__pulse {
+    position: absolute;
+    inset: calc(var(--ds-spacing-0-5) * -1.5);
+    border-radius: calc(var(--ds-radius-sm) * 1.5);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-3) color-mix(in srgb, var(--ds-palette-blue-text) 25%, transparent);
+    pointer-events: none;
+    animation: ds-automation-card-pulse 1.6s var(--ds-ease-out) infinite;
+  }
+
+  .ds-automation-card__pulse--outer {
+    inset: calc(var(--ds-spacing-1-5) * -1);
+    border-radius: var(--ds-radius-xl);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-3) color-mix(in srgb, var(--ds-palette-blue-text) 12%, transparent);
+    animation-delay: 0.3s;
+  }
+
+  .ds-automation-card__link {
+    flex: 1 1 auto;
+    width: var(--ds-stroke-width-3);
+    min-height: var(--ds-spacing-2);
+    background-color: var(--ds-border);
+  }
+
+  .ds-automation-card__link--active {
+    background-color: var(--ds-palette-blue-text);
+  }
+
+  .ds-automation-card__link--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-automation-card__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    padding-bottom: var(--ds-spacing-4);
+  }
+
+  .ds-automation-card__step:last-child .ds-automation-card__text {
+    padding-bottom: 0;
+  }
+
+  .ds-automation-card__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-automation-card__kind {
+    flex: 1 1 auto;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-automation-card__top > .ds-spinner {
+    flex: none;
+  }
+
+  .ds-automation-card__done {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-automation-card__done > svg {
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .ds-automation-card__title {
+    color: var(--ds-foreground);
+  }
+
+  .ds-automation-card__step--waiting .ds-automation-card__title {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-automation-card__error {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-automation-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-automation-card__footer > .ds-button {
+    flex: none;
+  }
+
+  @keyframes ds-automation-card-pulse {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.15);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-automation-card__pulse {
+      animation: none;
+    }
+  }
+}
