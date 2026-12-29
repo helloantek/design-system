@@ -1,11 +1,16 @@
 // Value maths of a slider, shared by the adapters' Sliders.
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const decimalsOf = (n: number) => {
+  const [digits, exponent] = String(n).split('e');
+  return Math.max(0, (digits!.split('.')[1] ?? '').length - Number(exponent ?? 0));
+};
 
 /** The value on the nearest step between `min` and `max` (without float noise such as 0.30000000000000004). */
 export function sliderSnap(value: number, min: number, max: number, step: number) {
   const snapped = Math.round((value - min) / step) * step + min;
-  const decimals = (String(step).split('.')[1] ?? '').length;
+  // Steps count from `min`, so a value carries the decimals of both (min 0.5, step 1: 1.5, 2.5, …).
+  const decimals = Math.max(decimalsOf(step), decimalsOf(min));
   return clamp(Number(snapped.toFixed(decimals)), min, max);
 }
 

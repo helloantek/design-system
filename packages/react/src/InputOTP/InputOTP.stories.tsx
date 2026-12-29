@@ -144,6 +144,11 @@ export const Alphanumeric: StoryObj = {
   render: () => <InputOTP aria-label="Backup key" length={8} groups={2} pattern="alphanumeric" defaultValue="AB12" />,
 };
 
+/** A RegExp pattern, here with the g flag: each character is still checked on its own. */
+export const CustomPattern: StoryObj = {
+  render: () => <InputOTP aria-label="Ticket code" pattern={/[0-9]/g} />,
+};
+
 /** Figma State: Default, Invalid, Disabled. */
 export const States: StoryObj = {
   render: () => (

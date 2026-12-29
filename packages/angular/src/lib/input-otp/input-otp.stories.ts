@@ -120,6 +120,14 @@ export const Alphanumeric: StoryObj = {
   }),
 };
 
+/** A RegExp pattern, here with the g flag: each character is still checked on its own. */
+export const CustomPattern: StoryObj = {
+  render: () => ({
+    props: { digits: /[0-9]/g },
+    template: `<ds-input-otp aria-label="Ticket code" [pattern]="digits" />`,
+  }),
+};
+
 /** Figma State: Default, Invalid, Disabled. */
 export const States: StoryObj = {
   render: () => ({

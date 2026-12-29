@@ -2451,6 +2451,23 @@ export const sharedTests = {
     await page.waitForTimeout(450);
     assert.ok(!(await isLight(pictures.getByRole('button', { name: 'Previous slide' }))), 'over the grey picture it stays dark');
   },
+  'date picker with min and max at noon: the first and last allowed days can be typed; a day outside is dropped': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-date-picker--input-with-limits&viewMode=story`);
+    const input = page.getByRole('textbox', { name: 'Delivery date' });
+    await input.waitFor();
+    await input.fill('2026-09-01');
+    await page.keyboard.press('Tab');
+    await settles(() => input.inputValue(), 'September 1, 2026', 'the first allowed day');
+    await input.fill('2026-09-30');
+    await page.keyboard.press('Tab');
+    await settles(() => input.inputValue(), 'September 30, 2026', 'the last allowed day');
+    await input.fill('2026-10-01');
+    await page.keyboard.press('Tab');
+    await settles(() => input.inputValue(), 'September 30, 2026', 'a day after max is dropped');
+    await input.fill('2026-08-31');
+    await page.keyboard.press('Tab');
+    await settles(() => input.inputValue(), 'September 30, 2026', 'a day before min is dropped');
+  },
   'date picker: the trigger opens a calendar dialog with focus on the day; picking closes it and returns focus; Escape and outside clicks close it; a range closes after the second date; the input parses typed dates; forms get YYYY-MM-DD': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-date-picker--default&viewMode=story`);
     await page.getByRole('button', { name: 'Review due Mar 27, 2026' }).waitFor();
@@ -3754,6 +3771,19 @@ export const sharedTests = {
     await link.waitFor();
     await link.focus();
     assert.equal(await page.evaluate(() => document.activeElement.textContent), 'View receipt', 'the receipt link takes focus');
+  },
+  'input otp with a g-flag RegExp pattern: a whole code typed at once fills every slot': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=components-input-otp--custom-pattern&viewMode=story`);
+    const input = page.getByRole('textbox', { name: 'Ticket code' });
+    await input.waitFor();
+    await input.fill('123456');
+    await settles(() => input.inputValue(), '123456', 'no digit is skipped');
+    await settles(() => page.locator('.ds-input-otp__slot').allTextContents(), ['1', '2', '3', '4', '5', '6'], 'every slot is filled');
+    await page.goto(`${base}/iframe.html?id=components-input-otp--custom-pattern&viewMode=story`);
+    await input.waitFor();
+    await input.focus();
+    await page.keyboard.type('98a7');
+    await settles(() => input.inputValue(), '987', 'typed one by one too, and letters are still dropped');
   },
   'input otp: one named one-time-code input; typing fills the slots and moves the active slot; letters are dropped; Backspace clears; paste fills; a Field error makes it invalid': async (page, base) => {
     await page.goto(`${base}/iframe.html?id=components-input-otp--digits-only&viewMode=story`);
