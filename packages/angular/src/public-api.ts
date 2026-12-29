@@ -315,3 +315,4 @@ export {
 export { DsToolCatalog, DsToolCatalogIcon, type CatalogGroup, type CatalogTool, type ToolCatalogLabels, type ToolGrant, type ToolScope, type ToolSettings } from './lib/tool-catalog/tool-catalog';
 export { DsMcpServers, DsMcpServerIcon, type McpAddState, type McpServer, type McpServerDraft, type McpServerStatus, type McpServersLabels, type McpTool } from './lib/mcp-servers/mcp-servers';
 export { DsAutomationCard, DsAutomationCardIcon, type AutomationCardLabels, type AutomationStatus, type AutomationStep } from './lib/automation-card/automation-card';
+export { DsWorkflowCanvas, DsWorkflowCanvasIcon, type WorkflowCanvasLabels, type WorkflowLink, type WorkflowStatus, type WorkflowStep } from './lib/workflow-canvas/workflow-canvas';

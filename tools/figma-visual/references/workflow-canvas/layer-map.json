@@ -1,0 +1,140 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-workflow-canvas. '12 new tickets' (the trigger) stands for a step; 'Draft replies' is the AI step whose state changes.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-workflow-canvas__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Header/TEXT": {
+   "selector": ".ds-workflow-canvas__name"
+  },
+  "Header/TEXT#1": {
+   "selector": ".ds-workflow-canvas__description"
+  },
+  "Badge": {
+   "selector": ".ds-workflow-canvas__header > .ds-badge",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The library Badge: its width follows its text, and its box (padding, gap) is the Badge component's own, checked by the Badge references."
+  },
+  "Tidy up": {
+   "selector": ".ds-workflow-canvas__actions > .ds-button",
+   "skip": [
+    "w",
+    "p",
+    "g"
+   ],
+   "$why": "The library ghost sm Button: its width follows its label; its box is checked by the Button references."
+  },
+  "Footer": {
+   "selector": ".ds-workflow-canvas__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "The separator above the footer is its border, 1 px of its height."
+  },
+  "Footer/TEXT": {
+   "selector": ".ds-workflow-canvas__status"
+  },
+  "Footer/TEXT#1": {
+   "selector": ".ds-workflow-canvas__plan-b"
+  },
+  "Switch": {
+   "selector": ".ds-workflow-canvas__footer .ds-switch__input",
+   "skip": [
+    "p",
+    "g",
+    "fill",
+    "stroke"
+   ],
+   "$why": "The library sm Switch: its track is checked by the Switch references."
+  },
+  "Canvas": {
+   "selector": ".ds-workflow-canvas__canvas"
+  },
+  "12 new tickets": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__step",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the step's 1 px stroke (strokes included in layout); CSS adds it to the padding (9 / 11 px), so the content box is the same 98 px."
+  },
+  "Kind": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__kind"
+  },
+  "Kind/TEXT": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__kind-text"
+  },
+  "Done": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__mark"
+  },
+  "12 new tickets/TEXT#1": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__title"
+  },
+  "12 new tickets/TEXT#2": {
+   "selector": ".ds-workflow-canvas__item:nth-child(1) .ds-workflow-canvas__step-description"
+  },
+  "Draft replies": {
+   "selector": ".ds-workflow-canvas__item:nth-child(2) .ds-workflow-canvas__step",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the step's 1 px stroke (strokes included in layout); CSS adds it to the padding (9 / 11 px), so the content box is the same 98 px."
+  },
+  "Draft replies/TEXT#2": {
+   "selector": ".ds-workflow-canvas__item:nth-child(2) .ds-workflow-canvas__step-description"
+  },
+  "Pulse": {
+   "selector": ".ds-workflow-canvas__pulse",
+   "stroke": "inset-shadow"
+  },
+  "Pulse#1": {
+   "selector": ".ds-workflow-canvas__pulse--outer",
+   "stroke": "inset-shadow"
+  },
+  "Selected": {
+   "selector": ".ds-workflow-canvas__step[aria-pressed='true']",
+   "skip": [
+    "w",
+    "h",
+    "r",
+    "stroke"
+   ],
+   "$why": "The ring of the selected step is its ::after (3 px outside the step, radius 9, 2 px blue-text); the check reads elements, not pseudo-elements, so the pixels compare it."
+  },
+  "Backup model": {
+   "selector": ".ds-workflow-canvas__item:nth-child(6)",
+   "skip": [
+    "r",
+    "p",
+    "g",
+    "fill",
+    "stroke"
+   ],
+   "$why": "Read on the item for its opacity (a skipped branch fades to 50%); the step inside it is the same box as the others."
+  },
+  "Spinner": {
+   "selector": ".ds-workflow-canvas__kind > .ds-spinner",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The library sm Spinner."
+  }
+ }
+}
