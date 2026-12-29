@@ -154,8 +154,7 @@
     cursor: text;
   }
 
-  /* Figma Input OTP State=Invalid: every group's stroke turns destructive-foreground. (The groups also carry a 2 px invalid
-     ring, but Figma does not draw a shadow under a frame without a fill, so it never shows; the code leaves it out.) */
+  /* Figma Input OTP State=Invalid: every group's stroke turns destructive-foreground. */
   .ds-input-otp--invalid {
     --otp-border: var(--ds-destructive-foreground);
   }

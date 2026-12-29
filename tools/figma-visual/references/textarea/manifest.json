@@ -1,5 +1,5 @@
 {
- "$comment": "Sort UI 2.0 Textarea (99:72) reference renders (1x PNG, exported with get_screenshot): every Value and State, with the sample texts of the Figma file; renderers/textarea.tsx turns them into props. Focus and Invalid renders keep the ring's 2 px margin, as in references/input.",
+ "$comment": "Sort UI 2.0 Textarea (99:72) reference renders (1x PNG, exported with get_screenshot): every Value and State, with the sample texts of the Figma file; renderers/textarea.tsx turns them into props. Focus renders keep the ring's 2 px margin, as in references/input.",
  "component": "textarea",
  "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
  "componentSet": "99:72",
