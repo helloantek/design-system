@@ -13,7 +13,7 @@
  *       <svg class="ds-workflow-canvas__links"><path class="ds-workflow-canvas__link ds-workflow-canvas__link--idle|active|done|failed|skipped" d="…"/></svg>
  *       <span class="ds-workflow-canvas__label [ds-workflow-canvas__label--skipped]" style="left; top">…Badge (Yes)…</span>
  *       <ul class="ds-workflow-canvas__steps">
- *         <li class="ds-workflow-canvas__item ds-workflow-canvas__item--idle|running|done|failed|skipped" style="left; top">
+ *         <li class="ds-workflow-canvas__item ds-workflow-canvas__item--idle|running|done|failed|skipped [ds-workflow-canvas__item--dragging]" style="left; top">
  *           [<span class="ds-workflow-canvas__pulse"></span><span class="ds-workflow-canvas__pulse ds-workflow-canvas__pulse--outer"></span>]
  *           <button class="ds-workflow-canvas__step ds-workflow-canvas__step--…" aria-pressed="false">
  *             <span class="ds-workflow-canvas__kind"><span class="ds-workflow-canvas__kind-icon"><svg/></span>
@@ -169,8 +169,21 @@
     letter-spacing: inherit;
     text-align: start;
     cursor: pointer;
-    touch-action: none;
+    /* A swipe over a step scrolls the page; the script takes over once a finger has rested on it. */
+    touch-action: manipulation;
     user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* A step picked up lies over the others. */
+  .ds-workflow-canvas__item--dragging {
+    z-index: 1;
+    border-radius: var(--ds-radius-sm);
+    box-shadow: var(--ds-shadow-md);
+  }
+
+  .ds-workflow-canvas__item--dragging .ds-workflow-canvas__step {
+    cursor: grabbing;
   }
 
   .ds-workflow-canvas__step:focus-visible {

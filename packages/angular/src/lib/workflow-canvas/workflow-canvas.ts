@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, Directive, ElementRef, TemplateRef, computed, contentChildren, inject, input, model, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Directive, ElementRef, TemplateRef, afterNextRender, computed, contentChildren, inject, input, model, output, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { graphKeyTarget, sameLayout, workflowDrag, workflowLabelAt, workflowLayout, workflowLinkState, workflowPath, workflowRoute, type Point, type WorkflowPosition, type WorkflowStepState } from '@helloantek/ds-core';
+import { attachWorkflowDrag, graphKeyTarget, sameLayout, workflowLabelAt, workflowLayout, workflowLinkState, workflowPath, workflowRoute, type Point, type WorkflowPosition, type WorkflowStepState } from '@helloantek/ds-core';
 import { DsBadge } from '../badge/badge';
 import { DsButton } from '../button/button';
 import { uniqueId } from '../internal/ids';
@@ -58,7 +58,6 @@ const LABELS: WorkflowCanvasLabels = {
 };
 
 const BADGE = { live: 'green', running: 'blue', stopped: 'red' } as const;
-const DRAG_START = 3;
 
 /** A step's icon, by the step's id. */
 @Directive({ selector: 'ng-template[dsWorkflowCanvasIcon]' })
@@ -71,7 +70,7 @@ export class DsWorkflowCanvasIcon {
  * Figma pattern "Workflow Canvas" on a native `<section>`: an automation drawn as steps linked left to right, a
  * condition branching into Yes and No. While it runs, the current step pulses and the link to it turns blue; done steps
  * and their links turn green, a broken one red, and a branch the run did not take fades with dashed links. Steps can be
- * dragged; Tidy up puts them back in columns. Clicking a step selects it and the footer tells what it did; arrow keys
+ * dragged (by touch, after a short hold); Tidy up puts them back in columns. Clicking a step selects it and the footer tells what it did; arrow keys
  * move between steps.
  *
  *     <section dsWorkflowCanvas name="Ticket replies" status="running" [steps]="steps" [links]="links" [states]="states">
@@ -132,7 +131,7 @@ export class DsWorkflowCanvasIcon {
         @for (step of steps(); track step.id) {
           @let state = stateOf(step.id);
           @let branch = branchOf(step.id);
-          <li [class]="'ds-workflow-canvas__item ds-workflow-canvas__item--' + state" [style.left.px]="at(step.id).x" [style.top.px]="at(step.id).y">
+          <li [class]="'ds-workflow-canvas__item ds-workflow-canvas__item--' + state + (step.id === dragging() ? ' ds-workflow-canvas__item--dragging' : '')" [style.left.px]="at(step.id).x" [style.top.px]="at(step.id).y">
             @if (state === 'running') {
               <span class="ds-workflow-canvas__pulse" aria-hidden="true"></span>
               <span class="ds-workflow-canvas__pulse ds-workflow-canvas__pulse--outer" aria-hidden="true"></span>
@@ -144,10 +143,6 @@ export class DsWorkflowCanvasIcon {
               [attr.aria-pressed]="step.id === selected()"
               [attr.aria-current]="state === 'running' ? 'step' : null"
               (click)="onClick(step.id)"
-              (pointerdown)="onPointerDown($event, step.id)"
-              (pointermove)="onPointerMove($event)"
-              (pointerup)="onPointerUp()"
-              (pointercancel)="onPointerUp()"
             >
               <span class="ds-workflow-canvas__kind"><span class="ds-workflow-canvas__kind-icon" aria-hidden="true">@if (icons().get(step.id); as icon) {<ng-container [ngTemplateOutlet]="icon" />}</span><span class="ds-workflow-canvas__kind-text">{{ step.kind }}</span>@if (state === 'done') {<span class="ds-workflow-canvas__mark ds-workflow-canvas__mark--done" aria-hidden="true">${riCheckLine}</span>} @else if (state === 'failed') {<span class="ds-workflow-canvas__mark ds-workflow-canvas__mark--failed" aria-hidden="true">${riCloseLine}</span>} @else if (state === 'running') {<span dsSpinner size="sm" decorative></span>}</span>
               <span class="ds-workflow-canvas__title">{{ step.title }}</span>
@@ -206,6 +201,7 @@ export class DsWorkflowCanvas {
     const labels = this.labels();
     return { ...LABELS, ...labels, status: { ...LABELS.status, ...labels.status }, state: { ...LABELS.state, ...labels.state } };
   });
+  protected readonly dragging = signal<string | null>(null);
   protected readonly badge = computed(() => BADGE[this.status()]);
   // Figma's 300 px canvas puts the middle row 117 px down, leaving room above for the labels of a top branch.
   private readonly tidy = computed(() =>
@@ -243,38 +239,20 @@ export class DsWorkflowCanvas {
     if (!sameLayout(this.placed(), this.tidy())) this.positions.set(this.tidy());
   }
 
-  private drag: { step: string; x: number; y: number; from: WorkflowPosition; moved: boolean } | null = null;
-  private dragged = false;
-
-  protected onPointerDown(event: PointerEvent, step: string) {
-    if (event.button !== 0) return;
-    this.drag = { step, x: event.clientX, y: event.clientY, from: this.at(step), moved: false };
-    this.dragged = false;
-    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-  }
-
-  protected onPointerMove(event: PointerEvent) {
-    const d = this.drag;
-    if (!d) return;
-    const dx = event.clientX - d.x;
-    const dy = event.clientY - d.y;
-    if (!d.moved && Math.hypot(dx, dy) < DRAG_START) return;
-    d.moved = true;
-    const box = this.canvas().nativeElement;
-    const next = workflowDrag(d.from, dx, dy, { width: box.clientWidth, height: box.clientHeight });
-    this.positions.set({ ...Object.fromEntries(this.steps().map((step) => [step.id, this.at(step.id)])), [d.step]: next });
-  }
-
-  protected onPointerUp() {
-    this.dragged = this.drag?.moved ?? false;
-    this.drag = null;
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      destroyRef.onDestroy(
+        attachWorkflowDrag(this.canvas().nativeElement, {
+          place: (step) => this.at(step),
+          onMove: (step, position) => this.positions.set({ ...Object.fromEntries(this.steps().map((other) => [other.id, this.at(other.id)])), [step]: position }),
+          onDragging: (step) => this.dragging.set(step),
+        }),
+      );
+    });
   }
 
   protected onClick(step: string) {
-    if (this.dragged) {
-      this.dragged = false;
-      return;
-    }
     this.selected.set(step === this.selected() ? null : step);
   }
 

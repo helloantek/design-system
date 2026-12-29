@@ -1,6 +1,6 @@
-import { graphKeyTarget, sameLayout, workflowDrag, workflowLabelAt, workflowLayout, workflowLinkState, workflowPath, workflowRoute, type Point, type WorkflowPosition, type WorkflowStepState } from '@helloantek/ds-core';
+import { attachWorkflowDrag, graphKeyTarget, sameLayout, workflowLabelAt, workflowLayout, workflowLinkState, workflowPath, workflowRoute, type Point, type WorkflowPosition, type WorkflowStepState } from '@helloantek/ds-core';
 import { RiCheckLine, RiCloseLine, RiGitBranchLine, RiLayoutGridLine, RiPlayLine, RiRefreshLine } from '@remixicon/react';
-import { useId, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
@@ -97,12 +97,10 @@ export interface WorkflowCanvasProps {
   className?: string;
 }
 
-const DRAG_START = 3;
-
 /**
  * Figma pattern "Workflow Canvas": an automation drawn as steps linked left to right, a condition branching into Yes
  * and No. While it runs, the current step pulses and the link to it turns blue; done steps and their links turn green,
- * a broken one red, and a branch the run did not take fades with dashed links. Steps can be dragged; Tidy up puts them
+ * a broken one red, and a branch the run did not take fades with dashed links. Steps can be dragged (by touch, after a short hold); Tidy up puts them
  * back in columns. Clicking a step selects it and the footer tells what it did; arrow keys move between steps.
  */
 export function WorkflowCanvas({
@@ -140,36 +138,21 @@ export function WorkflowCanvas({
   const [planB, setPlanB] = useControlled(planBProp, defaultPlanB, onPlanBChange);
 
   const canvas = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ step: string; x: number; y: number; from: WorkflowPosition; moved: boolean } | null>(null);
-  const dragged = useRef(false);
-  const onPointerDown = (event: PointerEvent<HTMLButtonElement>, step: string) => {
-    if (event.button !== 0) return;
-    drag.current = { step, x: event.clientX, y: event.clientY, from: at(step), moved: false };
-    dragged.current = false;
-    event.currentTarget.setPointerCapture?.(event.pointerId);
-  };
-  const onPointerMove = (event: PointerEvent<HTMLButtonElement>) => {
-    const d = drag.current;
-    if (!d) return;
-    const dx = event.clientX - d.x;
-    const dy = event.clientY - d.y;
-    if (!d.moved && Math.hypot(dx, dy) < DRAG_START) return;
-    d.moved = true;
-    const box = canvas.current;
-    const next = workflowDrag(d.from, dx, dy, { width: box?.clientWidth ?? Infinity, height: box?.clientHeight ?? height });
-    setPlaced({ ...Object.fromEntries(ids.map((step) => [step, at(step)])), [d.step]: next });
-  };
-  const onPointerUp = () => {
-    dragged.current = drag.current?.moved ?? false;
-    drag.current = null;
-  };
-  const onClick = (step: string) => {
-    if (dragged.current) {
-      dragged.current = false;
-      return;
-    }
-    setSelected(step === selected ? null : step);
-  };
+  const [dragging, setDragging] = useState<string | null>(null);
+  const move = (step: string, position: WorkflowPosition) => setPlaced({ ...Object.fromEntries(ids.map((other) => [other, at(other)])), [step]: position });
+  const latest = useRef({ at, move });
+  useEffect(() => {
+    latest.current = { at, move };
+  });
+  useEffect(
+    () =>
+      attachWorkflowDrag(canvas.current!, {
+        place: (step) => latest.current.at(step),
+        onMove: (step, position) => latest.current.move(step, position),
+        onDragging: setDragging,
+      }),
+    [],
+  );
 
   const focusStep = (step: string) => canvas.current?.querySelector<HTMLElement>(`[data-step="${CSS.escape(step)}"]`)?.focus();
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -249,7 +232,7 @@ export function WorkflowCanvas({
             const place = at(step.id);
             const branch = branchOf(step.id);
             return (
-              <li key={step.id} className={`ds-workflow-canvas__item ds-workflow-canvas__item--${state}`} style={{ left: place.x, top: place.y }}>
+              <li key={step.id} className={`ds-workflow-canvas__item ds-workflow-canvas__item--${state}${step.id === dragging ? ' ds-workflow-canvas__item--dragging' : ''}`} style={{ left: place.x, top: place.y }}>
                 {state === 'running' && (
                   <>
                     <span className="ds-workflow-canvas__pulse" aria-hidden="true" />
@@ -262,11 +245,7 @@ export function WorkflowCanvas({
                   data-step={step.id}
                   aria-pressed={step.id === selected}
                   aria-current={state === 'running' ? 'step' : undefined}
-                  onClick={() => onClick(step.id)}
-                  onPointerDown={(event) => onPointerDown(event, step.id)}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
+                  onClick={() => setSelected(step.id === selected ? null : step.id)}
                 >
                   <span className="ds-workflow-canvas__kind">
                     <span className="ds-workflow-canvas__kind-icon" aria-hidden="true">

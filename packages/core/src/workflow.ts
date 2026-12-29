@@ -128,3 +128,127 @@ export function sameLayout(a: Readonly<Record<string, WorkflowPosition>>, b: Rea
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => b[key] && a[key].x === b[key].x && a[key].y === b[key].y);
 }
+
+/** Pixels a mouse travels before a press becomes a drag, and a finger before a press becomes a scroll. */
+const DRAG_START = 3;
+const SCROLL_START = 10;
+/** How long a finger rests on a step before it picks the step up. */
+const HOLD_MS = 300;
+
+export interface WorkflowDragHandlers {
+  /** Where the step is now. */
+  place: (step: string) => WorkflowPosition;
+  onMove: (step: string, position: WorkflowPosition) => void;
+  /** The step picked up, or null when it is put down. */
+  onDragging: (step: string | null) => void;
+}
+
+/**
+ * Lets the steps (`[data-step]`) in a canvas be dragged. A mouse or a pen drags at once. A finger has to rest on a step
+ * first, so swiping over the canvas scrolls the page and leaves the steps alone. Only the pointer that picked a step up
+ * moves it; a second finger (a pinch) or a cancelled gesture puts it back. The click that ends a drag is swallowed.
+ * Returns the function that detaches it.
+ */
+export function attachWorkflowDrag(canvas: HTMLElement, handlers: WorkflowDragHandlers): () => void {
+  let drag: { pointer: number; step: string; x: number; y: number; from: WorkflowPosition; ready: boolean; moved: boolean; timer?: ReturnType<typeof setTimeout> } | null = null;
+  let swallow = false;
+
+  const end = (putBack: boolean) => {
+    if (!drag) return;
+    const { step, from, ready, moved, timer } = drag;
+    clearTimeout(timer);
+    drag = null;
+    if (moved && putBack) handlers.onMove(step, from);
+    if (ready) handlers.onDragging(null);
+  };
+
+  const down = (event: PointerEvent) => {
+    swallow = false;
+    if (drag) {
+      end(true);
+      return;
+    }
+    const el = (event.target as Element).closest<HTMLElement>('[data-step]');
+    const step = el?.dataset.step;
+    if (!el || step === undefined || event.button !== 0) return;
+    const current = { pointer: event.pointerId, step, x: event.clientX, y: event.clientY, from: handlers.place(step), ready: false, moved: false };
+    drag = current;
+    if (event.pointerType === 'touch') {
+      drag.timer = setTimeout(() => {
+        current.ready = true;
+        handlers.onDragging(step);
+      }, HOLD_MS);
+    } else {
+      el.setPointerCapture(event.pointerId);
+    }
+  };
+
+  const move = (event: PointerEvent) => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    const travel = Math.hypot(dx, dy);
+    if (!drag.ready) {
+      if (event.pointerType === 'touch') {
+        if (travel > SCROLL_START) end(false);
+        return;
+      }
+      if (travel < DRAG_START) return;
+      drag.ready = true;
+      handlers.onDragging(drag.step);
+    }
+    if (!drag.moved && travel < DRAG_START) return;
+    drag.moved = true;
+    handlers.onMove(drag.step, workflowDrag(drag.from, dx, dy, { width: canvas.clientWidth, height: canvas.clientHeight }));
+  };
+
+  const up = (event: PointerEvent) => {
+    if (!drag || event.pointerId !== drag.pointer) return;
+    swallow = drag.moved;
+    end(false);
+  };
+
+  const cancel = (event: PointerEvent) => {
+    if (drag && event.pointerId === drag.pointer) end(true);
+  };
+
+  // Once a step is picked up the finger moves it, not the page. A pinch stays the browser's.
+  const touchMove = (event: TouchEvent) => {
+    if (!drag?.ready) return;
+    if (event.touches.length > 1) end(true);
+    else if (event.cancelable) event.preventDefault();
+  };
+
+  // A keyboard's click has no `detail`: it never ends a drag.
+  const click = (event: MouseEvent) => {
+    if (swallow && event.detail !== 0) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    swallow = false;
+  };
+
+  // A long press picks the step up instead of opening the browser's menu.
+  const menu = (event: Event) => {
+    if (drag) event.preventDefault();
+  };
+
+  canvas.addEventListener('pointerdown', down);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('touchmove', touchMove, { passive: false });
+  canvas.addEventListener('click', click, true);
+  canvas.addEventListener('contextmenu', menu);
+  return () => {
+    clearTimeout(drag?.timer);
+    drag = null;
+    canvas.removeEventListener('pointerdown', down);
+    canvas.removeEventListener('pointermove', move);
+    canvas.removeEventListener('pointerup', up);
+    canvas.removeEventListener('pointercancel', cancel);
+    canvas.removeEventListener('touchmove', touchMove);
+    canvas.removeEventListener('click', click, true);
+    canvas.removeEventListener('contextmenu', menu);
+  };
+}

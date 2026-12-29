@@ -6406,4 +6406,33 @@ export const sharedTests = {
     await card.getByRole('button', { name: 'Tidy up' }).click();
     await settles(() => item.evaluate((el) => el.style.left), before, 'Tidy up puts it back');
   },
+  'workflow canvas: a swipe leaves the steps alone, a held finger drags one, a second finger puts it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-workflow-canvas--finished&viewMode=story`);
+    const step = page.locator('[data-step="backup"]');
+    await step.waitFor();
+    const left = () => step.evaluate((el) => el.parentElement.style.left);
+    const box = await step.boundingBox();
+    const x = Math.round(box.x + 50);
+    const y = Math.round(box.y + 40);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, ...points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([px, py], id) => ({ x: px, y: py, id })) });
+    try {
+      await touch('touchStart', [x, y]);
+      for (const dx of [20, 40, 70]) await touch('touchMove', [x + dx, y]);
+      await touch('touchEnd');
+      assert.equal(await left(), '496px', 'a swipe does not move a step');
+      await touch('touchStart', [x, y]);
+      await settles(() => page.locator('.ds-workflow-canvas__item--dragging').count(), 1, 'a held finger picks the step up');
+      for (const dx of [10, 20, 30]) await touch('touchMove', [x - dx, y]);
+      await settles(left, '466px', 'and drags it');
+      await touch('touchStart', [x - 30, y], [x - 300, y]);
+      await settles(left, '496px', 'a second finger puts it back');
+      await touch('touchMove', [x + 60, y], [x - 330, y]);
+      await touch('touchEnd');
+      assert.equal(await left(), '496px', 'and a pinch does not move it');
+      await settles(() => page.locator('.ds-workflow-canvas__item--dragging').count(), 0, 'nothing stays picked up');
+    } finally {
+      await cdp.detach();
+    }
+  },
 };
