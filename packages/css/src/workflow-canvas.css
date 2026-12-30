@@ -1,0 +1,362 @@
+/*
+ * Workflow Canvas (Sort UI 2.0 Patterns, 8302:17760): an automation drawn as steps linked left to right, a condition
+ * branching into Yes and No. While it runs the current step pulses and the link to it turns blue; done steps and
+ * their links turn green, a broken one red, and a branch the run did not take fades with dashed links. Steps are
+ * placed by their top left corner (left / top in px) on a canvas that clips them. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-workflow-canvas" aria-labelledby="n">
+ *     <div class="ds-workflow-canvas__header"><span class="ds-workflow-canvas__icon"><svg/></span>
+ *       <h3 class="ds-workflow-canvas__name" id="n">Ticket replies</h3><span class="ds-workflow-canvas__description">…</span>
+ *       …Badge… <span class="ds-workflow-canvas__actions">…ghost sm Button (Tidy up)… …sm Button (Run)…</span></div>
+ *     <div class="ds-workflow-canvas__canvas" style="height: 300px">
+ *       <svg class="ds-workflow-canvas__links"><path class="ds-workflow-canvas__link ds-workflow-canvas__link--idle|active|done|failed|skipped" d="…"/></svg>
+ *       <span class="ds-workflow-canvas__label [ds-workflow-canvas__label--skipped]" style="left; top">…Badge (Yes)…</span>
+ *       <ul class="ds-workflow-canvas__steps">
+ *         <li class="ds-workflow-canvas__item ds-workflow-canvas__item--idle|running|done|failed|skipped [ds-workflow-canvas__item--dragging]" style="left; top">
+ *           [<span class="ds-workflow-canvas__pulse"></span><span class="ds-workflow-canvas__pulse ds-workflow-canvas__pulse--outer"></span>]
+ *           <button class="ds-workflow-canvas__step ds-workflow-canvas__step--…" aria-pressed="false">
+ *             <span class="ds-workflow-canvas__kind"><span class="ds-workflow-canvas__kind-icon"><svg/></span>
+ *               <span class="ds-workflow-canvas__kind-text">Trigger</span>
+ *               [<span class="ds-workflow-canvas__mark ds-workflow-canvas__mark--done|failed"><svg/></span> | …sm Spinner…]</span>
+ *             <span class="ds-workflow-canvas__title">12 new tickets</span>
+ *             <span class="ds-workflow-canvas__step-description">Every 5 minutes</span></button></li>
+ *       </ul>
+ *     </div>
+ *     <div class="ds-workflow-canvas__footer"><p class="ds-workflow-canvas__status [--stopped]">…</p>
+ *       <span class="ds-workflow-canvas__plan-b">Plan B</span>…sm Switch…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-workflow-canvas {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-workflow-canvas__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-workflow-canvas__icon {
+    display: flex;
+    flex: none;
+    color: var(--ds-foreground);
+  }
+
+  .ds-workflow-canvas__icon > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-workflow-canvas__name {
+    flex: none;
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+  }
+
+  .ds-workflow-canvas__description {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-muted-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-workflow-canvas__header > .ds-badge {
+    flex: none;
+  }
+
+  .ds-workflow-canvas__actions {
+    display: flex;
+    flex: none;
+    gap: var(--ds-spacing-2);
+    margin-inline-start: auto;
+  }
+
+  .ds-workflow-canvas__canvas {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-workflow-canvas__links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ds-workflow-canvas__link {
+    fill: none;
+    stroke: var(--ds-border);
+    stroke-width: var(--ds-stroke-width-3);
+  }
+
+  .ds-workflow-canvas__link--active {
+    stroke: var(--ds-palette-blue-text);
+  }
+
+  .ds-workflow-canvas__link--done {
+    stroke: var(--ds-palette-green-text);
+  }
+
+  .ds-workflow-canvas__link--failed {
+    stroke: var(--ds-palette-red-text);
+  }
+
+  .ds-workflow-canvas__link--skipped {
+    stroke-dasharray: var(--ds-spacing-1) var(--ds-spacing-1);
+  }
+
+  .ds-workflow-canvas__label {
+    position: absolute;
+    display: flex;
+  }
+
+  .ds-workflow-canvas__label--skipped,
+  .ds-workflow-canvas__item--skipped {
+    opacity: 0.5;
+  }
+
+  .ds-workflow-canvas__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-workflow-canvas__item {
+    position: absolute;
+    width: 120px;
+    height: 82px;
+  }
+
+  .ds-workflow-canvas__step {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: calc(var(--ds-spacing-2) + var(--ds-stroke-width-1)) calc(var(--ds-spacing-2) + var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    /* A swipe over a step scrolls the page; the script takes over once a finger has rested on it. */
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* A step picked up lies over the others. */
+  .ds-workflow-canvas__item--dragging {
+    z-index: 1;
+    border-radius: var(--ds-radius-sm);
+    box-shadow: var(--ds-shadow-md);
+  }
+
+  .ds-workflow-canvas__item--dragging .ds-workflow-canvas__step {
+    cursor: grabbing;
+  }
+
+  .ds-workflow-canvas__step:focus-visible {
+    outline: var(--ds-stroke-width-4) solid var(--ds-ring);
+    outline-offset: var(--ds-stroke-width-1);
+  }
+
+  .ds-workflow-canvas__step--done {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-green-text);
+  }
+
+  .ds-workflow-canvas__step--failed {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-red-text);
+  }
+
+  .ds-workflow-canvas__step[aria-pressed='true']::after {
+    position: absolute;
+    inset: calc(var(--ds-spacing-0-5) * -1.5);
+    border-radius: calc(var(--ds-radius-sm) * 1.5);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-4) var(--ds-palette-blue-text);
+    content: '';
+    pointer-events: none;
+  }
+
+  .ds-workflow-canvas__pulse {
+    position: absolute;
+    inset: calc(var(--ds-spacing-0-5) * -1.5);
+    border-radius: calc(var(--ds-radius-sm) * 1.5);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-palette-blue-text);
+    pointer-events: none;
+    animation: ds-workflow-canvas-pulse 1.6s var(--ds-ease-out) infinite;
+  }
+
+  .ds-workflow-canvas__pulse--outer {
+    inset: calc(var(--ds-spacing-1-5) * -1);
+    border-radius: var(--ds-radius-xl);
+    animation-delay: 0.3s;
+  }
+
+  .ds-workflow-canvas__kind {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-workflow-canvas__kind-icon {
+    display: flex;
+    flex: none;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-workflow-canvas__kind-icon > svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  /* As in Figma, a long kind ("Condition") runs into the gap before the mark rather than being cut. */
+  .ds-workflow-canvas__kind-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    white-space: nowrap;
+  }
+
+  .ds-workflow-canvas__kind > .ds-spinner {
+    flex: none;
+  }
+
+  .ds-workflow-canvas__mark {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-workflow-canvas__mark--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-workflow-canvas__mark > svg {
+    width: 10px;
+    height: 10px;
+    fill: currentColor;
+  }
+
+  .ds-workflow-canvas__title,
+  .ds-workflow-canvas__step-description {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-workflow-canvas__title {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-workflow-canvas__step-description {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-workflow-canvas__step--failed .ds-workflow-canvas__step-description {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-workflow-canvas__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-workflow-canvas__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-workflow-canvas__status {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-workflow-canvas__status--stopped {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-workflow-canvas__plan-b {
+    flex: none;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-workflow-canvas__footer > .ds-switch {
+    flex: none;
+  }
+
+  @keyframes ds-workflow-canvas-pulse {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.08);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-workflow-canvas__pulse {
+      animation: none;
+    }
+  }
+}

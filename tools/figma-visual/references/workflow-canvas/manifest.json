@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Workflow Canvas (8302:17760): the card of each state frame (1x PNG, get_screenshot). renderers/workflow-canvas.tsx renders them.",
+ "component": "workflow-canvas",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8302:17760",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "finished",
+   "nodeId": "8302:17771",
+   "props": {
+    "State": "Finished"
+   },
+   "target": "#target .ds-workflow-canvas",
+   "nodeW": 792,
+   "nodeH": 392,
+   "viewport": {
+    "width": 872,
+    "height": 472
+   }
+  },
+  {
+   "slug": "running",
+   "nodeId": "8302:17922",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-workflow-canvas",
+   "nodeW": 792,
+   "nodeH": 392,
+   "viewport": {
+    "width": 872,
+    "height": 472
+   }
+  },
+  {
+   "slug": "stopped",
+   "nodeId": "8302:18056",
+   "props": {
+    "State": "Stopped"
+   },
+   "target": "#target .ds-workflow-canvas",
+   "nodeW": 792,
+   "nodeH": 392,
+   "viewport": {
+    "width": 872,
+    "height": 472
+   }
+  },
+  {
+   "slug": "planb",
+   "nodeId": "8302:18188",
+   "props": {
+    "State": "Plan B, selected"
+   },
+   "target": "#target .ds-workflow-canvas",
+   "nodeW": 792,
+   "nodeH": 392,
+   "viewport": {
+    "width": 872,
+    "height": 472
+   }
+  }
+ ]
+}

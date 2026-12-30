@@ -39,6 +39,7 @@ export * from './AgentBuilder';
 export * from './ToolCatalog';
 export * from './McpServers';
 export * from './AutomationCard';
+export * from './WorkflowCanvas';
 export * from './AIAnswer';
 export * from './AIChatComposer';
 export * from './AITrace';
