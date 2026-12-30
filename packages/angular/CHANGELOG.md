@@ -1,5 +1,34 @@
 # @helloantek/ds-angular
 
+## 2.80.0
+
+### Minor Changes
+
+- 30185a6: Agent Builder (Patterns/Agent Builder): make an agent and try it in a chat beside the form. Name, avatar, instructions with a count that turns red past the limit, tools with switches and files that upload; the test chat shows each step spin and check off, then the answer. React `AgentBuilder`, Angular `<section dsAgentBuilder>`; `textCount` in ds-core.
+- 30185a6: Agent Card (Patterns/Agent Card): who an agent is before you give it work. Its role, a live state (ready, working with its tasks, paused by someone, offline), the apps it can use, three numbers from the last 30 days and what it asks a person first; Assign task waits while it is paused or offline. `size="sm"` is the hover card of an @mention. React `AgentCard`, Angular `<section dsAgentCard>`; `agentTakesWork` in ds-core.
+- 30185a6: Agent Gallery (Patterns/Agent Gallery): ready-made agents to add to a workspace. Categories filter the cards; a card opens a sheet with the agent's steps, the tools it uses and what each may do, and a sample run that plays step by step; Add to workspace, then Added. React `AgentGallery`, Angular `<section dsAgentGallery>`; `galleryShows` and `runStepStates` in ds-core.
+- ab744d9: Automation Card (Patterns/Automation Card): one When / Then automation with a switch to pause it, how often it ran and its steps on a rail. While it runs, the steps check off, the current one pulses and the links to it turn blue; a broken step turns red, says why and offers Reconnect. React `AutomationCard`, Angular `<section dsAutomationCard>`; `automationStepStates` and `automationLinkState` in ds-core.
+- ab744d9: MCP Servers (Patterns/MCP Servers): the servers an agent can reach and what it may do with them. Connected servers with a tool count and a switch open to their tools, each with a checkbox; Needs sign-in and Couldn’t connect offer Sign in and Retry; Add server connects and says why it could not under the field. React `McpServers`, Angular `<section dsMcpServers>`.
+- ab744d9: Tool Catalog (Patterns/Tool Catalog): which tools an agent may use before it goes live. A search, tools in groups that fold, a switch per tool, Read only, Writes or a Read / Read and write choice, what a tool risks, and a footer that counts the tools that can change data, with Discard and Save. React `ToolCatalog`, Angular `<section dsToolCatalog>`; `toolChangesData`, `sameToolSettings` and `toolMatches` in ds-core.
+- 43015e9: Workflow Canvas (Patterns/Workflow Canvas): an automation drawn as steps linked left to right, a condition branching into Yes and No. While it runs the current step pulses and the link to it turns blue; done steps turn green, a broken one red, a branch the run skipped fades with dashed links. Steps drag (by touch after a short hold, so a swipe scrolls), Tidy up puts them back in columns, a click selects a step and the footer tells what it did; Plan B switch, Run and Retry. React `WorkflowCanvas`, Angular `<section dsWorkflowCanvas>`; `workflowLayout`, `workflowRoute`, `workflowPath`, `workflowLabelAt`, `workflowLinkState`, `workflowDrag`, `attachWorkflowDrag` and `sameLayout` in ds-core.
+
+### Patch Changes
+
+- bbb5f0a: Billing Schedule totals: the first invoice and the phase total round a discount the same way, so a single payment shows one amount ($8.95, not $8.96 and $8.95), and a discount on a metered product no longer lowers the fixed fees.
+- d602ac6: Data Table: a date cell opened and closed without a change keeps its day, and a typed or pasted date is read the way `formatDate` writes dates, so "12.03.2026" from a day-first format no longer turns into 3 December. ds-core adds `parseDateCell`.
+- 1499401: DatePicker: a typed date on the first or last allowed day counts when `min` or `max` carries a time of day. Slider: steps count from `min` with its decimals (min 0.5, step 1 goes 0.5, 1.5, 2.5). InputOTP: a RegExp `pattern` with the g or y flag no longer skips every other character.
+- 6a79c87: Select and Combobox in a native form: an empty required Select now stops the submit (and the Select takes the focus), a required Combobox with typed text that matches no option stops it too ("Choose an option from the list."), and a Select without a `name` goes back to its first value when its form is reset.
+- Updated dependencies [30185a6]
+- Updated dependencies [30185a6]
+- Updated dependencies [30185a6]
+- Updated dependencies [ab744d9]
+- Updated dependencies [bbb5f0a]
+- Updated dependencies [d602ac6]
+- Updated dependencies [1499401]
+- Updated dependencies [ab744d9]
+- Updated dependencies [43015e9]
+  - @helloantek/ds-core@2.80.0
+
 ## 2.79.0
 
 ### Minor Changes
