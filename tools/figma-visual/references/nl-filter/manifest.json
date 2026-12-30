@@ -1,0 +1,86 @@
+{
+ "$comment": "Sort UI 2.0 pattern NL Filter (8379:18943): the card of each state frame (1x PNG, get_screenshot), and the Edit frame's chip editor. renderers/nl-filter.tsx renders them.",
+ "component": "nl-filter",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8379:18943",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "empty",
+   "nodeId": "8379:18954",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-nl-filter",
+   "nodeW": 640,
+   "nodeH": 214,
+   "viewport": {
+    "width": 720,
+    "height": 480
+   }
+  },
+  {
+   "slug": "reading",
+   "nodeId": "8379:19029",
+   "props": {
+    "State": "Reading"
+   },
+   "target": "#target .ds-nl-filter",
+   "nodeW": 640,
+   "nodeH": 254,
+   "viewport": {
+    "width": 720,
+    "height": 480
+   }
+  },
+  {
+   "slug": "read",
+   "nodeId": "8379:19096",
+   "props": {
+    "State": "Read"
+   },
+   "target": "#target .ds-nl-filter",
+   "nodeW": 640,
+   "nodeH": 286,
+   "viewport": {
+    "width": 720,
+    "height": 480
+   }
+  },
+  {
+   "slug": "edit",
+   "nodeId": "8379:19231",
+   "props": {
+    "State": "Edit"
+   },
+   "target": "#target .ds-nl-filter",
+   "nodeW": 640,
+   "nodeH": 250,
+   "viewport": {
+    "width": 720,
+    "height": 480
+   }
+  },
+  {
+   "slug": "editor",
+   "nodeId": "8379:19342",
+   "props": {
+    "State": "Edit"
+   },
+   "target": "#target .ds-nl-filter__editor:not([hidden])",
+   "nodeW": 260,
+   "nodeH": 243,
+   "viewport": {
+    "width": 720,
+    "height": 480
+   },
+   "$comment": "The chip editor of the Edit frame (Chip editor, 198,130 in the card), cropped from the frame's render: it overflows the card."
+  }
+ ]
+}

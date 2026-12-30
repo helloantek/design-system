@@ -140,6 +140,9 @@ import { renderAgentBuilder } from './agent-builder';
 import { renderToolCatalog } from './tool-catalog';
 import { renderMcpServers } from './mcp-servers';
 import { renderAutomationCard } from './automation-card';
+import { renderExtractedFields } from './extracted-fields';
+import { renderAIColumn } from './ai-column';
+import { renderNLFilter } from './nl-filter';
 import { renderWorkflowCanvas } from './workflow-canvas';
 import { renderAgentCard } from './agent-card';
 import { renderAgentGallery } from './agent-gallery';
@@ -303,6 +306,9 @@ export const renderers: Record<string, Renderer> = {
   'tool-catalog': renderToolCatalog,
   'mcp-servers': renderMcpServers,
   'automation-card': renderAutomationCard,
+  'extracted-fields': renderExtractedFields,
+  'ai-column': renderAIColumn,
+  'nl-filter': renderNLFilter,
   'workflow-canvas': renderWorkflowCanvas,
   'agent-card': renderAgentCard,
   'agent-gallery': renderAgentGallery,

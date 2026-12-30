@@ -45,6 +45,7 @@ export class DsSuffix {}
     style: 'display: contents',
     '[attr.aria-label]': 'null',
     '[attr.aria-keyshortcuts]': 'null',
+    '[attr.aria-labelledby]': 'null',
     '[attr.label]': 'null',
     '[attr.caption]': 'null',
     '[attr.error]': 'null',
@@ -110,7 +111,7 @@ export class DsSuffix {}
             [attr.aria-label]="ariaLabel() ?? null"
             [attr.aria-invalid]="isInvalid() || null"
             [attr.aria-busy]="loadingAt() ? 'true' : null"
-            [attr.aria-labelledby]="label() === undefined && blockStart() !== undefined && ariaLabel() === undefined ? blockStartId() : null"
+            [attr.aria-labelledby]="label() === undefined && blockStart() !== undefined && ariaLabel() === undefined ? (ariaLabelledby() ?? blockStartId()) : (ariaLabelledby() ?? null)"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-keyshortcuts]="shortcut() ?? ariaKeyshortcuts() ?? null"
             [attr.style]="inputStyle() ?? null"
@@ -208,6 +209,8 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
   readonly maxlength = input<number | undefined>(undefined);
   readonly id = input<string>();
   readonly ariaLabel = input<string | undefined>(undefined, { alias: 'aria-label' });
+  /** The native input's `aria-labelledby`: names it by another element (a row's label) when there is no `label`. */
+  readonly ariaLabelledby = input<string | undefined>(undefined, { alias: 'aria-labelledby' });
   /** The native input's `aria-keyshortcuts` without a drawn key (`shortcut` draws one and sets it). */
   readonly ariaKeyshortcuts = input<string | undefined>(undefined, { alias: 'aria-keyshortcuts' });
 
@@ -258,6 +261,16 @@ export class DsInput implements FormValueControl<string>, ControlValueAccessor {
     const text = (event.target as HTMLInputElement).value;
     this.value.set(text);
     this.onChange(text);
+  }
+
+  /** Focuses the native input (e.g. a field that opens for editing). */
+  focus() {
+    this.native().nativeElement.focus();
+  }
+
+  /** The native input, e.g. to lay something over its text. */
+  get input(): HTMLInputElement {
+    return this.native().nativeElement;
   }
 
   protected blurred() {

@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Extracted Fields (8372:17909): the card of each state frame (1x PNG, get_screenshot). renderers/extracted-fields.tsx renders them.",
+ "component": "extracted-fields",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8372:17909",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "reading",
+   "nodeId": "8372:17920",
+   "props": {
+    "State": "Reading"
+   },
+   "target": "#target .ds-extracted-fields",
+   "nodeW": 440,
+   "nodeH": 364,
+   "viewport": {
+    "width": 520,
+    "height": 444
+   }
+  },
+  {
+   "slug": "check",
+   "nodeId": "8372:18010",
+   "props": {
+    "State": "Needs a check"
+   },
+   "target": "#target .ds-extracted-fields",
+   "nodeW": 440,
+   "nodeH": 432,
+   "viewport": {
+    "width": 520,
+    "height": 512
+   }
+  },
+  {
+   "slug": "peek",
+   "nodeId": "8373:17992",
+   "props": {
+    "State": "Peek"
+   },
+   "target": "#target .ds-extracted-fields",
+   "nodeW": 440,
+   "nodeH": 364,
+   "viewport": {
+    "width": 520,
+    "height": 444
+   }
+  },
+  {
+   "slug": "edit",
+   "nodeId": "8373:18114",
+   "props": {
+    "State": "Edit"
+   },
+   "target": "#target .ds-extracted-fields",
+   "nodeW": 440,
+   "nodeH": 372,
+   "viewport": {
+    "width": 520,
+    "height": 452
+   }
+  },
+  {
+   "slug": "ready",
+   "nodeId": "8372:18254",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-extracted-fields",
+   "nodeW": 440,
+   "nodeH": 364,
+   "viewport": {
+    "width": 520,
+    "height": 444
+   }
+  }
+ ]
+}

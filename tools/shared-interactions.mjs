@@ -6536,4 +6536,98 @@ export const sharedTests = {
       await cdp.detach();
     }
   },
+  'extracted fields: values stream in, the total waits for a pick; P peeks, Escape hides; Enter edits, Enter saves; Create bill waits until all is checked': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-extracted-fields--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'INV-4471.pdf' });
+    const status = () => card.locator('.ds-extracted-fields__status').textContent().then((t) => t.trim());
+    const create = card.getByRole('button', { name: 'Create bill' });
+    await card.waitFor();
+    assert.equal(await create.isDisabled(), true, 'Create bill waits while it reads');
+    await page.waitForFunction(() => document.querySelectorAll('.ds-extracted-fields__field--pending').length === 0, null, { timeout: 8000 });
+    await settles(status, '1 field needs a check', 'the total was read two ways');
+    assert.equal(await create.isDisabled(), true, 'and waits for a pick');
+    await card.getByRole('radio', { name: /€1,291\.50/ }).click();
+    // The pointer would rest on the settled row and peek at its line.
+    await page.mouse.move(0, 0);
+    await settles(status, 'All 7 fields checked', 'a pick settles it');
+    assert.equal((await card.locator('.ds-extracted-fields__field').nth(6).locator('.ds-badge').textContent()).trim(), 'Picked');
+    const row = card.locator('.ds-extracted-fields__field').nth(1);
+    await row.focus();
+    await page.keyboard.press('p');
+    await settles(() => card.getByRole('tooltip').locator('mark').textContent(), 'INV-4471', 'P shows the line it came from');
+    assert.equal(await row.getAttribute('aria-describedby'), await card.getByRole('tooltip').getAttribute('id'), 'the line describes the row');
+    await page.keyboard.press('ArrowDown');
+    await settles(() => card.getByRole('tooltip').locator('mark').textContent(), '12 December 2026', 'the peek follows the arrow keys');
+    await page.keyboard.press('Escape');
+    await settles(() => card.getByRole('tooltip').count(), 0, 'Escape hides it');
+    await page.keyboard.press('Enter');
+    const editor = card.getByRole('textbox');
+    await settles(() => editor.evaluate((el) => el === document.activeElement), true, 'Enter edits the value, in a focused field');
+    await editor.fill('13 Dec 2026');
+    await page.keyboard.press('Enter');
+    await settles(() => card.locator('.ds-extracted-fields__field').nth(2).locator('.ds-extracted-fields__value').textContent(), '13 Dec 2026', 'Enter saves');
+    assert.equal(await card.locator('.ds-extracted-fields__field').nth(2).evaluate((el) => el === document.activeElement), true, 'focus goes back to the row');
+    await page.keyboard.press('Enter');
+    await card.getByRole('textbox').fill('nope');
+    await page.keyboard.press('Escape');
+    await settles(() => card.locator('.ds-extracted-fields__field').nth(2).locator('.ds-extracted-fields__value').textContent(), '13 Dec 2026', 'Escape keeps the value');
+    await create.click();
+    await settles(() => page.getByText('Bill created for Northwind Supplies Ltd.').count(), 1, 'Create bill saves');
+  },
+  'ai column: Run fills the cells from the top, the failed one says why and Retry fills it; Stop clears the queue; the head shows the prompt': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-ai-column--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Leads · January outreach' });
+    const count = (state) => card.locator(`.ds-ai-column__cell--${state}`).count();
+    await card.waitFor();
+    assert.equal(await count('empty'), 8, 'nothing filled yet');
+    await card.getByRole('button', { name: 'Run on 8 rows' }).click();
+    await settles(() => count('filling'), 1, 'one cell fills at a time');
+    assert.equal(await card.getAttribute('aria-busy'), 'true');
+    await page.waitForFunction(() => document.querySelectorAll('.ds-ai-column__cell--failed').length === 1 && !document.querySelector('.ds-ai-column__cell--filling'), null, { timeout: 12000 });
+    assert.equal(await count('done'), 7, 'the others filled');
+    assert.equal((await card.locator('.ds-ai-column__count').textContent()).trim(), '7 of 8 · 1 failed');
+    await card.getByRole('button', { name: 'Retry' }).click();
+    await page.waitForFunction(() => document.querySelectorAll('.ds-ai-column__cell--done').length === 8, null, { timeout: 5000 });
+    assert.equal((await card.locator('.ds-ai-column__count').textContent()).trim(), '8 of 8', 'Retry fills it');
+    await card.getByRole('button', { name: 'Run again' }).click();
+    await settles(() => count('queued'), 7, 'Run again queues the rows');
+    await card.getByRole('button', { name: 'Stop' }).click();
+    await settles(() => count('queued'), 0, 'Stop clears the queue');
+    await card.locator('.ds-ai-column__head-button').focus();
+    await settles(() => card.getByRole('tooltip').filter({ hasText: 'Column prompt' }).count(), 1, 'focus on the head shows the prompt');
+    await page.keyboard.press('Escape');
+    await settles(() => card.locator('.ds-ai-column__prompt').count(), 0, 'Escape hides it');
+  },
+  'nl filter: Enter reads the sentence into chips and rolls the count; Add takes the suggestion; a chip opens to change its value; Clear empties it': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-nl-filter--playground&viewMode=story`);
+    const card = page.getByRole('region', { name: 'Deals' });
+    const total = () => card.locator('.ds-nl-filter__total').textContent().then((t) => t.trim());
+    const chips = () => card.locator('.ds-filter-chip').count();
+    await card.waitFor();
+    assert.equal(await total(), '128');
+    await card.getByRole('textbox', { name: 'Describe the deals you want' }).press('Enter');
+    await settles(() => card.getAttribute('aria-busy'), 'true', 'it reads');
+    await page.waitForFunction(() => document.querySelectorAll('.ds-nl-filter .ds-filter-chip').length === 3, null, { timeout: 5000 });
+    assert.deepEqual(await card.locator('.ds-nl-filter__mark').allTextContents(), ['over $10k', 'closing this month', 'owned by me'], 'the words read are underlined');
+    assert.match((await card.locator('.ds-nl-filter__note').textContent()).trim(), /Couldn't read “hot”/);
+    await page.waitForFunction(() => document.querySelector('.ds-nl-filter__total')?.textContent?.trim() !== '128' && document.querySelector('.ds-nl-filter__from')?.textContent?.trim() === '128', null, { timeout: 3000 });
+    const matched = Number(await total());
+    await card.getByRole('button', { name: 'Add' }).click();
+    await settles(chips, 4, 'Add takes the suggestion');
+    assert.equal(await card.locator('.ds-nl-filter__note').count(), 0, 'and the note goes');
+    await settles(async () => Number(await total()) <= matched, true, 'the count narrows');
+    await card.locator('.ds-filter-chip__button', { hasText: 'Close date is' }).click();
+    const editor = card.getByRole('dialog', { name: 'Edit Close date' });
+    await settles(() => editor.isVisible(), true, 'a chip opens its editor');
+    await editor.getByRole('combobox', { name: 'Value' }).click();
+    await page.getByRole('option', { name: 'Next 14 days' }).click();
+    await editor.getByRole('button', { name: 'Done' }).click();
+    await settles(() => card.locator('.ds-filter-chip__values').nth(1).textContent(), 'Next 14 days', 'Done changes the chip');
+    await settles(() => card.locator('.ds-nl-filter__mark').count(), 3, 'the words stay underlined');
+    await card.getByRole('button', { name: 'Remove Owner' }).click();
+    await settles(chips, 3, 'the × removes a chip');
+    await card.getByRole('button', { name: 'Clear' }).click();
+    await settles(chips, 0, 'Clear removes them all');
+    assert.equal(await card.getByRole('textbox').inputValue(), '', 'and the sentence');
+  },
 };

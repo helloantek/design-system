@@ -133,3 +133,9 @@ export { agentTakesWork, automationLinkState, automationStepStates, galleryShows
 export type { AgentStatus, AutomationStepState, RunStepState, ToolGrant, ToolScope, ToolSettings } from './agent-setup.ts';
 export { WORKFLOW_STEP, attachWorkflowDrag, sameLayout, workflowDrag, workflowLabelAt, workflowLayout, workflowLinkState, workflowPath, workflowRoute } from './workflow.ts';
 export type { WorkflowDragHandlers, WorkflowLayoutOptions, WorkflowLinkLike, WorkflowLinkState, WorkflowPosition, WorkflowStepState } from './workflow.ts';
+export { UNSURE_BELOW, extractedFieldState, extractionProgress, formatConfidence, isUnsure, placeholderWidth } from './extraction.ts';
+export type { ExtractedFieldLike, ExtractedFieldState } from './extraction.ts';
+export { aiColumnAdvance, aiColumnProgress, aiColumnRetry, aiColumnRunning, aiColumnStart, aiColumnStop } from './ai-column.ts';
+export type { AiCellState } from './ai-column.ts';
+export { findPhrase, sentenceSegments } from './nl-filter.ts';
+export type { SentenceSegment } from './nl-filter.ts';

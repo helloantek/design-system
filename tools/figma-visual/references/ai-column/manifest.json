@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern AI Column (8374:18006): the card of each state frame (1x PNG, get_screenshot). renderers/ai-column.tsx renders them.",
+ "component": "ai-column",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8374:18006",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "ready",
+   "nodeId": "8374:18037",
+   "props": {
+    "State": "Ready"
+   },
+   "target": "#target .ds-ai-column",
+   "nodeW": 640,
+   "nodeH": 403,
+   "viewport": {
+    "width": 720,
+    "height": 483
+   }
+  },
+  {
+   "slug": "filling",
+   "nodeId": "8374:18501",
+   "props": {
+    "State": "Filling"
+   },
+   "target": "#target .ds-ai-column",
+   "nodeW": 640,
+   "nodeH": 405,
+   "viewport": {
+    "width": 720,
+    "height": 485
+   }
+  },
+  {
+   "slug": "done",
+   "nodeId": "8374:18957",
+   "props": {
+    "State": "Done"
+   },
+   "target": "#target .ds-ai-column",
+   "nodeW": 640,
+   "nodeH": 407,
+   "viewport": {
+    "width": 720,
+    "height": 487
+   }
+  },
+  {
+   "slug": "prompt",
+   "nodeId": "8374:19452",
+   "props": {
+    "State": "Prompt"
+   },
+   "target": "#target .ds-ai-column",
+   "nodeW": 640,
+   "nodeH": 403,
+   "viewport": {
+    "width": 720,
+    "height": 483
+   }
+  }
+ ]
+}

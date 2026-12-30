@@ -1,0 +1,107 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-ai-column. Text layers are named after their text; TEXT#n is the n-th text of a frame. Not mapped: Figma's Bottom (the body's 8 px bottom padding here), Progress line (a table row here, its 270 px left inset is the first two columns), the queued cell's frame (only its text) and the prompt's Body (the popover's padding here).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-ai-column__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Name": {
+   "selector": ".ds-ai-column__name",
+   "skip": [
+    "w"
+   ],
+   "$why": "The name fills what the Button beside it leaves; the Button follows its label, which renders a px or two wider here."
+  },
+  "Leads · January outreach": {
+   "selector": ".ds-ai-column__title"
+  },
+  "8 rows · Company, Contact": {
+   "selector": ".ds-ai-column__meta"
+  },
+  "Table": {
+   "selector": ".ds-ai-column__body",
+   "skip": [
+    "h",
+    "p"
+   ],
+   "$why": "Figma ends the table with an 8 px Bottom frame; here it is the body's bottom padding (the card's height still checks the sum)."
+  },
+  "AI head": {
+   "selector": ".ds-ai-column__head-button",
+   "skip": [
+    "w"
+   ],
+   "$why": "The head hugs its label and count, which render a px or two narrower here."
+  },
+  "What they do": {
+   "selector": ".ds-ai-column__head-button"
+  },
+  "AI head/TEXT#1": {
+   "selector": ".ds-ai-column__count"
+  },
+  "Track": {
+   "selector": ".ds-ai-column__track"
+  },
+  "Track/RECTANGLE": {
+   "selector": ".ds-ai-column__fill",
+   "skip": [
+    "w"
+   ],
+   "$why": "The fill follows the share of rows done (3 of 8 = 132 px); Figma draws it a little longer."
+  },
+  "AI cell · filling": {
+   "selector": ".ds-ai-column__bars"
+  },
+  "AI cell · filling/RECTANGLE": {
+   "selector": ".ds-ai-column__bar:nth-child(1)"
+  },
+  "AI cell · filling/RECTANGLE#1": {
+   "selector": ".ds-ai-column__bar:nth-child(2)"
+  },
+  "Queued": {
+   "selector": ".ds-ai-column__queued"
+  },
+  "AI cell · failed": {
+   "selector": ".ds-ai-column__failed",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its text, which renders a px or two narrower here."
+  },
+  "Site didn't load": {
+   "selector": ".ds-ai-column__failed"
+  },
+  "Column prompt": {
+   "selector": ".ds-ai-column__prompt",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma lays out the popover's 1 px stroke around a Body frame (10/12/12/12, gap 6); here the popover has that padding plus 1 px itself."
+  },
+  "Column prompt/Body/Title": {
+   "selector": ".ds-ai-column__prompt-title",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its text, which renders a px or two narrower here."
+  },
+  "Column prompt/Body/TEXT#1": {
+   "selector": ".ds-ai-column__prompt-text"
+  },
+  "Column prompt/Body/TEXT#2": {
+   "selector": ".ds-ai-column__prompt-reads"
+  }
+ }
+}

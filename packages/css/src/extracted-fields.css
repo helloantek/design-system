@@ -1,0 +1,371 @@
+/*
+ * Extracted Fields (Sort UI 2.0 Patterns, 8372:17909): a form filled from a document as it is read. Each field has its
+ * label, its value and how sure the reading is (amber when unsure); a field still being read is a placeholder bar, a
+ * value read two ways asks for a pick, P (or hover) peeks at the line of the document a value came from, Enter edits
+ * it. Create bill waits until reading is done and every conflict has a pick. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-extracted-fields" aria-labelledby="d">
+ *     <div class="ds-extracted-fields__header">
+ *       <span class="ds-extracted-fields__tile" aria-hidden="true"><svg/></span>
+ *       <div class="ds-extracted-fields__name"><h3 class="ds-extracted-fields__title" id="d">INV-4471.pdf</h3>
+ *         <span class="ds-extracted-fields__meta">2 pages · from Gmail</span></div>
+ *       <span class="ds-extracted-fields__reading" role="status">…sm Spinner…Reading page 1 of 2</span> | …green tint Badge (Read)…
+ *     </div>
+ *     <ul class="ds-extracted-fields__fields" aria-labelledby="d">
+ *       <li class="ds-extracted-fields__field [--pending|--conflict|--peek|--editing]" tabindex="0">
+ *         <span class="ds-extracted-fields__label">Vendor</span>
+ *         <span class="ds-extracted-fields__value">Northwind Supplies Ltd.</span>   (pending: <span class="ds-extracted-fields__bar"></span>)
+ *         …sm Kbd (P) while focused…
+ *         <span class="ds-extracted-fields__confidence [--unsure]">98%</span> | …Badge (Edited, Picked)…
+ *         <div class="ds-extracted-fields__peek">…the source lines…</div>
+ *       </li>
+ *       <li class="ds-extracted-fields__field ds-extracted-fields__field--conflict">
+ *         <div class="ds-extracted-fields__top"><span class="ds-extracted-fields__label">Total</span><span class="ds-extracted-fields__ask">Read two ways, pick one</span></div>
+ *         <label class="ds-extracted-fields__option">…Radio…<span class="ds-extracted-fields__option-value">€1,291.50</span><span class="ds-extracted-fields__source">Page 2 · Total due</span><span class="ds-extracted-fields__confidence">62%</span></label>…
+ *       </li>
+ *     </ul>
+ *     <div class="ds-extracted-fields__footer"><span class="ds-extracted-fields__status [--warn|--done]">…</span>…sm Buttons…</div>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-extracted-fields {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-extracted-fields__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-extracted-fields__tile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-extracted-fields__tile > svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-extracted-fields__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-extracted-fields__title {
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-extracted-fields__meta,
+  .ds-extracted-fields__reading,
+  .ds-extracted-fields__label,
+  .ds-extracted-fields__confidence,
+  .ds-extracted-fields__status,
+  .ds-extracted-fields__source {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-extracted-fields__reading {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    white-space: nowrap;
+  }
+
+  .ds-extracted-fields__header > .ds-badge {
+    flex: none;
+  }
+
+  .ds-extracted-fields__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2);
+    list-style: none;
+  }
+
+  .ds-extracted-fields__field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    min-height: var(--ds-spacing-8);
+    box-sizing: border-box;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+  }
+
+  .ds-extracted-fields__field:hover,
+  .ds-extracted-fields__field--peek {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-extracted-fields__field:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-alpha-ring-30);
+  }
+
+  .ds-extracted-fields__label {
+    flex: none;
+    width: var(--ds-spacing-24);
+  }
+
+  .ds-extracted-fields__value {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-extracted-fields__confidence {
+    flex: none;
+    min-width: var(--ds-spacing-7);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-extracted-fields__confidence--unsure {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-extracted-fields__field > .ds-kbd,
+  .ds-extracted-fields__field > .ds-badge {
+    flex: none;
+  }
+
+  /* A field still being read: a placeholder bar for the value and one for the confidence. */
+  .ds-extracted-fields__field--pending > .ds-extracted-fields__value {
+    display: flex;
+  }
+
+  .ds-extracted-fields__bar {
+    display: block;
+    flex: none;
+    height: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-alpha-foreground-10);
+    animation: ds-extracted-fields-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ds-extracted-fields__field--pending > .ds-extracted-fields__bar {
+    width: var(--ds-spacing-7);
+  }
+
+  @keyframes ds-extracted-fields-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-extracted-fields__bar {
+      animation: none;
+    }
+  }
+
+  /* Editing: the value is an Input, 4 px above and below; Enter saves, Esc cancels. */
+  .ds-extracted-fields__field--editing {
+    padding-block: var(--ds-spacing-1);
+  }
+
+  .ds-extracted-fields__field--editing > .ds-field {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* A value read two ways: an amber dashed box with the readings to pick from. */
+  .ds-extracted-fields__field--conflict {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ds-spacing-1);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2) var(--ds-spacing-2);
+    border: var(--ds-stroke-width-1) dashed var(--ds-palette-amber-text);
+  }
+
+  .ds-extracted-fields__field--conflict:hover {
+    background-color: transparent;
+  }
+
+  .ds-extracted-fields__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+  }
+
+  .ds-extracted-fields__ask {
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-extracted-fields__option {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    cursor: pointer;
+  }
+
+  .ds-extracted-fields__option-value {
+    flex: none;
+    color: var(--ds-foreground);
+  }
+
+  .ds-extracted-fields__option > .ds-extracted-fields__source {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Peek: the line of the document the value came from, under the field, aligned with the values. */
+  .ds-extracted-fields__peek {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + var(--ds-spacing-1));
+    left: calc(var(--ds-spacing-24) + var(--ds-spacing-4) - var(--ds-stroke-width-1));
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 300px;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+    cursor: default;
+  }
+
+  .ds-extracted-fields__peek-head {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-extracted-fields__peek-head > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  .ds-extracted-fields__peek-head > span {
+    flex: 1 1 auto;
+  }
+
+  .ds-extracted-fields__lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3) var(--ds-spacing-2-5);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-extracted-fields__line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-extracted-fields__line--source {
+    color: var(--ds-foreground);
+  }
+
+  .ds-extracted-fields__line mark {
+    padding: 0 var(--ds-spacing-0-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-tint-strong);
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-extracted-fields__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-extracted-fields__status {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-extracted-fields__status--warn,
+  .ds-extracted-fields__status--done {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-extracted-fields__status--warn {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-extracted-fields__status--done {
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-extracted-fields__status > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
