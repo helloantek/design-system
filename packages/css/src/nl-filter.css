@@ -99,7 +99,8 @@
   .ds-nl-filter__query .ds-input > .ds-button {
     flex: none;
     align-self: center;
-    margin-inline-end: var(--ds-spacing-2-5);
+    /* As far from the right edge as from the top and bottom (32 px field, 24 px button). */
+    margin-inline-end: var(--ds-spacing-1);
   }
 
   /* The words each condition came from, underlined over the field's own text (a field cannot style a range). */

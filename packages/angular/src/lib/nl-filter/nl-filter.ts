@@ -4,7 +4,7 @@ import { DsButton } from '../button/button';
 import { DsInput } from '../input/input';
 import { counted } from '../internal/counted';
 import { uniqueId } from '../internal/ids';
-import { riAddLineLead, riArrowUpLineIcon, riCloseLineHidden, riErrorWarningLineHidden, riSparkling2FillLead } from '../internal/remix';
+import { riAddLineLead, riArrowRightLineIcon, riCloseLineHidden, riErrorWarningLineHidden, riSparkling2FillLead } from '../internal/remix';
 import { DsPopover, DsPopoverTrigger } from '../popover/popover';
 import { DsSelect } from '../select/select';
 import { DsIcon, DsLeadingIcon } from '../slots/slots';
@@ -120,7 +120,7 @@ const LABELS: NLFilterLabels = {
         <ds-input #field [aria-label]="t().input" [placeholder]="t().placeholder" [(value)]="value" [loading]="reading() ? 'end' : false" [readonly]="reading()">
           ${riSparkling2FillLead}
           @if (!reading()) {
-            <button dsButton dsInputAction type="submit" size="xs" [attr.aria-label]="t().submit">${riArrowUpLineIcon}</button>
+            <button dsButton dsInputAction type="submit" size="xs" [attr.aria-label]="t().submit">${riArrowRightLineIcon}</button>
           }
         </ds-input>
         @if (marked() && marksStyle(); as style) {

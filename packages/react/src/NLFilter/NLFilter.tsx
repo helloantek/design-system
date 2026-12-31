@@ -1,5 +1,5 @@
 import { sentenceSegments } from '@helloantek/ds-core';
-import { RiAddLine, RiArrowUpLine, RiErrorWarningLine, RiSparkling2Fill } from '@remixicon/react';
+import { RiAddLine, RiArrowRightLine, RiErrorWarningLine, RiSparkling2Fill } from '@remixicon/react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '../Button';
 import { FilterChip } from '../FilterChip';
@@ -210,7 +210,7 @@ export function NLFilter({ name, total, count, before, noun, value: valueProp, d
             leadIcon={<RiSparkling2Fill />}
             loading={reading ? 'end' : false}
             readOnly={reading}
-            action={reading ? undefined : <Button type="submit" size="xs" icon={<RiArrowUpLine />} aria-label={t.submit} />}
+            action={reading ? undefined : <Button type="submit" size="xs" icon={<RiArrowRightLine />} aria-label={t.submit} />}
           />
           {marked && marksStyle && (
             <span className="ds-nl-filter__marks" style={marksStyle} aria-hidden>
