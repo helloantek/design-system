@@ -196,6 +196,7 @@ export class DsDatePicker {
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private readonly trigger = viewChild<unknown, ElementRef<HTMLElement>>('trigger', { read: ElementRef });
   private readonly textInput = viewChild<unknown, ElementRef<HTMLElement>>('textInput', { read: ElementRef });
+  private readonly textInputField = viewChild(DsInput);
   private focusOnOpen = false;
 
   protected readonly range = computed(() => this.mode() === 'range');
@@ -286,6 +287,10 @@ export class DsDatePicker {
       if (d && !(min && dayBefore(d, min)) && !(max && dayBefore(max, d)) && !this.isDateDisabled()?.(d)) this.value.set(d);
     }
     this.text.set(null);
+    // The field shows the date again. If nothing rendered between the typing and this commit, the [value] binding sees
+    // the same date text as before and writes nothing, so a dropped day would stay typed in the field: set it here.
+    const single = this.single();
+    this.textInputField()?.value.set(single ? this.formatDate(single) : '');
   }
 
   protected inputFocusOut(event: FocusEvent) {
