@@ -145,6 +145,7 @@ import { renderAIColumn } from './ai-column';
 import { renderBrowserFrame } from './browser-frame';
 import { renderResearchProgress } from './research-progress';
 import { renderAgentDock } from './agent-dock';
+import { renderBulkGeneration } from './bulk-generation';
 import { renderNLFilter } from './nl-filter';
 import { renderWorkflowCanvas } from './workflow-canvas';
 import { renderAgentCard } from './agent-card';
@@ -314,6 +315,7 @@ export const renderers: Record<string, Renderer> = {
   'browser-frame': renderBrowserFrame,
   'research-progress': renderResearchProgress,
   'agent-dock': renderAgentDock,
+  'bulk-generation': renderBulkGeneration,
   'nl-filter': renderNLFilter,
   'workflow-canvas': renderWorkflowCanvas,
   'agent-card': renderAgentCard,

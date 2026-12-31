@@ -114,3 +114,27 @@ test('agent dock: needs you first, the folded count and rings; live pill progres
   assert.deepEqual(livePillProgress(3, 1, 'stopped').states, ['done', 'upcoming', 'upcoming']);
   assert.deepEqual(livePillProgress(3, 1, 'done').states, ['done', 'done', 'done']);
 });
+
+import { bulkAppliedNote, bulkProgress, bulkReview, insertColumn, instructionSegments } from '../src/bulk-generation.ts';
+import type { BulkRowStatus } from '../src/bulk-generation.ts';
+
+test('bulk generation: column marks, inserting a column, run counts, review and the applied note', () => {
+  assert.deepEqual(instructionSegments('from {Name}, {Material}.'), [{ text: 'from ' }, { text: '{Name}', column: 'Name' }, { text: ', ' }, { text: '{Material}', column: 'Material' }, { text: '.' }]);
+  assert.deepEqual(instructionSegments('plain'), [{ text: 'plain' }]);
+  assert.deepEqual(insertColumn('from', 4, 4, 'Name'), { text: 'from {Name}', caret: 11 });
+  assert.deepEqual(insertColumn('from ', 5, 5, 'Name'), { text: 'from {Name}', caret: 11 });
+  assert.deepEqual(insertColumn('a b', 2, 3, 'Size'), { text: 'a {Size}', caret: 8 });
+  const states: BulkRowStatus[] = [...Array<BulkRowStatus>(18).fill('done'), 'failed', 'running', 'running', 'running', ...Array<BulkRowStatus>(18).fill('queued')];
+  assert.deepEqual(bulkProgress(states, 0.02), { done: 18, failed: 1, running: 3, queued: 18, total: 40, percent: 45, cost: '$0.36' });
+  const rows = [
+    { id: 'a', name: 'Oak shelf unit', status: 'done' as const },
+    { id: 'b', name: 'Desk lamp, black', status: 'done' as const },
+    { id: 'c', name: 'Glass carafe', status: 'failed' as const },
+  ];
+  assert.deepEqual(bulkReview(rows, ['b']), { kept: ['a'], done: 2, failed: 1, keepAll: 'mixed', label: '1 of 2 kept · 1 failed' });
+  assert.equal(bulkReview(rows, []).keepAll, true);
+  assert.equal(bulkReview(rows, ['a', 'b']).keepAll, false);
+  assert.equal(bulkAppliedNote(rows, ['b']), '1 dropped (Desk lamp, black) and 1 failed (Glass carafe) keep their old text.');
+  assert.equal(bulkAppliedNote(rows, []), '1 failed (Glass carafe) keeps its old text.');
+  assert.equal(bulkAppliedNote(rows.slice(0, 1), []), null);
+});

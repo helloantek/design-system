@@ -145,3 +145,5 @@ export { formatElapsed, researchPagesProgress, researchStepStates, sourceLetter 
 export type { ResearchPageState, ResearchStepState } from './research.ts';
 export { agentDockOrder, agentDockRings, agentDockSummary, livePillProgress, progressRing } from './agent-dock.ts';
 export type { AgentDockStatus, LivePillState, LivePillStepState } from './agent-dock.ts';
+export { bulkAppliedNote, bulkProgress, bulkReview, insertColumn, instructionSegments } from './bulk-generation.ts';
+export type { BulkGenerationStatus, BulkRowStatus, InstructionSegment } from './bulk-generation.ts';

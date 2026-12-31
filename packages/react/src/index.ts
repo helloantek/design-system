@@ -59,6 +59,7 @@ export * from './Badge';
 export * from './BillingSchedule';
 export * from './Breadcrumb';
 export * from './BrowserFrame';
+export * from './BulkGeneration';
 export * from './BreakdownChart';
 export * from './Bubble';
 export * from './Button';

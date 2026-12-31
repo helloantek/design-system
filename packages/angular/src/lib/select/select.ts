@@ -28,6 +28,8 @@ export interface SelectOption {
   value: string;
   /** Figma "Label". Also shown in the trigger when selected and used for type-ahead. */
   label: string;
+  /** Shown in the trigger in place of `label` while selected, e.g. "Description · replaces the current text". */
+  selectedLabel?: string;
   /** Muted text after the label. */
   caption?: string;
   /** Figma "Leading icon" (`currentColor`). */
@@ -415,7 +417,7 @@ export class DsSelect implements FormValueControl<string | string[] | null>, Con
   private readonly flat = computed(() => this.options().flatMap((item) => (isGroup(item) ? item.options : isOption(item) ? [item] : [])));
   protected readonly selected = computed(() => this.flat().filter((o) => this.values().includes(o.value)));
   private readonly selectedIndex = computed(() => this.flat().findIndex((o) => this.values().includes(o.value)));
-  protected readonly selectedLabels = computed(() => this.selected().map((o) => o.label).join(', '));
+  protected readonly selectedLabels = computed(() => this.selected().map((o) => o.selectedLabel ?? o.label).join(', '));
   protected readonly hasError = computed(() => !!this.error());
   protected readonly isInvalid = computed(() => this.hasError() || (this.invalid() && this.touched()) || (this.field?.invalid() ?? false));
   readonly isDisabled = computed(() => this.disabled() || this.formDisabled() || (this.field?.disabled() ?? false));
