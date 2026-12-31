@@ -142,6 +142,8 @@ import { renderMcpServers } from './mcp-servers';
 import { renderAutomationCard } from './automation-card';
 import { renderExtractedFields } from './extracted-fields';
 import { renderAIColumn } from './ai-column';
+import { renderBrowserFrame } from './browser-frame';
+import { renderResearchProgress } from './research-progress';
 import { renderNLFilter } from './nl-filter';
 import { renderWorkflowCanvas } from './workflow-canvas';
 import { renderAgentCard } from './agent-card';
@@ -308,6 +310,8 @@ export const renderers: Record<string, Renderer> = {
   'automation-card': renderAutomationCard,
   'extracted-fields': renderExtractedFields,
   'ai-column': renderAIColumn,
+  'browser-frame': renderBrowserFrame,
+  'research-progress': renderResearchProgress,
   'nl-filter': renderNLFilter,
   'workflow-canvas': renderWorkflowCanvas,
   'agent-card': renderAgentCard,

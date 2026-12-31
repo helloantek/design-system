@@ -1,0 +1,105 @@
+{
+ "$comment": "Sort UI 2.0 pattern Research Progress (8376:18600): the card of each state frame (1x PNG, get_screenshot); web search Done with the answer under it, as in a reply. renderers/research-progress.tsx renders them.",
+ "component": "research-progress",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8376:18600",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "web-searching",
+   "nodeId": "8376:18611",
+   "props": {
+    "Kind": "Web search",
+    "State": "Searching"
+   },
+   "target": "#target .ds-web-search",
+   "nodeW": 480,
+   "nodeH": 221,
+   "viewport": {
+    "width": 560,
+    "height": 301
+   }
+  },
+  {
+   "slug": "web-reading",
+   "nodeId": "8376:18648",
+   "props": {
+    "Kind": "Web search",
+    "State": "Reading"
+   },
+   "target": "#target .ds-web-search",
+   "nodeW": 480,
+   "nodeH": 288,
+   "viewport": {
+    "width": 560,
+    "height": 368
+   }
+  },
+  {
+   "slug": "web-done",
+   "nodeId": "8376:18714",
+   "props": {
+    "Kind": "Web search",
+    "State": "Done"
+   },
+   "target": "#target [data-figma-frame] > div",
+   "nodeW": 480,
+   "nodeH": 114,
+   "viewport": {
+    "width": 560,
+    "height": 194
+   }
+  },
+  {
+   "slug": "deep-running",
+   "nodeId": "8376:18727",
+   "props": {
+    "Kind": "Deep research",
+    "State": "Running"
+   },
+   "target": "#target .ds-deep-research",
+   "nodeW": 560,
+   "nodeH": 305,
+   "viewport": {
+    "width": 640,
+    "height": 385
+   }
+  },
+  {
+   "slug": "deep-stopped",
+   "nodeId": "8376:18897",
+   "props": {
+    "Kind": "Deep research",
+    "State": "Stopped"
+   },
+   "target": "#target .ds-deep-research",
+   "nodeW": 560,
+   "nodeH": 342,
+   "viewport": {
+    "width": 640,
+    "height": 422
+   }
+  },
+  {
+   "slug": "deep-done",
+   "nodeId": "8376:19026",
+   "props": {
+    "Kind": "Deep research",
+    "State": "Done"
+   },
+   "target": "#target .ds-deep-research",
+   "nodeW": 560,
+   "nodeH": 412,
+   "viewport": {
+    "width": 640,
+    "height": 492
+   }
+  }
+ ]
+}

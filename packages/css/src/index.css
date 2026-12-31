@@ -23,6 +23,7 @@
 @import './billing-schedule.css';
 @import './breadcrumb.css';
 @import './breakdown-chart.css';
+@import './browser-frame.css';
 @import './bubble.css';
 @import './button.css';
 @import './button-group.css';
@@ -135,6 +136,7 @@
 @import './prompt-versions.css';
 @import './review-center.css';
 @import './radio.css';
+@import './research-progress.css';
 @import './retry-timeline.css';
 @import './root-cause-tree.css';
 @import './run-logs.css';
