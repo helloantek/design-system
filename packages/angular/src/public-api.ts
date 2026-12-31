@@ -317,5 +317,7 @@ export { DsMcpServers, DsMcpServerIcon, type McpAddState, type McpServer, type M
 export { DsAutomationCard, DsAutomationCardIcon, type AutomationCardLabels, type AutomationStatus, type AutomationStep } from './lib/automation-card/automation-card';
 export { DsWorkflowCanvas, DsWorkflowCanvasIcon, type WorkflowCanvasLabels, type WorkflowLink, type WorkflowStatus, type WorkflowStep } from './lib/workflow-canvas/workflow-canvas';
 export { DsExtractedFields, type ExtractedField, type ExtractedFieldReading, type ExtractedFieldSource, type ExtractedFieldsLabels } from './lib/extracted-fields/extracted-fields';
+export { DsDeepResearch, DsWebSearch, type DeepResearchLabels, type DeepResearchSection, type ResearchPageState, type ResearchStepState, type WebSearchLabels, type WebSearchPage } from './lib/research-progress/research-progress';
+export { DsBrowserFrame, type BrowserFrameLabels, type BrowserFrameStatus } from './lib/browser-frame/browser-frame';
 export { DsAIColumn, type AIColumnCell, type AIColumnColumn, type AIColumnLabels, type AIColumnRow } from './lib/ai-column/ai-column';
 export { DsNLFilter, DsNLFilterList, type NLFilterCondition, type NLFilterField, type NLFilterLabels, type NLFilterRow, type NLFilterUnread } from './lib/nl-filter/nl-filter';

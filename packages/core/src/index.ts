@@ -139,3 +139,7 @@ export { aiColumnAdvance, aiColumnProgress, aiColumnRetry, aiColumnRunning, aiCo
 export type { AiCellState } from './ai-column.ts';
 export { findPhrase, sentenceSegments } from './nl-filter.ts';
 export type { SentenceSegment } from './nl-filter.ts';
+export { browserFrameBadge, browserFrameInert, pointerAt } from './browser-frame.ts';
+export type { BrowserFrameStatus, FrameRect } from './browser-frame.ts';
+export { formatElapsed, researchPagesProgress, researchStepStates, sourceLetter } from './research.ts';
+export type { ResearchPageState, ResearchStepState } from './research.ts';

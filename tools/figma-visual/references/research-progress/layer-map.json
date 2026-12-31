@@ -1,0 +1,109 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the target (.ds-web-search, .ds-deep-research, or the reply holding web search Done and its answer). Paths shared by both cards list both selectors. Not mapped: the Stepper inside Rail (the library Stepper's own check), each step's marks (Done, Upcoming, Stopped, Spinner) and texts.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card. Web search Done's root is the reply: the card and the answer 12 px apart."
+  },
+  "Web Search": {
+   "selector": ".ds-web-search",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "As root: the 1 px stroke is the card's padding."
+  },
+  "Header": {
+   "selector": ".ds-web-search__header, .ds-deep-research__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the card's height still checks the sum). (Web search's header has none: it is 40 px either way.)"
+  },
+  "Body": {
+   "selector": ".ds-web-search__body",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Meter": {
+   "selector": ".ds-web-search__meter"
+  },
+  "Query": {
+   "selector": ".ds-web-search__query"
+  },
+  "Queries": {
+   "selector": ".ds-web-search__summary"
+  },
+  "Page": {
+   "selector": ".ds-web-search__page"
+  },
+  "Pages to come": {
+   "selector": ".ds-web-search__placeholders"
+  },
+  "Placeholder": {
+   "selector": ".ds-web-search__placeholder"
+  },
+  "Favicon": {
+   "selector": ".ds-research__source--square"
+  },
+  "Name": {
+   "selector": ".ds-deep-research__name",
+   "skip": [
+    "w"
+   ],
+   "$why": "It fills what the header's button or badge leaves, and that hugs its label, a px or two narrower here."
+  },
+  "Rail": {
+   "selector": ".ds-deep-research__rail"
+  },
+  "Plan": {
+   "selector": ".ds-deep-research__plan"
+  },
+  "Plan toggle": {
+   "selector": ".ds-deep-research__toggle"
+  },
+  "Step": {
+   "selector": ".ds-deep-research__step"
+  },
+  "Sources": {
+   "selector": ".ds-deep-research__sources"
+  },
+  "Source stack": {
+   "selector": ".ds-deep-research__stack"
+  },
+  "Source": {
+   "selector": ".ds-research__source"
+  },
+  "Elapsed": {
+   "selector": ".ds-deep-research__elapsed",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its text, which renders a px or two narrower here."
+  },
+  "Report": {
+   "selector": ".ds-deep-research__report"
+  },
+  "Title": {
+   "selector": ".ds-deep-research__report-title"
+  },
+  "Section": {
+   "selector": ".ds-deep-research__section"
+  },
+  "Cites": {
+   "selector": ".ds-deep-research__cites"
+  },
+  "Footer": {
+   "selector": ".ds-deep-research__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the card's height still checks the sum)."
+  }
+ }
+}

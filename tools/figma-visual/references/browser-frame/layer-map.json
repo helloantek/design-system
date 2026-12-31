@@ -1,0 +1,77 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the target (.ds-browser-frame, or Live's 6 px ring room). Not mapped: the Live frame's Pulse rings (the frame's ::before and ::after here) and its inner Browser Frame (the same as the other states' root); the skeleton's Actions (one bar here); the Paused page's Actions (one button).",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the frame's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the frame. Live's root is the 6 px room round the window for the rings."
+  },
+  "Chrome": {
+   "selector": ".ds-browser-frame__chrome",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the frame's height still checks the sum)."
+  },
+  "Navigation": {
+   "selector": ".ds-browser-frame__chrome",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the frame's height still checks the sum)."
+  },
+  "Address": {
+   "selector": ".ds-browser-frame__address"
+  },
+  "Tabs": {
+   "selector": ".ds-browser-frame__tabs"
+  },
+  "Tab": {
+   "selector": ".ds-browser-frame__tab"
+  },
+  "Control bar": {
+   "selector": ".ds-browser-frame__control"
+  },
+  "Page": {
+   "selector": ".ds-browser-frame__page"
+  },
+  "Skeleton": {
+   "selector": ".ds-browser-frame__page",
+   "skip": [
+    "g"
+   ],
+   "$why": "Figma's Skeleton is the page itself; here the page holds the skeleton, whose own gap is the 10 px."
+  },
+  "Block": {
+   "selector": ".ds-browser-frame__block"
+  },
+  "Progress line": {
+   "selector": ".ds-browser-frame__progress"
+  },
+  "Footer": {
+   "selector": ".ds-browser-frame__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is this part's border, 1 px of its height (the frame's height still checks the sum)."
+  },
+  "Tag": {
+   "selector": ".ds-browser-frame__pointer-tag",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its text, which renders a px or two narrower here."
+  },
+  "Items": {
+   "selector": ".ds-browser-frame__items"
+  },
+  "Total": {
+   "selector": ".ds-browser-frame__item--total"
+  },
+  "Actions": {
+   "selector": ".ds-browser-frame__actions"
+  }
+ }
+}

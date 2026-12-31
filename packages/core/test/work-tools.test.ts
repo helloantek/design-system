@@ -63,3 +63,33 @@ test('sentenceSegments: the words of each condition, in order, the rest plain', 
   assert.deepEqual(sentenceSegments('', []), [{ text: '' }]);
 });
 
+
+import { browserFrameBadge, browserFrameInert, pointerAt } from '../src/browser-frame.ts';
+
+test('browser frame: the badge and who can use the page follow the status; the pointer sits on its target, inside the page', () => {
+  assert.equal(browserFrameBadge('live'), 'live');
+  assert.equal(browserFrameBadge('loading'), 'live');
+  assert.equal(browserFrameBadge('paused'), 'you');
+  assert.equal(browserFrameBadge('failed'), null);
+  assert.equal(browserFrameInert('live'), true);
+  assert.equal(browserFrameInert('paused'), false);
+  const page = { left: 100, top: 50, width: 558, height: 274 };
+  // Figma: Place order (91 × 28 at 447, 226 in the page) → the pointer at 485, 234.
+  assert.deepEqual(pointerAt(page, { left: 547, top: 276, width: 91, height: 28 }), { x: 485, y: 234 });
+  assert.deepEqual(pointerAt(page, { left: 700, top: 400, width: 20, height: 20 }), { x: 494, y: 234 });
+});
+
+import { formatElapsed, researchPagesProgress, researchStepStates, sourceLetter } from '../src/research.ts';
+
+test('research progress: pages read, the plan steps, elapsed time and source letters', () => {
+  assert.deepEqual(researchPagesProgress(['done', 'done', 'done', 'reading', 'queued', 'queued']), { done: 3, total: 6, text: '3 of 6', share: 0.5 });
+  assert.equal(researchPagesProgress([]).share, 0);
+  assert.deepEqual(researchStepStates(4, 1), ['done', 'running', 'upcoming', 'upcoming']);
+  assert.deepEqual(researchStepStates(4, 1, true), ['done', 'stopped', 'upcoming', 'upcoming']);
+  assert.deepEqual(researchStepStates(3, 3), ['done', 'done', 'done']);
+  assert.equal(formatElapsed(161), '2:41');
+  assert.equal(formatElapsed(372), '6:12');
+  assert.equal(formatElapsed(5), '0:05');
+  assert.equal(sourceLetter('gov.uk'), 'G');
+  assert.equal(sourceLetter('https://www.which.co.uk/reviews'), 'W');
+});

@@ -6630,4 +6630,64 @@ export const sharedTests = {
     await settles(chips, 0, 'Clear removes them all');
     assert.equal(await card.getByRole('textbox').inputValue(), '', 'and the sentence');
   },
+  'browser frame: it loads, then the agent drives with the pointer on what it checks and the page takes no input; Take over pauses it and hands you the page, Hand back gives it back': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-browser-frame--playground&viewMode=story`);
+    const frame = page.getByRole('region', { name: 'Browser' });
+    const view = frame.locator('.ds-browser-frame__page');
+    await frame.waitFor();
+    await settles(() => frame.getByRole('progressbar', { name: 'Loading' }).count(), 1, 'it loads first');
+    assert.equal(await frame.getAttribute('aria-busy'), 'true');
+    await settles(() => frame.locator('.ds-browser-frame__status').textContent().then((t) => t.trim()), 'Agent is checking the items', 'the agent drives');
+    assert.equal(await view.getAttribute('inert'), '', 'the page takes no input while it drives');
+    await settles(() => frame.locator('.ds-browser-frame__pointer').count(), 1, 'the pointer shows where it is');
+    await frame.getByRole('button', { name: 'Take over' }).click();
+    await settles(() => frame.getByRole('status').filter({ hasText: 'You’re in control' }).count(), 1, 'Take over hands you the page');
+    assert.equal(await view.getAttribute('inert'), null, 'and the page takes input');
+    assert.equal(await frame.locator('.ds-browser-frame__pointer').count(), 0, 'the pointer goes');
+    await frame.getByRole('button', { name: 'Hand back' }).click();
+    await settles(() => frame.locator('.ds-browser-frame__control').count(), 0, 'Hand back gives it back');
+    assert.equal(await frame.getByRole('button', { name: 'Take over' }).count(), 1);
+  },
+  'research progress: the web search header opens and folds it; deep research Stop keeps its place and Resume goes on; the plan folds': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-research-progress--web-search-done&viewMode=story`);
+    const search = page.getByRole('region', { name: 'Web search' });
+    const header = search.locator('.ds-web-search__header');
+    await search.waitFor();
+    assert.equal(await header.getAttribute('aria-expanded'), 'false', 'done, it is one line');
+    assert.equal((await header.textContent()).trim().startsWith('Read 6 pages from 3 searches'), true);
+    await header.click();
+    await settles(() => search.locator('.ds-web-search__page').count(), 6, 'the header opens the pages');
+    assert.equal(await header.getAttribute('aria-expanded'), 'true');
+    await header.press('Enter');
+    await settles(() => search.locator('.ds-web-search__page').count(), 0, 'and folds them');
+
+    await page.goto(`${base}/iframe.html?id=patterns-research-progress--web-search-playground&viewMode=story`);
+    const live = page.getByRole('region', { name: 'Web search' });
+    await live.waitFor();
+    assert.equal(await live.getAttribute('aria-busy'), 'true', 'it searches');
+    await settles(() => live.locator('.ds-web-search__query').count(), 3, 'the queries go out one by one');
+    await page.waitForFunction(() => document.querySelector('.ds-web-search__page--reading'), null, { timeout: 5000 });
+
+    await page.goto(`${base}/iframe.html?id=patterns-research-progress--deep-research-playground&viewMode=story`);
+    const research = page.getByRole('region', { name: 'Deep research' });
+    const elapsed = () => research.locator('.ds-deep-research__elapsed').textContent().then((t) => t.trim());
+    await research.waitFor();
+    await settles(async () => (await elapsed()) !== '0:00', true, 'the time runs');
+    const toggle = research.locator('.ds-deep-research__toggle');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    await toggle.click();
+    await settles(() => research.locator('.ds-deep-research__step').count(), 0, 'the plan folds');
+    await toggle.click();
+    await settles(() => research.locator('.ds-deep-research__step').count(), 4, 'and opens');
+    await research.getByRole('button', { name: 'Stop' }).click();
+    await settles(() => research.getByRole('button', { name: 'Resume' }).count(), 1, 'Stop turns into Resume');
+    assert.match((await research.locator('.ds-deep-research__footer-text').textContent()).trim(), /^Stopped while /, 'the footer says where it stopped');
+    assert.equal(await research.locator('.ds-deep-research__step--stopped').count(), 1, 'the step it stopped at is marked');
+    const at = await elapsed();
+    await page.waitForTimeout(1200);
+    assert.equal(await elapsed(), at, 'stopped, the time holds');
+    await research.getByRole('button', { name: 'Resume' }).click();
+    await settles(() => research.getByRole('button', { name: 'Stop' }).count(), 1, 'Resume goes on');
+    await settles(async () => (await elapsed()) !== at, true, 'from where it was');
+  },
 };

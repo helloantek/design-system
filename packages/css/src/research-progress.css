@@ -1,0 +1,606 @@
+/*
+ * Research Progress (Sort UI 2.0 Patterns, 8376:18600): an assistant looking things up. Web Search shows the queries
+ * as they are sent, then reads one page at a time with a meter, and folds to one line above the answer; Deep Research
+ * shows its phases on a Stepper bar (Search, Read, Write), its plan step by step, the sources it found and how long it
+ * took, Stop and Resume, and at the end the report's sections with the sources each cites. Values are Sort UI 2.0
+ * tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-web-search ds-web-search--searching|reading|done [ds-web-search--open]" aria-label="Web search">
+ *     <button class="ds-web-search__header" aria-expanded="true" aria-controls="b">…Spinner… | <span class="ds-research__done"><svg/></span>
+ *       <span class="ds-web-search__title">Reading pages</span>[<span class="ds-web-search__count">3 of 6</span>]<svg/></button>
+ *     [<div class="ds-web-search__meter"><span class="ds-web-search__meter-fill" style="width:50%"></span></div>]
+ *     <div class="ds-web-search__body" id="b">
+ *       <ul class="ds-web-search__queries"><li class="ds-web-search__query [ds-web-search__query--new]"><svg/><span>…</span></li></ul>
+ *         | <p class="ds-web-search__summary"><svg/><span>3 searches · …</span></p>
+ *       <ul class="ds-web-search__pages"><li class="ds-web-search__page ds-web-search__page--done|reading|queued">
+ *         <span class="ds-research__source ds-research__source--square">G</span><span class="ds-web-search__site">gov.uk</span>
+ *         <span class="ds-web-search__page-title">…</span>(done mark | Spinner | <span class="ds-web-search__queued">Queued</span>)</li></ul>
+ *         | <div class="ds-web-search__placeholders">…3× <span class="ds-web-search__placeholder"><span></span><span></span></span>…</div></div>
+ *   </section>
+ *
+ *   <section class="ds-deep-research ds-deep-research--running|stopped|done" aria-labelledby="t">
+ *     <div class="ds-deep-research__header"><div class="ds-deep-research__name"><h3 class="ds-deep-research__title" id="t">Deep research</h3>
+ *       <span class="ds-deep-research__question">…</span></div>…sm Button (Stop | Resume) | green Badge (Done)…</div>
+ *     <div class="ds-deep-research__rail">…bar Stepper…</div>
+ *     <div class="ds-deep-research__plan"><button class="ds-deep-research__toggle" aria-expanded="true"><span class="ds-deep-research__toggle-label">Plan</span>
+ *       <span class="ds-deep-research__toggle-count">1 of 4</span><svg/></button>
+ *       [<ol class="ds-deep-research__steps"><li class="ds-deep-research__step ds-deep-research__step--done|running|stopped|upcoming">
+ *         (<span class="ds-research__done"><svg/></span> | …Spinner… | <span class="ds-deep-research__stopped"><svg/></span> |
+ *         <span class="ds-deep-research__upcoming"></span>)<span>…</span></li></ol>]</div>
+ *     [<div class="ds-deep-research__sources"><span class="ds-deep-research__stack">…<span class="ds-research__source">G</span>…</span>
+ *       <span class="ds-deep-research__summary">34 sources found · 12 read · 0 sections written</span>
+ *       <span class="ds-deep-research__elapsed"><svg/>2:41</span></div>]
+ *     [<div class="ds-deep-research__report"><div class="ds-deep-research__report-title"><svg/><span>…</span><span class="ds-deep-research__report-meta">…</span></div>
+ *       <ol class="ds-deep-research__sections"><li class="ds-deep-research__section [ds-deep-research__section--active]">
+ *         <span class="ds-deep-research__section-number">1</span><span class="ds-deep-research__section-text">
+ *         <span class="ds-deep-research__section-title">…</span><span class="ds-deep-research__section-summary">…</span></span>
+ *         <span class="ds-deep-research__cites">…<span class="ds-research__source ds-research__source--sm">E</span>…</span></li></ol></div>]
+ *     [<div class="ds-deep-research__footer"><span class="ds-deep-research__footer-text">Finished in 6:12</span>…sm Button (Open report)…</div>]
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-web-search,
+  .ds-deep-research {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  :where(.ds-web-search ul, .ds-web-search p, .ds-deep-research ol, .ds-deep-research h3) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Shared marks: done (a green disc with a check), a source's round letter. */
+  .ds-research__done {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-research__done > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-research__source {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-alpha-foreground-10);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-foreground);
+  }
+
+  .ds-research__source--sm {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ds-research__source--square {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border-radius: var(--ds-radius-xs);
+  }
+
+  /* Web Search. */
+  .ds-web-search__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border: 0;
+    border-radius: calc(var(--ds-radius-xl) - var(--ds-stroke-width-1));
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ds-web-search--open .ds-web-search__header {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ds-web-search__header:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--ds-alpha-ring-30);
+  }
+
+  .ds-web-search__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-web-search__count {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-web-search__header > svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-web-search__meter {
+    display: flex;
+    height: var(--ds-spacing-0-5);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-web-search__meter-fill {
+    background-color: var(--ds-palette-blue-text);
+    transition: width 0.3s var(--ds-ease-out);
+  }
+
+  .ds-web-search__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  /* Searching: the header's separator, and 2 px more under the placeholders. */
+  .ds-web-search--searching .ds-web-search__body {
+    padding-bottom: var(--ds-spacing-2-5);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-web-search--done .ds-web-search__body {
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-web-search__queries,
+  .ds-web-search__pages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-web-search__query,
+  .ds-web-search__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    box-sizing: border-box;
+    min-height: var(--ds-spacing-6);
+    padding: 0 var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-web-search__summary {
+    gap: var(--ds-spacing-1-5);
+    padding-bottom: var(--ds-spacing-1);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-web-search__query > svg,
+  .ds-web-search__summary > svg {
+    flex: none;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-web-search__query > span,
+  .ds-web-search__summary > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The query just sent: on a blue tint that shimmers while it searches (still with reduced motion). */
+  .ds-web-search__query--new > span {
+    margin: 0 calc(var(--ds-spacing-1) * -1);
+    padding: 0 var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-foreground);
+    animation: ds-research-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes ds-research-shimmer {
+    0%,
+    100% {
+      background-color: var(--ds-palette-blue-tint);
+    }
+    50% {
+      background-color: transparent;
+    }
+  }
+
+  .ds-web-search__placeholders {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2) 0;
+  }
+
+  .ds-web-search__placeholder {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-web-search__placeholder > span {
+    height: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-alpha-foreground-10);
+  }
+
+  .ds-web-search__placeholder > span:first-child {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  .ds-web-search__placeholder:nth-child(1) > span:last-child {
+    width: 260px;
+  }
+
+  .ds-web-search__placeholder:nth-child(2) > span:last-child {
+    width: 200px;
+  }
+
+  .ds-web-search__placeholder:nth-child(3) > span:last-child {
+    width: 230px;
+  }
+
+  .ds-web-search__page {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: var(--ds-spacing-8);
+    box-sizing: border-box;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-web-search__page--reading {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-web-search__site {
+    flex: none;
+    width: 96px;
+    overflow: hidden;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-web-search__page-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ds-foreground);
+  }
+
+  .ds-web-search__page--queued .ds-web-search__page-title {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-web-search__queued {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Deep Research. */
+  .ds-deep-research__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-deep-research__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-deep-research__title {
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    color: var(--ds-foreground);
+  }
+
+  .ds-deep-research__question {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__header > .ds-button,
+  .ds-deep-research__header > .ds-badge {
+    flex: none;
+  }
+
+  .ds-deep-research__rail {
+    padding: var(--ds-spacing-2) var(--ds-spacing-4) 0;
+  }
+
+  .ds-deep-research__plan {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) 0;
+  }
+
+  .ds-deep-research__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-deep-research__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    width: 100%;
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background: none;
+    font: inherit;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    letter-spacing: inherit;
+    text-align: start;
+    color: var(--ds-muted-foreground);
+    cursor: pointer;
+  }
+
+  .ds-deep-research__toggle:hover {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-deep-research__toggle:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ds-alpha-ring-30);
+  }
+
+  .ds-deep-research__toggle-label {
+    flex: 1 1 auto;
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-deep-research__toggle > svg {
+    flex: none;
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-deep-research__step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: var(--ds-spacing-7);
+    box-sizing: border-box;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    color: var(--ds-foreground);
+  }
+
+  .ds-deep-research__step--upcoming {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__step > .ds-spinner {
+    flex: none;
+  }
+
+  .ds-deep-research__upcoming {
+    flex: none;
+    box-sizing: border-box;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border: var(--ds-stroke-width-3) solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-deep-research__stopped {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-alpha-foreground-10);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__stopped > svg {
+    width: var(--ds-spacing-2-5);
+    height: var(--ds-spacing-2-5);
+  }
+
+  .ds-deep-research__sources {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-3);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__stack,
+  .ds-deep-research__cites {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-deep-research__summary {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-deep-research__elapsed {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-deep-research__elapsed > svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-deep-research__report {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-deep-research__report-title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-1-5);
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-deep-research__report-title > svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-deep-research__report-title > span:first-of-type {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-deep-research__report-meta {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-deep-research__section {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-deep-research__section:hover,
+  .ds-deep-research__section--active {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-deep-research__section-number {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__section-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-deep-research__section-title {
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-deep-research__section-summary {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-deep-research__footer-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-deep-research__footer > .ds-button {
+    flex: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-web-search__meter-fill {
+      transition: none;
+    }
+  }
+}
