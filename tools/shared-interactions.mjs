@@ -6690,4 +6690,56 @@ export const sharedTests = {
     await settles(() => research.getByRole('button', { name: 'Stop' }).count(), 1, 'Resume goes on');
     await settles(async () => (await elapsed()) !== at, true, 'from where it was');
   },
+  'agent dock: the pill counts what runs and needs you and opens the list with focus on Collapse; Approve, Retry and Clear done act on rows; Escape folds it back to the pill': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-dock--playground&viewMode=story`);
+    const dock = page.locator('.ds-agent-dock');
+    const pill = dock.getByRole('button', { name: 'Background agents: 2 running · 1 needs you' });
+    await pill.waitFor();
+    assert.equal(await pill.getAttribute('aria-expanded'), 'false');
+    assert.equal((await dock.getByRole('status').textContent()).trim(), '1 needs you', 'a polite status says who needs you');
+    await pill.click();
+    const collapse = dock.getByRole('button', { name: 'Collapse' });
+    await settles(() => collapse.evaluate((el) => el === document.activeElement), true, 'opening moves focus to Collapse');
+    const panel = dock.getByRole('region', { name: 'Background agents' });
+    const names = () => panel.locator('.ds-agent-dock__name').allTextContents();
+    assert.deepEqual((await names())[0], 'Invoice agent', 'what needs you comes first');
+    await panel.getByRole('button', { name: 'Approve' }).click();
+    await settles(() => panel.locator('.ds-agent-dock__agent--waiting').count(), 0, 'Approve lets it run');
+    assert.equal(await dock.getByRole('status').textContent(), '', 'and nobody waits');
+    await panel.getByRole('button', { name: 'Retry' }).click();
+    await settles(() => panel.locator('.ds-agent-dock__agent--failed').count(), 0, 'Retry runs it again');
+    await panel.getByRole('button', { name: 'Clear done' }).click();
+    await settles(async () => (await names()).includes('Release notes'), false, 'Clear done clears the finished rows');
+    await page.keyboard.press('Escape');
+    const folded = dock.locator('.ds-agent-dock__pill');
+    await settles(() => folded.evaluate((el) => el === document.activeElement), true, 'Escape folds it and focus goes back to the pill');
+  },
+  'live pill: the pill opens the run card (steps, progress, Stop, Hide, Open run); Escape and Hide close it with focus back on the pill; Stop ends the run with Undo, Undo starts it again': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-agent-dock--live-pill-playground&viewMode=story`);
+    const root = page.locator('.ds-live-pill');
+    const pill = root.locator('button.ds-live-pill__pill');
+    await pill.waitFor();
+    assert.equal(await pill.getAttribute('aria-expanded'), 'false');
+    await pill.click();
+    const card = root.getByRole('region', { name: "Move Thursday's visits to Friday" });
+    await card.waitFor();
+    assert.equal(await pill.getAttribute('aria-expanded'), 'true');
+    assert.equal(await card.getByRole('progressbar').count(), 1);
+    assert.equal(await card.locator('.ds-live-pill__card-step').count(), 3);
+    await page.keyboard.press('Escape');
+    await settles(() => card.count(), 0, 'Escape closes the card');
+    await pill.focus();
+    await page.keyboard.press('Enter');
+    await card.waitFor();
+    await card.getByRole('button', { name: 'Hide' }).click();
+    await settles(() => card.count(), 0, 'Hide closes it');
+    await settles(() => pill.evaluate((el) => el === document.activeElement), true, 'and focus goes back to the pill');
+    await pill.click();
+    await card.getByRole('button', { name: 'Stop' }).click();
+    const undo = root.getByRole('button', { name: 'Undo' });
+    await settles(() => undo.evaluate((el) => el === document.activeElement), true, 'Stop ends the run and focus moves to Undo');
+    assert.match((await root.locator('.ds-live-pill__agent').textContent()).trim(), /^Stopped after \d of 3$/);
+    await undo.click();
+    await settles(() => root.locator('button.ds-live-pill__pill').count(), 1, 'Undo starts it again');
+  },
 };

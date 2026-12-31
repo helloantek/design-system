@@ -35,6 +35,7 @@ export * from './AgentSteering';
 export * from './PlanVsActual';
 export * from './AgentCheckpoints';
 export * from './AgentCard';
+export * from './AgentDock';
 export * from './AgentGallery';
 export * from './AgentBuilder';
 export * from './ToolCatalog';

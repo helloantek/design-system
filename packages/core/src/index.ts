@@ -143,3 +143,5 @@ export { browserFrameBadge, browserFrameInert, pointerAt } from './browser-frame
 export type { BrowserFrameStatus, FrameRect } from './browser-frame.ts';
 export { formatElapsed, researchPagesProgress, researchStepStates, sourceLetter } from './research.ts';
 export type { ResearchPageState, ResearchStepState } from './research.ts';
+export { agentDockOrder, agentDockRings, agentDockSummary, livePillProgress, progressRing } from './agent-dock.ts';
+export type { AgentDockStatus, LivePillState, LivePillStepState } from './agent-dock.ts';

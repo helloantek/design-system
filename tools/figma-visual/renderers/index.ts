@@ -144,6 +144,7 @@ import { renderExtractedFields } from './extracted-fields';
 import { renderAIColumn } from './ai-column';
 import { renderBrowserFrame } from './browser-frame';
 import { renderResearchProgress } from './research-progress';
+import { renderAgentDock } from './agent-dock';
 import { renderNLFilter } from './nl-filter';
 import { renderWorkflowCanvas } from './workflow-canvas';
 import { renderAgentCard } from './agent-card';
@@ -312,6 +313,7 @@ export const renderers: Record<string, Renderer> = {
   'ai-column': renderAIColumn,
   'browser-frame': renderBrowserFrame,
   'research-progress': renderResearchProgress,
+  'agent-dock': renderAgentDock,
   'nl-filter': renderNLFilter,
   'workflow-canvas': renderWorkflowCanvas,
   'agent-card': renderAgentCard,

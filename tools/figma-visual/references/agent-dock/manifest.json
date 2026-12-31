@@ -1,0 +1,105 @@
+{
+ "$comment": "Sort UI 2.0 pattern Agent Dock (8377:18749): the dock folded in its App corner, open and after Approve (cards cropped from the popover shadow, 12 px in from the left, 2 from the top), and the Live Pill in its App header running, open (the card centred under the pill) and done (1x PNG, get_screenshot). renderers/agent-dock.tsx renders them.",
+ "component": "agent-dock",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8377:18749",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "folded",
+   "nodeId": "8377:18773",
+   "props": {
+    "Kind": "Dock",
+    "State": "Folded"
+   },
+   "target": "#target [data-figma-frame] > div",
+   "nodeW": 400,
+   "nodeH": 160,
+   "viewport": {
+    "width": 480,
+    "height": 240
+   }
+  },
+  {
+   "slug": "open",
+   "nodeId": "8377:18776",
+   "props": {
+    "Kind": "Dock",
+    "State": "Open"
+   },
+   "target": "#target .ds-agent-dock__panel",
+   "nodeW": 380,
+   "nodeH": 457,
+   "viewport": {
+    "width": 460,
+    "height": 537
+   }
+  },
+  {
+   "slug": "approved",
+   "nodeId": "8377:18954",
+   "props": {
+    "Kind": "Dock",
+    "State": "Approved"
+   },
+   "target": "#target .ds-agent-dock__panel",
+   "nodeW": 380,
+   "nodeH": 273,
+   "viewport": {
+    "width": 460,
+    "height": 353
+   }
+  },
+  {
+   "slug": "pill-running",
+   "nodeId": "8377:19055",
+   "props": {
+    "Kind": "Live Pill",
+    "State": "Running"
+   },
+   "target": "#target [data-figma-frame] > div > div",
+   "nodeW": 600,
+   "nodeH": 62,
+   "viewport": {
+    "width": 680,
+    "height": 142
+   }
+  },
+  {
+   "slug": "pill-open",
+   "nodeId": "8377:19067",
+   "props": {
+    "Kind": "Live Pill",
+    "State": "Open"
+   },
+   "target": "#target [data-figma-frame] > div",
+   "nodeW": 600,
+   "nodeH": 315,
+   "viewport": {
+    "width": 680,
+    "height": 395
+   }
+  },
+  {
+   "slug": "pill-done",
+   "nodeId": "8377:19202",
+   "props": {
+    "Kind": "Live Pill",
+    "State": "Done"
+   },
+   "target": "#target [data-figma-frame] > div > div",
+   "nodeW": 600,
+   "nodeH": 54,
+   "viewport": {
+    "width": 680,
+    "height": 134
+   }
+  }
+ ]
+}

@@ -93,3 +93,24 @@ test('research progress: pages read, the plan steps, elapsed time and source let
   assert.equal(sourceLetter('gov.uk'), 'G');
   assert.equal(sourceLetter('https://www.which.co.uk/reviews'), 'W');
 });
+
+import { agentDockOrder, agentDockRings, agentDockSummary, livePillProgress, progressRing } from '../src/agent-dock.ts';
+
+test('agent dock: needs you first, the folded count and rings; live pill progress', () => {
+  const agents = [
+    { id: 'a', status: 'done' as const },
+    { id: 'b', status: 'running' as const },
+    { id: 'c', status: 'failed' as const },
+    { id: 'd', status: 'waiting' as const },
+    { id: 'e', status: 'running' as const },
+  ];
+  assert.deepEqual(agentDockOrder(agents).map((a) => a.id), ['d', 'b', 'e', 'a', 'c']);
+  assert.deepEqual(agentDockRings(agents).map((a) => a.id), ['d', 'b', 'e']);
+  assert.equal(agentDockSummary(agents).label, '2 running · 1 needs you');
+  assert.equal(agentDockSummary([{ status: 'waiting' }]).label, '1 needs you');
+  assert.equal(agentDockSummary([{ status: 'done' }]).label, '1 finished');
+  assert.deepEqual([0.2, 0.62, 0.74, 0.8, 0, 1].map(progressRing), [2, 5, 6, 6, 1, 8]);
+  assert.deepEqual(livePillProgress(3, 1), { step: 2, count: 3, share: 2 / 3, text: '2 of 3', states: ['done', 'running', 'upcoming'] });
+  assert.deepEqual(livePillProgress(3, 1, 'stopped').states, ['done', 'upcoming', 'upcoming']);
+  assert.deepEqual(livePillProgress(3, 1, 'done').states, ['done', 'done', 'done']);
+});
