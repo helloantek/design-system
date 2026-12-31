@@ -1,0 +1,103 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-nl-filter. Text layers are named after their text; TEXT#n is the n-th text of a frame; Deals#1 is the list (Deals is the title). The Input Group, Filter Chips, Buttons and Selects have their own references.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the card's 1 px stroke (strokes included in layout); CSS gives it as 1 px padding on the card."
+  },
+  "Header": {
+   "selector": ".ds-nl-filter__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Deals": {
+   "selector": ".ds-nl-filter__title"
+  },
+  "Count": {
+   "selector": ".ds-nl-filter__count",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its figures, which render a px or two narrower here."
+  },
+  "Filter": {
+   "selector": ".ds-nl-filter__filter",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator under it as a 1 px layer of its own; here it is the section's border."
+  },
+  "Chips (busy)": {
+   "selector": ".ds-nl-filter__busy"
+  },
+  "Chips (busy)/RECTANGLE": {
+   "selector": ".ds-nl-filter__skeleton:nth-child(1)"
+  },
+  "Chips (busy)/RECTANGLE#1": {
+   "selector": ".ds-nl-filter__skeleton:nth-child(2)"
+  },
+  "Chips (busy)/RECTANGLE#2": {
+   "selector": ".ds-nl-filter__skeleton:nth-child(3)"
+  },
+  "Chips": {
+   "selector": ".ds-nl-filter__chips"
+  },
+  "Couldn't read": {
+   "selector": ".ds-nl-filter__unread"
+  },
+  "Note": {
+   "selector": ".ds-nl-filter__note",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs its text, which renders a px or two narrower here."
+  },
+  "Couldn't read “hot”": {
+   "selector": ".ds-nl-filter__note-title"
+  },
+  "Did you mean Stage is Negotiation?": {
+   "selector": ".ds-nl-filter__note"
+  },
+  "Deals#1": {
+   "selector": ".ds-nl-filter__list"
+  },
+  "Harbour Lights refit": {
+   "selector": ".ds-nl-filter__row:nth-child(1)"
+  },
+  "Harbour Lights refit/TEXT": {
+   "selector": ".ds-nl-filter__row:nth-child(1) > :nth-child(1)"
+  },
+  "Harbour Lights refit/TEXT#1": {
+   "selector": ".ds-nl-filter__row:nth-child(1) > :nth-child(2)"
+  },
+  "Harbour Lights refit/TEXT#2": {
+   "selector": ".ds-nl-filter__row:nth-child(1) > :nth-child(3)"
+  },
+  "Harbour Lights refit/TEXT#3": {
+   "selector": ".ds-nl-filter__row:nth-child(1) > :nth-child(4)"
+  },
+  "Chip editor": {
+   "selector": ".ds-nl-filter__editor:not([hidden])",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays out the editor's 1 px stroke; CSS gives it as 1 px padding (the Popover body)."
+  },
+  "Fields": {
+   "selector": ".ds-nl-filter__fields"
+  },
+  "Footer": {
+   "selector": ".ds-nl-filter__footer",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator above it as a 1 px layer of its own; here it is the footer's border."
+  }
+ }
+}

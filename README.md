@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (102):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Message Actions, Model Picker, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Workflow Canvas, Writing Assistant.
+- **Patterns (105):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, AI Column, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Breakdown Chart, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Extracted Fields, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Message Actions, Model Picker, NL Filter, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Workflow Canvas, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -2839,6 +2839,69 @@ A pattern from the Sort UI 2.0 **Patterns** page: an automation with branches dr
 | Footer | `statusText` (red when stopped), or the selected step's `detail`; the Plan B switch (`planB`, `defaultPlanB`, `onPlanBChange`) | `__footer` · `__status` · `--stopped` · `__plan-b` |
 | — | `height` (300), `labels` | |
 
+## Extracted Fields
+
+A pattern from the Sort UI 2.0 **Patterns** page: a form filled from a document as it is read, each value with how sure the reading is (**Extracted Fields**, node `8372:17909`).
+
+```tsx
+<ExtractedFields name="INV-4471.pdf" meta="2 pages · from Gmail" icon={<RiFilePdf2Line />} fields={fields} reading="Reading page 1 of 2" onPick={pick} onEdit={edit} onCreate={create} />
+```
+
+```html
+<section dsExtractedFields name="INV-4471.pdf" meta="2 pages · from Gmail" [fields]="fields" reading="Reading page 1 of 2" (pick)="pick($event)" (edit)="edit($event)" (create)="create()">
+  <svg …></svg>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The document's `icon`, `name` and `meta`; while `reading`, a Spinner and its text, then a green Read badge | `ds-extracted-fields` · `__header` · `__tile` · `__name` · `__title` · `__meta` · `__reading` |
+| Fields | The `fields` (`id`, `label`, `value`, `confidence`, amber under 90%: `isUnsure`, `formatConfidence`); one without a value is still read (placeholder bars, `placeholderWidth`); one with two `readings` or more asks for a pick (Radio, `onPick`); `picked` and `edited` show a badge. Arrow keys move between rows, P (or hover) shows the `source` line (`peek`, `defaultPeek`, `onPeekChange`), Escape hides it, Enter (or a double click) edits the value in an Input (`editing`, `defaultEditing`, `onEditingChange`; Enter saves, `onEdit`, Escape cancels) | `__fields` · `__field` · `--pending` · `--conflict` · `--peek` · `--editing` · `__label` · `__value` · `__confidence` · `--unsure` · `__bar` · `__top` · `__ask` · `__option` · `__option-value` · `__source` · `__peek` · `__peek-head` · `__lines` · `__line` · `--source` |
+| Footer | How far it got, what needs a check, or All N fields checked (`extractionProgress`); Discard (`onDiscard`) and the main button (`onCreate`), which waits until every field is read and every conflict has a pick | `__footer` · `__status` · `--warn` · `--done` |
+| — | `labels` | |
+
+## AI Column
+
+A pattern from the Sort UI 2.0 **Patterns** page: a table column the AI fills row by row from one prompt (**AI Column**, node `8374:18006`).
+
+```tsx
+<AIColumn name="Leads · January outreach" meta="8 rows · Company, Contact" columns={columns} column="What they do" prompt={prompt} promptUses="Reads Company · Searches the web" rows={rows} onRun={run} onStop={stop} onRetry={retry} />
+```
+
+```html
+<section dsAIColumn name="Leads · January outreach" [columns]="columns" column="What they do" [prompt]="prompt" [rows]="rows" (run)="run()" (stop)="stop()" (retry)="retry($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The table's `name` and `meta`; Run on N rows (`onRun`), Stop while it fills (`onStop`), then Run again | `ds-ai-column` · `__header` · `__name` · `__title` · `__meta` |
+| Head | The other `columns` (`id`, `label`, `width`) and the AI `column` with a sparkle and how far it got (`aiColumnProgress`; red once a cell failed), a 2 px line under the AI column while it fills; hover or focus shows the `prompt` and `promptUses` (`promptOpen`, `defaultPromptOpen`, `onPromptOpenChange`; Escape hides it) | `__body` · `__head` · `__head-button` · `__count` · `--failed` · `__progress` · `__track` · `__fill` · `__prompt` · `__prompt-title` · `__prompt-text` · `__prompt-reads` |
+| Cells | Each row's `cell`: `empty` (—), `queued`, `filling` (placeholder bars), `done` with its `value` and a Tooltip with its `detail`, `failed` with its `error` and Retry (`onRetry`); `aiColumnStart`, `aiColumnAdvance`, `aiColumnStop` and `aiColumnRetry` move the cells along | `__cell` · `--empty` · `--queued` · `--filling` · `--done` · `--failed` · `__queued` · `__bars` · `__bar` · `__failed` · `__row--hover` |
+| — | `labels` | |
+
+## NL Filter
+
+A pattern from the Sort UI 2.0 **Patterns** page: a sentence becomes filter chips (**NL Filter**, node `8379:18943`).
+
+```tsx
+<NLFilter name="Deals" total={128} count={14} noun="deals" value={sentence} onValueChange={setSentence} onSubmit={read} read={readSentence} conditions={conditions} unread={{ words: 'hot', suggestion: 'Stage is Negotiation', onAdd: add }} fields={fields} onChange={change} onRemove={remove} onClear={clear}>
+  <NLFilterList rows={rows} columns={columns} />
+</NLFilter>
+```
+
+```html
+<section dsNLFilter name="Deals" [total]="128" [count]="14" noun="deals" [(value)]="sentence" [read]="read" [conditions]="conditions" [unread]="unread" [fields]="fields" (submitted)="read($event)" (conditionChange)="change($event)" (remove)="remove($event)" (add)="add()" (clear)="clear()">
+  <ds-nl-filter-list [rows]="rows" [columns]="columns" />
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The table's `name`, the count before (`before`, by default the previous `count`, at first `total`) → the matching `count` (it rolls) and the `noun` | `ds-nl-filter` · `__header` · `__title` · `__count` · `__from` · `__total` |
+| Filter | An Input with a sparkle and a Default xs arrow button: Enter reads it (`onSubmit`); while `reading`, a spinner and three chip placeholders. The `conditions` (`id`, `field`, `operator`, `value`, `from`) drop in as Filter Chips; the words each came `from` are underlined while the field still says the `read` sentence (`sentenceSegments`, `findPhrase`). With `fields`, a chip opens an editor with three Selects, Remove and Done (`editing`, `defaultEditing`, `onEditingChange`, `onChange`); × and Remove call `onRemove`, Clear `onClear`. What could not be read: an amber note with the suggestion and Add (`unread`) | `__filter` · `__query` · `__marks` · `__mark` · `__busy` · `__skeleton` · `__chips` · `__chip-list` · `__chip` · `__unread` · `__note` · `__note-title` · `__spacer` · `__editor` · `__fields` · `__field` · `__label` · `__footer` |
+| Deals | `NLFilterList`: the matching `rows`, cells by `columns` (`width`, `muted`, `align`), or `empty` | `__list` · `__row` · `__cell` · `--muted` · `--end` · `__empty` |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -4795,6 +4858,7 @@ These come from the Figma files, not the code:
 - Memory Panel (2.0): the memory rows were radius 6 when pointed at and 10 otherwise; the edit, pause and forget actions and the search were bare 16 px icons, not buttons; "Forgotten" had its list 8 px in where the others are 16, and its Undo line's words 10 px in where the memories' are 8. Fixed in Figma: rows 6, the actions and the search Ghost xs icon Buttons, 16 and 8 px. The counts (All 8) cover more memories than the frames show: the list scrolls, and the code takes `listMaxHeight`.
 - Agent Card, Agent Gallery and Agent Builder (2.0): the small Agent Card (the @mention's hover card) wraps its four apps onto two lines in Figma's 320 px; the code shows three and "+1" (the hidden names are read out). The gallery's Added button on the sheet is Disabled and also at 50 % opacity, which fades it twice; the code uses the Disabled button alone. In the Added frame the last sample step still says "Drafting a reply" although it is checked off. The builder's avatar toggles are 41.3 px wide in Figma (six share the row); the code draws square 32 px toggles. The composer's Send is drawn enabled with an empty prompt; the code keeps it disabled until there is a question (the Playground story sends the sample question). Agent Builder is 792 px wide, past the 640 px of the compact rule, because the form and the chat sit side by side. An offline Agent Card dims its apps to 50 %, so their names are 3.7:1 (axe reports it).
 - Tool Catalog, MCP Servers and Automation Card (2.0): in the Searching frame the matched word “Send” is drawn in the foreground on a foreground highlight, so it cannot be seen; the code does not highlight matches. The MCP list shows GitHub with “4 tools” and the open server “4 tools · 1 off” (Open pull requests is off only there); the code counts what is off. The Saved frame of Tool Catalog counts the tools after the save (3 can change data), as the code does. Workflow Canvas: the Plan B frame says the AI step did "7 of 12 done" although every step is checked off (the backup model answered the other 5), which the code keeps; Tidy up is drawn enabled while the steps are already tidy, and in code it does nothing then. Steps move only with the pointer; arrow keys move the focus, not the step. The skipped branch fades to 50% as drawn, which axe reports as color-contrast (as in Changeset Review).
+- Extracted Fields, AI Column and NL Filter (2.0): the AI Column tooltip is drawn left-aligned with its cell; the library Tooltip centres it over the text. The AI Column progress fill is drawn 138 px wide; the code computes it from the count (132 px at 7 of 8 rows). NL Filter's chip says "Close date is" while its editor's Operator says "is within"; the code uses one operator ("is") for both. The Reading frame draws the field in Focus (the sentence was just sent from it), and the editor's Value Select is drawn in Focus too; a static story shows neither.
 - Prompt Library (2.0): Use prompt was drawn "off" as the Default button at 45 % opacity instead of State=Disabled; Copy, Use prompt and New prompt (Button sm) were radius 6; the template rows were radius 6 when chosen and 8 otherwise; the search (Input Group) was set to 6 over the library's 10; the template column was 14 px from the top (2 px below "Prompts") and 8 px from the right where its left is 16; and "Prompts" and "No prompts match" sat 4 and 6 px in where the rows' names are 8. Fixed in Figma: State=Disabled, radius 8, rows 6, search 10, the column 12 / 16 px, the heading and the note 8 px in.
 - Email Draft (2.0): Send email (Button sm) was radius 6 and the recipient Select sm 6 where the library draws both 8; "Draft discarded" had Restore 16 px from the edge where Undo (and every footer button) is 8; while editing, the tone toggles moved 8 px left with the field; the open recipient list had 8 px padding with 4 at the bottom and rows of radius 6 and 10. Fixed in Figma: 8, 8, 8 px, the toggles back at 16, the list 4 px all round with radius 6 rows. The Select trigger in code shows the name only; Figma's also shows the address.
 - Writing Assistant (2.0): the header was 8 px in on the left and 16 on the right (the mark sat 8 px from the edge where everything else is 16), "Reply ready" had its conversation 8 px in where the other states are 16, and the composer was Layout=Row, whose placeholder "Ask about anything…" wrapped to two lines in the 368 px panel. Fixed in Figma: 16 px on both sides, and the composer is Layout=Column where it holds the placeholder (the recording one stays a row).

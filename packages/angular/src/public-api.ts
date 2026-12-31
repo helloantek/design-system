@@ -316,3 +316,6 @@ export { DsToolCatalog, DsToolCatalogIcon, type CatalogGroup, type CatalogTool, 
 export { DsMcpServers, DsMcpServerIcon, type McpAddState, type McpServer, type McpServerDraft, type McpServerStatus, type McpServersLabels, type McpTool } from './lib/mcp-servers/mcp-servers';
 export { DsAutomationCard, DsAutomationCardIcon, type AutomationCardLabels, type AutomationStatus, type AutomationStep } from './lib/automation-card/automation-card';
 export { DsWorkflowCanvas, DsWorkflowCanvasIcon, type WorkflowCanvasLabels, type WorkflowLink, type WorkflowStatus, type WorkflowStep } from './lib/workflow-canvas/workflow-canvas';
+export { DsExtractedFields, type ExtractedField, type ExtractedFieldReading, type ExtractedFieldSource, type ExtractedFieldsLabels } from './lib/extracted-fields/extracted-fields';
+export { DsAIColumn, type AIColumnCell, type AIColumnColumn, type AIColumnLabels, type AIColumnRow } from './lib/ai-column/ai-column';
+export { DsNLFilter, DsNLFilterList, type NLFilterCondition, type NLFilterField, type NLFilterLabels, type NLFilterRow, type NLFilterUnread } from './lib/nl-filter/nl-filter';

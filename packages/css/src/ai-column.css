@@ -1,0 +1,266 @@
+/*
+ * AI Column (Sort UI 2.0 Patterns, 8374:18006): a table column the AI fills row by row from one prompt. Its head has
+ * the sparkle, the column's name and how far it got (a line under it while it fills); a cell waits (Queued), fills
+ * (two placeholder bars), shows its answer, or says why it failed with Retry. Hovering a cell shows its source,
+ * hovering the head the prompt. Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-ai-column" aria-labelledby="t">
+ *     <div class="ds-ai-column__header"><div class="ds-ai-column__name"><h3 class="ds-ai-column__title" id="t">Leads</h3>
+ *       <span class="ds-ai-column__meta">8 rows · Company, Contact</span></div>…sm Button (Run on 8 rows | Stop | Run again)…</div>
+ *     <div class="ds-ai-column__body"><div class="ds-table"><table class="ds-table__table">
+ *       <colgroup><col style="width:150px"/>…<col/></colgroup>
+ *       <thead><tr><th class="ds-table__head">Company</th>…
+ *         <th class="ds-table__head ds-ai-column__head"><button class="ds-ai-column__head-button" aria-describedby="p"><svg/>What they do
+ *           <span class="ds-ai-column__count">3 of 8</span></button><div class="ds-ai-column__prompt" id="p" role="tooltip">…</div></th></tr>
+ *         <tr class="ds-ai-column__progress" aria-hidden="true"><td colspan="2"></td><td><span class="ds-ai-column__track"><span class="ds-ai-column__fill"></span></span></td></tr>
+ *       </thead>
+ *       <tbody><tr><td class="ds-table__cell">Northwind</td>…<td class="ds-table__cell ds-ai-column__cell ds-ai-column__cell--done|queued|filling|failed|empty">…</td></tr></tbody>
+ *     </table></div></div>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-ai-column {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-ai-column__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-ai-column__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-ai-column__title {
+    margin: 0;
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    color: var(--ds-foreground);
+  }
+
+  .ds-ai-column__meta,
+  .ds-ai-column__count,
+  .ds-ai-column__queued {
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-normal);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Figma: the count turns red once a cell has failed. */
+  .ds-ai-column__count--failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-ai-column__body {
+    padding: 0 var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-ai-column__head {
+    position: relative;
+  }
+
+  /* Figma's head row is 40 px tall (10 px above and below), the library's 36. */
+  .ds-ai-column .ds-table__head {
+    padding-block: var(--ds-spacing-2-5);
+  }
+
+  .ds-ai-column__head-button {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: default;
+  }
+
+  .ds-ai-column__head-button:focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  .ds-ai-column__head-button > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: var(--ds-palette-violet-text);
+  }
+
+  /* While it fills: a 2 px line under the column's head, as long as the part filled. */
+  .ds-table__table > thead > tr.ds-ai-column__progress > td {
+    height: var(--ds-spacing-0-5);
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .ds-ai-column__track {
+    display: block;
+    height: var(--ds-spacing-0-5);
+    overflow: hidden;
+    background-color: var(--ds-muted);
+  }
+
+  .ds-ai-column__fill {
+    display: block;
+    height: 100%;
+    background-color: var(--ds-palette-blue-text);
+    transition: width 0.3s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-ai-column__fill {
+      transition: none;
+    }
+  }
+
+  .ds-ai-column__cell--empty {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Two placeholder bars, 8 px tall, centred on the 20 px line of the other cells. */
+  .ds-ai-column__bars {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    width: fit-content;
+    margin-block: var(--ds-spacing-1-5);
+  }
+
+  .ds-ai-column__bar {
+    display: block;
+    flex: none;
+    height: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-alpha-foreground-10);
+    animation: ds-ai-column-pulse 1.6s ease-in-out infinite;
+  }
+
+  .ds-ai-column__bar:first-child {
+    width: 180px;
+  }
+
+  .ds-ai-column__bar:last-child {
+    width: 60px;
+  }
+
+  @keyframes ds-ai-column-pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-ai-column__bar {
+      animation: none;
+    }
+  }
+
+  /* A failed cell: why, in red, and Retry (an xs Button, 24 px: the row grows to 40). */
+  .ds-ai-column__failed {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-ai-column__failed > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+
+  .ds-ai-column__failed > .ds-button {
+    color: var(--ds-foreground);
+  }
+
+  .ds-ai-column__row--hover {
+    background-color: var(--ds-fill-1);
+  }
+
+  .ds-ai-column__cell > .ds-tooltip-anchor {
+    display: inline-flex;
+    vertical-align: top;
+  }
+
+  /* The head's prompt: under the head, aligned with it. */
+  .ds-ai-column__prompt {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + var(--ds-spacing-1));
+    left: calc(-1 * var(--ds-stroke-width-1));
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    box-sizing: border-box;
+    width: 320px;
+    padding: calc(var(--ds-spacing-2-5) + var(--ds-stroke-width-1)) calc(var(--ds-spacing-3) + var(--ds-stroke-width-1)) calc(var(--ds-spacing-3) + var(--ds-stroke-width-1));
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+    font-weight: var(--ds-font-weight-normal);
+    white-space: normal;
+  }
+
+  .ds-ai-column__prompt-title {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-ai-column__prompt-title > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: var(--ds-palette-violet-text);
+  }
+
+  .ds-ai-column__prompt-text {
+    margin: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-ai-column__prompt-reads {
+    margin: 0;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+}
