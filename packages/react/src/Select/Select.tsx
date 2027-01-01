@@ -20,6 +20,8 @@ export interface SelectOption {
   value: string;
   /** Figma "Label". Also shown in the trigger when selected and used for type-ahead. */
   label: string;
+  /** Shown in the trigger in place of `label` while selected, e.g. "Description · replaces the current text". */
+  selectedLabel?: string;
   /** Muted text after the label. */
   caption?: ReactNode;
   /** Figma "Leading icon". Icons should use `currentColor`. */
@@ -494,7 +496,7 @@ export const Select = withRef(function Select(props: SelectProps) {
               </span>
             ) : (
               <span className={selected.length ? 'ds-select__value' : 'ds-select__value ds-select__value--placeholder'}>
-                {selected.length ? selected.map((o) => o.label).join(', ') : placeholder}
+                {selected.length ? selected.map((o) => o.selectedLabel ?? o.label).join(', ') : placeholder}
               </span>
             )}
           </span>

@@ -1,0 +1,35 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the card. Not mapped: the icons, the Selects, Textarea, Badges, Buttons, Checkboxes and Spinner (library components), the map's tiles and the texts.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": ["p"],
+   "$why": "The card draws its 1 px stroke as an inset shadow and adds it to its padding (Figma lays the stroke out)."
+  },
+  "Header": { "selector": ".ds-bulk-generation__header", "skip": ["h"], "$why": "Figma draws the separator under the header as its own 1 px layer; CSS gives the header a 1 px bottom border." },
+  "Tile": { "selector": ".ds-bulk-generation__icon" },
+  "Name": { "selector": ".ds-bulk-generation__name", "skip": ["w"], "$why": "It fills what the header's buttons leave, and their width follows the font's rasterisation." },
+  "Form": { "selector": ".ds-bulk-generation__form", "skip": ["h"], "$why": "As Header: the separator under it is a 1 px bottom border." },
+  "Oak shelf unit": { "selector": ".ds-bulk-generation__row" },
+  "Thumb": { "selector": ".ds-bulk-generation__thumb" },
+  "Text": { "selector": ".ds-bulk-generation__text" },
+  "Top": { "selector": ".ds-bulk-generation__top" },
+  "New": { "selector": ".ds-bulk-generation__new" },
+  "Preview head": { "selector": ".ds-bulk-generation__preview" },
+  "Footer": { "selector": ".ds-bulk-generation__footer", "skip": ["h"], "$why": "Figma draws the separator over the footer as its own 1 px layer; CSS gives the footer a 1 px top border." },
+  "Instruction": { "selector": ".ds-bulk-generation__brief" },
+  "Well": { "selector": ".ds-bulk-generation__well" },
+  "Progress": { "selector": ".ds-bulk-generation__progress" },
+  "Stats": { "selector": ".ds-bulk-generation__stats" },
+  "Row map": { "selector": ".ds-bulk-generation__map" },
+  "Legend": { "selector": ".ds-bulk-generation__legend" },
+  "Keep all": { "selector": ".ds-bulk-generation__keep" },
+  "Check": { "selector": ".ds-bulk-generation__check" },
+  "Summary": { "selector": ".ds-bulk-generation__summary" },
+  "Saved": { "selector": ".ds-bulk-generation__saved" },
+  "Saved/Done": { "selector": ".ds-bulk-generation__done" },
+  "Wool throw": { "selector": ".ds-bulk-generation__row:nth-child(3)" },
+  "Shimmer": { "selector": ".ds-bulk-generation__after--shimmer", "skip": ["w"], "$why": "It hugs its text." },
+  "Error": { "selector": ".ds-bulk-generation__error" }
+ }
+}

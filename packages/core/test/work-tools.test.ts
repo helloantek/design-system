@@ -93,3 +93,48 @@ test('research progress: pages read, the plan steps, elapsed time and source let
   assert.equal(sourceLetter('gov.uk'), 'G');
   assert.equal(sourceLetter('https://www.which.co.uk/reviews'), 'W');
 });
+
+import { agentDockOrder, agentDockRings, agentDockSummary, livePillProgress, progressRing } from '../src/agent-dock.ts';
+
+test('agent dock: needs you first, the folded count and rings; live pill progress', () => {
+  const agents = [
+    { id: 'a', status: 'done' as const },
+    { id: 'b', status: 'running' as const },
+    { id: 'c', status: 'failed' as const },
+    { id: 'd', status: 'waiting' as const },
+    { id: 'e', status: 'running' as const },
+  ];
+  assert.deepEqual(agentDockOrder(agents).map((a) => a.id), ['d', 'b', 'e', 'a', 'c']);
+  assert.deepEqual(agentDockRings(agents).map((a) => a.id), ['d', 'b', 'e']);
+  assert.equal(agentDockSummary(agents).label, '2 running · 1 needs you');
+  assert.equal(agentDockSummary([{ status: 'waiting' }]).label, '1 needs you');
+  assert.equal(agentDockSummary([{ status: 'done' }]).label, '1 finished');
+  assert.deepEqual([0.2, 0.62, 0.74, 0.8, 0, 1].map(progressRing), [2, 5, 6, 6, 1, 8]);
+  assert.deepEqual(livePillProgress(3, 1), { step: 2, count: 3, share: 2 / 3, text: '2 of 3', states: ['done', 'running', 'upcoming'] });
+  assert.deepEqual(livePillProgress(3, 1, 'stopped').states, ['done', 'upcoming', 'upcoming']);
+  assert.deepEqual(livePillProgress(3, 1, 'done').states, ['done', 'done', 'done']);
+});
+
+import { bulkAppliedNote, bulkProgress, bulkReview, insertColumn, instructionSegments } from '../src/bulk-generation.ts';
+import type { BulkRowStatus } from '../src/bulk-generation.ts';
+
+test('bulk generation: column marks, inserting a column, run counts, review and the applied note', () => {
+  assert.deepEqual(instructionSegments('from {Name}, {Material}.'), [{ text: 'from ' }, { text: '{Name}', column: 'Name' }, { text: ', ' }, { text: '{Material}', column: 'Material' }, { text: '.' }]);
+  assert.deepEqual(instructionSegments('plain'), [{ text: 'plain' }]);
+  assert.deepEqual(insertColumn('from', 4, 4, 'Name'), { text: 'from {Name}', caret: 11 });
+  assert.deepEqual(insertColumn('from ', 5, 5, 'Name'), { text: 'from {Name}', caret: 11 });
+  assert.deepEqual(insertColumn('a b', 2, 3, 'Size'), { text: 'a {Size}', caret: 8 });
+  const states: BulkRowStatus[] = [...Array<BulkRowStatus>(18).fill('done'), 'failed', 'running', 'running', 'running', ...Array<BulkRowStatus>(18).fill('queued')];
+  assert.deepEqual(bulkProgress(states, 0.02), { done: 18, failed: 1, running: 3, queued: 18, total: 40, percent: 45, cost: '$0.36' });
+  const rows = [
+    { id: 'a', name: 'Oak shelf unit', status: 'done' as const },
+    { id: 'b', name: 'Desk lamp, black', status: 'done' as const },
+    { id: 'c', name: 'Glass carafe', status: 'failed' as const },
+  ];
+  assert.deepEqual(bulkReview(rows, ['b']), { kept: ['a'], done: 2, failed: 1, keepAll: 'mixed', label: '1 of 2 kept · 1 failed' });
+  assert.equal(bulkReview(rows, []).keepAll, true);
+  assert.equal(bulkReview(rows, ['a', 'b']).keepAll, false);
+  assert.equal(bulkAppliedNote(rows, ['b']), '1 dropped (Desk lamp, black) and 1 failed (Glass carafe) keep their old text.');
+  assert.equal(bulkAppliedNote(rows, []), '1 failed (Glass carafe) keeps its old text.');
+  assert.equal(bulkAppliedNote(rows.slice(0, 1), []), null);
+});

@@ -1,0 +1,99 @@
+{
+ "$comment": "Sort UI 2.0 pattern Bulk Generation (8378:18846): the card of each state frame, cropped from its Surface/Card shadow (1 px in from the left), Write into with the Select menu open over the card (1x PNG, get_screenshot). renderers/bulk-generation.tsx renders them.",
+ "component": "bulk-generation",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8378:18846",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "setup",
+   "nodeId": "8389:19087",
+   "props": {
+    "State": "Set up"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 729,
+   "viewport": {
+    "width": 640,
+    "height": 809
+   }
+  },
+  {
+   "slug": "write-into",
+   "nodeId": "8394:19127",
+   "props": {
+    "State": "Write into"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 729,
+   "viewport": {
+    "width": 640,
+    "height": 809
+   }
+  },
+  {
+   "slug": "running",
+   "nodeId": "8378:18857",
+   "props": {
+    "State": "Running"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 597,
+   "viewport": {
+    "width": 640,
+    "height": 677
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "8378:19055",
+   "props": {
+    "State": "Paused"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 597,
+   "viewport": {
+    "width": 640,
+    "height": 677
+   }
+  },
+  {
+   "slug": "review",
+   "nodeId": "8378:19260",
+   "props": {
+    "State": "Review"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 464,
+   "viewport": {
+    "width": 640,
+    "height": 544
+   }
+  },
+  {
+   "slug": "applied",
+   "nodeId": "8378:19394",
+   "props": {
+    "State": "Applied"
+   },
+   "target": "#target .ds-bulk-generation",
+   "nodeW": 560,
+   "nodeH": 139,
+   "viewport": {
+    "width": 640,
+    "height": 219
+   }
+  }
+ ]
+}

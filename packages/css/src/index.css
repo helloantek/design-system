@@ -3,6 +3,7 @@
 @import './accordion.css';
 @import './agent-builder.css';
 @import './agent-card.css';
+@import './agent-dock.css';
 @import './agent-gallery.css';
 @import './ai-answer.css';
 @import './ai-column.css';
@@ -24,6 +25,7 @@
 @import './breadcrumb.css';
 @import './breakdown-chart.css';
 @import './browser-frame.css';
+@import './bulk-generation.css';
 @import './bubble.css';
 @import './button.css';
 @import './button-group.css';

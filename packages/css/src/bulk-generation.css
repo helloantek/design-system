@@ -1,0 +1,500 @@
+/*
+ * Bulk Generation (Sort UI 2.0 Patterns, 8378:18846): AI writes one field for many rows at once. Set up picks the rows,
+ * the field it writes into and an instruction with {column} marks, and previews it on a few rows before anything is
+ * saved; while it runs, a map shows every row (done, running, failed, waiting) with Pause and Cancel; review keeps or
+ * drops each new text before Apply; applied counts what was saved, with Undo. Values are Sort UI 2.0 tokens.
+ * Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-bulk-generation ds-bulk-generation--setup|running|paused|review|applied" aria-labelledby="t">
+ *     <div class="ds-bulk-generation__header"><span class="ds-bulk-generation__icon"><svg/></span>
+ *       <div class="ds-bulk-generation__name"><div class="ds-bulk-generation__title"><h3 class="ds-bulk-generation__heading" id="t">…</h3>
+ *       […Badge (Paused | Applied)…]</div><p class="ds-bulk-generation__meta">40 products · Spring catalogue</p></div>…sm Buttons…</div>
+ *     [setup: <div class="ds-bulk-generation__form">…Fields with Selects…<div class="ds-field"><label class="ds-field__label">…</label>
+ *       <div class="ds-bulk-generation__instruction"><textarea class="ds-textarea ds-bulk-generation__input"></textarea>
+ *       <div class="ds-textarea ds-bulk-generation__marks" aria-hidden="true">from <span class="ds-bulk-generation__mark">{Name}</span>…</div></div>
+ *       <div class="ds-bulk-generation__columns"><span>Insert a column:</span><button class="ds-bulk-generation__column">…violet Badge…</button>…</div></div></div>
+ *       <p class="ds-bulk-generation__preview">Preview on 3 rows · nothing is saved yet</p>]
+ *     [running, paused: <div class="ds-bulk-generation__brief"><div class="ds-bulk-generation__well"><span class="ds-bulk-generation__well-label">…</span>
+ *       <p>…</p></div></div><div class="ds-bulk-generation__progress"><p class="ds-bulk-generation__stats"><span>18 done</span>
+ *       <span class="ds-bulk-generation__failed">1 failed</span>…</p><div class="ds-bulk-generation__map" aria-hidden="true">
+ *       <span class="ds-bulk-generation__cell ds-bulk-generation__cell--done|running|failed|queued"></span>…</div>
+ *       <ul class="ds-bulk-generation__legend" aria-hidden="true"><li class="ds-bulk-generation__key"><span class="ds-bulk-generation__swatch …--done"></span>Done</li>…</ul></div>]
+ *     [review: <div class="ds-bulk-generation__keep">…Checkbox…<label class="ds-bulk-generation__keep-label">Keep all</label>
+ *       <span class="ds-bulk-generation__keep-count">38 of 39 kept · 1 failed</span></div>]
+ *     <ul class="ds-bulk-generation__rows"><li class="ds-bulk-generation__row [ds-bulk-generation__row--running]">
+ *       [<span class="ds-bulk-generation__check">…Checkbox…</span>]<span class="ds-bulk-generation__thumb" aria-hidden="true">O</span>
+ *       <div class="ds-bulk-generation__text"><div class="ds-bulk-generation__top"><span class="ds-bulk-generation__row-name">…</span>
+ *       <span class="ds-bulk-generation__row-meta">SKU 1042 · Furniture</span>[<span class="ds-bulk-generation__status">(<svg/> | …Spinner…)</span>]</div>
+ *       <p class="ds-bulk-generation__before">…</p>(<p class="ds-bulk-generation__new [--streaming]"><svg/><span class="ds-bulk-generation__after
+ *       [ds-bulk-generation__after--dropped] [ds-bulk-generation__after--shimmer]">…</span></p> | <p class="ds-bulk-generation__error"><svg/>
+ *       <span>No answer in 60 s</span>…ghost xs Button (Retry)…</p>)</div></li></ul>
+ *     [applied: <div class="ds-bulk-generation__summary"><p class="ds-bulk-generation__saved"><span class="ds-bulk-generation__done"><svg/></span>
+ *       <span class="ds-bulk-generation__saved-text">38 descriptions saved</span><span class="ds-bulk-generation__saved-meta">…</span></p><p>…</p></div>]
+ *     [<div class="ds-bulk-generation__footer"><p class="ds-bulk-generation__note">…</p>…sm Buttons…</div>]
+ *     <span class="ds-bulk-generation__live" role="status">18 of 40 done</span>
+ *   </section>
+ */
+@layer ds.components {
+  /* Figma lays the card's stroke out: its parts sit 1 px in from each edge. */
+  .ds-bulk-generation {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 560px;
+    max-width: 100%;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  :where(.ds-bulk-generation p, .ds-bulk-generation h3, .ds-bulk-generation ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-bulk-generation__live {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ds-bulk-generation__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-3);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-bulk-generation__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-palette-violet-tint);
+    color: var(--ds-palette-violet-text);
+  }
+
+  .ds-bulk-generation__icon > svg {
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+  }
+
+  .ds-bulk-generation__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-bulk-generation__title {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-bulk-generation__heading,
+  .ds-bulk-generation__row-name,
+  .ds-bulk-generation__keep-label,
+  .ds-bulk-generation__saved-text {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-bulk-generation__meta,
+  .ds-bulk-generation__preview,
+  .ds-bulk-generation__row-meta,
+  .ds-bulk-generation__before,
+  .ds-bulk-generation__keep-count,
+  .ds-bulk-generation__note,
+  .ds-bulk-generation__saved-meta,
+  .ds-bulk-generation__summary > p:last-child {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  /* Set up. */
+  .ds-bulk-generation__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    padding: var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-bulk-generation__form > .ds-field {
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* The fields it can write into come with a second line each: the menu shows six before it scrolls. */
+  .ds-bulk-generation__form > .ds-select {
+    --select-menu-max-height: 308px;
+  }
+
+  /*
+   * The instruction: the textarea's own text is transparent, and a copy of it under the same box draws the {column}
+   * marks in violet. The marks keep the regular weight's widths (a stroke thickens them), so the caret stays in place.
+   */
+  .ds-bulk-generation__instruction {
+    position: relative;
+    display: grid;
+  }
+
+  .ds-bulk-generation__input,
+  .ds-bulk-generation__marks {
+    grid-area: 1 / 1;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  .ds-bulk-generation__input {
+    color: transparent;
+  }
+
+  .ds-bulk-generation__marks {
+    z-index: 1;
+    overflow: hidden;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .ds-bulk-generation__mark {
+    color: var(--ds-palette-violet-text);
+    -webkit-text-stroke: 0.35px currentColor;
+  }
+
+  .ds-bulk-generation__columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-bulk-generation__column {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .ds-bulk-generation__column:hover > .ds-badge {
+    filter: brightness(0.96);
+  }
+
+  .ds-bulk-generation__column:focus-visible {
+    box-shadow: 0 0 0 2px var(--ds-ring);
+  }
+
+  .ds-bulk-generation__preview {
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) 0;
+  }
+
+  /* Running and paused: the instruction it follows, then the run. */
+  .ds-bulk-generation__brief {
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) 0;
+  }
+
+  .ds-bulk-generation__well {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-bulk-generation__well-label {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-bulk-generation__progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4) var(--ds-spacing-1);
+  }
+
+  .ds-bulk-generation__stats,
+  .ds-bulk-generation__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--ds-spacing-3);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-bulk-generation__failed {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* A tile per row; Figma draws them 10 px with a 2 px corner (no radius token is that small). */
+  .ds-bulk-generation__map {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+
+  .ds-bulk-generation__cell,
+  .ds-bulk-generation__swatch {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background-color: var(--ds-alpha-foreground-15);
+  }
+
+  .ds-bulk-generation__swatch {
+    width: var(--ds-spacing-2);
+    height: var(--ds-spacing-2);
+  }
+
+  .ds-bulk-generation__cell--done,
+  .ds-bulk-generation__swatch--done {
+    background-color: var(--ds-palette-green-text);
+  }
+
+  .ds-bulk-generation__cell--running,
+  .ds-bulk-generation__swatch--running {
+    background-color: var(--ds-palette-blue-text);
+  }
+
+  .ds-bulk-generation__cell--failed,
+  .ds-bulk-generation__swatch--failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-bulk-generation__key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+
+  /* Review: Keep all. */
+  .ds-bulk-generation__keep {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-4) var(--ds-spacing-1-5);
+  }
+
+  .ds-bulk-generation__keep-label {
+    cursor: pointer;
+  }
+
+  /* The rows. */
+  .ds-bulk-generation__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-bulk-generation__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-bulk-generation__row--running {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-bulk-generation__check {
+    display: flex;
+    flex: none;
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-bulk-generation__thumb {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-alpha-foreground-10);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-bulk-generation__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-bulk-generation__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-bulk-generation__status {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  /* The done check is green; the Spinner keeps its own colour. */
+  .ds-bulk-generation__status > svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-bulk-generation__new {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-bulk-generation__new--streaming {
+    align-items: center;
+  }
+
+  .ds-bulk-generation__new > svg,
+  .ds-bulk-generation__error > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-bulk-generation__new > svg {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-bulk-generation__after {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+  }
+
+  .ds-bulk-generation__after--dropped {
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The text that is being written shimmers on a blue tint. */
+  .ds-bulk-generation__after--shimmer {
+    flex: 0 1 auto;
+    padding: 0 var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-tint);
+    animation: ds-bulk-generation-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes ds-bulk-generation-shimmer {
+    0%,
+    100% {
+      background-color: var(--ds-palette-blue-tint);
+    }
+    50% {
+      background-color: transparent;
+    }
+  }
+
+  .ds-bulk-generation__error {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-palette-red-text);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-bulk-generation__error > span {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .ds-bulk-generation__footer {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-4);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-bulk-generation__note {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  /* Applied. */
+  .ds-bulk-generation__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-4);
+  }
+
+  .ds-bulk-generation__saved {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-bulk-generation__done {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-bulk-generation__done > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-bulk-generation__saved-meta {
+    margin-left: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-bulk-generation__after--shimmer {
+      animation: none;
+    }
+  }
+}

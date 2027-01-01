@@ -1,0 +1,517 @@
+/*
+ * Agent Dock and Live Pill (Sort UI 2.0 Patterns, 8377:18749): background agents gathered in a corner. Folded, the dock
+ * is a pill with a ring per agent that needs you or runs and a count; open, a card with a row per agent (what needs you
+ * first): its step, Approve and Deny for a question, Open once done, Retry once failed, and Clear done. The Live Pill is
+ * one agent's run in an app header: a dark pill with the agent and what it does, which opens a card with the steps, a
+ * progress bar, Stop, Hide and Open run, and which shows the result with Undo when the run ends. Values are Sort UI 2.0
+ * tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <div class="ds-agent-dock ds-agent-dock--folded|open">
+ *     [folded: <button class="ds-agent-dock__pill" aria-expanded="false" aria-label="Background agents: 3 running · 1 needs you">
+ *       <span class="ds-agent-dock__rings">…<span class="ds-agent-dock__ring">(waiting svg | ring svg)</span>…</span>
+ *       <span class="ds-agent-dock__count">3 running</span><span class="ds-agent-dock__needs">· 1 needs you</span><svg/></button>]
+ *     [open: <section class="ds-agent-dock__panel" aria-labelledby="t"><div class="ds-agent-dock__header">
+ *       <h3 class="ds-agent-dock__title" id="t">Background agents</h3>…ghost xs Buttons (Clear done, Collapse)…</div>
+ *       <ul class="ds-agent-dock__agents"><li class="ds-agent-dock__agent ds-agent-dock__agent--running|waiting|done|failed">
+ *         <span class="ds-agent-dock__status">(<svg class="ds-agent-dock__waiting"/> | <svg/> ring | <span class="ds-agent-dock__done"><svg/></span> |
+ *         <span class="ds-agent-dock__failed"><svg/></span>)</span>
+ *         <div class="ds-agent-dock__text"><div class="ds-agent-dock__top"><span class="ds-agent-dock__name">…</span>[…amber Badge…]
+ *           <span class="ds-agent-dock__meta">62%</span></div><p class="ds-agent-dock__step [ds-agent-dock__step--shimmer]">…</p>
+ *           [<div class="ds-agent-dock__actions">…xs Buttons…</div>]</div></li></ul></section>]
+ *     <span class="ds-agent-dock__live" role="status">1 needs you</span>
+ *   </div>
+ *
+ *   <div class="ds-live-pill ds-live-pill--running|done|stopped [ds-live-pill--open]">
+ *     (<button class="ds-live-pill__pill" aria-expanded="false" aria-controls="c"> | <div class="ds-live-pill__pill">)
+ *       <span class="ds-live-pill__icon"><svg/></span><span class="ds-live-pill__text"><span class="ds-live-pill__top">
+ *       <span class="ds-live-pill__agent">Front Desk</span><span class="ds-live-pill__activity">Moving 3 visits</span></span>
+ *       [<span class="ds-live-pill__step"><span class="ds-live-pill__track"><span class="ds-live-pill__fill" style="width:66.7%"></span></span>
+ *       <span>Step 2 of 3</span></span>]</span>(<svg/> chevron | …outline Button (Undo)…)
+ *     [<section class="ds-live-pill__card" id="c" aria-labelledby="h"><div class="ds-live-pill__header"><div class="ds-live-pill__name">
+ *       <span class="ds-live-pill__task" id="h">…</span><span class="ds-live-pill__started">…</span></div>…xs Button (Stop)…</div>
+ *       <ol class="ds-live-pill__steps"><li class="ds-live-pill__card-step ds-live-pill__card-step--done|running|upcoming">
+ *         (<span class="ds-live-pill__done"><svg/></span> | …lg Spinner… | <span class="ds-live-pill__upcoming"></span>)<span>…</span></li></ol>
+ *       <div class="ds-live-pill__progress" role="progressbar"><span class="ds-live-pill__bar"><span class="ds-live-pill__bar-fill"></span></span>
+ *       <span>2 of 3</span></div><div class="ds-live-pill__footer">…sm Buttons (Hide, Open run)…</div></section>]
+ *     <span class="ds-live-pill__live" role="status">…</span>
+ *   </div>
+ */
+@layer ds.components {
+  .ds-agent-dock,
+  .ds-live-pill {
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  :where(.ds-agent-dock ul, .ds-agent-dock p, .ds-agent-dock h3, .ds-live-pill ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-agent-dock {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    color: var(--ds-popover-foreground);
+  }
+
+  .ds-agent-dock__live,
+  .ds-live-pill__live {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The folded pill. Figma lays its stroke out, so the padding counts from the outer edge. */
+  .ds-agent-dock__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5) var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: var(--ds-surface-popover);
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ds-agent-dock__pill:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ds-alpha-ring-30), var(--ds-surface-popover);
+  }
+
+  .ds-agent-dock__rings {
+    display: inline-flex;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-dock__ring,
+  .ds-agent-dock__status > svg {
+    display: block;
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-agent-dock__ring > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ds-agent-dock .ds-agent-dock__waiting {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-dock__count {
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-dock__needs {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-agent-dock__pill > svg {
+    flex: none;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* The open card. */
+  .ds-agent-dock__panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    max-width: 100%;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+  }
+
+  .ds-agent-dock__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-agent-dock__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: inherit;
+    font-weight: var(--ds-font-weight-medium);
+    line-height: inherit;
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-dock__agents {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-agent-dock__agent {
+    display: flex;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-agent-dock__status {
+    display: flex;
+    flex: none;
+    align-self: flex-start;
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-agent-dock__done,
+  .ds-agent-dock__failed,
+  .ds-live-pill__done {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-4);
+    height: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-full);
+    background-color: var(--ds-palette-green-text);
+    color: var(--ds-background);
+  }
+
+  .ds-agent-dock__failed {
+    background-color: var(--ds-palette-red-text);
+  }
+
+  .ds-agent-dock__done > svg,
+  .ds-agent-dock__failed > svg {
+    width: var(--ds-spacing-3);
+    height: var(--ds-spacing-3);
+  }
+
+  .ds-agent-dock__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-0-5);
+    min-width: 0;
+  }
+
+  .ds-agent-dock__top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    align-self: stretch;
+  }
+
+  .ds-agent-dock__name {
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-dock__meta {
+    margin-inline-start: auto;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  .ds-agent-dock__step {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-agent-dock__agent--waiting .ds-agent-dock__step {
+    color: var(--ds-foreground);
+  }
+
+  .ds-agent-dock__agent--failed .ds-agent-dock__step {
+    color: var(--ds-palette-red-text);
+  }
+
+  /* The step that just changed shimmers on a blue tint. */
+  .ds-agent-dock__step--shimmer {
+    padding: 0 var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-foreground);
+    animation: ds-agent-dock-shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes ds-agent-dock-shimmer {
+    0%,
+    100% {
+      background-color: var(--ds-palette-blue-tint);
+    }
+    50% {
+      background-color: transparent;
+    }
+  }
+
+  .ds-agent-dock__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding-top: var(--ds-spacing-1-5);
+  }
+
+  /* Live Pill. The slot keeps the pill's width, so the open card does not move what sits beside it. */
+  .ds-live-pill {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    width: 284px;
+    max-width: 100%;
+  }
+
+  .ds-live-pill__pill {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    box-sizing: border-box;
+    min-width: 0;
+    margin: 0;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-1-5);
+    border: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    color: var(--ds-background);
+  }
+
+  button.ds-live-pill__pill {
+    cursor: pointer;
+  }
+
+  button.ds-live-pill__pill:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ds-background), 0 0 0 4px var(--ds-foreground);
+  }
+
+  .ds-live-pill__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-md);
+    background-color: var(--ds-alpha-background-20);
+    color: var(--ds-background);
+  }
+
+  .ds-live-pill__icon > svg {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  .ds-live-pill--done .ds-live-pill__icon {
+    color: var(--ds-palette-green-tint);
+  }
+
+  .ds-live-pill__text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-live-pill__top,
+  .ds-live-pill__step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    min-width: 0;
+  }
+
+  .ds-live-pill__agent {
+    flex: none;
+    font-weight: var(--ds-font-weight-medium);
+    white-space: nowrap;
+  }
+
+  /* In a tight slot the activity gives way before the agent's name. */
+  .ds-live-pill__activity {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ds-alpha-background-70);
+  }
+
+  .ds-live-pill__step {
+    color: var(--ds-alpha-background-70);
+  }
+
+  .ds-live-pill__track {
+    display: flex;
+    flex: none;
+    width: 60px;
+    height: 2px;
+    background-color: var(--ds-alpha-background-20);
+  }
+
+  .ds-live-pill__fill {
+    background-color: var(--ds-background);
+    transition: width 300ms var(--ds-ease-out);
+  }
+
+  .ds-live-pill__pill > svg {
+    flex: none;
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    color: var(--ds-alpha-background-70);
+  }
+
+  .ds-live-pill__card {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + var(--ds-spacing-4));
+    left: 50%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 340px;
+    padding: var(--ds-stroke-width-1);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+    transform: translateX(-50%);
+  }
+
+  .ds-live-pill__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-live-pill__name {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-live-pill__task {
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-live-pill__started {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-live-pill__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-live-pill__card-step {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    color: var(--ds-foreground);
+  }
+
+  .ds-live-pill__card-step--upcoming {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-live-pill__done {
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+  }
+
+  .ds-live-pill__done > svg {
+    width: var(--ds-spacing-3-5);
+    height: var(--ds-spacing-3-5);
+  }
+
+  .ds-live-pill__upcoming {
+    box-sizing: border-box;
+    flex: none;
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border: 1.5px solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+  }
+
+  .ds-live-pill__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-4) var(--ds-spacing-2-5);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-live-pill__bar {
+    display: flex;
+    flex: 1 1 auto;
+    overflow: hidden;
+    height: var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-live-pill__bar-fill {
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-text);
+    transition: width 300ms var(--ds-ease-out);
+  }
+
+  .ds-live-pill__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-agent-dock__step--shimmer {
+      animation: none;
+    }
+
+    .ds-live-pill__fill,
+    .ds-live-pill__bar-fill {
+      transition: none;
+    }
+  }
+}

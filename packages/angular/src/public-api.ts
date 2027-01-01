@@ -318,6 +318,8 @@ export { DsAutomationCard, DsAutomationCardIcon, type AutomationCardLabels, type
 export { DsWorkflowCanvas, DsWorkflowCanvasIcon, type WorkflowCanvasLabels, type WorkflowLink, type WorkflowStatus, type WorkflowStep } from './lib/workflow-canvas/workflow-canvas';
 export { DsExtractedFields, type ExtractedField, type ExtractedFieldReading, type ExtractedFieldSource, type ExtractedFieldsLabels } from './lib/extracted-fields/extracted-fields';
 export { DsDeepResearch, DsWebSearch, type DeepResearchLabels, type DeepResearchSection, type ResearchPageState, type ResearchStepState, type WebSearchLabels, type WebSearchPage } from './lib/research-progress/research-progress';
+export { DsAgentDock, DsLivePill, type AgentDockAgent, type AgentDockLabels, type AgentDockStatus, type LivePillLabels, type LivePillState, type LivePillStepState } from './lib/agent-dock/agent-dock';
 export { DsBrowserFrame, type BrowserFrameLabels, type BrowserFrameStatus } from './lib/browser-frame/browser-frame';
+export { DsBulkGeneration, type BulkGenerationLabels, type BulkGenerationRow, type BulkGenerationStatus, type BulkRowStatus } from './lib/bulk-generation/bulk-generation';
 export { DsAIColumn, type AIColumnCell, type AIColumnColumn, type AIColumnLabels, type AIColumnRow } from './lib/ai-column/ai-column';
 export { DsNLFilter, DsNLFilterList, type NLFilterCondition, type NLFilterField, type NLFilterLabels, type NLFilterRow, type NLFilterUnread } from './lib/nl-filter/nl-filter';

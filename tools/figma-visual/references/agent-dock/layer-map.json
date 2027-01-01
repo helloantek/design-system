@@ -1,0 +1,27 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside the target (the App corner holding the folded dock, the open dock's card, or the App header / its 600 × 315 frame holding the Live Pill). Not mapped: the rings and marks (Remix icons and the dashed ring), the Buttons, Badge and Spinner (library components) and the texts.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": ["p"],
+   "$why": "The open card and the App header draw their 1 px stroke as an inset shadow and add it to their padding (Figma lays the stroke out); the corner and the Live Pill's frame have none."
+  },
+  "Agent Dock · folded": { "selector": ".ds-agent-dock__pill", "skip": ["w"], "$why": "The pill hugs its count, whose width follows the font's rasterisation." },
+  "Rings": { "selector": ".ds-agent-dock__rings" },
+  "Header": { "selector": ".ds-agent-dock__header, .ds-live-pill__header", "skip": ["h"], "$why": "Figma draws the separator under the header as its own 1 px layer; CSS gives the header a 1 px bottom border." },
+  "Agents": { "selector": ".ds-agent-dock__agents" },
+  "Status": { "selector": ".ds-agent-dock__status" },
+  "Text": { "selector": ".ds-agent-dock__text, .ds-live-pill__text", "skip": ["w"], "$why": "In the Live Pill it fills what Undo leaves, and Undo's width follows the font's rasterisation." },
+  "Top": { "selector": ".ds-agent-dock__top, .ds-live-pill__top", "skip": ["w"], "$why": "As Text." },
+  "Actions": { "selector": ".ds-agent-dock__actions", "skip": ["w"], "$why": "The buttons sit at the start; the row is as wide as the text column in Figma and as its buttons in CSS." },
+  "Step (shimmer)": { "selector": ".ds-agent-dock__step--shimmer", "skip": ["w"], "$why": "It hugs its text." },
+  "Live Pill": { "selector": ".ds-live-pill__pill" },
+  "Icon": { "selector": ".ds-live-pill__icon" },
+  "Track": { "selector": ".ds-live-pill__track" },
+  "Run card": { "selector": ".ds-live-pill__card", "stroke": "inset-shadow", "skip": ["p"], "$why": "As root: the 1 px stroke is the card's padding." },
+  "Steps": { "selector": ".ds-live-pill__steps" },
+  "Progress": { "selector": ".ds-live-pill__progress", "skip": ["h"], "$why": "As Header: the separator under it is a 1 px bottom border." },
+  "Footer": { "selector": ".ds-live-pill__footer" },
+  "Name": { "selector": ".ds-live-pill__name", "skip": ["w"], "$why": "It fills what Stop leaves, as Text." }
+ }
+}
