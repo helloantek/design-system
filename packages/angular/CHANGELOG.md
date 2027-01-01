@@ -1,5 +1,29 @@
 # @helloantek/ds-angular
 
+## 2.81.0
+
+### Minor Changes
+
+- 7a08749: Agent Dock (Patterns/Agent Dock): background agents in a corner. Folded, a pill with a ring of eighths per agent that needs you or runs and a count ("3 running · 1 needs you"); open, a card with a row per agent, what needs you first: its step, Approve and Deny for its question, Open once done, Retry once failed, Clear done and Collapse (Escape folds it, focus goes back to the pill). The Live Pill shows one agent's run in an app header: the pill opens a card with the steps, a progress bar, Stop, Hide and Open run, and once the run ends it shows the result with Undo. React `AgentDock` and `LivePill`, Angular `<div dsAgentDock>` and `<div dsLivePill>`; `agentDockOrder`, `agentDockSummary`, `agentDockRings`, `progressRing` and `livePillProgress` in ds-core.
+- 658355c: AI Column (Patterns/AI Column): a table column the AI fills row by row from one prompt. Run fills the cells from the top (queued, placeholder bars, the answer with its source on hover), a failed cell says why with Retry, the head counts how far it got with a line under the AI column, Stop clears the queue, and the head shows the prompt on hover or focus. React `AIColumn`, Angular `<section dsAIColumn>`; `aiColumnProgress`, `aiColumnRunning`, `aiColumnStart`, `aiColumnAdvance`, `aiColumnStop` and `aiColumnRetry` in ds-core.
+- 477ab52: Browser Frame (Patterns/Browser Frame): a page an agent drives. Live, a pulsing blue ring and a Live badge, the page takes no input and the Assist pointer sits on what the agent works on (a selector in the page, measured); loading shows a progress bar and skeleton; Take over pauses it and hands you the page (tabs, Back, Forward, Reload, a You badge, an amber You’re in control bar with Hand back); failed says the page didn’t load, with Retry. React `BrowserFrame`, Angular `<section dsBrowserFrame>`; `browserFrameBadge`, `browserFrameInert` and `pointerAt` in ds-core. Angular's Remix icons add the arrow-left family.
+- 7a08749: Bulk Generation (Patterns/Bulk Generation): AI writes one field for many rows. Set up picks the rows, the field it writes into (a field AI can't write is disabled) and an instruction whose {Column} marks show in violet, with Insert a column at the caret and a preview on a few rows; while it runs, counts, cost and a map with a tile per row, Pause (the rows that write finish, no new ones start), Resume, Cancel and Retry; review keeps every done row until it is dropped (Keep all goes mixed) before Apply; applied counts what was saved, says what kept its old text and offers Undo. React `BulkGeneration`, Angular `<section dsBulkGeneration>`; `instructionSegments`, `insertColumn`, `bulkProgress`, `bulkReview` and `bulkAppliedNote` in ds-core. Select options take a `selectedLabel` for the trigger ("Description · replaces the current text"), in React and Angular; Angular's Remix icons add quill-pen-ai.
+- 658355c: Extracted Fields (Patterns/Extracted Fields): a form filled from a document as it is read. Values stream in with how sure each reading is (amber under 90%), a value read two ways asks for a pick, P (or hover) shows the line of the document it came from, Enter edits a value, and the main button waits until everything is read and checked. React `ExtractedFields`, Angular `<section dsExtractedFields>`; `extractionProgress`, `extractedFieldState`, `formatConfidence`, `isUnsure` and `placeholderWidth` in ds-core.
+- 658355c: NL Filter (Patterns/NL Filter): a sentence becomes filter chips. Enter reads it (a spinner, chip placeholders), the conditions drop in as Filter Chips, the words each came from are underlined, the count rolls from all rows to the matching ones, and what could not be read gets an amber note with a suggestion and Add. A chip opens to change its field, operator or value; Clear empties it. React `NLFilter` and `NLFilterList`, Angular `<section dsNLFilter>` and `<ds-nl-filter-list>`; `sentenceSegments` and `findPhrase` in ds-core. Angular's Input takes `aria-labelledby` and has `focus()`.
+- 477ab52: Research Progress (Patterns/Research Progress): an assistant looking things up. Web search lists its queries as they are sent, reads the pages one at a time with a meter, and folds to one line above the answer; the header opens and folds it. Deep research shows its phases on a Stepper bar, its plan step by step, the sources it found and how long it has run, Stop and Resume (it keeps its place), and once done the report's sections with the sources each cites and Open report. React `WebSearch` and `DeepResearch`, Angular `<section dsWebSearch>` and `<section dsDeepResearch>`; `researchPagesProgress`, `researchStepStates`, `formatElapsed` and `sourceLetter` in ds-core. Angular's Remix icons add the article and external-link families.
+
+### Patch Changes
+
+- 7a08749: Date Picker (Angular, with `input`): a typed day outside `min` / `max` (or a disabled one) is dropped and the field shows the date again also when nothing rendered between the typing and leaving the field; before, the typed text could stay in the field.
+- Updated dependencies [7a08749]
+- Updated dependencies [658355c]
+- Updated dependencies [477ab52]
+- Updated dependencies [7a08749]
+- Updated dependencies [658355c]
+- Updated dependencies [658355c]
+- Updated dependencies [477ab52]
+  - @helloantek/ds-core@2.81.0
+
 ## 2.80.0
 
 ### Minor Changes
