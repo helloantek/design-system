@@ -129,6 +129,10 @@ export {
   DsComposerModel,
   type AIChatComposerLayout,
   type AIChatComposerState,
+  type AIChatComposerVariant,
+  type ComposerTokenRange,
+  type ComposerTokens,
+  type ComposerTokenTone,
 } from './lib/ai-chat-composer/ai-chat-composer';
 export { DsWritingAssistant, DsWritingAssistantComposer, type WritingAssistantLabels, type WritingAssistantStatus } from './lib/writing-assistant/writing-assistant';
 export { DsEmailDraft, DsEmailDraftAgentIcon, DsEmailDraftStatus, type EmailDraftLabels, type EmailDraftOutcome, type EmailDraftTone } from './lib/email-draft/email-draft';
@@ -326,3 +330,6 @@ export { DsNLFilter, DsNLFilterList, type NLFilterCondition, type NLFilterField,
 export { DsConversationList, DsConversationListIcon, type ConversationListChat, type ConversationListLabels } from './lib/conversation-list/conversation-list';
 export { DsBranchSwitcher, DsBranchSwitcherIcon, type BranchRating, type BranchSwitcherLabels, type BranchVersion } from './lib/branch-switcher/branch-switcher';
 export { DsResponseVariants, DsResponseVariantsIcon, type ResponseVariant, type ResponseVariantsLabels, type VariantState } from './lib/response-variants/response-variants';
+export { DsWelcomeScreen, DsWelcomeScreenIcon, DsWelcomeStarterIcon, type WelcomeScreenLabels, type WelcomeStarter } from './lib/welcome-screen/welcome-screen';
+export { DsMentionMenu, DsMentionMenuAssistantIcon, DsMentionMenuIcon, type MentionItem, type MentionKind, type MentionMenuLabels, type MentionSubmit } from './lib/mention-menu/mention-menu';
+export { DsVoiceInput, DsVoiceInputIcon, type VoiceInputLabels, type VoiceInputState } from './lib/voice-input/voice-input';

@@ -1,0 +1,174 @@
+/*
+ * Voice Input (Sort UI 2.0 Patterns, 8474:19772): a docked AI Chat Composer that turns into a talk bar. While it listens
+ * a status line over the composer says so, with the mic (it turns the mic off and on) and a timer; the words heard are
+ * in the prompt, the newest muted. Muted, the waveform fades to 30 %. Blocked, the line is red with Try again. While
+ * the answer is read aloud a line under it shows how far, with Stop.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-voice-input ds-voice-input--idle|listening|muted|transcribing|speaking|blocked">
+ *     [<div class="ds-voice-input__conversation"><div class="ds-voice-input__assistant"><span class="ds-voice-input__assistant-icon"><svg/></span>Claude</div>
+ *       <div class="ds-voice-input__message">…</div>
+ *       [<div class="ds-voice-input__speaking"><svg/><span class="ds-voice-input__speaking-text">Reading the answer aloud</span>
+ *         <span class="ds-voice-input__time">0:04 / 0:11</span>…xs outline Button…</div>]</div>]
+ *     [<div class="ds-voice-input__status"><button class="ds-voice-input__mic" aria-label="Turn the mic off"><svg/></button> | …Spinner… | <svg class="ds-voice-input__warning"/>
+ *       <span class="ds-voice-input__label">Listening</span><span class="ds-voice-input__time">0:07</span> | …xs outline Button ds-voice-input__retry…</div>]
+ *     <div class="ds-ai-composer ds-ai-composer--docked ds-ai-composer--column [--recording | --transcribing]">…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-voice-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* The last answer, above the composer. */
+  .ds-voice-input__conversation {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-4) var(--ds-spacing-4) var(--ds-spacing-3);
+  }
+
+  .ds-voice-input__assistant {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-voice-input__assistant-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .ds-voice-input__assistant-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-voice-input__message {
+    color: var(--ds-foreground);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-voice-input__speaking {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding-top: var(--ds-spacing-1);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-voice-input__speaking > svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-blue-text);
+  }
+
+  .ds-voice-input__speaking-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ds-voice-input__time {
+    flex-shrink: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  /* The line over the composer: what the microphone is doing. */
+  .ds-voice-input__status {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: 0 var(--ds-spacing-4) var(--ds-spacing-2);
+  }
+
+  .ds-voice-input__label {
+    flex: 1;
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-voice-input--muted .ds-voice-input__label {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-voice-input--blocked .ds-voice-input__label,
+  .ds-voice-input__warning {
+    color: var(--ds-palette-red-text);
+  }
+
+  .ds-voice-input__warning {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* The mic is 16 px as drawn; its target is 24 px. */
+  .ds-voice-input__mic {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius-xs);
+    background: none;
+    color: var(--ds-palette-blue-text);
+    cursor: pointer;
+  }
+
+  .ds-voice-input__mic::after {
+    position: absolute;
+    inset: calc(var(--ds-spacing-1) * -1);
+    border-radius: var(--ds-radius-sm);
+    content: '';
+  }
+
+  .ds-voice-input__mic:hover::after {
+    background-color: var(--ds-fill-2);
+  }
+
+  .ds-voice-input__mic:focus-visible {
+    outline: none;
+  }
+
+  .ds-voice-input__mic:focus-visible::after {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-voice-input--muted .ds-voice-input__mic {
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-voice-input__mic > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-voice-input--muted .ds-ai-composer__waveform {
+    opacity: 0.3;
+  }
+}

@@ -1,0 +1,59 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-welcome-screen. Not mapped: the icons (Remix) and the library parts (AI Chat Composer's insides, Button), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma's card holds a Body frame with the padding and the gap; here the card has them itself (Body maps to it too)."
+  },
+  "Body": {},
+  "Body/Greeting": {
+   "selector": ".ds-welcome-screen__greeting",
+   "skip": [
+    "w"
+   ],
+   "$why": "It fills the card and centres its lines; Figma's hugs them."
+  },
+  "Body/Greeting/TEXT": {
+   "selector": ".ds-welcome-screen__title"
+  },
+  "Body/Greeting/TEXT#1": {
+   "selector": ".ds-welcome-screen__subtitle"
+  },
+  "Body/AI Chat Composer": {
+   "selector": ".ds-ai-composer",
+   "stroke": "inset-shadow"
+  },
+  "Body/Starter cards": {
+   "selector": ".ds-welcome-screen__starters"
+  },
+  "Body/Starter cards/Row/Reply to an email": {
+   "selector": "li:nth-child(1) .ds-welcome-screen__starter",
+   "stroke": "inset-shadow"
+  },
+  "Body/Starter cards/Row/Reply to an email/Top": {
+   "selector": ".ds-welcome-screen__starter-top",
+   "skip": [
+    "w"
+   ],
+   "$why": "The row fills the card (Figma's hugs the title)."
+  },
+  "Body/Starter cards/Row/Reply to an email/Top/TEXT": {
+   "selector": ".ds-welcome-screen__starter-title"
+  },
+  "Body/Starter cards/Row/Reply to an email/TEXT": {
+   "selector": ".ds-welcome-screen__starter-text"
+  },
+  "Body/Starter cards/Row/Plan my week": {
+   "selector": "li:nth-child(2) .ds-welcome-screen__starter",
+   "stroke": "inset-shadow"
+  },
+  "Body/Starter cards/Row#1/Summarize a document": {
+   "selector": "li:nth-child(3) .ds-welcome-screen__starter",
+   "stroke": "inset-shadow"
+  }
+ }
+}

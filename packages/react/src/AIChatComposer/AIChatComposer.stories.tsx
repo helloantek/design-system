@@ -14,7 +14,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuSub,
 } from '../DropdownMenu';
-import { AIChatComposer, AIChatComposerToken, type AIChatComposerLayout, type AIChatComposerState } from './AIChatComposer';
+import { AIChatComposer, AIChatComposerToken, type AIChatComposerLayout, type AIChatComposerState, type AIChatComposerVariant } from './AIChatComposer';
+import { sampleVoice } from '@helloantek/ds-core';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -23,7 +24,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Implements the Sort UI 2.0 **AI Chat Composer**, **AI Chat Composer Bar** and **AI Chat Composer Token** ([open in Figma](${FIGMA_URL})): the prompt box of an AI chat. \`layout\` (\`auto\` · \`row\` · \`column\`; \`auto\` is a row until the text wraps, has a line break, a \`header\` or \`badges\`) × \`state\` (\`default\` · \`recording\` · \`transcribing\`). Slots: \`leading\` (the + menu), \`badges\` (tools), \`model\` (the model picker), \`header\` (attachments). The prompt grows to 8 lines (24 when maximized; the expand button shows once it scrolls), Enter sends and Shift+Enter adds a line, and /commands are tinted (\`tokens\`). \`AIChatComposerToken\` draws a /command elsewhere, e.g. in a sent message.`,
+        component: `Implements the Sort UI 2.0 **AI Chat Composer**, **AI Chat Composer Bar** and **AI Chat Composer Token** ([open in Figma](${FIGMA_URL})): the prompt box of an AI chat. \`layout\` (\`auto\` · \`row\` · \`column\`; \`auto\` is a row until the text wraps, has a line break, a \`header\` or \`badges\`) × \`state\` (\`default\` · \`recording\` · \`transcribing\`). Slots: \`leading\` (the + menu), \`badges\` (tools), \`model\` (the model picker), \`header\` (attachments). The prompt grows to 8 lines (24 when maximized; the expand button shows once it scrolls), Enter sends and Shift+Enter adds a line, and /commands are tinted (\`tokens\`). \`AIChatComposerToken\` draws a /command elsewhere, e.g. in a sent message. \`variant="docked"\` (Figma Style=Docked) leaves the box out and keeps only a line above, for the bottom of a small card that has its own border and corners; \`tokens\` also takes ranges with a \`tone\`, e.g. for mentions.`,
       },
     },
   },
@@ -40,11 +41,12 @@ const model = (label = 'Opus 5.5 High') => (
   </Button>
 );
 
-type PlaygroundArgs = { layout: AIChatComposerLayout; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; header: boolean; disabled: boolean };
+type PlaygroundArgs = { variant: AIChatComposerVariant; layout: AIChatComposerLayout; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; header: boolean; disabled: boolean };
 
 export const Playground: StoryObj<PlaygroundArgs> = {
-  args: { layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, header: false, disabled: false },
+  args: { variant: 'default', layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, header: false, disabled: false },
   argTypes: {
+    variant: { name: 'Style', control: 'inline-radio', options: ['default', 'docked'] },
     layout: { name: 'Layout', control: 'inline-radio', options: ['auto', 'row', 'column'] },
     state: { name: 'State', control: 'inline-radio', options: ['default', 'recording', 'transcribing'] },
     placeholder: { name: 'Placeholder' },
@@ -244,11 +246,15 @@ export const Dictation: StoryObj = {
   render: function Render() {
     const [state, setState] = useState<AIChatComposerState>('default');
     const [value, setValue] = useState('');
-    const [levels, setLevels] = useState<number[]>(() => Array(48).fill(0));
+    const [levels, setLevels] = useState<number[]>(() => Array(100).fill(0));
     const timer = useRef<number>(undefined);
     useEffect(() => {
       if (state !== 'recording') return;
-      const id = window.setInterval(() => setLevels((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]), 120);
+      let n = 0;
+      const id = window.setInterval(() => {
+        const level = sampleVoice(n++);
+        setLevels((l) => [...l.slice(1), level]);
+      }, 100);
       return () => window.clearInterval(id);
     }, [state]);
     useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -270,7 +276,7 @@ export const Dictation: StoryObj = {
         leading={plus()}
         model={model()}
         onDictate={() => {
-          setLevels(Array(48).fill(0));
+          setLevels(Array(100).fill(0));
           setState('recording');
         }}
         onCancelRecording={() => {
@@ -281,6 +287,21 @@ export const Dictation: StoryObj = {
       />
     );
   },
+};
+
+/** Figma Style=Docked: no box of its own, for the bottom of a small card; its three states in both layouts. */
+export const Docked: StoryObj = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 24, width: 'min(448px, calc(100vw - 32px))' }}>
+      {(['row', 'column'] as const).flatMap((layout) =>
+        (['default', 'recording', 'transcribing'] as const).map((state) => (
+          <div key={`${layout}-${state}`} style={{ paddingTop: 40, borderRadius: 'var(--ds-radius-xl)', background: 'var(--ds-card)', boxShadow: 'inset 0 0 0 1px var(--ds-border)' }}>
+            <AIChatComposer variant="docked" inputLabel={`Message, ${layout} ${state}`} layout={layout} state={state} leading={plus()} model={model()} />
+          </div>
+        )),
+      )}
+    </div>
+  ),
 };
 
 /** Figma "AI Chat Composer Token": a /command in a sent message. */

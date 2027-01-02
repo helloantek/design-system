@@ -1,3 +1,4 @@
+import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { RiArrowUpLine, RiCloseLine, RiCollapseDiagonalLine, RiExpandDiagonalLine, RiStopLine, RiVoiceprintLine } from '@remixicon/react';
 import { Button } from '../Button';
@@ -9,19 +10,14 @@ import { withRef } from '../internal/withRef';
 
 const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
+export type { ComposerTokenRange, ComposerTokens, ComposerTokenTone };
+
+/** Figma "Style": its own box (`default`), or `docked` at the bottom of a card, with only a line above it. */
+export type AIChatComposerVariant = 'default' | 'docked';
 /** Figma "Layout": one line (`row`), a text area above the actions (`column`), or `auto` (row until the text wraps). */
 export type AIChatComposerLayout = 'auto' | 'row' | 'column';
 /** Figma "State": typing, dictating (`recording`) or turning speech into text (`transcribing`). */
 export type AIChatComposerState = 'default' | 'recording' | 'transcribing';
-
-/** Figma's sample waveform: quiet at the edges, voiced in the middle (levels 0–1). */
-const SAMPLE_LEVELS = [
-  ...Array(28).fill(0),
-  1 / 7,
-  ...[3, 3, 3, 6, 7, 6, 4, 4, 4, 6, 4, 7, 4, 4, 4, 4].map((h) => h / 7),
-  1 / 7,
-  ...Array(19).fill(0),
-];
 
 export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'defaultValue'> {
   ref?: Ref<HTMLDivElement>;
@@ -35,6 +31,8 @@ export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>
   placeholder?: string;
   /** Names the prompt for assistive technology (default "Message"). */
   inputLabel?: string;
+  /** Figma Style (default `default`); `docked` is for small cards, which already have a border and corners. */
+  variant?: AIChatComposerVariant;
   /** Figma Layout (default `auto`). */
   layout?: AIChatComposerLayout;
   /** Figma State (default `default`). */
@@ -53,14 +51,21 @@ export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>
   /** Recording: the cancel and stop buttons. */
   onCancelRecording?: () => void;
   onStopRecording?: () => void;
-  /** Recording: the waveform's levels, 0–1 (default: Figma's sample). */
-  levels?: number[];
+  /** Recording: how loud it was, 0–1, the newest last (default: Figma's sample). Add one every 100 ms or so and the wave glides to the left; 160 fill 800 px. */
+  levels?: readonly number[];
   /** Transcribing: the status line (default "Transcribing…"). */
   transcribingLabel?: ReactNode;
   /** Figma Maximize: `auto` (default) shows the expand button once the text needs scrolling; `false` never. */
   maximize?: 'auto' | boolean;
-  /** Tints /commands in the prompt (Figma "AI Chat Composer Token"). Default `/\/[\w.-]+/g` at a word start; `false` turns it off. */
-  tokens?: RegExp | false;
+  /**
+   * Tints /commands in the prompt (Figma "AI Chat Composer Token"). Default `/\/[\w.-]+/g` at a word start; `false` turns
+   * it off. Pass ranges (`{ start, end, tone }`) to tint the pieces you choose, e.g. mentions, or words still `muted`.
+   */
+  tokens?: ComposerTokens;
+  /** A list of suggestions that belongs to the prompt (see Mention Menu): its id, whether it is open and the lit option's id. */
+  suggestions?: { id: string; open: boolean; activeId?: string };
+  /** The prompt can be read but not typed in, e.g. while it fills in from speech. */
+  readOnly?: boolean;
   /** Disables sending (by default it is disabled while the prompt is empty and there is no header). */
   submitDisabled?: boolean;
   disabled?: boolean;
@@ -74,27 +79,7 @@ export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>
   inputRef?: Ref<HTMLTextAreaElement>;
 }
 
-const TOKENS = /(?<=^|\s)\/[\w.-]+/g;
-
-function highlight(text: string, pattern: RegExp | false): ReactNode {
-  if (!pattern || !text) return text;
-  const re = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : pattern.flags + 'g');
-  const out: ReactNode[] = [];
-  let last = 0;
-  for (const m of text.matchAll(re)) {
-    if (!m[0]) continue;
-    const i = m.index ?? 0;
-    if (i > last) out.push(text.slice(last, i));
-    out.push(
-      <mark key={i} className="ds-ai-composer-token">
-        {m[0]}
-      </mark>,
-    );
-    last = i + m[0].length;
-  }
-  out.push(text.slice(last));
-  return out;
-}
+const tokenClass = (tone: ComposerTokenTone) => cx('ds-ai-composer-token', tone !== 'blue' && `ds-ai-composer-token--${tone}`);
 
 /** Figma "AI Chat Composer": the prompt box of an AI chat. */
 export const AIChatComposer = withRef(function AIChatComposer({
@@ -104,6 +89,7 @@ export const AIChatComposer = withRef(function AIChatComposer({
   onSubmit,
   placeholder = 'Ask about anything…',
   inputLabel = 'Message',
+  variant = 'default',
   layout = 'auto',
   state = 'default',
   header,
@@ -114,10 +100,12 @@ export const AIChatComposer = withRef(function AIChatComposer({
   onDictate,
   onCancelRecording,
   onStopRecording,
-  levels = SAMPLE_LEVELS,
+  levels = SAMPLE_WAVEFORM,
   transcribingLabel = 'Transcribing…',
   maximize = 'auto',
-  tokens = TOKENS,
+  tokens = COMPOSER_COMMANDS,
+  suggestions,
+  readOnly = false,
   submitDisabled,
   disabled = false,
   sendLabel = 'Send',
@@ -183,16 +171,34 @@ export const AIChatComposer = withRef(function AIChatComposer({
   const showExpand = column && maximize !== false && (maximize === true || overflows || expanded);
   const sendButton = <Button size="sm" icon={<RiArrowUpLine />} aria-label={sendLabel} disabled={!canSubmit} onClick={submit} />;
 
+  const voiced = recording ? voicedBars(levels) : [];
+  const wave = useRef<HTMLSpanElement>(null);
+  const heard = useRef({ levels, at: 0 });
+  useLayoutEffect(() => {
+    if (heard.current.levels === levels) return;
+    const now = performance.now();
+    if (wave.current) slideWaveform(wave.current, now - heard.current.at);
+    heard.current = { levels, at: now };
+  }, [levels]);
+
   return (
     <div
       {...rest}
-      className={cx('ds-ai-composer', column && 'ds-ai-composer--column', state !== 'default' && `ds-ai-composer--${state}`, expanded && 'ds-ai-composer--expanded', className)}
+      className={cx('ds-ai-composer', variant === 'docked' && 'ds-ai-composer--docked', column && 'ds-ai-composer--column', state !== 'default' && `ds-ai-composer--${state}`, expanded && 'ds-ai-composer--expanded', className)}
       aria-disabled={disabled || undefined}
     >
       {column && header != null && <div className="ds-ai-composer__header">{header}</div>}
       <div className="ds-ai-composer__field">
         <div ref={backdrop} className="ds-ai-composer__backdrop" aria-hidden>
-          {highlight(value, tokens)}
+          {composerPieces(value, tokens).map((piece) =>
+            piece.tone ? (
+              <mark key={piece.start} className={tokenClass(piece.tone)}>
+                {piece.text}
+              </mark>
+            ) : (
+              piece.text
+            ),
+          )}
           {/* A trailing newline needs a character after it to take its line. */}
           {value.endsWith('\n') ? ' ' : null}
         </div>
@@ -203,6 +209,11 @@ export const AIChatComposer = withRef(function AIChatComposer({
           value={value}
           placeholder={placeholder}
           aria-label={inputLabel}
+          aria-autocomplete={suggestions ? 'list' : undefined}
+          aria-haspopup={suggestions ? 'listbox' : undefined}
+          aria-controls={suggestions?.open ? suggestions.id : undefined}
+          aria-activedescendant={suggestions?.open ? suggestions.activeId : undefined}
+          readOnly={readOnly}
           disabled={disabled}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
@@ -228,9 +239,11 @@ export const AIChatComposer = withRef(function AIChatComposer({
       </span>
       {recording && (
         <span className="ds-ai-composer__waveform" aria-hidden>
-          {levels.map((level, i) => (
-            <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={level > 0.2 ? '' : undefined} />
-          ))}
+          <span ref={wave} className="ds-ai-composer__wave">
+            {levels.map((level, i) => (
+              <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={voiced[i] ? '' : undefined} />
+            ))}
+          </span>
         </span>
       )}
       {transcribing && (

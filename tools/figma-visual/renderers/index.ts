@@ -160,6 +160,9 @@ import { renderUsageMeter } from './usage-meter';
 import { renderProjectCard } from './project-card';
 import { renderBillingSchedule } from './billing-schedule';
 import { renderBranchSwitcher } from './branch-switcher';
+import { renderMentionMenu } from './mention-menu';
+import { renderVoiceInput } from './voice-input';
+import { renderWelcomeScreen } from './welcome-screen';
 import { renderDataTable } from './data-table';
 import { renderDateRangePicker } from './date-range-picker';
 import { renderFilterBar } from './filter-bar';
@@ -333,6 +336,9 @@ export const renderers: Record<string, Renderer> = {
   'project-card': renderProjectCard,
   'billing-schedule': renderBillingSchedule,
   'branch-switcher': renderBranchSwitcher,
+  'mention-menu': renderMentionMenu,
+  'voice-input': renderVoiceInput,
+  'welcome-screen': renderWelcomeScreen,
   'data-table': renderDataTable,
   'date-range-picker': renderDateRangePicker,
   'filter-bar': renderFilterBar,

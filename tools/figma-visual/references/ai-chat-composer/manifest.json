@@ -1,5 +1,5 @@
 {
- "$comment": "Sort UI 2.0 AI Chat Composer (1660:754), Layout=Row, State=Default/Recording/Transcribing (1x PNG, exportAsync with absolute bounds): the ghost sm + button, the 'Ask about anything...' placeholder, the 'Opus 5.5 High' model button with a chevron, dictate and send; Figma's sample waveform; 'Transcribing...' with a spinner. renderers/ai-chat-composer.tsx renders them with AIChatComposer and Button.",
+ "$comment": "Sort UI 2.0 AI Chat Composer (1660:754), Layout=Row, State=Default/Recording/Transcribing (1x PNG, exportAsync with absolute bounds): the ghost sm + button, the 'Ask about anything...' placeholder, the 'Opus 5.5 High' model button with a chevron, dictate and send; Figma's sample waveform; 'Transcribing...' with a spinner. renderers/ai-chat-composer.tsx renders them with AIChatComposer and Button. Docked (Style=Docked): the same on a card, laid over white as the component itself has no fill.",
  "component": "ai-chat-composer",
  "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
  "componentSet": "1660:754",
@@ -65,6 +65,75 @@
     }
    },
    "$why": "The trailing group holds only the stop (or busy) and send buttons; the waveform or status is its own grid area before it, 6 px in, so the group is 4 px in on the left instead of wrapping the waveform with 6 px (same positions as Figma)."
+  },
+  {
+   "slug": "docked-row",
+   "nodeId": "8488:21462",
+   "props": {
+    "Layout": "Row",
+    "State": "Default",
+    "Style": "Docked"
+   },
+   "target": ".ds-ai-composer",
+   "nodeW": 448,
+   "nodeH": 41,
+   "specOverride": {
+    "root": {
+     "p": [
+      1,
+      4,
+      0,
+      4
+     ]
+    }
+   },
+   "$why": "Figma lays the top line out as a stroke of 1 px; here it is an inset shadow over 1 px of padding, so the parts sit in the same place."
+  },
+  {
+   "slug": "docked-column",
+   "nodeId": "8488:21468",
+   "props": {
+    "Layout": "Column",
+    "State": "Default",
+    "Style": "Docked"
+   },
+   "target": ".ds-ai-composer",
+   "nodeW": 448,
+   "nodeH": 81,
+   "specOverride": {
+    "root": {
+     "p": [
+      1,
+      4,
+      0,
+      4
+     ]
+    }
+   },
+   "$why": "Figma lays the top line out as a stroke of 1 px; here it is an inset shadow over 1 px of padding, so the parts sit in the same place."
+  },
+  {
+   "slug": "docked-column-recording",
+   "nodeId": "8488:21479",
+   "props": {
+    "Layout": "Column",
+    "State": "Recording",
+    "Style": "Docked"
+   },
+   "target": ".ds-ai-composer",
+   "nodeW": 448,
+   "nodeH": 81,
+   "specOverride": {
+    "root": {
+     "p": [
+      1,
+      4,
+      0,
+      4
+     ]
+    }
+   },
+   "$why": "Figma lays the top line out as a stroke of 1 px; here it is an inset shadow over 1 px of padding, so the parts sit in the same place."
   }
  ]
 }

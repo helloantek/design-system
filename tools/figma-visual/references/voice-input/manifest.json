@@ -1,0 +1,99 @@
+{
+ "$comment": "Sort UI 2.0 pattern Voice Input (8474:19772): the card of each state frame (1x PNG, get_screenshot). renderers/voice-input.tsx renders them.",
+ "component": "voice-input",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8474:19772",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "idle",
+   "nodeId": "8474:19785",
+   "props": {
+    "State": "idle"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 155,
+   "viewport": {
+    "width": 580,
+    "height": 235
+   }
+  },
+  {
+   "slug": "listening",
+   "nodeId": "8474:19820",
+   "props": {
+    "State": "listening"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 183,
+   "viewport": {
+    "width": 580,
+    "height": 263
+   }
+  },
+  {
+   "slug": "muted",
+   "nodeId": "8474:19922",
+   "props": {
+    "State": "muted"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 183,
+   "viewport": {
+    "width": 580,
+    "height": 263
+   }
+  },
+  {
+   "slug": "transcribing",
+   "nodeId": "8474:20024",
+   "props": {
+    "State": "transcribing"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 183,
+   "viewport": {
+    "width": 580,
+    "height": 263
+   }
+  },
+  {
+   "slug": "speaking",
+   "nodeId": "8474:20081",
+   "props": {
+    "State": "speaking"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 209,
+   "viewport": {
+    "width": 580,
+    "height": 289
+   }
+  },
+  {
+   "slug": "blocked",
+   "nodeId": "8474:20131",
+   "props": {
+    "State": "blocked"
+   },
+   "target": "#target .ds-voice-input",
+   "nodeW": 500,
+   "nodeH": 203,
+   "viewport": {
+    "width": 580,
+    "height": 283
+   }
+  }
+ ]
+}

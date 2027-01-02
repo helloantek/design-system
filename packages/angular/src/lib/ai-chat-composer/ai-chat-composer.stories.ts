@@ -9,6 +9,7 @@ import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuCheckboxItem, DsDropdownM
 import { attachmentImage, remix } from '../fixtures';
 import { DsAttachment, DsAttachmentAction } from '../attachment/attachment';
 import { riAddLineIcon, riArrowDownSLineTrail, riGlobalLineIcon, riSearchEyeLineIcon } from '../internal/remix';
+import { sampleVoice } from '@helloantek/ds-core';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -19,7 +20,7 @@ const meta = {
   parameters: {
     docs: {
       description: {
-        component: `Sort UI 2.0 **AI Chat Composer** ([open in Figma](${FIGMA_URL})) for Angular: \`<div dsAIChatComposer>\` renders the same markup and \`ds-ai-composer\` classes as the React AIChatComposer. \`layout\` × \`state\`; content marked \`dsComposerLeading\` (the + menu), \`dsComposerBadges\` (tools), \`dsComposerModel\` (the model picker) and \`dsComposerHeader\` (attachments). The prompt grows to 8 lines (24 maximized), Enter sends (\`(submit)\`), Shift+Enter adds a line, /commands are tinted; \`[(value)]\`. \`<mark dsAIChatComposerToken>\` draws a /command elsewhere.`,
+        component: `Sort UI 2.0 **AI Chat Composer** ([open in Figma](${FIGMA_URL})) for Angular: \`<div dsAIChatComposer>\` renders the same markup and \`ds-ai-composer\` classes as the React AIChatComposer. \`layout\` × \`state\`; content marked \`dsComposerLeading\` (the + menu), \`dsComposerBadges\` (tools), \`dsComposerModel\` (the model picker) and \`dsComposerHeader\` (attachments). The prompt grows to 8 lines (24 maximized), Enter sends (\`(submit)\`), Shift+Enter adds a line, /commands are tinted; \`[(value)]\`. \`<mark dsAIChatComposerToken>\` draws a /command elsewhere. \`variant="docked"\` leaves the box out and keeps only a line above, for the bottom of a small card.`,
       },
     },
   },
@@ -45,11 +46,12 @@ const LONG = [
 
 const badges = `<span dsBadge dsComposerBadges size="lg" color="blue" removable>${riGlobalLineIcon}Web search</span><span dsBadge dsComposerBadges size="lg" color="blue" removable>${riSearchEyeLineIcon}Research</span>`;
 
-type PlaygroundArgs = { layout: 'auto' | 'row' | 'column'; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; header: boolean; disabled: boolean };
+type PlaygroundArgs = { variant: 'default' | 'docked'; layout: 'auto' | 'row' | 'column'; state: AIChatComposerState; placeholder: string; dictate: boolean; maximize: boolean; badges: boolean; header: boolean; disabled: boolean };
 
 export const Playground: StoryObj<PlaygroundArgs> = {
-  args: { layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, header: false, disabled: false },
+  args: { variant: 'default', layout: 'auto', state: 'default', placeholder: 'Ask about anything…', dictate: true, maximize: false, badges: false, header: false, disabled: false },
   argTypes: {
+    variant: { name: 'Style', control: 'inline-radio', options: ['default', 'docked'] },
     layout: { name: 'Layout', control: 'inline-radio', options: ['auto', 'row', 'column'] },
     state: { name: 'State', control: 'inline-radio', options: ['default', 'recording', 'transcribing'] },
     placeholder: { name: 'Placeholder' },
@@ -61,7 +63,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
   },
   render: (args) => ({
     props: { ...args, value: signal('') },
-    template: `<div dsAIChatComposer style="${WIDTH}" [layout]="layout" [state]="state" [placeholder]="placeholder" [dictate]="dictate" [maximize]="maximize || 'auto'" [disabled]="disabled"
+    template: `<div dsAIChatComposer style="${WIDTH}" [variant]="variant" [layout]="layout" [state]="state" [placeholder]="placeholder" [dictate]="dictate" [maximize]="maximize || 'auto'" [disabled]="disabled"
       [(value)]="value" (submit)="value.set('')">${plus}${model}
       @if (header) {
         <div dsAttachment dsComposerHeader type="card" style="--attachment-width: 120px; --attachment-height: 120px;" title="acme-audit.docx" typeLabel="DOCX" description="2.1 MB"></div>
@@ -129,7 +131,7 @@ export const Dictation: StoryObj = {
   render: () => {
     const state = signal<AIChatComposerState>('default');
     const value = signal('');
-    const levels = signal<number[]>(Array(48).fill(0));
+    const levels = signal<number[]>(Array(100).fill(0));
     let tick: ReturnType<typeof setInterval> | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     return {
@@ -138,10 +140,11 @@ export const Dictation: StoryObj = {
         value,
         levels,
         dictate: () => {
-          levels.set(Array(48).fill(0));
+          levels.set(Array(100).fill(0));
           state.set('recording');
           clearInterval(tick);
-          tick = setInterval(() => levels.update((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]), 120);
+          let n = 0;
+          tick = setInterval(() => levels.update((l) => [...l.slice(1), sampleVoice(n++)]), 100);
         },
         cancel: () => {
           clearInterval(tick);
@@ -219,6 +222,20 @@ export const Themes: StoryObj = {
         </div>
       }
     </div>`,
+  }),
+};
+
+/** Figma Style=Docked: no box of its own, for the bottom of a small card; its three states in both layouts. */
+export const Docked: StoryObj = {
+  render: () => ({
+    template: `<div style="display: grid; gap: 24px; ${WIDTH}">${(['row', 'column'] as const)
+      .flatMap((layout) =>
+        (['default', 'recording', 'transcribing'] as const).map(
+          (state) =>
+            `<div style="padding-top: 40px; border-radius: var(--ds-radius-xl); background: var(--ds-card); box-shadow: inset 0 0 0 1px var(--ds-border);"><div dsAIChatComposer variant="docked" inputLabel="Message, ${layout} ${state}" layout="${layout}" state="${state}">${plus}${model}</div></div>`,
+        ),
+      )
+      .join('')}</div>`,
   }),
 };
 

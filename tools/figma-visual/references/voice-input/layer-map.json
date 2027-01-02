@@ -1,0 +1,50 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-voice-input. Not mapped: the icons (Remix) and the library parts (AI Chat Composer's insides, Button, Spinner), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Conversation": {
+   "selector": ".ds-voice-input__conversation"
+  },
+  "Conversation/Assistant": {
+   "selector": ".ds-voice-input__assistant",
+   "skip": [
+    "w"
+   ],
+   "$why": "The assistant's row fills the card here (it is a block); Figma's hugs the name."
+  },
+  "Conversation/Assistant/TEXT": {
+   "selector": ".ds-voice-input__assistant"
+  },
+  "Conversation/TEXT": {
+   "selector": ".ds-voice-input__message"
+  },
+  "Conversation/Speaking": {
+   "selector": ".ds-voice-input__speaking"
+  },
+  "Conversation/Speaking/TEXT": {
+   "selector": ".ds-voice-input__speaking-text"
+  },
+  "Conversation/Speaking/TEXT#1": {
+   "selector": ".ds-voice-input__time"
+  },
+  "Status": {
+   "selector": ".ds-voice-input__status"
+  },
+  "Status/TEXT": {
+   "selector": ".ds-voice-input__label"
+  },
+  "Status/TEXT#1": {
+   "selector": ".ds-voice-input__time"
+  },
+  "Composer/AI Chat Composer": {
+   "selector": ".ds-ai-composer",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the top line out as a stroke of 1 px; here it is an inset shadow over 1 px of padding."
+  }
+ }
+}
