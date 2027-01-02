@@ -39,7 +39,7 @@ const buttons = (off: boolean) => `
   <button dsButton dsComposerLeading variant="ghost" size="sm" aria-label="Add files or tools"${off ? ' disabled' : ''}>${riAddLineIcon}</button>
   <button dsButton dsComposerModel variant="ghost" size="sm"${off ? ' disabled' : ''}>Sonnet 5.6${riArrowDownSLineTrail}</button>`;
 const card = (attrs: string, off = false) => `<section dsWelcomeScreen name="Tomek" [now]="now" [starters]="starters" ${attrs}>${logo}${ICONS}${buttons(off)}</section>`;
-const box = (node: string, width = 640) => `<div style="width: ${width}px;">${node}</div>`;
+const box = (node: string, width = 640) => `<div style="width: min(${width}px, -32px + 100vw);">${node}</div>`;
 
 type Moment = 'empty' | 'picked' | 'ready' | 'paused';
 const ATTRS: Record<Moment, string> = {

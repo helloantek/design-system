@@ -22,7 +22,7 @@ Pass the \`items\`, each with its \`kind\` (\`person\`, \`agent\`, \`file\` or \
 
 export default meta;
 
-const box = (node: ReactNode, width = 520) => <div style={{ width }}>{node}</div>;
+const box = (node: ReactNode, width = 520) => <div style={{ width: `min(${width}px, calc(100vw - 32px))` }}>{node}</div>;
 
 /** Type @ or /, move with the arrows, pick with Enter or Tab, then send. */
 export const Playground: StoryObj = {

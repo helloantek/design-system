@@ -15,6 +15,7 @@ import {
   DropdownMenuSub,
 } from '../DropdownMenu';
 import { AIChatComposer, AIChatComposerToken, type AIChatComposerLayout, type AIChatComposerState, type AIChatComposerVariant } from './AIChatComposer';
+import { sampleVoice } from '../internal/sampleVoice';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -249,7 +250,11 @@ export const Dictation: StoryObj = {
     const timer = useRef<number>(undefined);
     useEffect(() => {
       if (state !== 'recording') return;
-      const id = window.setInterval(() => setLevels((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]), 120);
+      let n = 0;
+      const id = window.setInterval(() => {
+        const level = sampleVoice(n++);
+        setLevels((l) => [...l.slice(1), level]);
+      }, 120);
       return () => window.clearInterval(id);
     }, [state]);
     useEffect(() => () => window.clearTimeout(timer.current), []);

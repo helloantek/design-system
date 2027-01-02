@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { COMPOSER_COMMANDS, composerPieces, dayPart, insertMentionItem, mentionChips, mentionGroups, mentionText, mentionTrigger, removeMentionBefore, typeNext, type MentionItemLike } from '../src/index.ts';
+import { COMPOSER_COMMANDS, composerPieces, dayPart, insertMentionItem, mentionChips, mentionGroups, mentionText, mentionTrigger, removeMentionBefore, typeNext, voicedBars, type MentionItemLike } from '../src/index.ts';
 
 const ITEMS: MentionItemLike[] = [
   { id: 'maya', kind: 'person', name: 'Maya Chen' },
@@ -67,4 +67,11 @@ test('dayPart and typeNext', () => {
   assert.deepEqual([at(3), at(5), at(12), at(18)], ['evening', 'morning', 'afternoon', 'evening']);
   assert.equal(typeNext('a👋b', 'a'), 'a👋');
   assert.equal(typeNext('ab', 'ab'), 'ab');
+});
+
+test('voicedBars: loud bars, and dips of one or two between them; silence and the edges stay quiet', () => {
+  const drawn = (levels: number[]) => voicedBars(levels).map((on) => (on ? '#' : '.')).join('');
+  assert.equal(drawn([0, 0.1, 0.5, 0, 0.6, 0.1, 0, 0.7, 0]), '..######.');
+  assert.equal(drawn([0.5, 0, 0, 0, 0.5]), '#...#');
+  assert.equal(drawn([]), '');
 });

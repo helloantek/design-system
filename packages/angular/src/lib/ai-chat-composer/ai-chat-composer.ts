@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, contentChild, input, model, output, signal, viewChild } from '@angular/core';
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone } from '@helloantek/ds-core';
+import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, voicedBars } from '@helloantek/ds-core';
 import { DsButton } from '../button/button';
 import { DsIcon } from '../slots/slots';
 import { DsSpinner } from '../spinner/spinner';
@@ -109,7 +109,7 @@ export class DsComposerModel {}
     @if (recording()) {
       <span class="ds-ai-composer__waveform" aria-hidden="true">
         @for (level of levels(); track $index) {
-          <i [style.--level]="clamp(level)" [attr.data-voiced]="level > 0.2 ? '' : null"></i>
+          <i [style.--level]="clamp(level)" [attr.data-voiced]="voiced()[$index] ? '' : null"></i>
         }
       </span>
     }
@@ -213,6 +213,8 @@ export class DsAIChatComposer {
       this.backdrop().nativeElement.scrollTop = el.scrollTop;
     });
   }
+
+  protected readonly voiced = computed(() => voicedBars(this.levels()));
 
   protected clamp(level: number) {
     return Math.max(0, Math.min(1, level));

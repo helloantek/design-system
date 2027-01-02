@@ -22,7 +22,7 @@ Pass the \`state\` (\`idle\`, \`listening\`, \`muted\`, \`transcribing\`, \`spea
 
 export default meta;
 
-const box = (node: ReactNode, width = 500) => <div style={{ width }}>{node}</div>;
+const box = (node: ReactNode, width = 500) => <div style={{ width: `min(${width}px, calc(100vw - 32px))` }}>{node}</div>;
 
 /** A pretend microphone: tap the mic, watch the words arrive, then Stop, Cancel or Send. */
 export const Playground: StoryObj = {

@@ -42,7 +42,7 @@ const content = `${riClaudeFill.replace('<svg ', '<svg dsMentionMenuAssistantIco
   <button dsButton dsComposerLeading variant="ghost" size="sm" aria-label="Add files or tools">${riAddLineIcon}</button>
   <button dsButton dsComposerModel variant="ghost" size="sm">Sonnet 5.6${riArrowDownSLineTrail}</button>`;
 const card = (attrs: string, height?: number) => `<section dsMentionMenu [items]="items" assistant="Claude" ${attrs}${height ? ` style="height: ${height}px;"` : ''}>${content}</section>`;
-const box = (node: string) => `<div style="width: 520px;">${node}</div>`;
+const box = (node: string) => `<div style="width: min(520px, -32px + 100vw);">${node}</div>`;
 
 type Moment = 'rest' | 'mention' | 'filtering' | 'commands' | 'empty' | 'picked';
 const MOMENTS: Record<Moment, { value: string; height?: number }> = {

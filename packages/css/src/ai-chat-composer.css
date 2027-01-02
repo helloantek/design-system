@@ -65,8 +65,9 @@
     box-shadow: inset 0 var(--ds-stroke-width-1) 0 0 var(--ds-border);
   }
 
+  /* The line divides the card, so it stays as it is while the prompt has focus; the caret shows that. */
   .ds-ai-composer--docked:has(.ds-ai-composer__input:focus-visible) {
-    box-shadow: inset 0 var(--ds-stroke-width-1) 0 0 var(--ds-ring);
+    box-shadow: inset 0 var(--ds-stroke-width-1) 0 0 var(--ds-border);
   }
 
   /* Disabled: the whole box at half opacity, its disabled buttons not faded twice. */
@@ -213,7 +214,10 @@
     color: transparent;
   }
 
+  /* 4 px wider than the textarea on both sides, so a token at the start or end of a line keeps its edge. */
   .ds-ai-composer__backdrop {
+    margin: 0 calc(var(--ds-spacing-1) * -1);
+    padding: 0 var(--ds-spacing-1);
     overflow: hidden;
     color: var(--ds-foreground);
     pointer-events: none;
@@ -244,7 +248,18 @@
       var(--ds-spacing-1) 0 0 var(--token-tint);
   }
 
-  /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline). */
+  /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline). Two can stand
+     a space apart (under 4 px), so their sides are 1.5 px; a negative margin gives the room back to the text. */
+  .ds-ai-composer__backdrop .ds-ai-composer-token:is(.ds-ai-composer-token--neutral, .ds-ai-composer-token--violet, .ds-ai-composer-token--teal, .ds-ai-composer-token--outline) {
+    margin: 0 calc(var(--ds-stroke-width-3) * -1);
+    padding: var(--ds-stroke-width-1) var(--ds-stroke-width-3);
+    box-shadow: none;
+  }
+
+  .ds-ai-composer__backdrop .ds-ai-composer-token.ds-ai-composer-token--outline {
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
   .ds-ai-composer-token--neutral {
     --token-tint: var(--ds-fill-2);
 
@@ -266,9 +281,8 @@
   .ds-ai-composer-token--outline {
     --token-tint: transparent;
 
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
     color: var(--ds-foreground);
-    outline: var(--ds-stroke-width-1) solid var(--ds-border);
-    outline-offset: var(--ds-spacing-0-5);
   }
 
   /* Words that are not final yet: muted, without a chip. */
@@ -292,13 +306,13 @@
   }
 
   /* Type=Recording: 2 px bars 2–16 px tall spread across the bar, quiet ones at 30 %, voiced ones at 60 % (both at half
-     opacity, as in Figma). */
+     opacity, as in Figma). With less room than bars the oldest, on the left, are cut off. */
   .ds-ai-composer__waveform {
     display: flex;
     grid-area: main;
     flex: 1 1 auto;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: var(--ds-spacing-1);
     min-width: 0;
     height: var(--ds-spacing-4);
@@ -315,6 +329,10 @@
     background-color: var(--ds-alpha-foreground-30);
     opacity: 0.5;
     transition: height var(--ds-duration-100) linear;
+  }
+
+  .ds-ai-composer__waveform i + i {
+    margin-left: auto;
   }
 
   .ds-ai-composer__waveform i[data-voiced] {

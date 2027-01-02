@@ -1,6 +1,7 @@
 import { RiAddLine, RiArrowDownSLine, RiClaudeFill } from '@remixicon/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Button';
+import { sampleVoice } from '../internal/sampleVoice';
 import { VoiceInput, type VoiceInputProps, type VoiceInputState } from './VoiceInput';
 
 // Figma's Voice Input sample (8474:19772): a reminder, spoken.
@@ -46,13 +47,15 @@ export function LiveVoice() {
   const [levels, setLevels] = useState<number[]>(() => Array(64).fill(0));
   const [value, setValue] = useState('');
   const [message, setMessage] = useState(QUESTION);
+  const tick = useRef(0);
   const words = heardAt(ms);
 
   useEffect(() => {
     if (state !== 'listening' && state !== 'speaking') return;
     const timer = setInterval(() => {
+      const level = sampleVoice(tick.current++);
       setMs((t) => t + TICK);
-      if (state === 'listening') setLevels((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]);
+      if (state === 'listening') setLevels((l) => [...l.slice(1), level]);
     }, TICK);
     return () => clearInterval(timer);
   }, [state]);

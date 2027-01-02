@@ -9,6 +9,7 @@ import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuCheckboxItem, DsDropdownM
 import { attachmentImage, remix } from '../fixtures';
 import { DsAttachment, DsAttachmentAction } from '../attachment/attachment';
 import { riAddLineIcon, riArrowDownSLineTrail, riGlobalLineIcon, riSearchEyeLineIcon } from '../internal/remix';
+import { sampleVoice } from '../internal/sample-voice';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -142,7 +143,8 @@ export const Dictation: StoryObj = {
           levels.set(Array(48).fill(0));
           state.set('recording');
           clearInterval(tick);
-          tick = setInterval(() => levels.update((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]), 120);
+          let n = 0;
+          tick = setInterval(() => levels.update((l) => [...l.slice(1), sampleVoice(n++)]), 120);
         },
         cancel: () => {
           clearInterval(tick);

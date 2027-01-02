@@ -1,4 +1,4 @@
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone } from '@helloantek/ds-core';
+import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, voicedBars } from '@helloantek/ds-core';
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { RiArrowUpLine, RiCloseLine, RiCollapseDiagonalLine, RiExpandDiagonalLine, RiStopLine, RiVoiceprintLine } from '@remixicon/react';
 import { Button } from '../Button';
@@ -180,6 +180,8 @@ export const AIChatComposer = withRef(function AIChatComposer({
   const showExpand = column && maximize !== false && (maximize === true || overflows || expanded);
   const sendButton = <Button size="sm" icon={<RiArrowUpLine />} aria-label={sendLabel} disabled={!canSubmit} onClick={submit} />;
 
+  const voiced = recording ? voicedBars(levels) : [];
+
   return (
     <div
       {...rest}
@@ -239,7 +241,7 @@ export const AIChatComposer = withRef(function AIChatComposer({
       {recording && (
         <span className="ds-ai-composer__waveform" aria-hidden>
           {levels.map((level, i) => (
-            <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={level > 0.2 ? '' : undefined} />
+            <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={voiced[i] ? '' : undefined} />
           ))}
         </span>
       )}

@@ -266,6 +266,8 @@ export class DsMentionMenu {
       () => {
         this.field()?.focus();
         this.field()?.setSelectionRange(next.caret, next.caret);
+        // A caret read between the key and this render saw the old text.
+        this.readAt.set(next.caret);
       },
       { injector: this.injector },
     );

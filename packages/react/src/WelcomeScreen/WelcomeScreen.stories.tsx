@@ -22,7 +22,7 @@ The greeting follows the time of day (\`now\`) and the \`name\`. Picking a start
 
 export default meta;
 
-const box = (node: ReactNode, width = 640) => <div style={{ width }}>{node}</div>;
+const box = (node: ReactNode, width = 640) => <div style={{ width: `min(${width}px, calc(100vw - 32px))` }}>{node}</div>;
 
 /** Pick a card and watch its prompt type in; type to stop it, Enter to complete and send. */
 export const Playground: StoryObj = {

@@ -6,6 +6,7 @@ import { DsComposerLeading, DsComposerModel } from '../ai-chat-composer/ai-chat-
 import { DsButton } from '../button/button';
 import { DsIcon, DsTrailingIcon } from '../slots/slots';
 import { riAddLineIcon, riArrowDownSLineTrail, riClaudeFill } from '../internal/remix';
+import { sampleVoice } from '../internal/sample-voice';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=8474-19772';
 
@@ -34,7 +35,7 @@ const content = `${riClaudeFill.replace('<svg ', '<svg dsVoiceInputIcon ')}
   <button dsButton dsComposerLeading variant="ghost" size="sm" aria-label="Add files or tools">${riAddLineIcon}</button>
   <button dsButton dsComposerModel variant="ghost" size="sm">Sonnet 5.6${riArrowDownSLineTrail}</button>`;
 const card = (attrs: string) => `<section dsVoiceInput assistant="Claude" ${attrs}>${content}</section>`;
-const box = (node: string) => `<div style="width: 500px;">${node}</div>`;
+const box = (node: string) => `<div style="width: min(500px, -32px + 100vw);">${node}</div>`;
 
 const ATTRS: Record<VoiceInputState, string> = {
   idle: '[message]="question"',
@@ -61,7 +62,7 @@ export const Playground: StoryObj = {
     setInterval(() => {
       if (state() !== 'listening' && state() !== 'speaking') return;
       ms.update((t) => t + TICK);
-      if (state() === 'listening') levels.update((l) => [...l.slice(1), Math.random() < 0.3 ? 0 : Math.random()]);
+      if (state() === 'listening') levels.update((l) => [...l.slice(1), sampleVoice(ms() / TICK)]);
       else if (ms() >= 11000) state.set('idle');
     }, TICK);
     return {

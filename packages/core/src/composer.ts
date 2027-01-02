@@ -49,6 +49,12 @@ export function composerPieces(text: string, tokens: ComposerTokens): ComposerPi
   return pieces;
 }
 
+/** Which bars of a waveform are drawn as voice: those above 0.2, and a dip of one or two bars between them, so a word does not fall apart into dots. */
+export function voicedBars(levels: readonly number[]): boolean[] {
+  const loud = levels.map((level) => level > 0.2);
+  return loud.map((on, i) => on || ((loud[i - 1] || loud[i - 2]) && (loud[i + 1] || (loud[i + 2] && loud[i - 1]))) || false);
+}
+
 /** What a mention can bring in. */
 export type MentionKind = 'person' | 'agent' | 'file' | 'command';
 

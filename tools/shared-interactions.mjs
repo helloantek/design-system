@@ -6916,7 +6916,11 @@ export const sharedTests = {
     const field = root.locator('textarea');
     const active = async () => (await root.locator('[aria-selected="true"] .ds-mention-menu__name').textContent()).trim();
     const options = () => root.getByRole('option').count();
+    const divider = () => root.locator('.ds-ai-composer').evaluate((el) => getComputedStyle(el).boxShadow);
+    const line = await divider();
     await field.click();
+    await page.waitForTimeout(250);
+    assert.equal(await divider(), line, 'the line over the field keeps its colour with focus');
     assert.equal(await options(), 0, 'the list is closed at rest');
     await page.keyboard.type('Ask @');
     await settles(options, 5, '@ lists people, agents and files');
