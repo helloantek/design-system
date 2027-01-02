@@ -6,7 +6,7 @@ import { DsComposerLeading, DsComposerModel } from '../ai-chat-composer/ai-chat-
 import { DsButton } from '../button/button';
 import { DsIcon, DsTrailingIcon } from '../slots/slots';
 import { riAddLineIcon, riArrowDownSLineTrail, riClaudeFill } from '../internal/remix';
-import { sampleVoice } from '../internal/sample-voice';
+import { sampleVoice } from '@helloantek/ds-core';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=8474-19772';
 
@@ -53,7 +53,7 @@ export const Playground: StoryObj = {
   render: () => {
     const state = signal<VoiceInputState>('idle');
     const ms = signal(0);
-    const levels = signal<number[]>(Array(64).fill(0));
+    const levels = signal<number[]>(Array(100).fill(0));
     const value = signal('');
     const message = signal(QUESTION);
     // A new word every 0.4 s; the last two are still settling.
@@ -77,7 +77,7 @@ export const Playground: StoryObj = {
         reading: computed(() => ({ at: Math.floor(ms() / 1000), total: 11 })),
         start: () => {
           ms.set(0);
-          levels.set(Array(64).fill(0));
+          levels.set(Array(100).fill(0));
           state.set('listening');
         },
         stop: () => {

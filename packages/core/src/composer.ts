@@ -49,10 +49,38 @@ export function composerPieces(text: string, tokens: ComposerTokens): ComposerPi
   return pieces;
 }
 
-/** Which bars of a waveform are drawn as voice: those above 0.2, and a dip of one or two bars between them, so a word does not fall apart into dots. */
+const PHRASES = [
+  [2, 6, 9, 7, 10, 6, 6, 8, 5, 8, 7, 3, 9, 6, 8, 9, 7, 10, 8, 5, 6, 4, 7, 8, 6, 2],
+  [2, 5, 8, 6, 9, 9, 4, 7, 10, 8, 6, 9, 5, 3, 7, 8, 10, 7, 6, 9, 8, 5, 9, 7, 8],
+].map((phrase) => phrase.map((level) => level / 10));
+const PAUSE: number[] = Array(5).fill(0);
+
+/** Figma's sample waveform, oldest first: silence, then two phrases with a pause between them (levels 0–1). */
+export const SAMPLE_WAVEFORM: readonly number[] = [...Array<number>(30).fill(0), ...PHRASES[0], ...PAUSE, ...PHRASES[1]];
+
+/** Level `n` of someone talking on and on, for demos without a microphone. */
+export function sampleVoice(n: number): number {
+  const talk = [...PHRASES[0], ...PAUSE, ...PHRASES[1], ...PAUSE];
+  return talk[n % talk.length];
+}
+
+/** Which bars of a waveform are drawn as voice: those above 0.1, and a dip of one or two bars between them, so a word does not fall apart into dots. */
 export function voicedBars(levels: readonly number[]): boolean[] {
-  const loud = levels.map((level) => level > 0.2);
+  const loud = levels.map((level) => level > 0.1);
   return loud.map((on, i) => on || ((loud[i - 1] || loud[i - 2]) && (loud[i + 1] || (loud[i + 2] && loud[i - 1]))) || false);
+}
+
+/**
+ * Slides a waveform one bar to the left, from where the last one left it, over the time since the last level (`since`,
+ * ms), so levels that come in one by one move as one wave. Nothing with reduced motion or levels that come rarely.
+ */
+export function slideWaveform(wave: HTMLElement, since: number): void {
+  if (!(since > 0 && since <= 500) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const [first, second] = wave.children;
+  if (!first || !second) return;
+  const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+  for (const running of wave.getAnimations()) running.cancel();
+  wave.animate({ transform: [`translateX(${step}px)`, 'none'] }, { duration: since, easing: 'linear' });
 }
 
 /** What a mention can bring in. */

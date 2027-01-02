@@ -149,5 +149,5 @@ export { bulkAppliedNote, bulkProgress, bulkReview, insertColumn, instructionSeg
 export type { BulkGenerationStatus, BulkRowStatus, InstructionSegment } from './bulk-generation.ts';
 export { conversationGroups, conversationMatches, editChanged, titlePieces, undoSecondsLeft, variantsReady } from './chat.ts';
 export type { ConversationGroup, ConversationLike, TitlePiece, VariantState } from './chat.ts';
-export { COMPOSER_COMMANDS, composerPieces, dayPart, insertMentionItem, MENTION_TONES, mentionChips, mentionGroups, mentionText, mentionTrigger, removeMentionBefore, typeNext, voicedBars } from './composer.ts';
+export { COMPOSER_COMMANDS, composerPieces, dayPart, insertMentionItem, MENTION_TONES, mentionChips, mentionGroups, mentionText, mentionTrigger, removeMentionBefore, SAMPLE_WAVEFORM, sampleVoice, slideWaveform, typeNext, voicedBars } from './composer.ts';
 export type { ComposerPiece, ComposerTokenRange, ComposerTokens, ComposerTokenTone, DayPart, MentionChip, MentionGroup, MentionItemLike, MentionKind, MentionTrigger } from './composer.ts';

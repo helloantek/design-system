@@ -14,7 +14,7 @@
  *     [<span class="ds-ai-composer__expand"><button class="ds-button …">…</button></span>]     (Column: Figma Maximize, top right)
  *     <span class="ds-ai-composer__leading">…the + button, or cancel while dictating…</span>
  *     [<span class="ds-ai-composer__badges">…Badges…</span>]                       (Figma Bar Type=Badges)
- *     [<span class="ds-ai-composer__waveform"><i style="--level: .5"></i>…</span>] (Type=Recording)
+ *     [<span class="ds-ai-composer__waveform"><span class="ds-ai-composer__wave"><i style="--level: .5" data-voiced></i>…</span></span>] (Type=Recording)
  *     [<span class="ds-ai-composer__status">Transcribing…</span>]                 (Type=Transcribing)
  *     <span class="ds-ai-composer__trailing">…model, dictate, send…</span>
  *   </div>
@@ -59,6 +59,8 @@
 
   /* Style=Docked: the card around it has the border and the corners, so here is only the line above, 4 px in at the sides. */
   .ds-ai-composer--docked {
+    --composer-surface: var(--ds-card);
+
     padding: var(--ds-stroke-width-1) var(--ds-spacing-1) 0;
     border-radius: 0;
     background-color: transparent;
@@ -248,16 +250,30 @@
       var(--ds-spacing-1) 0 0 var(--token-tint);
   }
 
-  /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline). Two can stand
-     a space apart (under 4 px), so their sides are 1.5 px; a negative margin gives the room back to the text. */
-  .ds-ai-composer__backdrop .ds-ai-composer-token:is(.ds-ai-composer-token--neutral, .ds-ai-composer-token--violet, .ds-ai-composer-token--teal, .ds-ai-composer-token--outline) {
-    margin: 0 calc(var(--ds-stroke-width-3) * -1);
-    padding: var(--ds-stroke-width-1) var(--ds-stroke-width-3);
-    box-shadow: none;
+  /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline), 3 px out at
+     the sides. Shadows draw the sides, as they take no room and each line of a wrapped mention gets both. */
+  .ds-ai-composer__backdrop .ds-ai-composer-token:is(.ds-ai-composer-token--neutral, .ds-ai-composer-token--violet, .ds-ai-composer-token--teal) {
+    --token-side: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
+
+    padding: var(--ds-stroke-width-1) 0;
+    box-shadow:
+      calc(var(--token-side) * -1) 0 0 var(--token-tint),
+      var(--token-side) 0 0 var(--token-tint);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
+  /* The outline is a 1 px wider copy in the border colour under two copies in the colour of what is behind. */
   .ds-ai-composer__backdrop .ds-ai-composer-token.ds-ai-composer-token--outline {
-    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    --token-side: var(--ds-spacing-0-5);
+
+    box-shadow:
+      calc(var(--token-side) * -1) 0 0 var(--composer-surface, var(--ds-popover)),
+      var(--token-side) 0 0 var(--composer-surface, var(--ds-popover)),
+      calc(var(--token-side) * -1) 0 0 var(--ds-stroke-width-1) var(--ds-border),
+      var(--token-side) 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .ds-ai-composer-token--neutral {
@@ -305,38 +321,42 @@
     scrollbar-width: none;
   }
 
-  /* Type=Recording: 2 px bars 2–16 px tall spread across the bar, quiet ones at 30 %, voiced ones at 60 % (both at half
-     opacity, as in Figma). With less room than bars the oldest, on the left, are cut off. */
+  /* Type=Recording: what was said, the newest at the right. 2 px bars up to 24 px tall, 5 px apart, the louder the
+     darker; silence is a row of faint dots. The wave glides to the left (slideWaveform in ds-core) and fades out there. */
   .ds-ai-composer__waveform {
     display: flex;
     grid-area: main;
     flex: 1 1 auto;
-    align-items: center;
     justify-content: flex-end;
-    gap: var(--ds-spacing-1);
+    gap: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
     min-width: 0;
-    height: var(--ds-spacing-4);
+    height: var(--ds-spacing-6);
     margin-left: var(--ds-spacing-1-5);
     padding: 0 var(--ds-spacing-1-5);
     overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 30%);
   }
 
-  .ds-ai-composer__waveform i {
+  .ds-ai-composer__wave {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: inherit;
+    height: 100%;
+  }
+
+  .ds-ai-composer__wave i {
     flex: none;
     width: var(--ds-spacing-0-5);
-    height: calc(var(--ds-spacing-0-5) + (var(--ds-spacing-4) - var(--ds-spacing-0-5)) * var(--level, 0));
+    height: var(--ds-spacing-0-5);
     border-radius: var(--ds-radius-full);
-    background-color: var(--ds-alpha-foreground-30);
-    opacity: 0.5;
-    transition: height var(--ds-duration-100) linear;
+    background-color: var(--ds-alpha-foreground-15);
   }
 
-  .ds-ai-composer__waveform i + i {
-    margin-left: auto;
-  }
-
-  .ds-ai-composer__waveform i[data-voiced] {
-    background-color: var(--ds-alpha-foreground-60);
+  .ds-ai-composer__wave i[data-voiced] {
+    height: calc(var(--ds-spacing-0-5) + (var(--ds-spacing-6) - var(--ds-spacing-0-5)) * var(--level, 0));
+    background-color: var(--ds-foreground);
+    opacity: calc(0.4 + 0.4 * var(--level, 0));
   }
 
   /* Type=Transcribing: a centred 12/16 muted line. */
@@ -373,8 +393,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ds-ai-composer,
-    .ds-ai-composer__waveform i {
+    .ds-ai-composer {
       transition: none;
     }
   }

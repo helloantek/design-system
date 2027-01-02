@@ -196,4 +196,14 @@
     font-size: var(--ds-text-xs);
     line-height: var(--ds-text-xs--line-height);
   }
+
+  /* Spaces 3 px wider, in the field and the text drawn under it alike, so two mentions a space apart do not touch. */
+  .ds-mention-menu .ds-ai-composer__input,
+  .ds-mention-menu .ds-ai-composer__backdrop {
+    word-spacing: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
+  }
+
+  .ds-mention-menu .ds-ai-composer__input::placeholder {
+    word-spacing: normal;
+  }
 }

@@ -163,7 +163,7 @@ export class DsVoiceInput {
   /** How long it has listened, in seconds. */
   readonly seconds = input(0, { transform: numberAttribute });
   /** The waveform's levels, 0–1 (default: Figma's sample). */
-  readonly levels = input<number[] | undefined>(undefined);
+  readonly levels = input<readonly number[] | undefined>(undefined);
   /** While speaking: how far the voice is, in seconds. */
   readonly reading = input<{ at: number; total: number }>();
   /** The typed message. Two-way: `[(value)]`. */

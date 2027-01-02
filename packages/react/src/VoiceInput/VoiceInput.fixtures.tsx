@@ -1,7 +1,7 @@
 import { RiAddLine, RiArrowDownSLine, RiClaudeFill } from '@remixicon/react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../Button';
-import { sampleVoice } from '../internal/sampleVoice';
+import { sampleVoice } from '@helloantek/ds-core';
 import { VoiceInput, type VoiceInputProps, type VoiceInputState } from './VoiceInput';
 
 // Figma's Voice Input sample (8474:19772): a reminder, spoken.
@@ -44,7 +44,7 @@ const heardAt = (ms: number) => Math.min(WORDS.length, Math.floor(ms / 400));
 export function LiveVoice() {
   const [state, setState] = useState<VoiceInputState>('idle');
   const [ms, setMs] = useState(0);
-  const [levels, setLevels] = useState<number[]>(() => Array(64).fill(0));
+  const [levels, setLevels] = useState<number[]>(() => Array(100).fill(0));
   const [value, setValue] = useState('');
   const [message, setMessage] = useState(QUESTION);
   const tick = useRef(0);
@@ -86,7 +86,7 @@ export function LiveVoice() {
       onValueChange={setValue}
       onStart={() => {
         setMs(0);
-        setLevels(Array(64).fill(0));
+        setLevels(Array(100).fill(0));
         setState('listening');
       }}
       onMutedChange={(muted) => setState(muted ? 'muted' : 'listening')}

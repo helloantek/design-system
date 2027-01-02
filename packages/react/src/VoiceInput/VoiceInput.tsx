@@ -53,7 +53,7 @@ export interface VoiceInputProps {
   /** How long it has listened, in seconds. */
   seconds?: number;
   /** The waveform's levels, 0–1 (default: Figma's sample). */
-  levels?: number[];
+  levels?: readonly number[];
   /** While speaking: how far the voice is, in seconds. */
   reading?: { at: number; total: number };
   /** The typed message; leave out for uncontrolled. */

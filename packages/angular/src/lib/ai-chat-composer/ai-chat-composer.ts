@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, contentChild, input, model, output, signal, viewChild } from '@angular/core';
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, voicedBars } from '@helloantek/ds-core';
+import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
 import { DsButton } from '../button/button';
 import { DsIcon } from '../slots/slots';
 import { DsSpinner } from '../spinner/spinner';
@@ -18,9 +18,6 @@ export type AIChatComposerVariant = 'default' | 'docked';
 export type AIChatComposerLayout = 'auto' | 'row' | 'column';
 /** Figma "State": typing, dictating (`recording`) or turning speech into text (`transcribing`). */
 export type AIChatComposerState = 'default' | 'recording' | 'transcribing';
-
-/** Figma's sample waveform: quiet at the edges, voiced in the middle (levels 0–1). */
-const SAMPLE_LEVELS = [...Array(28).fill(0), 1 / 7, ...[3, 3, 3, 6, 7, 6, 4, 4, 4, 6, 4, 7, 4, 4, 4, 4].map((h) => h / 7), 1 / 7, ...Array(19).fill(0)];
 
 /** Figma "header" (Header=True): attachments above the text; mark it `dsComposerHeader`. It turns the composer into a column. */
 @Directive({ selector: '[dsComposerHeader]' })
@@ -108,9 +105,11 @@ export class DsComposerModel {}
     </span>
     @if (recording()) {
       <span class="ds-ai-composer__waveform" aria-hidden="true">
-        @for (level of levels(); track $index) {
-          <i [style.--level]="clamp(level)" [attr.data-voiced]="voiced()[$index] ? '' : null"></i>
-        }
+        <span #wave class="ds-ai-composer__wave">
+          @for (level of levels(); track $index) {
+            <i [style.--level]="clamp(level)" [attr.data-voiced]="voiced()[$index] ? '' : null"></i>
+          }
+        </span>
       </span>
     }
     @if (transcribing()) {
@@ -149,8 +148,8 @@ export class DsAIChatComposer {
   readonly state = input<AIChatComposerState>('default');
   /** Figma "Dictate" (default true): the dictate button; it emits `dictate`. */
   readonly dictate = input(true, { transform: booleanAttribute });
-  /** Recording: the waveform's levels, 0–1 (default: Figma's sample). */
-  readonly levels = input<number[], number[] | undefined>(SAMPLE_LEVELS, { transform: (levels) => levels ?? SAMPLE_LEVELS });
+  /** Recording: how loud it was, 0–1, the newest last (default: Figma's sample). Add one every 100 ms or so and the wave glides to the left; 160 fill 800 px. */
+  readonly levels = input<readonly number[], readonly number[] | undefined>(SAMPLE_WAVEFORM, { transform: (levels) => levels ?? SAMPLE_WAVEFORM });
   /** Transcribing: the status line. */
   readonly transcribingLabel = input('Transcribing…');
   /** Figma Maximize: `auto` (default) shows the expand button once the text needs scrolling; `false` never. */
@@ -179,6 +178,8 @@ export class DsAIChatComposer {
   protected readonly badges = contentChild(DsComposerBadges);
   private readonly textarea = viewChild.required<ElementRef<HTMLTextAreaElement>>('input');
   private readonly backdrop = viewChild.required<ElementRef<HTMLElement>>('backdrop');
+  private readonly wave = viewChild<ElementRef<HTMLElement>>('wave');
+  private heard: { levels: readonly number[]; at: number } = { levels: SAMPLE_WAVEFORM, at: 0 };
   private readonly wraps = signal(false);
   private readonly overflows = signal(false);
   protected readonly expanded = signal(false);
@@ -211,6 +212,14 @@ export class DsAIChatComposer {
       el.style.height = `${el.scrollHeight}px`;
       this.overflows.set(el.scrollHeight > el.clientHeight + 1);
       this.backdrop().nativeElement.scrollTop = el.scrollTop;
+    });
+    afterRenderEffect(() => {
+      const levels = this.levels();
+      const wave = this.wave()?.nativeElement;
+      if (this.heard.levels === levels) return;
+      const now = performance.now();
+      if (wave) slideWaveform(wave, now - this.heard.at);
+      this.heard = { levels, at: now };
     });
   }
 

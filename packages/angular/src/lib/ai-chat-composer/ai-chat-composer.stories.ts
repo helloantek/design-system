@@ -9,7 +9,7 @@ import { DsDropdownIcon, DsDropdownMenu, DsDropdownMenuCheckboxItem, DsDropdownM
 import { attachmentImage, remix } from '../fixtures';
 import { DsAttachment, DsAttachmentAction } from '../attachment/attachment';
 import { riAddLineIcon, riArrowDownSLineTrail, riGlobalLineIcon, riSearchEyeLineIcon } from '../internal/remix';
-import { sampleVoice } from '../internal/sample-voice';
+import { sampleVoice } from '@helloantek/ds-core';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -131,7 +131,7 @@ export const Dictation: StoryObj = {
   render: () => {
     const state = signal<AIChatComposerState>('default');
     const value = signal('');
-    const levels = signal<number[]>(Array(48).fill(0));
+    const levels = signal<number[]>(Array(100).fill(0));
     let tick: ReturnType<typeof setInterval> | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     return {
@@ -140,11 +140,11 @@ export const Dictation: StoryObj = {
         value,
         levels,
         dictate: () => {
-          levels.set(Array(48).fill(0));
+          levels.set(Array(100).fill(0));
           state.set('recording');
           clearInterval(tick);
           let n = 0;
-          tick = setInterval(() => levels.update((l) => [...l.slice(1), sampleVoice(n++)]), 120);
+          tick = setInterval(() => levels.update((l) => [...l.slice(1), sampleVoice(n++)]), 100);
         },
         cancel: () => {
           clearInterval(tick);

@@ -15,7 +15,7 @@ import {
   DropdownMenuSub,
 } from '../DropdownMenu';
 import { AIChatComposer, AIChatComposerToken, type AIChatComposerLayout, type AIChatComposerState, type AIChatComposerVariant } from './AIChatComposer';
-import { sampleVoice } from '../internal/sampleVoice';
+import { sampleVoice } from '@helloantek/ds-core';
 
 const FIGMA_URL = 'https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=1623-141714';
 
@@ -246,7 +246,7 @@ export const Dictation: StoryObj = {
   render: function Render() {
     const [state, setState] = useState<AIChatComposerState>('default');
     const [value, setValue] = useState('');
-    const [levels, setLevels] = useState<number[]>(() => Array(48).fill(0));
+    const [levels, setLevels] = useState<number[]>(() => Array(100).fill(0));
     const timer = useRef<number>(undefined);
     useEffect(() => {
       if (state !== 'recording') return;
@@ -254,7 +254,7 @@ export const Dictation: StoryObj = {
       const id = window.setInterval(() => {
         const level = sampleVoice(n++);
         setLevels((l) => [...l.slice(1), level]);
-      }, 120);
+      }, 100);
       return () => window.clearInterval(id);
     }, [state]);
     useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -276,7 +276,7 @@ export const Dictation: StoryObj = {
         leading={plus()}
         model={model()}
         onDictate={() => {
-          setLevels(Array(48).fill(0));
+          setLevels(Array(100).fill(0));
           setState('recording');
         }}
         onCancelRecording={() => {

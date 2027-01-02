@@ -1,4 +1,4 @@
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, voicedBars } from '@helloantek/ds-core';
+import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
 import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { RiArrowUpLine, RiCloseLine, RiCollapseDiagonalLine, RiExpandDiagonalLine, RiStopLine, RiVoiceprintLine } from '@remixicon/react';
 import { Button } from '../Button';
@@ -18,15 +18,6 @@ export type AIChatComposerVariant = 'default' | 'docked';
 export type AIChatComposerLayout = 'auto' | 'row' | 'column';
 /** Figma "State": typing, dictating (`recording`) or turning speech into text (`transcribing`). */
 export type AIChatComposerState = 'default' | 'recording' | 'transcribing';
-
-/** Figma's sample waveform: quiet at the edges, voiced in the middle (levels 0–1). */
-const SAMPLE_LEVELS = [
-  ...Array(28).fill(0),
-  1 / 7,
-  ...[3, 3, 3, 6, 7, 6, 4, 4, 4, 6, 4, 7, 4, 4, 4, 4].map((h) => h / 7),
-  1 / 7,
-  ...Array(19).fill(0),
-];
 
 export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onSubmit' | 'defaultValue'> {
   ref?: Ref<HTMLDivElement>;
@@ -60,8 +51,8 @@ export interface AIChatComposerProps extends Omit<HTMLAttributes<HTMLDivElement>
   /** Recording: the cancel and stop buttons. */
   onCancelRecording?: () => void;
   onStopRecording?: () => void;
-  /** Recording: the waveform's levels, 0–1 (default: Figma's sample). */
-  levels?: number[];
+  /** Recording: how loud it was, 0–1, the newest last (default: Figma's sample). Add one every 100 ms or so and the wave glides to the left; 160 fill 800 px. */
+  levels?: readonly number[];
   /** Transcribing: the status line (default "Transcribing…"). */
   transcribingLabel?: ReactNode;
   /** Figma Maximize: `auto` (default) shows the expand button once the text needs scrolling; `false` never. */
@@ -109,7 +100,7 @@ export const AIChatComposer = withRef(function AIChatComposer({
   onDictate,
   onCancelRecording,
   onStopRecording,
-  levels = SAMPLE_LEVELS,
+  levels = SAMPLE_WAVEFORM,
   transcribingLabel = 'Transcribing…',
   maximize = 'auto',
   tokens = COMPOSER_COMMANDS,
@@ -181,6 +172,14 @@ export const AIChatComposer = withRef(function AIChatComposer({
   const sendButton = <Button size="sm" icon={<RiArrowUpLine />} aria-label={sendLabel} disabled={!canSubmit} onClick={submit} />;
 
   const voiced = recording ? voicedBars(levels) : [];
+  const wave = useRef<HTMLSpanElement>(null);
+  const heard = useRef({ levels, at: 0 });
+  useLayoutEffect(() => {
+    if (heard.current.levels === levels) return;
+    const now = performance.now();
+    if (wave.current) slideWaveform(wave.current, now - heard.current.at);
+    heard.current = { levels, at: now };
+  }, [levels]);
 
   return (
     <div
@@ -240,9 +239,11 @@ export const AIChatComposer = withRef(function AIChatComposer({
       </span>
       {recording && (
         <span className="ds-ai-composer__waveform" aria-hidden>
-          {levels.map((level, i) => (
-            <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={voiced[i] ? '' : undefined} />
-          ))}
+          <span ref={wave} className="ds-ai-composer__wave">
+            {levels.map((level, i) => (
+              <i key={i} style={{ '--level': Math.max(0, Math.min(1, level)) } as CSSProperties} data-voiced={voiced[i] ? '' : undefined} />
+            ))}
+          </span>
         </span>
       )}
       {transcribing && (

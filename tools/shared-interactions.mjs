@@ -6974,6 +6974,7 @@ export const sharedTests = {
     await settles(focused(root.getByRole('button', { name: 'Stop recording' })), true, 'with focus on Stop');
     await page.waitForFunction(() => document.querySelector('.ds-voice-input textarea').value.startsWith('Remind me'));
     assert.equal(await field.evaluate((el) => el.readOnly), true, 'the words heard are read only');
+    await settles(() => root.locator('.ds-ai-composer__wave').evaluate((el) => el.getAnimations().length), 1, 'the waveform glides');
     await root.getByRole('button', { name: 'Turn the mic off' }).click();
     await settles(label, 'Mic is off', 'the mic button mutes');
     const words = await field.inputValue();
