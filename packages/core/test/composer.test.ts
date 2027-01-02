@@ -55,6 +55,10 @@ test('a pick replaces the trigger, reads as a mention, and Backspace removes it 
   assert.deepEqual(chips.map((c) => [c.start, c.end, c.item.id]), [[4, 15, 'mail']]);
   assert.deepEqual(removeMentionBefore(next.text, 15, chips), { text: 'Ask  about it', caret: 4 });
   assert.equal(removeMentionBefore(next.text, 14, chips), null);
+  // Two mentions side by side stand two spaces apart.
+  const typed = '@Mail agent @ma @Maya Chen';
+  const around = mentionChips(typed, ITEMS);
+  assert.deepEqual(insertMentionItem(typed, mentionTrigger(typed, 15, around)!, ITEMS[1], around), { text: '@Mail agent  @Marek Nowak  @Maya Chen', caret: 27 });
 });
 
 test('mentionChips wants the whole name on its own', () => {

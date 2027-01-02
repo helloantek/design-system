@@ -6945,6 +6945,13 @@ export const sharedTests = {
     await page.keyboard.press('Backspace');
     await page.keyboard.press('Backspace');
     await settles(async () => (await field.inputValue()).trimEnd(), 'Ask @Mail agent and', 'Backspace removes the chip whole');
+    await field.fill('');
+    await page.keyboard.type('@may');
+    await page.keyboard.press('Enter');
+    await settles(() => field.inputValue(), '@Maya Chen ', 'a mention');
+    await page.keyboard.type('@mail');
+    await page.keyboard.press('Enter');
+    await settles(() => field.inputValue(), '@Maya Chen  @Mail agent ', 'the next one right after it stands two spaces away');
     await field.fill('Send @');
     await settles(options, 5, 'the list is open');
     await page.keyboard.press('Escape');

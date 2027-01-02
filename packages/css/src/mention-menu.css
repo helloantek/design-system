@@ -197,7 +197,8 @@
     line-height: var(--ds-text-xs--line-height);
   }
 
-  /* Spaces 3 px wider, in the field and the text drawn under it alike, so two mentions a space apart do not touch. */
+  /* Spaces 3 px wider, in the field and the text drawn under it alike, so a mention's sides stay clear of the words
+     around it. Two mentions side by side stand two spaces apart (insertMentionItem in ds-core). */
   .ds-mention-menu .ds-ai-composer__input,
   .ds-mention-menu .ds-ai-composer__backdrop {
     word-spacing: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));

@@ -276,7 +276,7 @@ export class DsMentionMenu {
   protected pick(index: number) {
     const shown = this.shown();
     const option = this.options()[index];
-    if (shown && option) this.change(insertMentionItem(this.value(), shown, option));
+    if (shown && option) this.change(insertMentionItem(this.value(), shown, option, this.chips()));
   }
 
   private onKeyDown(event: KeyboardEvent) {

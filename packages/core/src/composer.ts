@@ -177,11 +177,17 @@ export function mentionGroups<T extends MentionItemLike>(items: readonly T[], tr
   return kinds.map((kind) => ({ kind, items: items.filter((i) => i.kind === kind && hit(i.name)) })).filter((g) => g.items.length > 0);
 }
 
-/** The text with the trigger replaced by the pick and a space, and where the caret goes after it. */
-export function insertMentionItem(text: string, trigger: MentionTrigger, item: Pick<MentionItemLike, 'kind' | 'name'>): { text: string; caret: number } {
+/**
+ * The text with the trigger replaced by the pick and a space, and where the caret goes after it. Next to another mention
+ * (`chips`) the space is doubled, which leaves room for the sides of both.
+ */
+export function insertMentionItem(text: string, trigger: MentionTrigger, item: Pick<MentionItemLike, 'kind' | 'name'>, chips: readonly { start: number; end: number }[] = []): { text: string; caret: number } {
   const end = trigger.start + 1 + trigger.query.length;
-  const inserted = `${mentionText(item)} `;
-  return { text: text.slice(0, trigger.start) + inserted + text.slice(end).replace(/^ +/, ''), caret: trigger.start + inserted.length };
+  const rest = text.slice(end).replace(/^ +/, '');
+  const after = chips.some((c) => c.end === trigger.start - 1 && text[c.end] === ' ');
+  const before = chips.some((c) => c.start === text.length - rest.length);
+  const inserted = `${after ? ' ' : ''}${mentionText(item)}${before ? '  ' : ' '}`;
+  return { text: text.slice(0, trigger.start) + inserted + rest, caret: trigger.start + inserted.length };
 }
 
 /** Backspace with the caret right after a mention: the text without it, or `null` when there is none to remove. */

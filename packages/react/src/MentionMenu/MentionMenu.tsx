@@ -127,7 +127,7 @@ export function MentionMenu({ items, value: valueProp, defaultValue = '', onValu
     setValue(next.text);
   };
   const pick = (index: number) => {
-    if (shown && options[index]) change(insertMentionItem(value, shown, options[index]));
+    if (shown && options[index]) change(insertMentionItem(value, shown, options[index], chips));
   };
 
   // Before the composer sees the key, as Enter would send.
