@@ -198,10 +198,14 @@
   }
 
   /* Spaces 3 px wider, in the field and the text drawn under it alike, so a mention's sides stay clear of the words
-     around it. Two mentions side by side stand two spaces apart (insertMentionItem in ds-core). */
+     around it; a mention's own words stay a normal space apart (--composer-word-gap in ai-chat-composer.css). Two mentions side by side stand two spaces apart (insertMentionItem in ds-core). */
+  .ds-mention-menu .ds-ai-composer {
+    --composer-word-gap: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
+  }
+
   .ds-mention-menu .ds-ai-composer__input,
   .ds-mention-menu .ds-ai-composer__backdrop {
-    word-spacing: calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1));
+    word-spacing: var(--composer-word-gap);
   }
 
   .ds-mention-menu .ds-ai-composer__input::placeholder {

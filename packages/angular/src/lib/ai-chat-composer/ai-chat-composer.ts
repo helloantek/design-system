@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Directive, ElementRef, afterNextRender, afterRenderEffect, booleanAttribute, computed, contentChild, input, model, output, signal, viewChild } from '@angular/core';
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
+import { COMPOSER_COMMANDS, composerPieces, noteWrappedTokens, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
 import { DsButton } from '../button/button';
 import { DsIcon } from '../slots/slots';
 import { DsSpinner } from '../spinner/spinner';
@@ -66,7 +66,7 @@ export class DsComposerModel {}
       <div class="ds-ai-composer__header"><ng-content select="[dsComposerHeader]" /></div>
     }
     <div class="ds-ai-composer__field">
-      <div #backdrop class="ds-ai-composer__backdrop" aria-hidden="true">@for (part of parts(); track $index) {@if (part.tone) {<mark [class]="part.tone === 'blue' ? 'ds-ai-composer-token' : 'ds-ai-composer-token ds-ai-composer-token--' + part.tone">{{ part.text }}</mark>} @else {{{ part.text }}}}{{ value().endsWith('\\n') ? ' ' : '' }}</div>
+      <div #backdrop class="ds-ai-composer__backdrop" aria-hidden="true">@for (part of parts(); track $index) {@if (part.tone) {<mark [class]="part.tone === 'blue' ? 'ds-ai-composer-token' : 'ds-ai-composer-token ds-ai-composer-token--' + part.tone" [style.--token-spaces]="part.words ? part.words.length - 1 : null">@if (part.words) {@for (word of part.words; track $index) {{{ $index > 0 ? ' ' : '' }}<span [style.--token-word]="$index">{{ word }}</span>}} @else {{{ part.text }}}</mark>} @else {{{ part.text }}}}{{ value().endsWith('\\n') ? ' ' : '' }}</div>
       <textarea
         #input
         class="ds-ai-composer__input"
@@ -204,6 +204,7 @@ export class DsAIChatComposer {
       const value = this.value();
       const column = this.column();
       this.expanded();
+      this.parts();
       const el = this.textarea().nativeElement;
       el.style.height = 'auto';
       const line = parseFloat(getComputedStyle(el).lineHeight) || 20;
@@ -212,6 +213,7 @@ export class DsAIChatComposer {
       el.style.height = `${el.scrollHeight}px`;
       this.overflows.set(el.scrollHeight > el.clientHeight + 1);
       this.backdrop().nativeElement.scrollTop = el.scrollTop;
+      noteWrappedTokens(this.backdrop().nativeElement);
     });
     afterRenderEffect(() => {
       const levels = this.levels();

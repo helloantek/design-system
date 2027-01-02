@@ -24,6 +24,7 @@ test('composerPieces tints a pattern in blue and ranges in their tone', () => {
     { start: 0, text: 'a ' },
     { start: 2, text: 'b c', tone: 'muted' },
   ]);
+  assert.deepEqual(composerPieces('@Maya Chen', [{ start: 0, end: 10, tone: 'neutral' }]), [{ start: 0, text: '@Maya Chen', tone: 'neutral', words: ['@Maya', 'Chen'] }]);
   assert.deepEqual(composerPieces('and/or', COMPOSER_COMMANDS), [{ start: 0, text: 'and/or' }]);
   assert.deepEqual(composerPieces('x', false), [{ start: 0, text: 'x' }]);
   assert.deepEqual(composerPieces('', COMPOSER_COMMANDS), []);
