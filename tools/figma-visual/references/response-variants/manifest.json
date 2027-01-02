@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Response Variants (8477:20305): the card of each state frame (1x PNG, get_screenshot). renderers/response-variants.tsx renders them.",
+ "component": "response-variants",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8477:20305",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "writing",
+   "nodeId": "8477:20318",
+   "props": {
+    "State": "Writing"
+   },
+   "target": "#target .ds-response-variants",
+   "nodeW": 640,
+   "nodeH": 289,
+   "viewport": {
+    "width": 720,
+    "height": 369
+   }
+  },
+  {
+   "slug": "undecided",
+   "nodeId": "8477:20369",
+   "props": {
+    "State": "Undecided"
+   },
+   "target": "#target .ds-response-variants",
+   "nodeW": 640,
+   "nodeH": 321,
+   "viewport": {
+    "width": 720,
+    "height": 401
+   }
+  },
+  {
+   "slug": "picked",
+   "nodeId": "8477:20409",
+   "props": {
+    "State": "Picked"
+   },
+   "target": "#target .ds-response-variants",
+   "nodeW": 640,
+   "nodeH": 186,
+   "viewport": {
+    "width": 720,
+    "height": 266
+   }
+  },
+  {
+   "slug": "narrow",
+   "nodeId": "8477:20436",
+   "props": {
+    "State": "Narrow"
+   },
+   "target": "#target .ds-response-variants",
+   "nodeW": 380,
+   "nodeH": 464,
+   "viewport": {
+    "width": 460,
+    "height": 544
+   }
+  }
+ ]
+}

@@ -196,11 +196,15 @@ export class DsBrowserFrame {
 
   private readonly page = viewChild.required<ElementRef<HTMLElement>>('page');
   private readonly measured = signal<{ x: number; y: number } | null>(null);
+  private run = 0;
   protected readonly shownPointer = computed(() => (this.status() === 'live' ? (this.pointer() ?? this.measured()) : null));
 
   constructor() {
     let observer: ResizeObserver | null = null;
-    inject(DestroyRef).onDestroy(() => observer?.disconnect());
+    inject(DestroyRef).onDestroy(() => {
+      this.run++;
+      observer?.disconnect();
+    });
     // The pointer goes to its target: measured in the page after each render, again when the page changes size.
     afterRenderEffect(() => {
       const page = this.page().nativeElement;
@@ -216,6 +220,9 @@ export class DsBrowserFrame {
         if (!prev || prev.x !== next.x || prev.y !== next.y) this.measured.set(next);
       };
       measure();
+      // Web fonts that load later move the target (the page keeps its size): measure again once they are in.
+      const run = ++this.run;
+      document.fonts?.ready.then(() => run === this.run && measure());
       if (typeof ResizeObserver !== 'undefined') {
         observer = new ResizeObserver(measure);
         observer.observe(page);

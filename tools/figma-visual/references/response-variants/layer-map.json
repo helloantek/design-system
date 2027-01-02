@@ -1,0 +1,44 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-response-variants. Text layers are named after their text. Not mapped: the logo and the check (Remix icons) and the library parts (Button, Spinner), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": ["p", "g"],
+   "$why": "Figma's card holds a Conversation frame with the padding and the gap; here the card has them itself (Conversation maps to it too)."
+  },
+  "Conversation": {
+   "skip": ["r", "fill", "stroke"],
+   "$why": "The card itself (no selector): its radius, fill and border are checked on root."
+  },
+  "User message": { "selector": ".ds-response-variants__message" },
+  "Bubble": {
+   "selector": ".ds-response-variants__bubble",
+   "skip": ["g", "w"],
+   "$why": "A paragraph of text, not a flex box: Figma's gap of 0 has nothing to measure; the bubble hugs its text, which renders a few px narrower here."
+  },
+  "Bubble/TEXT": { "selector": ".ds-response-variants__bubble" },
+  "Question": { "selector": ".ds-response-variants__question" },
+  "Question/Text": { "selector": ".ds-response-variants__question-text" },
+  "Which response is better?": { "selector": ".ds-response-variants__title" },
+  "Pick one to keep it in the chat.": { "selector": ".ds-response-variants__hint" },
+  "Variants": { "selector": ".ds-response-variants__variants" },
+  "Response 1": { "selector": "[data-variant='a']", "stroke": "inset-shadow" },
+  "Response 1/TEXT": { "selector": "[data-variant='a'] .ds-response-variants__label" },
+  "Response 1/Writing": {
+   "selector": "[data-variant='a'] .ds-response-variants__state",
+   "skip": ["w"],
+   "$why": "It hugs the spinner and \"Writing…\", whose text renders a px narrower here."
+  },
+  "Response 2/Writing/TEXT": { "selector": "[data-variant='b'] .ds-response-variants__state" },
+  "Answer": { "selector": ".ds-response-variants__answer" },
+  "Assistant": {
+   "selector": ".ds-response-variants__assistant",
+   "skip": ["w"],
+   "$why": "The assistant's row fills the answer here (it is a block); Figma's hugs the name."
+  },
+  "Claude": { "selector": ".ds-response-variants__assistant" },
+  "Answer/TEXT#1": { "selector": ".ds-response-variants__answer .ds-response-variants__text" },
+  "Folded": { "selector": ".ds-response-variants__folded" },
+  "Folded/TEXT": { "selector": ".ds-response-variants__folded-text" }
+ }
+}

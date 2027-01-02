@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Branch Switcher with Message Edit (8470:19357): the card of each state frame (1x PNG, get_screenshot). renderers/branch-switcher.tsx renders them.",
+ "component": "branch-switcher",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8470:19357",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "latest",
+   "nodeId": "8470:19370",
+   "props": {
+    "State": "Latest"
+   },
+   "target": "#target .ds-branch-switcher",
+   "nodeW": 500,
+   "nodeH": 262,
+   "viewport": {
+    "width": 580,
+    "height": 342
+   }
+  },
+  {
+   "slug": "earlier",
+   "nodeId": "8470:19421",
+   "props": {
+    "State": "Earlier"
+   },
+   "target": "#target .ds-branch-switcher",
+   "nodeW": 500,
+   "nodeH": 242,
+   "viewport": {
+    "width": 580,
+    "height": 322
+   }
+  },
+  {
+   "slug": "writing",
+   "nodeId": "8470:19471",
+   "props": {
+    "State": "Writing"
+   },
+   "target": "#target .ds-branch-switcher",
+   "nodeW": 500,
+   "nodeH": 174,
+   "viewport": {
+    "width": 580,
+    "height": 254
+   }
+  },
+  {
+   "slug": "edit",
+   "nodeId": "8470:19508",
+   "props": {
+    "State": "Message Edit"
+   },
+   "target": "#target .ds-branch-switcher",
+   "nodeW": 500,
+   "nodeH": 278,
+   "viewport": {
+    "width": 580,
+    "height": 358
+   }
+  },
+  {
+   "slug": "unchanged",
+   "nodeId": "8470:19584",
+   "props": {
+    "State": "Message Edit unchanged"
+   },
+   "target": "#target .ds-branch-switcher",
+   "nodeW": 500,
+   "nodeH": 278,
+   "viewport": {
+    "width": 580,
+    "height": 358
+   }
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+/*
+ * Branch Switcher (Sort UI 2.0 Patterns, 8470:19357), with Message Edit: one exchange of a chat and its versions.
+ * The message is a muted bubble at the end, with its time and ‹ 2 / 3 › (Previous and Next), Copy and Edit under it;
+ * the answer shows the assistant, its text and Copy, Retry, thumbs up and down, or a spinner while a new one is
+ * written. Edit turns the message into a Textarea with Cancel (Esc) and Send (Enter); the answer dims meanwhile.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-branch-switcher" aria-label="Conversation">
+ *     <div class="ds-branch-switcher__message"><p class="ds-branch-switcher__bubble">…</p>
+ *       <div class="ds-branch-switcher__meta"><span class="ds-branch-switcher__time">Edited · 2:14 PM</span>
+ *         <span class="ds-branch-switcher__versions" role="group" aria-label="Version 3 of 3">…xs ghost Button (Previous)…
+ *           <span class="ds-branch-switcher__counter">3 / 3</span>…xs ghost Button (Next)…</span>…xs ghost Buttons (Copy, Edit)…</div></div>
+ *     | <div class="ds-branch-switcher__message ds-branch-switcher__message--editing">…Textarea ds-branch-switcher__field…
+ *       <div class="ds-branch-switcher__edit-actions">…sm Buttons with Kbd (Cancel Esc, Send ↵)…</div></div>
+ *     <div class="ds-branch-switcher__answer" [inert]><div class="ds-branch-switcher__assistant"><span class="ds-branch-switcher__icon">…</span>Claude</div>
+ *       <div class="ds-branch-switcher__text">…</div><div class="ds-branch-switcher__actions" role="group">…xs ghost Buttons…</div>
+ *       | <div class="ds-branch-switcher__writing"><span class="ds-spinner"/>Writing a new answer</div></div>
+ *     <span class="ds-branch-switcher__status" role="status"></span>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-branch-switcher {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-4);
+    min-width: 0;
+    padding: var(--ds-spacing-4) var(--ds-spacing-4) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-branch-switcher__message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--ds-spacing-1);
+  }
+
+  /* The bubble hugs short messages and stops 88 px from the start. */
+  .ds-branch-switcher__bubble {
+    box-sizing: border-box;
+    max-width: calc(100% - var(--ds-spacing-20) - var(--ds-spacing-2));
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-branch-switcher__meta,
+  .ds-branch-switcher__versions,
+  .ds-branch-switcher__actions,
+  .ds-branch-switcher__assistant,
+  .ds-branch-switcher__writing,
+  .ds-branch-switcher__edit-actions {
+    display: flex;
+    align-items: center;
+  }
+
+  .ds-branch-switcher__meta {
+    gap: var(--ds-spacing-1);
+  }
+
+  .ds-branch-switcher__time {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-branch-switcher__versions {
+    gap: var(--ds-spacing-0-5);
+    padding-left: var(--ds-spacing-1-5);
+  }
+
+  .ds-branch-switcher__counter {
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-branch-switcher .ds-button--ghost {
+    --btn-fg: var(--ds-muted-foreground);
+  }
+
+  /* A pressed thumb and a fresh copy are in the text and green colours. */
+  .ds-branch-switcher .ds-button--ghost[aria-pressed='true'] {
+    --btn-fg: var(--ds-foreground);
+  }
+
+  .ds-branch-switcher .ds-branch-switcher__copied {
+    --btn-fg: var(--ds-palette-green-text);
+  }
+
+  .ds-branch-switcher__answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  /* While the message is edited, the answer it got dims. */
+  .ds-branch-switcher__answer[inert] {
+    opacity: 0.4;
+  }
+
+  .ds-branch-switcher__assistant {
+    gap: var(--ds-spacing-1-5);
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-branch-switcher__icon {
+    display: inline-flex;
+  }
+
+  .ds-branch-switcher__icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-branch-switcher__text {
+    color: var(--ds-foreground);
+    white-space: pre-line;
+  }
+
+  .ds-branch-switcher__text > p {
+    margin: 0;
+  }
+
+  .ds-branch-switcher__actions {
+    gap: var(--ds-spacing-0-5);
+    padding-top: var(--ds-spacing-0-5);
+  }
+
+  .ds-branch-switcher__writing {
+    gap: var(--ds-spacing-2);
+    padding-block: var(--ds-spacing-0-5);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* Message Edit: the field stops 68 px from the start, Cancel and Send under it. */
+  .ds-branch-switcher__field {
+    width: calc(100% - var(--ds-spacing-16) - var(--ds-spacing-1));
+  }
+
+  .ds-branch-switcher__edit-actions {
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-branch-switcher__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

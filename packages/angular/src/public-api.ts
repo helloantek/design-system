@@ -323,3 +323,6 @@ export { DsBrowserFrame, type BrowserFrameLabels, type BrowserFrameStatus } from
 export { DsBulkGeneration, type BulkGenerationLabels, type BulkGenerationRow, type BulkGenerationStatus, type BulkRowStatus } from './lib/bulk-generation/bulk-generation';
 export { DsAIColumn, type AIColumnCell, type AIColumnColumn, type AIColumnLabels, type AIColumnRow } from './lib/ai-column/ai-column';
 export { DsNLFilter, DsNLFilterList, type NLFilterCondition, type NLFilterField, type NLFilterLabels, type NLFilterRow, type NLFilterUnread } from './lib/nl-filter/nl-filter';
+export { DsConversationList, DsConversationListIcon, type ConversationListChat, type ConversationListLabels } from './lib/conversation-list/conversation-list';
+export { DsBranchSwitcher, DsBranchSwitcherIcon, type BranchRating, type BranchSwitcherLabels, type BranchVersion } from './lib/branch-switcher/branch-switcher';
+export { DsResponseVariants, DsResponseVariantsIcon, type ResponseVariant, type ResponseVariantsLabels, type VariantState } from './lib/response-variants/response-variants';

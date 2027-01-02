@@ -1,0 +1,92 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-conversation-list. Text layers are named after their text; TEXT#n is the n-th text of a frame. Not mapped: the Separator layer (the header's border here), the logos (Remix icons) and the library parts (Button, Input Group, Spinner), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Header": {
+   "selector": ".ds-conversation-list__header",
+   "skip": [
+    "h"
+   ],
+   "$why": "Figma draws the separator as a 1 px layer of its own; here it is the header's border, 1 px of its height (the card's height still checks the sum)."
+  },
+  "Chats": {
+   "selector": ".ds-conversation-list__title-text"
+  },
+  "Search": {
+   "selector": ".ds-conversation-list__search"
+  },
+  "List": {
+   "selector": ".ds-conversation-list__list"
+  },
+  "Pinned": {
+   "selector": ".ds-conversation-list__group:nth-child(1) .ds-conversation-list__heading"
+  },
+  "Pinned/TEXT": {
+   "selector": ".ds-conversation-list__group:nth-child(1) .ds-conversation-list__heading"
+  },
+  "Today": {
+   "selector": ".ds-conversation-list__group:nth-child(2) .ds-conversation-list__heading"
+  },
+  "2 chats": {
+   "selector": ".ds-conversation-list__heading"
+  },
+  "2 chats/TEXT": {
+   "selector": ".ds-conversation-list__heading"
+  },
+  "Q1 budget plan": {
+   "selector": "[data-chat='budget'] .ds-conversation-list__row"
+  },
+  "Q1 budget plan/TEXT": {
+   "selector": "[data-chat='budget'] .ds-conversation-list__title"
+  },
+  "Q1 budget plan/TEXT#1": {
+   "selector": "[data-chat='budget'] .ds-conversation-list__model"
+  },
+  "Release notes for v2.81": {
+   "selector": "[data-chat='release'] .ds-conversation-list__row"
+  },
+  "Release notes for v2.81/TEXT": {
+   "selector": "[data-chat='release'] .ds-conversation-list__title"
+  },
+  "Onboarding email draft": {
+   "selector": "[data-chat='onboarding'] .ds-conversation-list__row"
+  },
+  "Actions": {
+   "selector": ".ds-conversation-list__row--hover .ds-conversation-list__actions"
+  },
+  "Rename": {
+   "selector": "[data-chat='release'] .ds-field",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "The rename field is the library Input (its own reference); Figma's Rename frame only holds it."
+  },
+  "Deleted": {
+   "selector": ".ds-conversation-list__row--deleted"
+  },
+  "Chat deleted": {
+   "selector": ".ds-conversation-list__deleted"
+  },
+  "4 s": {
+   "selector": ".ds-conversation-list__left"
+  },
+  "Naming this chat…": {
+   "selector": ".ds-conversation-list__row--naming"
+  },
+  "Naming this chat…/TEXT": {
+   "selector": ".ds-conversation-list__naming"
+  },
+  "Empty": {
+   "selector": ".ds-conversation-list__empty"
+  },
+  "Empty/TEXT": {
+   "selector": ".ds-conversation-list__empty-title"
+  },
+  "Empty/TEXT#1": {
+   "selector": ".ds-conversation-list__empty-text"
+  }
+ }
+}
