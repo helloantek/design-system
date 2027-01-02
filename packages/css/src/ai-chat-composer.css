@@ -263,15 +263,19 @@
     box-decoration-break: clone;
   }
 
-  /* The outline is a 1 px wider copy in the border colour under two copies in the colour of what is behind. */
+  /* The outline is the same box 1 px wider in the border colour, under two copies in the colour of what is behind. That
+     colour also lies under each border copy: the border is translucent, and would be darker where the two overlap. */
   .ds-ai-composer__backdrop .ds-ai-composer-token.ds-ai-composer-token--outline {
     --token-side: var(--ds-spacing-0-5);
+    --token-behind: var(--composer-surface, var(--ds-popover));
 
     box-shadow:
-      calc(var(--token-side) * -1) 0 0 var(--composer-surface, var(--ds-popover)),
-      var(--token-side) 0 0 var(--composer-surface, var(--ds-popover)),
+      calc(var(--token-side) * -1) 0 0 var(--token-behind),
+      var(--token-side) 0 0 var(--token-behind),
       calc(var(--token-side) * -1) 0 0 var(--ds-stroke-width-1) var(--ds-border),
-      var(--token-side) 0 0 var(--ds-stroke-width-1) var(--ds-border);
+      calc(var(--token-side) * -1) 0 0 var(--ds-stroke-width-1) var(--token-behind),
+      var(--token-side) 0 0 var(--ds-stroke-width-1) var(--ds-border),
+      var(--token-side) 0 0 var(--ds-stroke-width-1) var(--token-behind);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
