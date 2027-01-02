@@ -7006,4 +7006,117 @@ export const sharedTests = {
     await settles(() => root.locator('.ds-voice-input__speaking').count(), 0, 'Stop ends it');
     await settles(focused(field), true, 'with focus back in the message');
   },
+  'artifact panel: a version shows its text and its changes; Copy confirms for the version in view; a new version streams in, is followed until you scroll up; Close gives focus back to Open': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-artifact-panel--playground&viewMode=story`);
+    const root = page.locator('.ds-artifact-panel');
+    const note = async () => (await root.locator('.ds-artifact-panel__note').textContent()).trim();
+    const button = (name) => root.getByRole('button', { name, exact: true });
+    const changed = () => root.locator('.ds-artifact-panel__line--changed').count();
+    await settles(note, '4 lines changed from v2 · A friendlier intro, the date added', 'the newest version is in view');
+    assert.equal(await changed(), 4, 'its changed lines are marked');
+    await button('v1').click();
+    await settles(note, 'First version · 1:58 PM', 'v1 is the first');
+    assert.equal(await changed(), 0, 'with nothing to compare');
+    await button('v1').click();
+    await settles(() => button('v1').getAttribute('aria-pressed'), 'true', 'pressing the open version again keeps it');
+    await button('Copy').click();
+    await settles(() => button('Copied').count(), 1, 'Copy confirms');
+    await button('v2').click();
+    await settles(() => button('Copy').count(), 1, 'another version has not been copied');
+    const download = page.waitForEvent('download');
+    await button('Download').click();
+    assert.equal((await download).suggestedFilename(), 'release-notes.md', 'Download saves the file under its name');
+    // In a panel lower than its text, the text scrolls and the writing is followed.
+    await root.evaluate((el) => (el.style.height = '220px'));
+    const body = root.getByRole('region');
+    const fromEnd = () => body.evaluate((el) => Math.round(el.scrollHeight - el.scrollTop - el.clientHeight));
+    await page.getByRole('button', { name: 'Ask for a longer intro' }).click();
+    await settles(() => button('v4').getAttribute('aria-pressed'), 'true', 'the new version is shown');
+    await settles(() => button('Copy').isDisabled(), true, 'Copy waits while it is written');
+    await page.waitForFunction(() => document.querySelector('.ds-artifact-panel__body').scrollTop > 20);
+    assert.ok((await fromEnd()) <= 24, 'the panel follows the text');
+    await body.evaluate((el) => (el.scrollTop = 0));
+    await settles(note, '1 line changed from v3 · A longer intro', 'once written its changes are counted');
+    assert.equal(await body.evaluate((el) => el.scrollTop), 0, 'scrolling up stops the following');
+    assert.equal(await button('Copy').isDisabled(), false, 'and Copy is back');
+    await button('Close').click();
+    await settles(() => root.count(), 0, 'Close closes the panel');
+    const open = page.getByRole('button', { name: 'Open release-notes.md' });
+    await settles(() => open.evaluate((el) => el === document.activeElement), true, 'focus goes back to Open');
+    await open.click();
+    await settles(() => root.count(), 1, 'which opens it again');
+  },
+  'source viewer: opens on the first citation; the numbers and arrows jump, scroll and say the page; an arrow that goes off passes focus on; a passage that has gone says so': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-source-viewer--playground&viewMode=story`);
+    const root = page.locator('.ds-source-viewer');
+    const text = (part) => async () => (await root.locator(`.ds-source-viewer__${part}`).textContent()).trim();
+    const button = (name) => root.getByRole('button', { name, exact: true });
+    const inView = () =>
+      root.evaluate((el) => {
+        const pane = el.querySelector('.ds-source-viewer__document').getBoundingClientRect();
+        const mark = el.querySelector('.ds-source-viewer__passage--open')?.getBoundingClientRect();
+        return mark !== undefined && mark.top >= pane.top && mark.bottom <= pane.bottom;
+      });
+    await settles(text('status'), 'Opening Q1-research.pdf', 'the document opens');
+    await settles(text('status'), 'Citation 1, page 3', 'then shows the first citation');
+    await settles(text('page'), 'p 3 of 12', 'and its page');
+    await settles(inView, true, 'the passage is in view');
+    assert.equal(await button('Previous citation').isDisabled(), true);
+    await button('Citation 4').click();
+    await settles(text('passage--open'), 'Cost per finished task fell from $0.42 to $0.27 once budgets were set per agent.', 'a number jumps to its passage');
+    await settles(inView, true, 'scrolled into view');
+    await settles(text('page'), 'p 9 of 12', 'the header follows');
+    assert.equal(await text('gap')(), 'Pages 4–8', 'pages without a citation fold into a gap');
+    await button('Citation 4').click();
+    await settles(() => button('Citation 4').getAttribute('aria-pressed'), 'true', 'pressing the open one again keeps it');
+    await root.locator('.ds-source-viewer__document').evaluate((el) => (el.scrollTop = 0));
+    await settles(text('page'), 'p 3 of 12', 'scrolling away says the page in view');
+    await button('Previous citation').click();
+    await settles(text('missing'), 'Citation 3 is no longer on page 7', 'a passage that has gone says so');
+    await root.getByRole('button', { name: 'Open the file' }).click();
+    await settles(() => page.getByText('The file would open here.').count(), 1, 'and offers the file');
+    await button('Next citation').click();
+    await settles(() => button('Previous citation').evaluate((el) => el === document.activeElement), true, 'at the end focus moves to the other arrow');
+    await settles(inView, true, 'and the passage is back in view');
+  },
+  'pinned context: a chip pins its fact and is lit for a moment; Edit saves with Enter and blur, Escape cancels; Unpin gives the fact back with focus; a reply lists the pins it used': async (page, base) => {
+    await page.goto(`${base}/iframe.html?id=patterns-pinned-context--playground&viewMode=story`);
+    const root = page.locator('.ds-pinned-context');
+    const pins = () => root.locator('.ds-pinned-context__text').allTextContents();
+    const button = (name) => root.getByRole('button', { name, exact: true });
+    const focused = (locator) => () => locator.evaluate((el) => el === document.activeElement);
+    await button('Budget €900').click();
+    await settles(pins, ['Budget is €900'], 'the fact is pinned');
+    await settles(() => root.locator('.ds-pinned-context__pin--new').count(), 1, 'and lit');
+    assert.equal(await button('Budget €900').getAttribute('aria-pressed'), 'true');
+    assert.equal(await focused(button('Budget €900'))(), true, 'the chip keeps the focus');
+    await button('For two').click();
+    await settles(pins, ['For two', 'Budget is €900'], 'the newest is on top');
+    await page.waitForFunction(() => document.querySelector('.ds-pinned-context__pin--new') === null, null, { timeout: 4000 }); // the light fades
+    const field = root.getByRole('textbox');
+    await button('Edit Budget is €900').click();
+    await settles(focused(field), true, 'Edit opens a field');
+    await field.fill('Budget is €1,100');
+    await page.keyboard.press('Escape');
+    await settles(pins, ['For two', 'Budget is €900'], 'Escape cancels');
+    await settles(focused(button('Edit Budget is €900')), true, 'with focus back on Edit');
+    await page.keyboard.press('Enter');
+    await field.fill('Budget is €1,100');
+    await page.keyboard.press('Enter');
+    await settles(pins, ['For two', 'Budget is €1,100'], 'Enter saves');
+    await settles(focused(button('Edit Budget is €1,100')), true, 'with focus back on Edit');
+    await button('Edit For two').click();
+    await field.fill('For two adults');
+    await root.locator('.ds-pinned-context__bubble').click();
+    await settles(pins, ['For two adults', 'Budget is €1,100'], 'leaving the field saves too');
+    await page.getByRole('button', { name: 'Ask for another day 3' }).click();
+    await settles(() => root.locator('.ds-pinned-context__uses').allTextContents(), ['used 1×', 'used 1×'], 'the reply used them');
+    await settles(async () => (await root.locator('.ds-pinned-context__used .ds-badge').allTextContents()).map((t) => t.trim()), ['For two adults', 'Budget is €1,100'], 'and lists them');
+    await button('Unpin For two adults').click();
+    await settles(pins, ['Budget is €1,100'], 'Unpin takes it off');
+    await settles(focused(button('For two')), true, 'focus goes to its chip in the message');
+    assert.equal(await button('For two').getAttribute('aria-pressed'), 'false');
+    await button('Budget €900').click();
+    await settles(() => root.locator('.ds-pinned-context__empty').count(), 1, 'pressing a pinned chip unpins it');
+  },
 };

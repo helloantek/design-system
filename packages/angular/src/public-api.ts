@@ -333,3 +333,6 @@ export { DsResponseVariants, DsResponseVariantsIcon, type ResponseVariant, type 
 export { DsWelcomeScreen, DsWelcomeScreenIcon, DsWelcomeStarterIcon, type WelcomeScreenLabels, type WelcomeStarter } from './lib/welcome-screen/welcome-screen';
 export { DsMentionMenu, DsMentionMenuAssistantIcon, DsMentionMenuIcon, type MentionItem, type MentionKind, type MentionMenuLabels, type MentionSubmit } from './lib/mention-menu/mention-menu';
 export { DsVoiceInput, DsVoiceInputIcon, type VoiceInputLabels, type VoiceInputState } from './lib/voice-input/voice-input';
+export { DsArtifactCard, DsArtifactPanel, type ArtifactKind, type ArtifactPanelLabels, type ArtifactVersion } from './lib/artifact-panel/artifact-panel';
+export { DsSourceViewer, DsSourceViewerIcon, type SourceCitation, type SourcePage, type SourcePassage, type SourceViewerLabels } from './lib/source-viewer/source-viewer';
+export { DsPinnedContext, DsPinnedContextIcon, type ContextPin, type PinFact, type PinnedContextLabels } from './lib/pinned-context/pinned-context';

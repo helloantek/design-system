@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (115):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Dock, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, AI Column, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Branch Switcher, Breakdown Chart, Browser Frame, Bulk Generation, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Conversation List, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Extracted Fields, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Mention Menu, Message Actions, Model Picker, NL Filter, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Research Progress, Response Variants, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Voice Input, Welcome Screen, Workflow Canvas, Writing Assistant.
+- **Patterns (118):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Dock, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, AI Column, Approval Card, Approval Gates, Artifact Panel, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Branch Switcher, Breakdown Chart, Browser Frame, Bulk Generation, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Conversation List, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Extracted Fields, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Mention Menu, Message Actions, Model Picker, NL Filter, Notification Stack, Parallel Attempts, Permission Request, Pinned Context, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Research Progress, Response Variants, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Source Viewer, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Voice Input, Welcome Screen, Workflow Canvas, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -3131,6 +3131,78 @@ A pattern from the Sort UI 2.0 **Patterns** page: speak a message instead of typ
 
 Focus follows the bar: on Stop while listening, on Cancel while transcribing, and back in the message when it ends.
 
+## Artifact Panel
+
+A pattern from the Sort UI 2.0 **Patterns** page: a document or a file of code the AI wrote, open beside the chat (**Artifact Panel**, node `8475:20070`). The versions are yours; the component compares them.
+
+```tsx
+<ArtifactPanel name="release-notes.md" versions={versions} writing={streaming} onClose={close} />
+<ArtifactCard name="release-notes.md" meta="Document · v3 · 10 lines" onOpen={open} />
+```
+
+```html
+<section dsArtifactPanel name="release-notes.md" [versions]="versions()" [writing]="streaming()" closable (close)="close()"></section>
+<div dsArtifactCard name="release-notes.md" meta="Document · v3 · 10 lines" (open)="open()"></div>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | The `name` with its `kind` (`document`, `code`), Copy, Download and Close (`onClose`; Angular `closable`). Copy and Download take the version in view | `ds-artifact-panel` · `__header` · `__icon` · `__name` · `__kind` · `__actions` |
+| Latest, Earlier | `versions`, oldest first, each with its `text`, `time` and `note`; `version` (from 1), `defaultVersion`, `onVersionChange`, the newest by default | `__versions` · `__picks` · `__time` |
+| Body | A document's `# `, `## ` and `- ` lines become a title, headings and bullets; the lines that changed from the version before are marked and counted in the footer (`artifactLines`, `artifactChanges`) | `__body` · `__line` (`--title`, `--heading`, `--item`, `--changed`) · `__list` · `__bullet` · `__text` · `__footer` · `__note` |
+| Writing | `writing`: the newest version is still growing. It is shown as it arrives, and followed until you scroll up | `__caret` |
+| Code | `kind="code"`: monospace with line numbers, scrolls sideways | `__body--code` · `__line--code` · `__number` |
+| In the chat | `ArtifactCard` with `meta` and `onOpen` | `ds-artifact-card` · `__tile` · `__text` · `__name` · `__meta` |
+| — | `onCopy` (Angular `copyVersion`), `onDownload`, `labels` | |
+
+Give the panel a height and its text scrolls inside it.
+
+## Source Viewer
+
+A pattern from the Sort UI 2.0 **Patterns** page: the document behind a citation, open on the cited passage (**Source Viewer**, node `8476:20205`). The document is yours, as pages of text.
+
+```tsx
+<SourceViewer name="Q1-research.pdf" meta="Market research agent · 12 pages" pageCount={12} pages={pages} citations={citations} citation={open} onCitationChange={setOpen} />
+```
+
+```html
+<section dsSourceViewer name="Q1-research.pdf" meta="Market research agent · 12 pages" [pageCount]="12" [pages]="pages" [citations]="citations" [(citation)]="open"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Header | `name`, `meta`, `icon`, the page in view out of `pageCount`, arrows between citations, Close (`onClose`; Angular `closable`) | `ds-source-viewer` · `__header` · `__tile` · `__name` · `__meta` · `__page` · `__arrows` |
+| Citations | A Toggle per entry of `citations` (`id`, `page`), in the answer's order | `__citations` |
+| Open | `pages` of `passages` (`text`, `citation`); the open citation's passage is scrolled to and marked, the others are lighter. `height` sets the pane (300 px) | `__pane` · `__document` · `__sheet` · `__text` · `__passage` (`--open`) |
+| Citation 4 | Pages no citation points at fold into a gap (`sourceRows`) | `__gap` |
+| Opening | `loading` | `__loading` |
+| Missing | The citation's passage is on no page: says so and offers the file (`onOpenFile`; Angular `openable`) | `__missing` · `__hint` |
+| Narrow | Under 440 px the arrows and "of 12" go; the numbers stay | |
+| — | `labels` | |
+
+## Pinned Context
+
+A pattern from the Sort UI 2.0 **Patterns** page: key facts kept above the conversation so that every reply uses them (**Pinned Context**, node `8480:20677`). Finding the facts in a message, and counting the replies that used one, is yours.
+
+```tsx
+<PinnedContext pins={pins} onPinsChange={setPins} message={message} facts={facts} answer={answer} used={used} assistant="Claude" assistantIcon={<RiClaudeFill />} />
+```
+
+```html
+<section dsPinnedContext [(pins)]="pins" [message]="message" [facts]="facts" [answer]="answer" [used]="used" assistant="Claude">
+  <svg dsPinnedContextIcon …></svg>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Nothing pinned | The `message` with its `facts` (`id`, `label`, `text`) as chips; pressing one pins it | `ds-pinned-context` · `__empty` · `__bubble` · `__facts` · `__fact` |
+| Just pinned | The fact flies up and is lit for 2 s (`flyFrom`; still with reduced motion) | `__pin` (`--new`) |
+| In use | `pins` (`id`, `text`, `uses`), newest first, `defaultPins`, `onPinsChange`; the answer lists the ones it `used` | `__pins` · `__text` · `__uses` · `__used` |
+| Editing | Edit turns the pin into a field: Enter or leaving it saves, Escape cancels | `__item` |
+| Unpinned | Unpin, or the chip again, gives the fact back to its message, with focus on its chip | |
+| — | `labels` | |
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -5152,3 +5224,4 @@ These come from the Figma files, not the code:
 - Status Badge: Offline uses icon/black-disabled, which is the same dark grey in Dark mode, so the dot disappears on dark backgrounds.
 - Conversation List, Branch Switcher and Response Variants (2.0): Message Edit draws its Textarea in the Focus state; the code rings it only while it has focus (the static story shows it at rest, the pixel check allows the ring). Conversation List's Search draws the match in bold inside one text layer; the spec check skips that mixed-weight layer and compares the pixels. Response Variants keeps its cards side by side down to 480 px, between Figma's 640 and 380 px frames.
 - Welcome Screen, Mention Menu and Voice Input (2.0): Mention Menu's chips are Badges in Figma (12 px Medium, with padding); in a textarea they cannot take room, so the code tints the 13 px text, 4 px out at the sides, and widens the field's spaces by 3 px; picking a mention right after another leaves two spaces between them, so they do not touch. The send button is disabled while the message is empty, as in AI Chat Composer; Figma draws it enabled. Mention Menu's list stays at the card's left edge, as drawn, instead of following the caret. The docked composer's line keeps its colour while the field has focus. Voice Input's mic in the status line is a button that turns the mic off and on; Figma draws only the icon.
+- Artifact Panel, Source Viewer and Pinned Context (2.0): Artifact Panel's tint on changed lines of code runs as far as the longest line, so it stays whole when the code scrolls sideways; Figma lets that line run 5 px past its row. On a phone the Document or Code badge goes, so the file's name keeps its room. Source Viewer's Citation 4 is drawn with only the last lines of page 3; the code shows the page as it is given and scrolls to the passage.

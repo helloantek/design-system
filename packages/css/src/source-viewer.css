@@ -1,0 +1,264 @@
+/*
+ * Source Viewer (Sort UI 2.0 Patterns, 8476:20205): the document behind a citation, open on the cited passage. A
+ * header (the file, which page is in view, previous and next citation, Close), a numbered button per citation, and a
+ * pane with the pages that hold a citation: the open passage on a strong blue tint, the others lighter, the pages
+ * between folded into a gap. While the document opens, or when the passage has left it, the pane says so. Narrower
+ * than 440 px the arrows go and "p 3 of 12" becomes "p 3".
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-source-viewer" aria-labelledby="n">
+ *     <div class="ds-source-viewer__header"><span class="ds-source-viewer__tile" aria-hidden="true">…</span>
+ *       <div class="ds-source-viewer__title"><h2 class="ds-source-viewer__name" id="n">Q1-research.pdf</h2>
+ *         <p class="ds-source-viewer__meta">Market research agent · 12 pages</p></div>
+ *       [<span class="ds-source-viewer__page">p 3<span class="ds-source-viewer__of"> of 12</span></span>]
+ *       <span class="ds-source-viewer__arrows">…xs ghost Buttons…</span>…xs ghost Button (Close)…</div>
+ *     <div class="ds-source-viewer__citations" role="group">…sm Toggles…</div>
+ *     <div class="ds-source-viewer__pane"><div class="ds-source-viewer__document [ds-source-viewer__document--message]" role="region" tabindex="0">
+ *       <div class="ds-source-viewer__sheet" data-page="3"><h3 class="ds-source-viewer__sheet-name">Page 3</h3>
+ *         <p class="ds-source-viewer__text">…</p>
+ *         <p class="ds-source-viewer__text"><mark class="ds-source-viewer__passage [ds-source-viewer__passage--open]" data-citation="b">…</mark></p></div>
+ *       <p class="ds-source-viewer__gap">Pages 4–8</p>
+ *     | <p class="ds-source-viewer__loading">…Spinner…Opening Q1-research.pdf</p>
+ *     | <p class="ds-source-viewer__missing">…Citation 3 is no longer on page 7</p><p class="ds-source-viewer__hint">…</p>…xs outline Button…</div></div>
+ *     <span class="ds-source-viewer__status" role="status">Citation 2, page 3</span>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-source-viewer {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+    container-type: inline-size;
+  }
+
+  .ds-source-viewer__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+  }
+
+  .ds-source-viewer__tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-8);
+    height: var(--ds-spacing-8);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-source-viewer__tile > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-source-viewer__title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-source-viewer__name,
+  .ds-source-viewer__meta {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-source-viewer__name {
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-source-viewer__meta,
+  .ds-source-viewer__page {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-source-viewer__page {
+    flex-shrink: 0;
+    white-space: pre;
+  }
+
+  .ds-source-viewer__arrows {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  /* The lines between the parts take a pixel of their own, as in Figma. */
+  .ds-source-viewer__citations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-2);
+    border-top: var(--ds-stroke-width-1) solid var(--ds-border);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-source-viewer__pane {
+    padding: var(--ds-spacing-2);
+  }
+
+  .ds-source-viewer__document {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    outline: none;
+    background-color: var(--ds-muted);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .ds-source-viewer__document:focus-visible {
+    box-shadow: 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-source-viewer__document--message {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .ds-source-viewer__sheet {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-3) var(--ds-spacing-3-5) var(--ds-spacing-3-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-source-viewer__sheet-name {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-source-viewer__text {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .ds-source-viewer__passage {
+    display: block;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-1);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-palette-blue-tint);
+    color: var(--ds-foreground);
+    transition: background-color var(--ds-duration-200) var(--ds-ease-out);
+  }
+
+  .ds-source-viewer__passage--open {
+    background-color: var(--ds-palette-blue-tint-strong);
+  }
+
+  .ds-source-viewer__gap {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    margin: 0;
+    padding: var(--ds-spacing-1) var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-source-viewer__gap::before,
+  .ds-source-viewer__gap::after {
+    flex: 1;
+    border-top: var(--ds-stroke-width-1) dashed var(--ds-border);
+    content: '';
+  }
+
+  .ds-source-viewer__loading,
+  .ds-source-viewer__missing {
+    display: flex;
+    align-items: center;
+    margin: 0;
+  }
+
+  .ds-source-viewer__loading {
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-source-viewer__loading > .ds-spinner {
+    color: var(--ds-foreground);
+  }
+
+  .ds-source-viewer__missing {
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-palette-red-text);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-source-viewer__missing > svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-source-viewer__hint {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-source-viewer__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @container (max-width: 440px) {
+    /* With neither arrows nor Close after it, the page keeps the card's side padding. */
+    .ds-source-viewer__page:has(+ .ds-source-viewer__arrows:last-child) {
+      margin-inline-end: var(--ds-spacing-2);
+    }
+
+    .ds-source-viewer__arrows,
+    .ds-source-viewer__of {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-source-viewer__passage {
+      transition: none;
+    }
+  }
+}

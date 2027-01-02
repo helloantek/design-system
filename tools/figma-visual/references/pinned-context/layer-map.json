@@ -1,0 +1,28 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-pinned-context. Not mapped: the icons (Remix) and the library parts (Badge, Button, Input), which have references of their own.",
+ "layers": {
+  "root": {"stroke": "inset-shadow"},
+  "Pinned": {"selector": ".ds-pinned-context__pinned", "skip": ["h", "stroke"], "$why": "Its border to the next part takes a pixel of its own; in Figma the line is a separate layer."},
+  "Heading": {"selector": ".ds-pinned-context__heading"},
+  "Heading/TEXT": {"selector": ".ds-pinned-context__title"},
+  "Heading/TEXT#1": {"selector": ".ds-pinned-context__count"},
+  "Empty": {"selector": ".ds-pinned-context__empty", "skip": ["g"], "$why": "A paragraph of text, not a flex box: Figma's gap has nothing to measure."},
+  "Empty/TEXT": {"selector": ".ds-pinned-context__empty"},
+  "Food and walking": {"selector": "[data-pin=\"food\"] .ds-pinned-context__pin"},
+  "Food and walking/TEXT": {"selector": "[data-pin=\"food\"] .ds-pinned-context__text"},
+  "Budget is €900": {"selector": "[data-pin=\"budget\"] .ds-pinned-context__pin"},
+  "Budget is €900/TEXT": {"selector": "[data-pin=\"budget\"] .ds-pinned-context__text"},
+  "Budget is €900/TEXT#1": {"selector": "[data-pin=\"budget\"] .ds-pinned-context__uses"},
+  "Messages": {"selector": ".ds-pinned-context__messages"},
+  "User message": {"selector": ".ds-pinned-context__message"},
+  "Bubble": {"selector": ".ds-pinned-context__bubble", "skip": ["g"], "$why": "A paragraph of text, not a flex box: Figma's gap has nothing to measure."},
+  "Bubble/TEXT": {"selector": ".ds-pinned-context__bubble"},
+  "Pin chips": {"selector": ".ds-pinned-context__facts", "skip": ["w"], "$why": "It hugs the chips, whose labels render a px narrower here."},
+  "Answer": {"selector": ".ds-pinned-context__answer"},
+  "Assistant": {"selector": ".ds-pinned-context__assistant", "skip": ["w"], "$why": "The assistant's row fills the answer here (it is a block); Figma's hugs the name."},
+  "Claude": {"selector": ".ds-pinned-context__assistant"},
+  "Answer/TEXT#1": {"selector": ".ds-pinned-context__reply"},
+  "Used pins": {"selector": ".ds-pinned-context__used", "skip": ["w"], "$why": "The row fills the answer here and wraps; Figma's hugs the badges."},
+  "Used pins/TEXT": {"selector": ".ds-pinned-context__used"}
+ }
+}

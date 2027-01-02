@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Source Viewer (8476:20205): the card of each state frame (1x PNG, get_screenshot). renderers/source-viewer.tsx renders them.",
+ "component": "source-viewer",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8476:20205",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "open",
+   "nodeId": "8476:20218",
+   "props": {
+    "State": "Open"
+   },
+   "target": "#target .ds-source-viewer",
+   "nodeW": 500,
+   "nodeH": 422,
+   "viewport": {
+    "width": 580,
+    "height": 502
+   }
+  },
+  {
+   "slug": "gap",
+   "nodeId": "8476:20283",
+   "props": {
+    "State": "Gap"
+   },
+   "target": "#target .ds-source-viewer",
+   "nodeW": 500,
+   "nodeH": 422,
+   "viewport": {
+    "width": 580,
+    "height": 502
+   }
+  },
+  {
+   "slug": "opening",
+   "nodeId": "8476:20348",
+   "props": {
+    "State": "Opening"
+   },
+   "target": "#target .ds-source-viewer",
+   "nodeW": 500,
+   "nodeH": 422,
+   "viewport": {
+    "width": 580,
+    "height": 502
+   }
+  },
+  {
+   "slug": "narrow",
+   "nodeId": "8476:20405",
+   "props": {
+    "State": "Narrow"
+   },
+   "target": "#target .ds-source-viewer",
+   "nodeW": 380,
+   "nodeH": 422,
+   "viewport": {
+    "width": 460,
+    "height": 502
+   }
+  },
+  {
+   "slug": "missing",
+   "nodeId": "8476:20456",
+   "props": {
+    "State": "Missing"
+   },
+   "target": "#target .ds-source-viewer",
+   "nodeW": 500,
+   "nodeH": 422,
+   "viewport": {
+    "width": 580,
+    "height": 502
+   }
+  }
+ ]
+}

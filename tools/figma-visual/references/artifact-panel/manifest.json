@@ -1,0 +1,99 @@
+{
+ "$comment": "Sort UI 2.0 pattern Artifact Panel (8475:20070): the card of each state frame (1x PNG, get_screenshot). renderers/artifact-panel.tsx renders them.",
+ "component": "artifact-panel",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8475:20070",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "latest",
+   "nodeId": "8475:20083",
+   "props": {
+    "State": "Latest"
+   },
+   "target": "#target .ds-artifact-panel",
+   "nodeW": 500,
+   "nodeH": 429,
+   "viewport": {
+    "width": 580,
+    "height": 509
+   }
+  },
+  {
+   "slug": "earlier",
+   "nodeId": "8475:20177",
+   "props": {
+    "State": "Earlier"
+   },
+   "target": "#target .ds-artifact-panel",
+   "nodeW": 500,
+   "nodeH": 403,
+   "viewport": {
+    "width": 580,
+    "height": 483
+   }
+  },
+  {
+   "slug": "writing",
+   "nodeId": "8475:20261",
+   "props": {
+    "State": "Writing"
+   },
+   "target": "#target .ds-artifact-panel",
+   "nodeW": 500,
+   "nodeH": 313,
+   "viewport": {
+    "width": 580,
+    "height": 393
+   }
+  },
+  {
+   "slug": "code",
+   "nodeId": "8475:20355",
+   "props": {
+    "State": "Code"
+   },
+   "target": "#target .ds-artifact-panel",
+   "nodeW": 500,
+   "nodeH": 345,
+   "viewport": {
+    "width": 580,
+    "height": 425
+   }
+  },
+  {
+   "slug": "copied",
+   "nodeId": "8475:20434",
+   "props": {
+    "State": "Copied"
+   },
+   "target": "#target .ds-artifact-panel",
+   "nodeW": 500,
+   "nodeH": 429,
+   "viewport": {
+    "width": 580,
+    "height": 509
+   }
+  },
+  {
+   "slug": "chat",
+   "nodeId": "8475:20520",
+   "props": {
+    "State": "Chat"
+   },
+   "target": "#target [data-chat]",
+   "nodeW": 500,
+   "nodeH": 144,
+   "viewport": {
+    "width": 580,
+    "height": 224
+   }
+  }
+ ]
+}
