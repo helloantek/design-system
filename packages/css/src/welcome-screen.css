@@ -1,0 +1,170 @@
+/*
+ * Welcome Screen (Sort UI 2.0 Patterns, 8472:19465): the empty chat before the first message. The assistant's logo, a
+ * greeting and a line under it in the middle, the AI Chat Composer, then starter cards two in a row. The card whose
+ * prompt is typing itself into the composer is secondary. Paused, the line is amber and the composer and the cards are
+ * disabled. Narrower than 480 px the cards are one under another.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-welcome-screen" aria-labelledby="t">
+ *     <div class="ds-welcome-screen__greeting"><span class="ds-welcome-screen__icon"><svg/></span>
+ *       <h2 class="ds-welcome-screen__title" id="t">Good evening, Tomek</h2>
+ *       <p class="ds-welcome-screen__subtitle [ds-welcome-screen__subtitle--paused]">What should we get done?</p></div>
+ *     <div class="ds-ai-composer ds-ai-composer--column">…</div>
+ *     <ul class="ds-welcome-screen__starters" aria-label="Starters"><li>
+ *       <button class="ds-welcome-screen__starter [ds-welcome-screen__starter--typing]"><span class="ds-welcome-screen__starter-top">
+ *         <span class="ds-welcome-screen__starter-icon"><svg/></span><span class="ds-welcome-screen__starter-title">Plan my week</span></span>
+ *         <span class="ds-welcome-screen__starter-text">Turn my calendar and to-dos into a plan</span></button></li>…</ul>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-welcome-screen {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: var(--ds-spacing-6);
+    padding: var(--ds-spacing-10) var(--ds-spacing-6) var(--ds-spacing-6);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+    container-type: inline-size;
+  }
+
+  .ds-welcome-screen__greeting {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+    text-align: center;
+  }
+
+  .ds-welcome-screen__icon {
+    display: inline-flex;
+    margin-bottom: var(--ds-spacing-3);
+    color: var(--ds-foreground);
+  }
+
+  .ds-welcome-screen__icon > svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ds-welcome-screen__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-2xl);
+    font-weight: var(--ds-font-weight-medium);
+    letter-spacing: -0.015em;
+    line-height: var(--ds-text-2xl--line-height);
+  }
+
+  .ds-welcome-screen__subtitle {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-welcome-screen__subtitle--paused {
+    color: var(--ds-palette-amber-text);
+  }
+
+  .ds-welcome-screen__starters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-spacing-1-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-welcome-screen__starters > li {
+    display: flex;
+    min-width: 0;
+  }
+
+  .ds-welcome-screen__starter {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ds-spacing-1);
+    min-width: 0;
+    margin: 0;
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+    border: 0;
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--ds-duration-150) var(--ds-ease-out);
+  }
+
+  .ds-welcome-screen__starter:hover:enabled {
+    background-color: var(--ds-muted);
+  }
+
+  .ds-welcome-screen__starter--typing,
+  .ds-welcome-screen__starter--typing:hover:enabled {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-welcome-screen__starter:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-2) var(--ds-ring);
+  }
+
+  .ds-welcome-screen__starter:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .ds-welcome-screen__starter-top {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-welcome-screen__starter-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-welcome-screen__starter-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-welcome-screen__starter-title {
+    min-width: 0;
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-welcome-screen__starter-text {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  @container (max-width: 480px) {
+    .ds-welcome-screen__starters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ds-welcome-screen__starter {
+      transition: none;
+    }
+  }
+}

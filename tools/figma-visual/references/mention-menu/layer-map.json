@@ -1,0 +1,87 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-mention-menu. Not mapped: the icons (Remix) and the library parts (AI Chat Composer's insides, Button, Avatar), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow"
+  },
+  "Conversation": {
+   "selector": ".ds-mention-menu__conversation"
+  },
+  "Conversation/Assistant": {
+   "selector": ".ds-mention-menu__assistant",
+   "skip": [
+    "w"
+   ],
+   "$why": "The assistant's row fills the card here (it is a block); Figma's hugs the name."
+  },
+  "Conversation/Assistant/TEXT": {
+   "selector": ".ds-mention-menu__assistant"
+  },
+  "Conversation/TEXT": {
+   "selector": ".ds-mention-menu__message"
+  },
+  "Composer": {
+   "selector": ".ds-mention-menu__composer"
+  },
+  "Composer/AI Chat Composer": {
+   "selector": ".ds-ai-composer",
+   "stroke": "inset-shadow",
+   "skip": [
+    "p"
+   ],
+   "$why": "Figma lays the top line out as a stroke of 1 px; here it is an inset shadow over 1 px of padding."
+  },
+  "Mention list": {
+   "selector": ".ds-mention-menu__popup",
+   "stroke": "inset-shadow"
+  },
+  "Mention list/Items": {
+   "selector": ".ds-mention-menu__popup > :first-child",
+   "skip": [
+    "p",
+    "w",
+    "h"
+   ],
+   "$why": "With options it is the scrolling list with this padding; with nothing found the text is inset by the same 4 px as a margin (the Mention list box checks the size)."
+  },
+  "Mention list/Items/People": {
+   "selector": ".ds-mention-menu__heading"
+  },
+  "Mention list/Items/People/TEXT": {
+   "selector": ".ds-mention-menu__heading"
+  },
+  "Mention list/Items/Maya Chen": {
+   "selector": ".ds-mention-menu__option"
+  },
+  "Mention list/Items/Maya Chen/TEXT": {
+   "selector": ".ds-mention-menu__name"
+  },
+  "Mention list/Items/Maya Chen/TEXT#1": {
+   "selector": ".ds-mention-menu__hint"
+  },
+  "Mention list/Items/Marek Nowak": {
+   "selector": ".ds-mention-menu__option:nth-child(3)"
+  },
+  "Mention list/Items/Market research/Tile": {
+   "selector": ".ds-mention-menu__tile--agent"
+  },
+  "Mention list/Items/Q1-research.pdf/Tile": {
+   "selector": ".ds-mention-menu__tile--file"
+  },
+  "Mention list/Items/Commands": {
+   "selector": ".ds-mention-menu__heading"
+  },
+  "Mention list/Items/summarize": {
+   "selector": ".ds-mention-menu__option"
+  },
+  "Mention list/Items/Empty": {
+   "selector": ".ds-mention-menu__empty"
+  },
+  "Mention list/Items/Empty/TEXT": {
+   "selector": ".ds-mention-menu__empty-title"
+  },
+  "Mention list/Items/Empty/TEXT#1": {
+   "selector": ".ds-mention-menu__empty-text"
+  }
+ }
+}

@@ -61,7 +61,7 @@ On phones, components turn off the browser's grey tap highlight (they draw their
 Angular 22, with the same markup and classes as `ds-react` (each Angular story is checked against its React twin):
 
 - **Components (61):** Accordion, AI Chat Composer, AI Trace, Alert, Alert Dialog, Aspect Ratio, Attachment, Avatar, Badge, Breadcrumb, Bubble, Button, Button Group, Calendar, Card, Carousel, Chart, Checkbox, Collapsible, Combobox, Command, Context Menu, Date Picker, Dialog, Diff, Drawer, Dropdown Menu, Empty, Field, File Icon, Filter Chip, Hover Card, Input, Input OTP, Item, Kbd, Marker, Menubar, Message, Message Scroller, Navigation Menu, Pagination, Popover, Progress, Radio, Select, Separator, Sheet, Sidebar, Slider, Sonner, Spinner, Stepper, Switch, Table, Tabs, Textarea, Toggle, Toggle Group, Tooltip, Usage Bar.
-- **Patterns (112):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Dock, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, AI Column, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Branch Switcher, Breakdown Chart, Browser Frame, Bulk Generation, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Conversation List, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Extracted Fields, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Message Actions, Model Picker, NL Filter, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Research Progress, Response Variants, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Workflow Canvas, Writing Assistant.
+- **Patterns (115):** Agent Builder, Agent Card, Agent Checkpoints, Agent Cursors, Agent Dock, Agent Findings, Agent Fleet, Agent Gallery, Agent Graph, Agent Handoff, Agent Inbox, Agent Lanes, Agent Ledger, Agent Monitor, Agent Plan, Agent Queue, Agent Recap, Agent Steering, Agent Terminal, Agent Trail, Agent Tree, AI Answer, AI Column, Approval Card, Approval Gates, Automation Card, Autonomy Dial, Away Summary, Billing Schedule, Branch Switcher, Breakdown Chart, Browser Frame, Bulk Generation, Change Preview, Change Summary, Changeset Review, Cited Answer, Collaboration Stream, Comment Thread, Comments Panel, Compact Breakdown, Conflict Radar, Context Map, Context Window, Conversation List, Cost Estimate, Cost Waterfall, Data Table, Date Range Picker, Decision Card, Decision Inbox, Decision Tree, Delegate Board, Dropzone, Email Draft, Eval Compare, Eval Scorecard, Experiment Card, Extracted Fields, Fallback Chain, Fan-out Grid, Filter Bar, Guardrail Hits, Injection Warning, Inline Diff, Integration Picker, Integration Settings, Judge Bracket, KPI Chart, MCP Servers, Memory Panel, Mention Menu, Message Actions, Model Picker, NL Filter, Notification Stack, Parallel Attempts, Permission Request, Plan vs Actual, Policy Block, Preflight Checks, Profile Menu, Progress Tracker, Project Card, Prompt Library, Prompt Playground, Prompt Versions, Reaction Bar, Research Progress, Response Variants, Retry Timeline, Review Center, Root Cause Tree, Run Logs, Running Now, Scheduled Runs, Session Replay, Setup Guide, Smart Recommendation, Stepper Form, Tag Input, Thinking Loader, Thinking State, Tips Panel, Token Budget, Tool Access Map, Tool Call Card, Tool Catalog, Trace Waterfall, Trust Levels, Usage Meter, Voice Input, Welcome Screen, Workflow Canvas, Writing Assistant.
 In Storybook, the toolbar's **Framework** switch shows each story from either build.
 
 Usage:
@@ -3058,6 +3058,79 @@ A pattern from the Sort UI 2.0 **Patterns** page: two answers to one message sid
 | Picked | The kept answer under the `assistant`, and a muted row saying which was folded away, with Undo (`picked`, `defaultPicked`, `onPickedChange`) | `__answer` · `__assistant` · `__folded` · `__check` · `__folded-text` · `__undo` |
 | — | `labels` | |
 
+## Welcome Screen
+
+A pattern from the Sort UI 2.0 **Patterns** page: an empty chat with a greeting, the composer and starter cards (**Welcome Screen**, node `8472:19465`).
+
+```tsx
+<WelcomeScreen name="Tomek" icon={<RiClaudeFill />} starters={starters} onSubmit={startChat} leading={addButton} model={modelPicker} />
+```
+
+```html
+<section dsWelcomeScreen name="Tomek" [starters]="starters" (submit)="startChat($event)">
+  <svg dsWelcomeScreenIcon …></svg>
+  <ng-template dsWelcomeStarterIcon="mail"><svg …></svg></ng-template>
+  <button dsButton dsComposerLeading variant="ghost" size="sm" aria-label="Add files or tools">…</button>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Greeting | "Good morning, afternoon or evening" for `now` (`dayPart`) and the `name`, under the `icon` | `ds-welcome-screen` · `__greeting` · `__icon` · `__title` · `__subtitle` |
+| Empty, Ready | An [AI Chat Composer](#ai-chat-composer) in the column layout: `value`, `defaultValue`, `onValueChange`, `onSubmit`, `onDictate`, `placeholder`, `leading`, `model` | — |
+| Starter cards, Picked | `starters` (`id`, `icon`, `title`, `description`, `prompt`). Picking one marks it and types its `prompt` a letter every `typeMs` (`picked`, `onPickedChange`); typing yourself stops it, Enter completes it, and with reduced motion it lands whole. Narrow, the cards stack | `__starters` · `__starter` · `--typing` · `__starter-top` · `__starter-icon` · `__starter-title` · `__starter-text` |
+| Paused | `paused`: why nothing can be sent; the composer and the cards are off | `__subtitle--paused` |
+| — | `labels` | |
+
+## Mention Menu
+
+A pattern from the Sort UI 2.0 **Patterns** page: @ for people, agents and files, / for commands, in a docked composer (**Mention Menu**, node `8473:19581`).
+
+```tsx
+<MentionMenu items={items} message="The Q1 research is done." assistant="Claude" assistantIcon={<RiClaudeFill />} onSubmit={(text, mentions) => send(text, mentions)} />
+```
+
+```html
+<section dsMentionMenu [items]="items" message="The Q1 research is done." assistant="Claude" (submit)="send($event.value, $event.mentions)">
+  <svg dsMentionMenuAssistantIcon …></svg>
+  <ng-template dsMentionMenuIcon="pdf"><svg …></svg></ng-template>
+</section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| At rest | The last `message` under the `assistant`, and the docked composer | `ds-mention-menu` · `__conversation` · `__assistant` · `__message` · `__composer` |
+| @ typed, / typed, Filtering | `items` (`id`, `kind`: `person`, `agent`, `file`, `command`, `name`, `hint`, `initials`, `icon`) grouped by kind and filtered as you type (`mentionTrigger`, `mentionGroups`); arrows move, Enter, Tab or a click picks, Escape closes | `__popup` · `__list` · `__group` · `__heading` · `__option` · `--active` · `__tile` · `__name` · `__hint` |
+| No match | Says what did not match | `__empty` · `__empty-title` · `__empty-text` |
+| Picked | A pick is a tinted name in plain text (`mentionChips`): people neutral, agents violet, commands teal. Backspace right after one removes it whole (`removeMentionBefore`) | `ds-ai-composer-token` |
+| — | `value`, `defaultValue`, `onValueChange`, `onDictate`, `leading`, `model`, `labels` | |
+
+Give the card room above the composer for the list: it opens over the conversation and does not grow the card.
+
+## Voice Input
+
+A pattern from the Sort UI 2.0 **Patterns** page: speak a message instead of typing it (**Voice Input**, node `8474:19772`). The microphone, the speech recognition and the voice are yours; the component shows their state.
+
+```tsx
+<VoiceInput state={state} transcript={settled} pending={newest} seconds={seconds} levels={levels} onStart={listen} onStop={finish} onCancel={drop} onSubmit={send} />
+```
+
+```html
+<section dsVoiceInput [state]="state()" [transcript]="settled()" [pending]="newest()" [seconds]="seconds()" [levels]="levels()"
+  (start)="listen()" (stop)="finish()" (cancel)="drop()" (submit)="send($event)"></section>
+```
+
+| Figma | React | CSS class |
+|---|---|---|
+| Idle | The `message`, the `assistant`, and a docked composer whose mic calls `onStart` | `ds-voice-input` · `__conversation` · `__assistant` · `__message` |
+| Listening, Muted | `state="listening"` or `"muted"`: a mic button (`onMutedChange`), the `seconds`, the `transcript` with the `pending` words muted, and the waveform from `levels`. Cancel or Escape calls `onCancel`, Stop `onStop`, Send `onSubmit` | `__status` · `__mic` · `__label` · `__time` |
+| Transcribing | `state="transcribing"`: the last words are read; then set `value` to the transcript and go back to `idle` | `__status` |
+| Speaking | `state="speaking"` with `reading` (`at`, `total`) and `onStopReading` | `__speaking` · `__speaking-text` |
+| Blocked | `state="blocked"`: how to allow the microphone, and Try again (`onStart`) | `__warning` · `__retry` |
+| — | `labels` | |
+
+Focus follows the bar: on Stop while listening, on Cancel while transcribing, and back in the message when it ends.
+
 ## Integration Settings
 
 A pattern from the Sort UI 2.0 **Patterns** page: the settings card of one connected service, with a switch that pauses it and a save bar (**Integration Settings**, node `6736:12241`).
@@ -3290,6 +3363,7 @@ const [prompt, setPrompt] = useState('');
 
 | Figma property | React prop | CSS class |
 |---|---|---|
+| Style = Default · Docked | `variant`: `default` · `docked` (no box of its own, only a line above: for the bottom of a small card) | `--docked` |
 | Layout = Row · Column | `layout`: `auto` (default: a 40 px row until the text wraps or has a line break, or there is a `header` or `badges`; the textarea is never remounted, so focus stays) · `row` · `column` | `ds-ai-composer` · `--column` |
 | State = Default · Recording · Transcribing | `state`: `default` · `recording` (cancel, the waveform from `levels` 0–1, stop) · `transcribing` (cancel, `transcribingLabel` as a status, a spinner) | `--recording` · `--transcribing` |
 | header | `header`: attachments above the text | `ds-ai-composer__header` |
@@ -3297,9 +3371,9 @@ const [prompt, setPrompt] = useState('');
 | Maximize | `maximize`: `auto` (default: the expand button once the text scrolls; expanded it grows to 24 lines) · `true` · `false` | `ds-ai-composer__expand` · `--expanded` |
 | Bar: + · Type=Badges · model · Dictate | `leading` (usually a ghost sm + that opens a menu) · `badges` · `model` (a ghost sm button with a chevron; its label is regular weight and its chevron 14 px) · `dictate` (default true) with `onDictate` | `ds-ai-composer__leading` · `__badges` · `__trailing` |
 | send | the default sm button, disabled while the prompt is empty and there is no header (`submitDisabled` overrides), and all of it with `disabled` | — |
-| AI Chat Composer Token | `tokens` tints /commands in the prompt (default `/\/[\w.-]+/` at a word start; `false` turns it off); `AIChatComposerToken` draws one elsewhere | `ds-ai-composer-token` |
+| AI Chat Composer Token | `tokens` tints /commands in the prompt (default `/\/[\w.-]+/` at a word start; `false` turns it off), or exactly the ranges you pass (`{ start, end, tone }`); `AIChatComposerToken` draws one elsewhere | `ds-ai-composer-token` |
 
-Labels for the icon buttons: `sendLabel`, `dictateLabel`, `cancelRecordingLabel`, `stopRecordingLabel`, `expandLabel`, `collapseLabel`. `inputRef` reaches the textarea.
+Labels for the icon buttons: `sendLabel`, `dictateLabel`, `cancelRecordingLabel`, `stopRecordingLabel`, `expandLabel`, `collapseLabel`. `inputRef` reaches the textarea. `suggestions` (`id`, `open`, `activeId`) tells screen readers about a list you show for the field, and `readOnly` keeps the text from being edited while you fill it in.
 
 ## AI Trace
 
@@ -5077,3 +5151,4 @@ These come from the Figma files, not the code:
 - Button (2.0): Variant=Default draws Hover exactly like Default, so the primary button gives no hover feedback; in Focus the Default variant drops its inset highlight and Outline drops its control shadow (local effects instead of the effect styles).
 - Status Badge: Offline uses icon/black-disabled, which is the same dark grey in Dark mode, so the dot disappears on dark backgrounds.
 - Conversation List, Branch Switcher and Response Variants (2.0): Message Edit draws its Textarea in the Focus state; the code rings it only while it has focus (the static story shows it at rest, the pixel check allows the ring). Conversation List's Search draws the match in bold inside one text layer; the spec check skips that mixed-weight layer and compares the pixels. Response Variants keeps its cards side by side down to 480 px, between Figma's 640 and 380 px frames.
+- Welcome Screen, Mention Menu and Voice Input (2.0): Mention Menu's chips are Badges in Figma (12 px Medium, with padding); in a textarea they cannot take room, so the code tints the 13 px text and draws the outline around it. The send button is disabled while the message is empty, as in AI Chat Composer; Figma draws it enabled. Mention Menu's list stays at the card's left edge, as drawn, instead of following the caret. Voice Input's mic in the status line is a button that turns the mic off and on; Figma draws only the icon.

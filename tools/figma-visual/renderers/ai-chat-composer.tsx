@@ -6,8 +6,9 @@ import type { Renderer } from './types';
 // placeholder, the 'Opus 5.5 High' model button with a chevron, dictate and an enabled send button (as drawn), Figma's
 // sample waveform while recording and 'Transcribing...' while transcribing. The composer is 448 px wide, as in Figma.
 export const renderAIChatComposer: Renderer = (p) => (
-  <div id="target" style={{ display: 'inline-flex', padding: 4, background: 'var(--ds-background)' }}>
+  <div id="target" style={{ display: 'inline-flex', padding: 4, background: p.Style === 'Docked' ? 'var(--ds-card)' : 'var(--ds-background)' }}>
     <AIChatComposer
+      variant={p.Style === 'Docked' ? 'docked' : 'default'}
       style={{ width: 448 }}
       layout={p.Layout === 'Column' ? 'column' : 'row'}
       state={p.State.toLowerCase() as AIChatComposerState}

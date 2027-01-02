@@ -1,0 +1,99 @@
+{
+ "$comment": "Sort UI 2.0 pattern Mention Menu (8473:19581): the card of each state frame (1x PNG, get_screenshot). renderers/mention-menu.tsx renders them.",
+ "component": "mention-menu",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8473:19581",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "rest",
+   "nodeId": "8473:19594",
+   "props": {
+    "State": "rest"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 175,
+   "viewport": {
+    "width": 600,
+    "height": 255
+   }
+  },
+  {
+   "slug": "mention",
+   "nodeId": "8473:19631",
+   "props": {
+    "State": "mention"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 441,
+   "viewport": {
+    "width": 600,
+    "height": 521
+   }
+  },
+  {
+   "slug": "filtering",
+   "nodeId": "8473:19706",
+   "props": {
+    "State": "filtering"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 379,
+   "viewport": {
+    "width": 600,
+    "height": 459
+   }
+  },
+  {
+   "slug": "commands",
+   "nodeId": "8473:19767",
+   "props": {
+    "State": "commands"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 349,
+   "viewport": {
+    "width": 600,
+    "height": 429
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "8473:19834",
+   "props": {
+    "State": "empty"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 245,
+   "viewport": {
+    "width": 600,
+    "height": 325
+   }
+  },
+  {
+   "slug": "picked",
+   "nodeId": "8473:19876",
+   "props": {
+    "State": "picked"
+   },
+   "target": "#target .ds-mention-menu",
+   "nodeW": 520,
+   "nodeH": 175,
+   "viewport": {
+    "width": 600,
+    "height": 255
+   }
+  }
+ ]
+}

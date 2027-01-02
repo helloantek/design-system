@@ -5,7 +5,7 @@
  * attachments in a header and highlighted /commands. Values are Sort UI 2.0 tokens. Framework-agnostic.
  *
  * Markup (parts in [] are optional), one grid in both layouts so the prompt stays the same element when it switches:
- *   <div class="ds-ai-composer [ds-ai-composer--column] [--recording | --transcribing] [--expanded]">
+ *   <div class="ds-ai-composer [ds-ai-composer--docked] [ds-ai-composer--column] [--recording | --transcribing] [--expanded]">
  *     [<div class="ds-ai-composer__header">…Attachments…</div>]                    (Column: Figma "header")
  *     <div class="ds-ai-composer__field">                                           (Figma "text": the prompt)
  *       <div class="ds-ai-composer__backdrop" aria-hidden>…text with <mark class="ds-ai-composer-token">…</mark>…</div>
@@ -19,6 +19,10 @@
  *     <span class="ds-ai-composer__trailing">…model, dictate, send…</span>
  *   </div>
  *   <mark class="ds-ai-composer-token">/release-notes</mark>                         (Figma "AI Chat Composer Token")
+ *
+ * Docked (Figma Style=Docked, 8488:21462 and on): no box of its own, only a line above, for the bottom of a small card.
+ * Tokens: ds-ai-composer-token is blue; --neutral, --violet, --teal and --outline are mentions, --muted is text that
+ * is not final yet.
  *
  * Row (Figma Layout=Row): the + button, the one-line prompt and the actions on one 40 px line. Column: the header, the
  * text area (with the maximize button) and the actions bar below. The prompt is a transparent-text textarea over a
@@ -51,6 +55,27 @@
     box-shadow:
       inset 0 0 0 var(--ds-stroke-width-1) var(--ds-ring),
       0 0 0 calc(var(--ds-spacing-0-5) + var(--ds-stroke-width-1)) var(--ds-alpha-ring-30);
+  }
+
+  /* Style=Docked: the card around it has the border and the corners, so here is only the line above, 4 px in at the sides. */
+  .ds-ai-composer--docked {
+    padding: var(--ds-stroke-width-1) var(--ds-spacing-1) 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: inset 0 var(--ds-stroke-width-1) 0 0 var(--ds-border);
+  }
+
+  .ds-ai-composer--docked:has(.ds-ai-composer__input:focus-visible) {
+    box-shadow: inset 0 var(--ds-stroke-width-1) 0 0 var(--ds-ring);
+  }
+
+  /* Disabled: the whole box at half opacity, its disabled buttons not faded twice. */
+  .ds-ai-composer[aria-disabled='true'] {
+    opacity: 0.5;
+  }
+
+  .ds-ai-composer[aria-disabled='true'] .ds-button:disabled {
+    opacity: 1;
   }
 
   /* Its buttons are round, as Figma draws them. */
@@ -114,6 +139,11 @@
     top: var(--ds-spacing-1-5);
     right: var(--ds-spacing-1-5);
     display: flex;
+  }
+
+  .ds-ai-composer--docked .ds-ai-composer__expand {
+    top: calc(var(--ds-spacing-1-5) + var(--ds-stroke-width-1));
+    right: var(--ds-spacing-2-5);
   }
 
   /* Figma "AI Chat Composer Bar": 40 px, the leading button 6 px in, the trailing group 6 px in with 4 px gaps. */
@@ -191,10 +221,12 @@
 
   /* Figma "AI Chat Composer Token": a /command in blue tint, 20 px tall, radius 4, 4 px either side. */
   .ds-ai-composer-token {
+    --token-tint: var(--ds-palette-blue-tint);
+
     display: inline-block;
     padding: 0 var(--ds-spacing-1);
     border-radius: var(--ds-radius-xs);
-    background-color: var(--ds-palette-blue-tint);
+    background-color: var(--token-tint);
     color: var(--ds-palette-blue-text);
     font-family: var(--ds-font-sans);
     font-size: var(--ds-text-xs);
@@ -208,8 +240,42 @@
     display: inline;
     padding: 0;
     box-shadow:
-      calc(var(--ds-spacing-1) * -1) 0 0 var(--ds-palette-blue-tint),
-      var(--ds-spacing-1) 0 0 var(--ds-palette-blue-tint);
+      calc(var(--ds-spacing-1) * -1) 0 0 var(--token-tint),
+      var(--ds-spacing-1) 0 0 var(--token-tint);
+  }
+
+  /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline). */
+  .ds-ai-composer-token--neutral {
+    --token-tint: var(--ds-fill-2);
+
+    color: var(--ds-foreground);
+  }
+
+  .ds-ai-composer-token--violet {
+    --token-tint: var(--ds-palette-violet-tint);
+
+    color: var(--ds-palette-violet-text);
+  }
+
+  .ds-ai-composer-token--teal {
+    --token-tint: var(--ds-palette-teal-tint);
+
+    color: var(--ds-palette-teal-text);
+  }
+
+  .ds-ai-composer-token--outline {
+    --token-tint: transparent;
+
+    color: var(--ds-foreground);
+    outline: var(--ds-stroke-width-1) solid var(--ds-border);
+    outline-offset: var(--ds-spacing-0-5);
+  }
+
+  /* Words that are not final yet: muted, without a chip. */
+  .ds-ai-composer-token--muted {
+    --token-tint: transparent;
+
+    color: var(--ds-muted-foreground);
   }
 
   /* Type=Badges: tool badges after the + button, 4 px apart, 8 px in. */

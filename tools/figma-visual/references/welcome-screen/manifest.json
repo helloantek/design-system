@@ -1,0 +1,71 @@
+{
+ "$comment": "Sort UI 2.0 pattern Welcome Screen (8472:19465): the card of each state frame (1x PNG, get_screenshot). renderers/welcome-screen.tsx renders them.",
+ "component": "welcome-screen",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8472:19465",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "empty",
+   "nodeId": "8472:19478",
+   "props": {
+    "State": "empty"
+   },
+   "target": "#target .ds-welcome-screen",
+   "nodeW": 640,
+   "nodeH": 442,
+   "viewport": {
+    "width": 720,
+    "height": 522
+   }
+  },
+  {
+   "slug": "picked",
+   "nodeId": "8472:19542",
+   "props": {
+    "State": "picked"
+   },
+   "target": "#target .ds-welcome-screen",
+   "nodeW": 640,
+   "nodeH": 442,
+   "viewport": {
+    "width": 720,
+    "height": 522
+   }
+  },
+  {
+   "slug": "ready",
+   "nodeId": "8472:19606",
+   "props": {
+    "State": "ready"
+   },
+   "target": "#target .ds-welcome-screen",
+   "nodeW": 640,
+   "nodeH": 462,
+   "viewport": {
+    "width": 720,
+    "height": 542
+   }
+  },
+  {
+   "slug": "paused",
+   "nodeId": "8472:19670",
+   "props": {
+    "State": "paused"
+   },
+   "target": "#target .ds-welcome-screen",
+   "nodeW": 640,
+   "nodeH": 442,
+   "viewport": {
+    "width": 720,
+    "height": 522
+   }
+  }
+ ]
+}

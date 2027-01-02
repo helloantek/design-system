@@ -1,0 +1,199 @@
+/*
+ * Mention Menu (Sort UI 2.0 Patterns, 8473:19581): a docked AI Chat Composer at the bottom of a chat card, and the list
+ * that @ (people, agents, files) or / (commands) opens above it: 300 px, 4 px over the composer, 24 px in. Headings
+ * per kind, the lit option secondary; people have an Avatar, agents a violet tile, files a muted one, commands a teal
+ * one. Nothing found is said in the list's place. In the text a pick is an ds-ai-composer-token in its kind's tone.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-mention-menu">
+ *     [<div class="ds-mention-menu__conversation"><div class="ds-mention-menu__assistant"><span class="ds-mention-menu__assistant-icon"><svg/></span>Claude</div>
+ *       <div class="ds-mention-menu__message">…</div></div>]
+ *     <div class="ds-mention-menu__composer">
+ *       [<div class="ds-mention-menu__popup">
+ *         <div class="ds-mention-menu__list" role="listbox" aria-label="Mention">
+ *           <div class="ds-mention-menu__group" role="group" aria-labelledby="h"><div class="ds-mention-menu__heading" id="h">People</div>
+ *             <div class="ds-mention-menu__option [ds-mention-menu__option--active]" role="option" aria-selected="true">
+ *               …xs Avatar… | <span class="ds-mention-menu__tile ds-mention-menu__tile--agent|file|command"><svg/></span>
+ *               <span class="ds-mention-menu__name">Maya Chen</span><span class="ds-mention-menu__hint">Design · online</span></div>…</div>…</div>
+ *         | <div class="ds-mention-menu__empty" role="status"><p class="ds-mention-menu__empty-title">No one matches “zoe”</p>
+ *             <p class="ds-mention-menu__empty-text">Try a name, an agent or a file.</p></div></div>]
+ *       <div class="ds-ai-composer ds-ai-composer--docked ds-ai-composer--column">…</div></div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-mention-menu {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  /* The last answer, above the composer. */
+  .ds-mention-menu__conversation {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-4) var(--ds-spacing-4) var(--ds-spacing-3);
+  }
+
+  .ds-mention-menu__assistant {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-mention-menu__assistant-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .ds-mention-menu__assistant-icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-mention-menu__message {
+    color: var(--ds-foreground);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-mention-menu__composer {
+    position: relative;
+  }
+
+  .ds-mention-menu__popup {
+    position: absolute;
+    bottom: calc(100% + var(--ds-spacing-1));
+    left: var(--ds-spacing-6);
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(300px, 100% - 2 * var(--ds-spacing-6));
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-popover);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-popover);
+    color: var(--ds-popover-foreground);
+  }
+
+  .ds-mention-menu__list {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    overflow-y: auto;
+    max-height: 320px;
+    padding: var(--ds-spacing-1);
+    scrollbar-width: thin;
+  }
+
+  .ds-mention-menu__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-mention-menu__heading {
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2) var(--ds-spacing-0-5);
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-mention-menu__option {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2-5);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+    cursor: pointer;
+  }
+
+  .ds-mention-menu__option--active {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-mention-menu__tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--ds-spacing-5);
+    height: var(--ds-spacing-5);
+    border-radius: var(--ds-radius-xs);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+  }
+
+  .ds-mention-menu__tile--agent {
+    background-color: var(--ds-palette-violet-tint);
+    color: var(--ds-palette-violet-text);
+  }
+
+  .ds-mention-menu__tile--command {
+    background-color: var(--ds-palette-teal-tint);
+    color: var(--ds-palette-teal-text);
+  }
+
+  .ds-mention-menu__tile > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ds-mention-menu__name {
+    overflow: hidden;
+    flex: 0 1 auto;
+    min-width: 0;
+    color: var(--ds-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The hint gives way first. */
+  .ds-mention-menu__hint {
+    overflow: hidden;
+    flex: 1 1000 0;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Nothing found: 10 × 12 px inside the list's own 4 px. */
+  .ds-mention-menu__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    margin: var(--ds-spacing-1);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-3);
+  }
+
+  .ds-mention-menu__empty-title,
+  .ds-mention-menu__empty-text {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-mention-menu__empty-title {
+    color: var(--ds-foreground);
+  }
+
+  .ds-mention-menu__empty-text {
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+}
