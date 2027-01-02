@@ -103,9 +103,15 @@ export function BrowserFrame({ url, status = 'live', statusText, progress = 0, t
       setMeasured((prev) => (prev && prev.x === next.x && prev.y === next.y ? prev : next));
     };
     measure();
+    // Web fonts that load later move the target (the page keeps its size): measure again once they are in.
+    let live = true;
+    document.fonts?.ready.then(() => live && measure());
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
     observer?.observe(page);
-    return () => observer?.disconnect();
+    return () => {
+      live = false;
+      observer?.disconnect();
+    };
   }, [status, pointerTarget, children]);
   const pointer = status === 'live' ? (pointerProp ?? measured) : null;
 
