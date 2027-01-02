@@ -1,0 +1,197 @@
+/*
+ * Response Variants (Sort UI 2.0 Patterns, 8477:20305): two answers to one message, side by side, and the pick
+ * between them. The message is a muted bubble at the end; under it "Which response is better?" with a hint, then a
+ * bordered card per answer with its label, a spinner while it is thinking or writing, its text and "I prefer this"
+ * (disabled until both are written). Once one is kept the chat shows it under the assistant's name, and a muted
+ * row says which one was folded away, with Undo. Narrower than 480 px the cards stack.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <section class="ds-response-variants" aria-labelledby="q">
+ *     <div class="ds-response-variants__message"><p class="ds-response-variants__bubble">…</p></div>
+ *     <div class="ds-response-variants__question"><span class="ds-response-variants__icon">…</span>
+ *       <div class="ds-response-variants__question-text"><h3 class="ds-response-variants__title" id="q">Which response is better?</h3>
+ *         <p class="ds-response-variants__hint">Pick one to keep it in the chat.</p></div></div>
+ *     <div class="ds-response-variants__variants">
+ *       <section class="ds-response-variants__variant" data-variant="a" [aria-busy]><h4 class="ds-response-variants__label">Response 1</h4>
+ *         [<div class="ds-response-variants__state"><span class="ds-spinner"/>Writing…</div>]
+ *         <div class="ds-response-variants__text">…</div><span class="ds-response-variants__push"></span>
+ *         …xs outline Button ds-response-variants__prefer (I prefer this)…</section>…</div>
+ *   | <div class="ds-response-variants__answer"><div class="ds-response-variants__assistant"><span class="ds-response-variants__icon">…</span>Claude</div>
+ *       <div class="ds-response-variants__text">…</div></div>
+ *     <div class="ds-response-variants__folded" role="status"><svg class="ds-response-variants__check"/>
+ *       <span class="ds-response-variants__folded-text">You kept Response 2. Response 1 is folded away.</span>…xs ghost Button ds-response-variants__undo…</div>
+ *   </section>
+ */
+@layer ds.components {
+  .ds-response-variants {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-3);
+    min-width: 0;
+    padding: var(--ds-spacing-4);
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+    container-type: inline-size;
+  }
+
+  .ds-response-variants__message {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .ds-response-variants__bubble {
+    box-sizing: border-box;
+    max-width: calc(100% - var(--ds-spacing-10));
+    margin: 0;
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2-5);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+    color: var(--ds-foreground);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .ds-response-variants__question,
+  .ds-response-variants__assistant,
+  .ds-response-variants__state,
+  .ds-response-variants__folded {
+    display: flex;
+    align-items: center;
+  }
+
+  .ds-response-variants__question {
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-response-variants__question-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-response-variants__title {
+    margin: 0;
+    color: var(--ds-foreground);
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+  }
+
+  .ds-response-variants__hint {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-response-variants__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .ds-response-variants__icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-response-variants__variants {
+    display: flex;
+    gap: var(--ds-spacing-2);
+  }
+
+  .ds-response-variants__variant {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    padding: var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border);
+  }
+
+  .ds-response-variants__label {
+    margin: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  .ds-response-variants__state {
+    gap: var(--ds-spacing-2);
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-response-variants__text {
+    align-self: stretch;
+    color: var(--ds-foreground);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  /* Side by side, the buttons line up at the bottom of the taller card. */
+  .ds-response-variants__push {
+    flex: 1 0 1px;
+    align-self: stretch;
+  }
+
+  .ds-response-variants__answer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-1-5);
+  }
+
+  .ds-response-variants__assistant {
+    gap: var(--ds-spacing-1-5);
+    color: var(--ds-foreground);
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-response-variants__folded {
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-3);
+    border-radius: var(--ds-radius-sm);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-response-variants__check {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--ds-palette-green-text);
+  }
+
+  .ds-response-variants__folded-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+  }
+
+  @container (max-width: 480px) {
+    .ds-response-variants__variants {
+      flex-direction: column;
+    }
+
+    .ds-response-variants__variant {
+      flex-basis: auto;
+    }
+
+    .ds-response-variants__push {
+      display: none;
+    }
+  }
+}

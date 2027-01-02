@@ -30,6 +30,7 @@ import { renderCitedAnswer } from './cited-answer';
 import { renderCombobox } from './combobox';
 import { renderContextMenu } from './context-menu';
 import { renderContextWindow } from './context-window';
+import { renderConversationList } from './conversation-list';
 import { renderDatePicker } from './date-picker';
 import { renderDecisionCard } from './decision-card';
 import { renderCollapsible } from './collapsible';
@@ -144,6 +145,7 @@ import { renderExtractedFields } from './extracted-fields';
 import { renderAIColumn } from './ai-column';
 import { renderBrowserFrame } from './browser-frame';
 import { renderResearchProgress } from './research-progress';
+import { renderResponseVariants } from './response-variants';
 import { renderAgentDock } from './agent-dock';
 import { renderBulkGeneration } from './bulk-generation';
 import { renderNLFilter } from './nl-filter';
@@ -157,6 +159,7 @@ import { renderChangeSummary } from './change-summary';
 import { renderUsageMeter } from './usage-meter';
 import { renderProjectCard } from './project-card';
 import { renderBillingSchedule } from './billing-schedule';
+import { renderBranchSwitcher } from './branch-switcher';
 import { renderDataTable } from './data-table';
 import { renderDateRangePicker } from './date-range-picker';
 import { renderFilterBar } from './filter-bar';
@@ -211,6 +214,7 @@ export const renderers: Record<string, Renderer> = {
   command: renderCommand,
   'context-menu': renderContextMenu,
   'context-window': renderContextWindow,
+  'conversation-list': renderConversationList,
   'date-picker': renderDatePicker,
   'decision-card': renderDecisionCard,
   collapsible: renderCollapsible,
@@ -314,6 +318,7 @@ export const renderers: Record<string, Renderer> = {
   'ai-column': renderAIColumn,
   'browser-frame': renderBrowserFrame,
   'research-progress': renderResearchProgress,
+  'response-variants': renderResponseVariants,
   'agent-dock': renderAgentDock,
   'bulk-generation': renderBulkGeneration,
   'nl-filter': renderNLFilter,
@@ -327,6 +332,7 @@ export const renderers: Record<string, Renderer> = {
   'usage-meter': renderUsageMeter,
   'project-card': renderProjectCard,
   'billing-schedule': renderBillingSchedule,
+  'branch-switcher': renderBranchSwitcher,
   'data-table': renderDataTable,
   'date-range-picker': renderDateRangePicker,
   'filter-bar': renderFilterBar,

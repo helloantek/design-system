@@ -1,0 +1,98 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-branch-switcher. Text layers are named after their text; TEXT#n is the n-th text of a frame. Not mapped: the logo (a Remix icon) and the library parts (Button, Kbd, Spinner, Textarea), which have references of their own.",
+ "layers": {
+  "root": {
+   "stroke": "inset-shadow",
+   "skip": [
+    "p",
+    "g"
+   ],
+   "$why": "Figma's card holds a Conversation frame with the padding and the gap; here the card has them itself (Conversation maps to it too)."
+  },
+  "Conversation": {
+   "skip": [
+    "r",
+    "fill",
+    "stroke"
+   ],
+   "$why": "The card itself (no selector): its radius, fill and border are checked on root."
+  },
+  "User message": {
+   "selector": ".ds-branch-switcher__message"
+  },
+  "Bubble": {
+   "selector": ".ds-branch-switcher__bubble",
+   "skip": [
+    "g",
+    "w"
+   ],
+   "$why": "A paragraph of text, not a flex box: Figma's gap of 0 has nothing to measure; a short message hugs its text, which renders a few px narrower here (the long one checks the 380 px limit in the state's pixels)."
+  },
+  "Bubble/TEXT": {
+   "selector": ".ds-branch-switcher__bubble"
+  },
+  "Meta": {
+   "selector": ".ds-branch-switcher__meta",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs the time and the counter, whose text renders a px or two narrower here."
+  },
+  "Meta/TEXT": {
+   "selector": ".ds-branch-switcher__time"
+  },
+  "Branch Switcher": {
+   "selector": ".ds-branch-switcher__versions",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs the counter, whose text renders a px or two narrower here."
+  },
+  "Counter": {
+   "selector": ".ds-branch-switcher__counter"
+  },
+  "Answer": {
+   "selector": ".ds-branch-switcher__answer"
+  },
+  "Answer (current version, dimmed)": {
+   "selector": ".ds-branch-switcher__answer"
+  },
+  "Assistant": {
+   "selector": ".ds-branch-switcher__assistant",
+   "skip": [
+    "w"
+   ],
+   "$why": "The assistant's row fills the answer here (it is a block); Figma's hugs the name."
+  },
+  "Claude": {
+   "selector": ".ds-branch-switcher__assistant"
+  },
+  "Answer/TEXT#1": {
+   "selector": ".ds-branch-switcher__text"
+  },
+  "Message Actions": {
+   "selector": ".ds-branch-switcher__actions",
+   "skip": [
+    "w"
+   ],
+   "$why": "The row of actions fills the answer here; Figma's hugs its four buttons."
+  },
+  "Writing": {
+   "selector": ".ds-branch-switcher__writing",
+   "skip": [
+    "w"
+   ],
+   "$why": "The row fills the answer here; Figma's hugs the spinner and its text."
+  },
+  "Writing a new answer": {
+   "selector": ".ds-branch-switcher__writing"
+  },
+  "Edit actions": {
+   "selector": ".ds-branch-switcher__edit-actions",
+   "skip": [
+    "w"
+   ],
+   "$why": "It hugs Cancel and Send, whose labels render a px or two narrower here."
+  }
+ }
+}

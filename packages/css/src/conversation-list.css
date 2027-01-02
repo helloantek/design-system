@@ -1,0 +1,250 @@
+/*
+ * Conversation List (Sort UI 2.0 Patterns, 8469:19213): the chat history beside a conversation. A header with New
+ * chat, a search, then the chats: pinned first, then by day, each row a title and the model that answered. The open
+ * chat is raised (secondary, its title Medium); a hovered row is muted and shows Pin, Rename and Delete in the model's
+ * place. A row can be a rename field, a deleted row with Undo and the seconds left, or a new chat naming itself.
+ * Values are Sort UI 2.0 tokens. Framework-agnostic: any markup with these classes works.
+ *
+ *   <nav class="ds-conversation-list" aria-labelledby="t">
+ *     <div class="ds-conversation-list__header"><h2 class="ds-conversation-list__title-text" id="t">Chats</h2>…xs ghost Button (New chat)…</div>
+ *     <div class="ds-conversation-list__search">…Input type="search" with the search icon…</div>
+ *     <div class="ds-conversation-list__list">
+ *       <div class="ds-conversation-list__group"><h3 class="ds-conversation-list__heading" id="g">Today</h3>
+ *         <ul class="ds-conversation-list__chats" aria-labelledby="g">
+ *           <li class="ds-conversation-list__item" data-chat="…">
+ *             <div class="ds-conversation-list__row [--active | --hover]">
+ *               <button class="ds-conversation-list__open" [aria-current="page"]><span class="ds-conversation-list__icon">…16 px logo…</span>
+ *                 <span class="ds-conversation-list__title">Q1 <b class="ds-conversation-list__match">budget</b> plan</span></button>
+ *               <span class="ds-conversation-list__model">Opus 5.5</span>
+ *               <span class="ds-conversation-list__actions">…three xs ghost icon Buttons (Pin, Rename, Delete)…</span>
+ *             </div></li>
+ *           <li …><div class="ds-conversation-list__row ds-conversation-list__row--deleted"><span class="ds-conversation-list__deleted">Chat deleted</span>
+ *             <span class="ds-conversation-list__left">4 s</span>…xs outline Button ds-conversation-list__undo…</div></li>
+ *           <li …><div class="ds-conversation-list__row ds-conversation-list__row--naming"><span class="ds-spinner"/><span class="ds-conversation-list__naming">Naming this chat…</span></div></li>
+ *           <li …>…Input (Enter saves, Esc cancels)…</li>
+ *         </ul></div>
+ *       [<div class="ds-conversation-list__empty"><p class="ds-conversation-list__empty-title">…</p><p class="ds-conversation-list__empty-text">…</p>…Button…</div>]
+ *     </div>
+ *   </nav>
+ */
+@layer ds.components {
+  .ds-conversation-list {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--ds-radius-xl);
+    background-color: var(--ds-card);
+    box-shadow: inset 0 0 0 var(--ds-stroke-width-1) var(--ds-border), var(--ds-surface-card);
+    color: var(--ds-card-foreground);
+    font-family: var(--ds-font-sans);
+    font-size: var(--ds-text-sm);
+    line-height: var(--ds-text-sm--line-height);
+    letter-spacing: -0.005em;
+  }
+
+  .ds-conversation-list__header {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1-5);
+    padding: var(--ds-spacing-2-5) var(--ds-spacing-2) var(--ds-spacing-2-5) var(--ds-spacing-4);
+    border-bottom: var(--ds-stroke-width-1) solid var(--ds-border);
+  }
+
+  .ds-conversation-list__title-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--ds-text-sm);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-sm--line-height);
+    color: var(--ds-foreground);
+  }
+
+  .ds-conversation-list__search {
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) 0;
+  }
+
+  .ds-conversation-list__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+    padding: var(--ds-spacing-1) var(--ds-spacing-2) var(--ds-spacing-2);
+  }
+
+  .ds-conversation-list__group,
+  .ds-conversation-list__chats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-spacing-0-5);
+  }
+
+  .ds-conversation-list__chats {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ds-conversation-list__heading {
+    margin: 0;
+    padding: var(--ds-spacing-2) var(--ds-spacing-2) var(--ds-spacing-1);
+    font-size: var(--ds-text-xs);
+    font-weight: var(--ds-font-weight-medium);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+
+  /* A row: 32 px, 6 × 8 px padding, the logo, the title and the model (or, on hover, the actions). */
+  .ds-conversation-list__row {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-height: var(--ds-spacing-8);
+    padding: var(--ds-spacing-1-5) var(--ds-spacing-2);
+    border-radius: var(--ds-radius-sm);
+  }
+
+  .ds-conversation-list__row:hover,
+  .ds-conversation-list__row--hover {
+    background-color: var(--ds-muted);
+  }
+
+  /* The open chat stays raised under the pointer too. */
+  .ds-conversation-list__row--active,
+  .ds-conversation-list__row--active:hover {
+    background-color: var(--ds-secondary);
+  }
+
+  .ds-conversation-list__open {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-foreground);
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  /* The whole row opens the chat; the actions sit above it. */
+  .ds-conversation-list__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .ds-conversation-list__open:focus-visible {
+    outline: none;
+  }
+
+  .ds-conversation-list__open:focus-visible::after {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: -2px;
+  }
+
+  .ds-conversation-list__icon {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .ds-conversation-list__icon > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ds-conversation-list__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ds-conversation-list__row--active .ds-conversation-list__title,
+  .ds-conversation-list__match {
+    font-weight: var(--ds-font-weight-medium);
+  }
+
+  .ds-conversation-list__model,
+  .ds-conversation-list__left {
+    flex: none;
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+    white-space: nowrap;
+  }
+
+  /* Pin, Rename and Delete take the model's place on hover or focus. */
+  .ds-conversation-list__actions {
+    position: relative;
+    display: none;
+    flex: none;
+    gap: var(--ds-spacing-0-5);
+    margin-block: calc(-1 * var(--ds-spacing-0-5));
+  }
+
+  .ds-conversation-list__row:is(:hover, :focus-within, .ds-conversation-list__row--hover) .ds-conversation-list__actions {
+    display: flex;
+  }
+
+  .ds-conversation-list__row:is(:hover, :focus-within, .ds-conversation-list__row--hover) .ds-conversation-list__model {
+    display: none;
+  }
+
+  .ds-conversation-list__actions .ds-button--ghost {
+    --btn-fg: var(--ds-muted-foreground);
+  }
+
+  /* Deleted: muted, the seconds left and Undo, 4 px from the right. */
+  .ds-conversation-list__row--deleted,
+  .ds-conversation-list__row--deleted:hover {
+    padding: var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-1) var(--ds-spacing-2);
+    background-color: var(--ds-muted);
+  }
+
+  .ds-conversation-list__deleted,
+  .ds-conversation-list__naming {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--ds-muted-foreground);
+  }
+
+  .ds-conversation-list__row--naming:hover {
+    background: none;
+  }
+
+  /* No match: a centred note and Clear search. */
+  .ds-conversation-list__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+    padding: var(--ds-spacing-6) var(--ds-spacing-4);
+    text-align: center;
+  }
+
+  .ds-conversation-list__empty-title,
+  .ds-conversation-list__empty-text {
+    margin: 0;
+  }
+
+  .ds-conversation-list__empty-title {
+    font-weight: var(--ds-font-weight-medium);
+    color: var(--ds-foreground);
+  }
+
+  .ds-conversation-list__empty-text {
+    font-size: var(--ds-text-xs);
+    line-height: var(--ds-text-xs--line-height);
+    color: var(--ds-muted-foreground);
+  }
+}

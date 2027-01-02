@@ -147,3 +147,5 @@ export { agentDockOrder, agentDockRings, agentDockSummary, livePillProgress, pro
 export type { AgentDockStatus, LivePillState, LivePillStepState } from './agent-dock.ts';
 export { bulkAppliedNote, bulkProgress, bulkReview, insertColumn, instructionSegments } from './bulk-generation.ts';
 export type { BulkGenerationStatus, BulkRowStatus, InstructionSegment } from './bulk-generation.ts';
+export { conversationGroups, conversationMatches, editChanged, titlePieces, undoSecondsLeft, variantsReady } from './chat.ts';
+export type { ConversationGroup, ConversationLike, TitlePiece, VariantState } from './chat.ts';

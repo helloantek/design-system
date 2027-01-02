@@ -1,0 +1,113 @@
+{
+ "$comment": "Sort UI 2.0 pattern Conversation List (8469:19213): the card of each state frame (1x PNG, get_screenshot). renderers/conversation-list.tsx renders them.",
+ "component": "conversation-list",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8469:19213",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "rest",
+   "nodeId": "8469:19226",
+   "props": {
+    "State": "At rest"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 503,
+   "viewport": {
+    "width": 380,
+    "height": 583
+   }
+  },
+  {
+   "slug": "hover",
+   "nodeId": "8469:19301",
+   "props": {
+    "State": "Hover"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 503,
+   "viewport": {
+    "width": 380,
+    "height": 583
+   }
+  },
+  {
+   "slug": "rename",
+   "nodeId": "8469:19388",
+   "props": {
+    "State": "Rename"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 503,
+   "viewport": {
+    "width": 380,
+    "height": 583
+   }
+  },
+  {
+   "slug": "deleted",
+   "nodeId": "8469:19459",
+   "props": {
+    "State": "Deleted"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 503,
+   "viewport": {
+    "width": 380,
+    "height": 583
+   }
+  },
+  {
+   "slug": "naming",
+   "nodeId": "8469:19540",
+   "props": {
+    "State": "New chat"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 537,
+   "viewport": {
+    "width": 380,
+    "height": 617
+   }
+  },
+  {
+   "slug": "search",
+   "nodeId": "8469:19618",
+   "props": {
+    "State": "Search"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 197,
+   "viewport": {
+    "width": 380,
+    "height": 277
+   }
+  },
+  {
+   "slug": "empty",
+   "nodeId": "8469:19655",
+   "props": {
+    "State": "No match"
+   },
+   "target": "#target .ds-conversation-list",
+   "nodeW": 300,
+   "nodeH": 225,
+   "viewport": {
+    "width": 380,
+    "height": 305
+   }
+  }
+ ]
+}
