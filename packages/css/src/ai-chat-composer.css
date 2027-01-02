@@ -269,6 +269,8 @@
     --token-side: calc(var(--ds-spacing-1) - var(--ds-stroke-width-1));
     --token-behind: var(--composer-surface, var(--ds-popover));
 
+    /* 1 px less, as the outline around it adds 1 px: 4 px outside, like the other mentions. */
+    border-radius: calc(var(--ds-radius-xs) - var(--ds-stroke-width-1));
     box-shadow:
       calc(var(--token-side) * -1) 0 0 var(--token-behind),
       var(--token-side) 0 0 var(--token-behind),
