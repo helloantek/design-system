@@ -151,3 +151,9 @@ export { conversationGroups, conversationMatches, editChanged, titlePieces, undo
 export type { ConversationGroup, ConversationLike, TitlePiece, VariantState } from './chat.ts';
 export { COMPOSER_COMMANDS, composerPieces, dayPart, insertMentionItem, MENTION_TONES, mentionChips, mentionGroups, mentionText, mentionTrigger, removeMentionBefore, SAMPLE_WAVEFORM, sampleVoice, slideWaveform, typeNext, voicedBars } from './composer.ts';
 export type { ComposerPiece, ComposerTokenRange, ComposerTokens, ComposerTokenTone, DayPart, MentionChip, MentionGroup, MentionItemLike, MentionKind, MentionTrigger } from './composer.ts';
+export { artifactBlocks, artifactChanges, artifactLines, followScrolled, followText, saveTextFile } from './artifact.ts';
+export type { ArtifactBlock, ArtifactChanges, ArtifactKind, ArtifactLine, TextFollow } from './artifact.ts';
+export { citedPage, pageInView, scrollToPassage, sourceRows } from './source-viewer.ts';
+export type { SourceCitation, SourcePage, SourcePassage, SourceRow } from './source-viewer.ts';
+export { editPin, flyFrom, togglePin, unpin } from './pins.ts';
+export type { ContextPin, PinFact } from './pins.ts';

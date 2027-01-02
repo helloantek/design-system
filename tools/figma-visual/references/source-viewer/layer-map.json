@@ -1,0 +1,33 @@
+{
+ "$comment": "Figma layer path (as in spec.json) -> element inside .ds-source-viewer. Not mapped: the icons (Remix) and the library parts (Button, Toggle, Spinner), which have references of their own; the message of a missing passage is laid out by the document itself.",
+ "layers": {
+  "root": {"stroke": "inset-shadow"},
+  "Header": {"selector": ".ds-source-viewer__header"},
+  "Header/Tile": {"selector": ".ds-source-viewer__tile"},
+  "Title": {"selector": ".ds-source-viewer__title", "skip": ["w"], "$why": "It takes the room the page number leaves, whose text renders a few px narrower here."},
+  "Q1-research.pdf": {"selector": ".ds-source-viewer__name"},
+  "Market research agent · 12 pages": {"selector": ".ds-source-viewer__meta"},
+  "p 3 of 12": {"selector": ".ds-source-viewer__page"},
+  "p 9 of 12": {"selector": ".ds-source-viewer__page"},
+  "p 3": {"selector": ".ds-source-viewer__page"},
+  "Citation nav": {"selector": ".ds-source-viewer__arrows"},
+  "Citations": {"selector": ".ds-source-viewer__citations", "skip": ["h", "stroke"], "$why": "The lines between the parts are this row's own borders (1 px above and below); in Figma they are separate layers."},
+  "Pane": {"selector": ".ds-source-viewer__pane", "skip": ["g"], "$why": "A padded box with one child: no gap to measure."},
+  "Document": {"selector": ".ds-source-viewer__document"},
+  "Page 3": {"selector": "[data-page=\"3\"]", "stroke": "inset-shadow"},
+  "Page 3/TEXT": {"selector": ".ds-source-viewer__sheet-name"},
+  "Page 3/TEXT#1": {"selector": ".ds-source-viewer__text"},
+  "Cited passage (open)": {"selector": ".ds-source-viewer__passage--open", "skip": ["g"], "$why": "A paragraph of text, not a flex box: Figma's gap has nothing to measure."},
+  "Cited passage (open)/TEXT": {"selector": ".ds-source-viewer__passage--open"},
+  "Cited passage": {"selector": ".ds-source-viewer__passage:not(.ds-source-viewer__passage--open)", "skip": ["g"], "$why": "A paragraph of text, not a flex box: Figma's gap has nothing to measure."},
+  "Cited passage/TEXT": {"selector": ".ds-source-viewer__passage:not(.ds-source-viewer__passage--open)"},
+  "Skipped pages": {"selector": ".ds-source-viewer__gap"},
+  "Skipped pages/TEXT": {"selector": ".ds-source-viewer__gap"},
+  "Page 9": {"selector": "[data-page=\"9\"]", "stroke": "inset-shadow"},
+  "Loading": {"selector": ".ds-source-viewer__loading", "skip": ["w"], "$why": "It hugs the spinner and the text, which renders a px narrower here."},
+  "Loading/TEXT": {"selector": ".ds-source-viewer__loading"},
+  "Missing": {"skip": ["w", "h", "p", "g", "r", "fill", "stroke"], "$why": "The message has no box of its own here: the document centres its parts with the same 8 px gap."},
+  "Message": {"selector": ".ds-source-viewer__missing", "skip": ["w"], "$why": "It hugs its text, which renders a px narrower here."},
+  "Message/TEXT": {"selector": ".ds-source-viewer__missing"}
+ }
+}

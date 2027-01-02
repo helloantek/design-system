@@ -146,6 +146,9 @@ import { renderAIColumn } from './ai-column';
 import { renderBrowserFrame } from './browser-frame';
 import { renderResearchProgress } from './research-progress';
 import { renderResponseVariants } from './response-variants';
+import { renderArtifactPanel } from './artifact-panel';
+import { renderSourceViewer } from './source-viewer';
+import { renderPinnedContext } from './pinned-context';
 import { renderAgentDock } from './agent-dock';
 import { renderBulkGeneration } from './bulk-generation';
 import { renderNLFilter } from './nl-filter';
@@ -322,6 +325,9 @@ export const renderers: Record<string, Renderer> = {
   'browser-frame': renderBrowserFrame,
   'research-progress': renderResearchProgress,
   'response-variants': renderResponseVariants,
+  'artifact-panel': renderArtifactPanel,
+  'source-viewer': renderSourceViewer,
+  'pinned-context': renderPinnedContext,
   'agent-dock': renderAgentDock,
   'bulk-generation': renderBulkGeneration,
   'nl-filter': renderNLFilter,

@@ -1,0 +1,85 @@
+{
+ "$comment": "Sort UI 2.0 pattern Pinned Context (8480:20677): the card of each state frame (1x PNG, get_screenshot). renderers/pinned-context.tsx renders them.",
+ "component": "pinned-context",
+ "figmaFile": "4JnqgEbdlnKgiFrfmiwEZw",
+ "componentSet": "8480:20677",
+ "brand": "theme-1",
+ "scheme": "light",
+ "thresholds": {
+  "maxMismatch": 0.08,
+  "maxTint": 0.1,
+  "maxSizeDelta": 2
+ },
+ "entries": [
+  {
+   "slug": "empty",
+   "nodeId": "8480:20690",
+   "props": {
+    "State": "Empty"
+   },
+   "target": "#target .ds-pinned-context",
+   "nodeW": 500,
+   "nodeH": 301,
+   "viewport": {
+    "width": 580,
+    "height": 381
+   }
+  },
+  {
+   "slug": "pinned",
+   "nodeId": "8480:20742",
+   "props": {
+    "State": "Pinned"
+   },
+   "target": "#target .ds-pinned-context",
+   "nodeW": 500,
+   "nodeH": 285,
+   "viewport": {
+    "width": 580,
+    "height": 365
+   }
+  },
+  {
+   "slug": "used",
+   "nodeId": "8480:20810",
+   "props": {
+    "State": "Used"
+   },
+   "target": "#target .ds-pinned-context",
+   "nodeW": 500,
+   "nodeH": 379,
+   "viewport": {
+    "width": 580,
+    "height": 459
+   }
+  },
+  {
+   "slug": "editing",
+   "nodeId": "8480:20920",
+   "props": {
+    "State": "Editing"
+   },
+   "target": "#target .ds-pinned-context",
+   "nodeW": 500,
+   "nodeH": 353,
+   "viewport": {
+    "width": 580,
+    "height": 433
+   }
+  },
+  {
+   "slug": "unpinned",
+   "nodeId": "8480:21000",
+   "props": {
+    "State": "Unpinned"
+   },
+   "target": "#target .ds-pinned-context",
+   "nodeW": 500,
+   "nodeH": 319,
+   "viewport": {
+    "width": 580,
+    "height": 399
+   }
+  }
+ ]
+}
