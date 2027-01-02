@@ -1,0 +1,68 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,p as n}from"./iframe-CeN4x-ia.js";import{i as r,n as i,r as a,t as o}from"./plan-vs-actual-LCFCEvyA.js";import{Fn as s,ur as c}from"./react-DNbZ1TQR.js";import{n as l,r as u}from"./withRef-Bey3Dsh_.js";import{n as d,t as f}from"./Badge-C5uz1UER.js";import{n as p,t as m}from"./Spinner-B7VOR3VM.js";var h,g,_,pct,v;function init_PlanVsActual(){return(init_PlanVsActual=e((()=>{a(),s(),h=n(),d(),p(),l(),g=t(),_={title:`Plan vs actual`,steps:`Steps`,step:`Step`,time:`Time`,cost:`Cost`,plan:`Plan`,actual:`Actual`,over:`Over plan`,eta:`ETA`,finished:`Finished`,planned:`planned`,behind:e=>`${e} behind`,ahead:e=>`${e} ahead`,overPlan:e=>`${e} over plan`,underPlan:e=>`${e} under plan`,onPlan:`On plan`,status:{done:`Done`,running:`Running`,pending:`Not started`}},pct=(e,t)=>`${Math.round(e/t*1e6)/1e4}%`,v=u(function PlanVsActual({ref:e,title:t,task:n,steps:a,now:s=0,cost:l,scale:u,labels:d={},className:p,...v}){let y={..._,...d},b=(0,h.useId)(),{rows:x,plan:S,eta:C,finished:w,scale:T,tick:E}=r(a,s,u),at=e=>pct(e,T),D=C-S,O=w?`finished`:D>0?`behind`:`ahead`,k=D===0?y.onPlan:w?(D>0?y.overPlan:y.underPlan)(i(D)):(D>0?y.behind:y.ahead)(i(D)),A=Array.from({length:Math.floor(T/E)+1},(e,t)=>t*E);return(0,g.jsxs)(`section`,{...v,ref:e,className:[`ds-plan-vs-actual`,`ds-plan-vs-actual--${O}`,p].filter(Boolean).join(` `),"aria-labelledby":n===void 0?`${b}-title`:`${b}-title ${b}-task`,children:[(0,g.jsxs)(`header`,{className:`ds-plan-vs-actual__header`,children:[(0,g.jsxs)(`div`,{className:`ds-plan-vs-actual__heading`,children:[(0,g.jsx)(`h3`,{className:`ds-plan-vs-actual__title`,id:`${b}-title`,children:t??y.title}),n!==void 0&&(0,g.jsx)(`p`,{className:`ds-plan-vs-actual__task`,id:`${b}-task`,children:n})]}),(0,g.jsxs)(`p`,{className:`ds-plan-vs-actual__figure`,children:[(0,g.jsx)(`span`,{children:y.time}),(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__value`,children:o(w?C:s)}),(0,g.jsxs)(`span`,{children:[`/ `,o(S)]})]}),l!==void 0&&(0,g.jsxs)(`p`,{className:`ds-plan-vs-actual__figure`,children:[(0,g.jsx)(`span`,{children:y.cost}),(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__value`,children:l.spent}),(0,g.jsxs)(`span`,{children:[`/ `,l.budget]})]}),(0,g.jsx)(f,{variant:`tint`,color:D>0?`amber`:`green`,children:k})]}),(0,g.jsxs)(`div`,{className:`ds-plan-vs-actual__chart`,children:[(0,g.jsx)(`div`,{className:`ds-plan-vs-actual__grid`,"aria-hidden":`true`,children:A.map(e=>(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__gridline`,style:{left:at(e)}},e))}),(0,g.jsxs)(`div`,{className:`ds-plan-vs-actual__axis`,"aria-hidden":`true`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__step-head`,children:y.step}),(0,g.jsx)(`div`,{className:`ds-plan-vs-actual__ticks`,children:A.slice(1,-1).map(e=>(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__tick`,style:{left:at(e)},children:o(e)},e))})]}),(0,g.jsx)(`ol`,{className:`ds-plan-vs-actual__rows`,"aria-label":y.steps,children:a.map((e,t)=>{let n=x[t];return(0,g.jsxs)(`li`,{"data-step":e.id,className:`ds-plan-vs-actual__row ds-plan-vs-actual__row--${e.status}`,children:[(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__step`,children:[(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__mark ds-plan-vs-actual__mark--${e.status}`,role:`img`,"aria-label":y.status[e.status],children:[e.status===`done`&&(0,g.jsx)(c,{"aria-hidden":!0}),e.status===`running`&&(0,g.jsx)(m,{decorative:!0})]}),(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__label`,children:e.label})]}),(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__track`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__planned`,style:{left:at(n.start),width:at(n.planned)}}),n.actual!==void 0&&(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__actual`,style:{left:at(n.start),width:n.over>0?`calc(${at(n.planned)} - 2px)`:at(n.actual)}}),n.over>0&&(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__over`,style:{left:at(n.start+n.planned),width:at(n.over)}}),(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__figures`,style:{left:at(n.end)},children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__time`,children:o(n.actual??n.planned)}),(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__hidden`,children:n.actual===void 0?y.planned:`${y.planned} ${o(n.planned)}`}),n.delta!==void 0&&(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__delta ds-plan-vs-actual__delta--${n.delta>0?`over`:`under`}`,children:i(n.delta,!0)})]})]})]},e.id)})}),(0,g.jsxs)(`div`,{className:`ds-plan-vs-actual__lines`,"aria-hidden":`true`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__plan-line`,style:{left:at(S)}}),!w&&(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__eta-line`,style:{left:at(C)}}),!w&&(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__now`,style:{left:at(s)}})]})]}),(0,g.jsxs)(`footer`,{className:`ds-plan-vs-actual__legend`,children:[(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--plan`}),y.plan]}),(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--actual`}),y.actual]}),(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--over`}),y.over]}),w?(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key ds-plan-vs-actual__key--finished`,children:[y.finished,` `,o(C)]}):(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key ds-plan-vs-actual__key--eta`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--eta`}),y.eta,` `,o(C)]}),(0,g.jsxs)(`span`,{className:`ds-plan-vs-actual__key`,children:[(0,g.jsx)(`span`,{className:`ds-plan-vs-actual__swatch ds-plan-vs-actual__swatch--finish`}),y.plan,` `,o(S)]})]})]})}),v.__docgenInfo={description:`Figma pattern "Plan vs Actual": a run's steps on a timeline, the plan as dashed bars and what each step took in
+blue, time over plan in amber; lines for now, the planned finish and the ETA. The header compares time and cost with
+the plan and says how far off the run is.`,methods:[],displayName:`PlanVsActual`,props:{ref:{required:!1,tsType:{name:`Ref`,elements:[{name:`HTMLElement`}],raw:`Ref<HTMLElement>`},description:``},title:{required:!1,tsType:{name:`ReactNode`},description:`What it compares: defaults to "Plan vs actual".`},task:{required:!1,tsType:{name:`ReactNode`},description:`The run: "Migrate the billing tables".`},steps:{required:!0,tsType:{name:`Array`,elements:[{name:`PlanVsActualStep`}],raw:`PlanVsActualStep[]`},description:``},now:{required:!1,tsType:{name:`number`},description:`Seconds since the run started; the step at work has run since the done ones ended.`,defaultValue:{value:`0`,computed:!1}},cost:{required:!1,tsType:{name:`signature`,type:`object`,raw:`{ spent: ReactNode; budget: ReactNode }`,signature:{properties:[{key:`spent`,value:{name:`ReactNode`,required:!0}},{key:`budget`,value:{name:`ReactNode`,required:!0}}]}},description:`Spent against the budget, already formatted: { spent: '$0.21', budget: '$0.60' }.`},scale:{required:!1,tsType:{name:`number`},description:`Seconds the timeline spans; by default a round tick past the plan and the ETA.`},labels:{required:!1,tsType:{name:`Partial`,elements:[{name:`PlanVsActualLabels`}],raw:`Partial<PlanVsActualLabels>`},description:`Texts, for other languages.`,defaultValue:{value:`{}`,computed:!1}}},composes:[`Omit`]}})))()}var y,b,run,x,S,C,w;function init_PlanVsActual_fixtures(){return(init_PlanVsActual_fixtures=e((()=>{y=`Migrate the billing tables`,b=[{id:`schema`,label:`Read the schema`,planned:20},{id:`copy`,label:`Copy the invoices`,planned:60},{id:`count`,label:`Check the row counts`,planned:20},{id:`switch`,label:`Switch reads`,planned:40},{id:`drop`,label:`Drop the old table`,planned:30},{id:`docs`,label:`Update the docs`,planned:30}],run=e=>b.map((t,n)=>({...t,status:n<e.length?`done`:n===e.length?`running`:`pending`,actual:e[n]})),x=[16,78,18,48,26,27],S=run([16,78]),C=run([14,48]),w=run(x)})))()}var T,E,D,O,k,A,j,M,N,P;function init_PlanVsActual_stories(){return(init_PlanVsActual_stories=e((()=>{T=n(),init_PlanVsActual(),init_PlanVsActual_fixtures(),E=t(),D={title:`Patterns/Plan vs Actual`,parameters:{docs:{description:{component:"The Sort UI 2.0 pattern **Plan vs Actual** ([open in Figma](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=6155-3862)): a run's `steps` on a timeline, each with the seconds it was `planned` and, done, the seconds it took (`actual`). The plan is a dashed bar, what a step took is blue and the time over its plan amber; lines mark `now`, the planned finish and the ETA. The header compares time and `cost` with the plan, and the badge says how far behind or ahead the run is. The layout comes from `planTimeline` in `@helloantek/ds-core`.\n\n**When to use:** a run with a plan whose steps have time estimates, to show where it slips.\n**When not to use:** steps without estimates (use Agent Plan or Agent Trail), or a run too short for a timeline to matter."}}}},O={width:`min(760px, calc(100vw - 32px))`},k={render:function Run(){let[e,t]=(0,T.useState)(0),n=[],r=e;for(let e of x){if(r<e)break;n.push(e),r-=e}let i=n.length===x.length;return(0,T.useEffect)(()=>{if(i)return;let e=setTimeout(()=>t(e=>e+1),125);return()=>clearTimeout(e)},[e,i]),(0,E.jsx)(v,{style:O,task:y,steps:run(n),now:e,cost:{spent:`$${(e*.0027).toFixed(2)}`,budget:`$0.60`}})}},A={render:()=>(0,E.jsx)(v,{style:O,task:y,steps:S,now:108,cost:{spent:`$0.21`,budget:`$0.60`}})},j={render:()=>(0,E.jsx)(v,{style:O,task:y,steps:C,now:70,cost:{spent:`$0.12`,budget:`$0.60`}})},M={render:()=>(0,E.jsx)(v,{style:O,task:y,steps:w,cost:{spent:`$0.58`,budget:`$0.60`}})},N={parameters:{layout:`fullscreen`},render:()=>(0,E.jsx)(`div`,{style:{display:`grid`,gridTemplateColumns:`repeat(auto-fit, minmax(800px, 1fr))`},children:[`light`,`dark`].map(e=>(0,E.jsxs)(`div`,{"data-ds-brand":`theme-1`,"data-ds-scheme":e,style:{background:`var(--ds-background)`,padding:24,display:`grid`,gap:16,justifyItems:`start`},children:[(0,E.jsx)(v,{style:O,task:`${y} (${e})`,steps:S,now:108,cost:{spent:`$0.21`,budget:`$0.60`}}),(0,E.jsx)(v,{style:O,task:`${y} (${e}, ahead)`,steps:C,now:70,cost:{spent:`$0.12`,budget:`$0.60`}}),(0,E.jsx)(v,{style:O,task:`${y} (${e}, finished)`,steps:w,cost:{spent:`$0.58`,budget:`$0.60`}})]},e))})},P=[`Playground`,`Behind`,`Ahead`,`Finished`,`Themes`],k.parameters={...k.parameters,docs:{...k.parameters?.docs,source:{originalSource:`{
+  render: function Run() {
+    const [now, setNow] = useState(0);
+    const took: number[] = [];
+    let left = now;
+    for (const seconds of TOOK) {
+      if (left < seconds) break;
+      took.push(seconds);
+      left -= seconds;
+    }
+    const done = took.length === TOOK.length;
+    useEffect(() => {
+      if (done) return;
+      const timer = setTimeout(() => setNow(s => s + 1), 125);
+      return () => clearTimeout(timer);
+    }, [now, done]);
+    return <PlanVsActual style={WIDTH} task={TASK} steps={run(took)} now={now} cost={{
+      spent: \`$\${(now * 0.0027).toFixed(2)}\`,
+      budget: '$0.60'
+    }} />;
+  }
+}`,...k.parameters?.docs?.source},description:{story:`A run at 8× speed: each step takes the time it does, and the ETA moves with it.`,...k.parameters?.docs?.description}}},A.parameters={...A.parameters,docs:{...A.parameters?.docs,source:{originalSource:`{
+  render: () => <PlanVsActual style={WIDTH} task={TASK} steps={BEHIND} now={108} cost={{
+    spent: '$0.21',
+    budget: '$0.60'
+  }} />
+}`,...A.parameters?.docs?.source},description:{story:`Behind: the copy ran 18 s over, so the ETA is past the plan.`,...A.parameters?.docs?.description}}},j.parameters={...j.parameters,docs:{...j.parameters?.docs,source:{originalSource:`{
+  render: () => <PlanVsActual style={WIDTH} task={TASK} steps={AHEAD} now={70} cost={{
+    spent: '$0.12',
+    budget: '$0.60'
+  }} />
+}`,...j.parameters?.docs?.source},description:{story:`Ahead: the steps so far were quicker than planned.`,...j.parameters?.docs?.description}}},M.parameters={...M.parameters,docs:{...M.parameters?.docs,source:{originalSource:`{
+  render: () => <PlanVsActual style={WIDTH} task={TASK} steps={FINISHED} cost={{
+    spent: '$0.58',
+    budget: '$0.60'
+  }} />
+}`,...M.parameters?.docs?.source},description:{story:`Finished: no now or ETA; the badge says how far over plan it ended.`,...M.parameters?.docs?.description}}},N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`{
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: () => <div style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(800px, 1fr))'
+  }}>
+      {(['light', 'dark'] as const).map(scheme => <div key={scheme} data-ds-brand="theme-1" data-ds-scheme={scheme} style={{
+      background: 'var(--ds-background)',
+      padding: 24,
+      display: 'grid',
+      gap: 16,
+      justifyItems: 'start'
+    }}>
+          <PlanVsActual style={WIDTH} task={\`\${TASK} (\${scheme})\`} steps={BEHIND} now={108} cost={{
+        spent: '$0.21',
+        budget: '$0.60'
+      }} />
+          <PlanVsActual style={WIDTH} task={\`\${TASK} (\${scheme}, ahead)\`} steps={AHEAD} now={70} cost={{
+        spent: '$0.12',
+        budget: '$0.60'
+      }} />
+          <PlanVsActual style={WIDTH} task={\`\${TASK} (\${scheme}, finished)\`} steps={FINISHED} cost={{
+        spent: '$0.58',
+        budget: '$0.60'
+      }} />
+        </div>)}
+    </div>
+}`,...N.parameters?.docs?.source}}}})))()}init_PlanVsActual_stories();export{j as Ahead,A as Behind,M as Finished,k as Playground,N as Themes,P as __namedExportsOrder,D as default};

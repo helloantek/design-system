@@ -1,0 +1,68 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{n as t,p as n}from"./iframe-Wv2z0nCP.js";import{Gr as r,In as i,Or as a,Pn as o,Sn as s,cr as c,dt as l,x as u}from"./react-DAvtty8R.js";import{n as d,r as f}from"./withRef-Dn2Xb8gC.js";import{n as p,t as m}from"./Badge-DvjQT15s.js";import{n as h,t as g}from"./Button-S70pJZ6k.js";import{n as _,t as v}from"./Spinner-ftBwmVrp.js";function formatTokens(e){let short=(e,t)=>`${e.toFixed(1).replace(/\.0$/,``)}${t}`;return e>=1e6?short(e/1e6,`M`):e>=1e3?short(e/1e3,`K`):String(Math.round(e))}function contextCells(e,t,n){let r=Math.max(0,t-e.reduce((e,t)=>e+t,0)),i=[...e,r].map(e=>t>0?e/t*n:0),a=i.map(Math.floor),o=n-a.reduce((e,t)=>e+t,0),s=i.map((e,t)=>[e-Math.floor(e),t]).sort((e,t)=>t[0]-e[0]);for(let e=0;o>0&&e<s.length;e++,o--)a[s[e][1]]++;return a}function init_tokens(){return(init_tokens=e((()=>{})))()}var y,b,x,S,C;function init_ContextWindow(){return(init_ContextWindow=e((()=>{i(),y=n(),p(),h(),_(),init_tokens(),d(),b=t(),x={title:`Context window`,of:e=>`of ${e} tokens`,left:e=>`${e} left`,nearlyFull:`it will start forgetting soon`,newChat:`New chat`,compact:`Compact`,compacting:`Compacting…`,remove:e=>`Remove ${e}`,parts:`What fills the context`},S=[`var(--ds-foreground)`,`var(--ds-muted-foreground)`,`var(--ds-palette-blue-solid)`,`var(--ds-palette-blue-tint-strong)`,`var(--ds-palette-green-solid)`],C=f(function ContextWindow({total:e,parts:t,model:n,modelIcon:r,warnAt:i=.85,onNewChat:d,onRemoveItem:f,cells:p=200,format:h=formatTokens,labels:_={},className:C,...w}){let T={...x,..._},E=(0,y.useId)(),[D,O]=(0,y.useState)({}),k=t.reduce((e,t)=>e+t.tokens,0),A=Math.max(0,e-k),j=e>0?k/e:0,M=j>=i,colorOf=(e,t)=>e.color??S[t%S.length],N=contextCells(t.map(e=>e.tokens),e,p);return(0,b.jsxs)(`section`,{...w,"aria-labelledby":w[`aria-label`]===void 0?w[`aria-labelledby`]??`${E}-title`:void 0,className:[`ds-context-window`,M&&`ds-context-window--full`,C].filter(Boolean).join(` `),children:[(0,b.jsxs)(`header`,{className:`ds-context-window__header`,children:[(0,b.jsx)(`h3`,{id:`${E}-title`,className:`ds-context-window__title`,children:T.title}),n!==void 0&&(0,b.jsx)(m,{variant:`tint`,icon:r,children:n})]}),(0,b.jsxs)(`p`,{className:`ds-context-window__used`,children:[(0,b.jsx)(`span`,{className:`ds-context-window__amount`,children:h(k)}),(0,b.jsx)(`span`,{className:`ds-context-window__of`,children:T.of(h(e))}),(0,b.jsx)(m,{variant:`tint`,color:M?`amber`:`neutral`,className:`ds-context-window__share`,children:`${Math.round(j*100)}%`})]}),(0,b.jsx)(`div`,{className:`ds-context-window__grid`,"aria-hidden":!0,children:N.flatMap((e,n)=>Array.from({length:e},(e,r)=>(0,b.jsx)(`span`,{className:n<t.length?`ds-context-window__cell`:`ds-context-window__cell ds-context-window__cell--free`,style:n<t.length?{"--context-color":colorOf(t[n],n)}:void 0},`${n}-${r}`)))}),(0,b.jsx)(`ul`,{className:`ds-context-window__parts`,"aria-label":T.parts,children:t.map((e,t)=>{let n=e.items!==void 0&&e.items.length>0,r=n&&!!D[e.id],i=`${E}-${e.id}-items`;return(0,b.jsxs)(`li`,{className:`ds-context-window__part`,style:{"--context-color":colorOf(e,t)},children:[(0,b.jsxs)(`div`,{className:`ds-context-window__row`,children:[(0,b.jsx)(`span`,{className:`ds-context-window__swatch`,"aria-hidden":!0}),n?(0,b.jsxs)(`button`,{type:`button`,className:`ds-context-window__toggle`,"aria-expanded":r,"aria-controls":i,onClick:()=>O(t=>({...t,[e.id]:!r})),children:[(0,b.jsx)(`span`,{className:`ds-context-window__label`,children:e.label}),r?(0,b.jsx)(s,{"aria-hidden":!0}):(0,b.jsx)(c,{"aria-hidden":!0})]}):(0,b.jsx)(`span`,{className:`ds-context-window__label`,children:e.label}),e.compacting?(0,b.jsxs)(`span`,{className:`ds-context-window__compacting`,role:`status`,children:[(0,b.jsx)(v,{size:`sm`,decorative:!0}),T.compacting]}):e.onCompact&&(0,b.jsx)(g,{variant:`ghost`,size:`xs`,leadingIcon:(0,b.jsx)(a,{}),onClick:e.onCompact,children:T.compact}),(0,b.jsx)(`span`,{className:`ds-context-window__size`,children:h(e.tokens)})]}),n&&(0,b.jsx)(`ul`,{id:i,className:`ds-context-window__items`,hidden:!r,children:e.items.map(t=>(0,b.jsxs)(`li`,{className:`ds-context-window__item`,children:[(0,b.jsx)(`span`,{className:`ds-context-window__item-icon`,"aria-hidden":!0,children:t.icon??(0,b.jsx)(u,{})}),(0,b.jsx)(`span`,{className:`ds-context-window__item-label`,children:t.label}),(0,b.jsx)(`span`,{className:`ds-context-window__item-size`,children:h(t.tokens)}),f&&(0,b.jsx)(g,{variant:`ghost`,size:`xs`,icon:(0,b.jsx)(l,{}),"aria-label":T.remove(typeof t.label==`string`?t.label:t.id),onClick:()=>f(e.id,t.id)})]},t.id))})]},e.id)})}),(0,b.jsxs)(`footer`,{className:`ds-context-window__footer`,children:[(0,b.jsxs)(`span`,{className:`ds-context-window__left`,children:[T.left(h(A)),M?` · ${T.nearlyFull}`:``]}),d&&(0,b.jsx)(g,{variant:M?`default`:`outline`,size:`xs`,trailingIcon:(0,b.jsx)(o,{}),onClick:d,children:T.newChat})]})]})}),C.__docgenInfo={description:`What fills the model's context: how much is used of how much, a grid where every cell is a slice of the window
+coloured by what fills it, and each part with its size. A part with items (files) opens into a list to remove
+from; Compact squeezes the conversation into a summary; close to full it turns amber and offers a new chat.`,methods:[],displayName:`ContextWindow`,props:{ref:{required:!1,tsType:{name:`Ref`,elements:[{name:`HTMLElement`}],raw:`Ref<HTMLElement>`},description:``},total:{required:!0,tsType:{name:`number`},description:`The size of the window in tokens, e.g. 200000.`},parts:{required:!0,tsType:{name:`Array`,elements:[{name:`ContextWindowPart`}],raw:`ContextWindowPart[]`},description:`What fills it, in order.`},model:{required:!1,tsType:{name:`ReactNode`},description:`The model, as a Badge in the header, e.g. "sonnet-4-5".`},modelIcon:{required:!1,tsType:{name:`ReactNode`},description:`The model's logo in that Badge.`},warnAt:{required:!1,tsType:{name:`number`},description:`From this share of the window used (0–1) it turns amber and New chat comes first. Default 0.85.`,defaultValue:{value:`0.85`,computed:!1}},onNewChat:{required:!1,tsType:{name:`signature`,type:`function`,raw:`() => void`,signature:{arguments:[],return:{name:`void`}}},description:`New chat, at the bottom.`},onRemoveItem:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(partId: string, itemId: string) => void`,signature:{arguments:[{type:{name:`string`},name:`partId`},{type:{name:`string`},name:`itemId`}],return:{name:`void`}}},description:`Called with the part and the item to remove.`},cells:{required:!1,tsType:{name:`number`},description:`The cells of the grid, each one an equal slice of the window. Default 200.`,defaultValue:{value:`200`,computed:!1}},format:{required:!1,tsType:{name:`signature`,type:`function`,raw:`(tokens: number) => string`,signature:{arguments:[{type:{name:`number`},name:`tokens`}],return:{name:`string`}}},description:'How token counts are written. Default `formatTokens`: "136.4K".',defaultValue:{value:`function formatTokens(tokens) {
+    const short = (value, unit) => \`\${value.toFixed(1).replace(/\\.0$/, '')}\${unit}\`;
+    if (tokens >= 1_000_000)
+        return short(tokens / 1_000_000, 'M');
+    if (tokens >= 1_000)
+        return short(tokens / 1_000, 'K');
+    return String(Math.round(tokens));
+}`,computed:!1}},labels:{required:!1,tsType:{name:`Partial`,elements:[{name:`ContextWindowLabels`}],raw:`Partial<ContextWindowLabels>`},description:`Texts, for other languages.`,defaultValue:{value:`{}`,computed:!1}}},composes:[`Omit`]}})))()}var w,T,E,D,O,sum,parts,k,A,j,M,N,P;function init_ContextWindow_stories(){return(init_ContextWindow_stories=e((()=>{i(),w=n(),init_ContextWindow(),T=t(),E={title:`Patterns/Context Window`,parameters:{docs:{description:{component:"The Sort UI 2.0 pattern **Context Window** ([open in Figma](https://www.figma.com/design/4JnqgEbdlnKgiFrfmiwEZw?node-id=6128-2518)): what fills the model's context. How much is used of how much (`total`), a grid where every cell is a slice of the window coloured by what fills it, and each part with its size (`parts`). A part with `items` (files) opens into a list to remove from (`onRemoveItem`); `onCompact` squeezes the conversation into a summary (`compacting` while it runs); from `warnAt` (85 %) it turns amber and New chat (`onNewChat`) comes first.\n\n**When to use:** showing how full the model's context is and what fills it, so people know when to start fresh or drop files.\n**When not to use:** people need to see which single file or tool result takes the space (use Context Map), or the context limit is never close."}}}},D={width:`min(380px, calc(100vw - 32px))`},O=[{id:`refund`,label:`refund-policy.md`,tokens:18200},{id:`orders`,label:`orders-2026.csv`,tokens:41600},{id:`guide`,label:`support-guide.pdf`,tokens:9100}],sum=e=>e.reduce((e,t)=>e+t.tokens,0),parts=(e,t,n)=>[{id:`system`,label:`System prompt`,tokens:4200},{id:`tools`,label:`Tools`,tokens:12800},{id:`files`,label:`Files`,tokens:sum(e),items:e},{id:`conversation`,label:`Conversation`,tokens:t,onCompact:()=>{},...n},{id:`memory`,label:`Memory`,tokens:3900}],k={total:2e5,model:`sonnet-4-5`,modelIcon:(0,T.jsx)(r,{}),onNewChat:()=>{}},A={render:function Render(){let[e,t]=(0,w.useState)(O),[n,r]=(0,w.useState)(46600),[i,a]=(0,w.useState)(!1);return(0,w.useEffect)(()=>{if(!i)return;let e=setTimeout(()=>{r(8400),a(!1)},2e3);return()=>clearTimeout(e)},[i]),(0,T.jsx)(`div`,{style:D,children:(0,T.jsx)(C,{...k,parts:parts(e,n,{compacting:i,onCompact:()=>a(!0)}),onRemoveItem:(e,n)=>t(e=>e.filter(e=>e.id!==n))})})}},j={render:()=>(0,T.jsx)(`div`,{style:D,children:(0,T.jsx)(C,{...k,parts:parts(O.slice(1,2).map(e=>({...e,tokens:46100})),108600)})})},M={render:()=>(0,T.jsx)(`div`,{style:D,children:(0,T.jsx)(C,{...k,parts:parts(O.slice(1,2).map(e=>({...e,tokens:46100})),22100,{compacting:!0})})})},N={parameters:{layout:`fullscreen`},render:()=>(0,T.jsx)(`div`,{style:{display:`grid`,gridTemplateColumns:`repeat(auto-fit, minmax(340px, 1fr))`},children:[`light`,`dark`].map(e=>(0,T.jsxs)(`div`,{"data-ds-brand":`theme-1`,"data-ds-scheme":e,style:{background:`var(--ds-background)`,padding:24,display:`grid`,gap:16,alignContent:`start`},children:[(0,T.jsx)(C,{...k,"aria-label":`Context window (${e})`,parts:parts(O,46600)}),(0,T.jsx)(C,{...k,"aria-label":`Context window, nearly full (${e})`,parts:parts(O.slice(1,2).map(e=>({...e,tokens:46100})),108600)})]},e))})},P=[`InUse`,`NearlyFull`,`Compacting`,`Themes`],A.parameters={...A.parameters,docs:{...A.parameters?.docs,source:{originalSource:`{
+  render: function Render() {
+    const [files, setFiles] = useState(FILES);
+    const [conversation, setConversation] = useState(46_600);
+    const [compacting, setCompacting] = useState(false);
+    useEffect(() => {
+      if (!compacting) return;
+      const done = setTimeout(() => {
+        setConversation(8_400);
+        setCompacting(false);
+      }, 2000);
+      return () => clearTimeout(done);
+    }, [compacting]);
+    return <div style={WIDTH}>
+        <ContextWindow {...common} parts={parts(files, conversation, {
+        compacting,
+        onCompact: () => setCompacting(true)
+      })} onRemoveItem={(_, id) => setFiles(f => f.filter(file => file.id !== id))} />
+      </div>;
+  }
+}`,...A.parameters?.docs?.source},description:{story:`Figma "In use": every part with its size. Open Files and remove one to free its room; Compact squeezes the conversation.`,...A.parameters?.docs?.description}}},j.parameters={...j.parameters,docs:{...j.parameters?.docs,source:{originalSource:`{
+  render: () => <div style={WIDTH}>
+      <ContextWindow {...common} parts={parts(FILES.slice(1, 2).map(f => ({
+      ...f,
+      tokens: 46_100
+    })), 108_600)} />
+    </div>
+}`,...j.parameters?.docs?.source},description:{story:`Figma "Nearly full": amber, and New chat comes first.`,...j.parameters?.docs?.description}}},M.parameters={...M.parameters,docs:{...M.parameters?.docs,source:{originalSource:`{
+  render: () => <div style={WIDTH}>
+      <ContextWindow {...common} parts={parts(FILES.slice(1, 2).map(f => ({
+      ...f,
+      tokens: 46_100
+    })), 22_100, {
+      compacting: true
+    })} />
+    </div>
+}`,...M.parameters?.docs?.source},description:{story:`Figma "Compacting": the old turns become a summary.`,...M.parameters?.docs?.description}}},N.parameters={...N.parameters,docs:{...N.parameters?.docs,source:{originalSource:`{
+  parameters: {
+    layout: 'fullscreen'
+  },
+  render: () => <div style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))'
+  }}>
+      {(['light', 'dark'] as const).map(scheme => <div key={scheme} data-ds-brand="theme-1" data-ds-scheme={scheme} style={{
+      background: 'var(--ds-background)',
+      padding: 24,
+      display: 'grid',
+      gap: 16,
+      alignContent: 'start'
+    }}>
+          <ContextWindow {...common} aria-label={\`Context window (\${scheme})\`} parts={parts(FILES, 46_600)} />
+          <ContextWindow {...common} aria-label={\`Context window, nearly full (\${scheme})\`} parts={parts(FILES.slice(1, 2).map(f => ({
+        ...f,
+        tokens: 46_100
+      })), 108_600)} />
+        </div>)}
+    </div>
+}`,...N.parameters?.docs?.source},description:{story:`Light and Dark, driven only by tokens.`,...N.parameters?.docs?.description}}}})))()}init_ContextWindow_stories();export{M as Compacting,A as InUse,j as NearlyFull,N as Themes,P as __namedExportsOrder,E as default};

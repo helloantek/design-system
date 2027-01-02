@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-vtgMY1y5.js";import{p as t}from"./iframe-Wv2z0nCP.js";function useControlled(e,t,r){let[i,a]=(0,n.useState)(t),set=t=>{e===void 0&&a(t),r?.(t)};return[e===void 0?i:e,set]}var n;function init_useControlled(){return(init_useControlled=e((()=>{n=t()})))()}export{useControlled as n,init_useControlled as t};
