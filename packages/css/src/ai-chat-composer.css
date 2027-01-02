@@ -253,7 +253,7 @@
   /* Mentions: a person, an agent, a command, a file (Badge Secondary, Violet Tint, Teal Tint and Outline), 4 px out at
      the sides. Shadows draw the sides, as they take no room and each line of a wrapped mention gets both. */
   .ds-ai-composer__backdrop .ds-ai-composer-token:is(.ds-ai-composer-token--neutral, .ds-ai-composer-token--violet, .ds-ai-composer-token--teal) {
-    --token-side: var(--ds-spacing-1);
+    --token-side: max(0px, calc(var(--ds-spacing-1) - var(--token-in, 0px)));
 
     padding: var(--ds-stroke-width-1) 0;
     box-shadow:
@@ -263,10 +263,22 @@
     box-decoration-break: clone;
   }
 
+  /* Where the field's spaces are wider (--composer-word-gap), a chip's own words are drawn a normal space apart: they move
+     towards its middle and its sides come in as much. Nothing is laid out anew, so the text still lines up with the
+     textarea's. A chip that runs over a line end (data-wrapped) stays as it is. */
+  .ds-ai-composer__backdrop .ds-ai-composer-token[style*='--token-spaces']:not([data-wrapped]) {
+    --token-in: calc(var(--composer-word-gap, 0px) * var(--token-spaces) / 2);
+
+    > span {
+      position: relative;
+      left: calc(var(--token-in) - var(--composer-word-gap, 0px) * var(--token-word));
+    }
+  }
+
   /* The outline is the same box 1 px wider in the border colour, under two copies in the colour of what is behind. That
      colour also lies under each border copy: the border is translucent, and would be darker where the two overlap. */
   .ds-ai-composer__backdrop .ds-ai-composer-token.ds-ai-composer-token--outline {
-    --token-side: calc(var(--ds-spacing-1) - var(--ds-stroke-width-1));
+    --token-side: max(0px, calc(var(--ds-spacing-1) - var(--ds-stroke-width-1) - var(--token-in, 0px)));
     --token-behind: var(--composer-surface, var(--ds-popover));
 
     /* 1 px less, as the outline around it adds 1 px: 4 px outside, like the other mentions. */

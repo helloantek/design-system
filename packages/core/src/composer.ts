@@ -24,6 +24,8 @@ export interface ComposerPiece {
   start: number;
   text: string;
   tone?: ComposerTokenTone;
+  /** A chip of several words, e.g. "@Maya Chen": its words, which are drawn closer together where the field's spaces are wider. */
+  words?: string[];
 }
 
 /** The prompt cut into plain and tinted pieces. Ranges that overlap an earlier one, or fall outside the text, are left out. */
@@ -42,11 +44,20 @@ export function composerPieces(text: string, tokens: ComposerTokens): ComposerPi
     const stop = Math.min(end, text.length);
     if (start < last || stop <= start) continue;
     if (start > last) pieces.push({ start: last, text: text.slice(last, start) });
-    pieces.push({ start, text: text.slice(start, stop), tone });
+    const piece: ComposerPiece = { start, text: text.slice(start, stop), tone };
+    if (tone !== 'muted' && piece.text.includes(' ')) piece.words = piece.text.split(' ');
+    pieces.push(piece);
     last = stop;
   }
   if (last < text.length) pieces.push({ start: last, text: text.slice(last) });
   return pieces;
+}
+
+/** Notes which chips of the drawn prompt run over a line end (`data-wrapped`): their words stay where the lines put them. */
+export function noteWrappedTokens(backdrop: HTMLElement): void {
+  for (const mark of backdrop.querySelectorAll<HTMLElement>('[style*="--token-spaces"]')) {
+    mark.toggleAttribute('data-wrapped', mark.getClientRects().length > 1);
+  }
 }
 
 const PHRASES = [

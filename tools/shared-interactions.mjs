@@ -6952,6 +6952,14 @@ export const sharedTests = {
     await page.keyboard.type('@mail');
     await page.keyboard.press('Enter');
     await settles(() => field.inputValue(), '@Maya Chen  @Mail agent ', 'the next one right after it stands two spaces away');
+    const chip = root.locator('.ds-ai-composer-token').first();
+    const between = () => chip.evaluate((el) => el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().right);
+    const gap = await between();
+    assert.ok(gap > 2.5 && gap < 4.5, `the words of a mention stand one normal space apart (${gap} px)`);
+    await field.evaluate((el) => (el.closest('.ds-ai-composer').style.width = '110px'));
+    await field.fill('Please, ask about @Maya Chen now');
+    await settles(() => chip.evaluate((el) => el.hasAttribute('data-wrapped') && getComputedStyle(el.children[0]).position), 'static', 'a mention over a line end keeps its words in place');
+    await field.evaluate((el) => (el.closest('.ds-ai-composer').style.width = ''));
     await field.fill('Send @');
     await settles(options, 5, 'the list is open');
     await page.keyboard.press('Escape');

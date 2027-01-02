@@ -1,5 +1,5 @@
-import { COMPOSER_COMMANDS, composerPieces, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
-import { useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { COMPOSER_COMMANDS, composerPieces, noteWrappedTokens, type ComposerTokenRange, type ComposerTokens, type ComposerTokenTone, SAMPLE_WAVEFORM, slideWaveform, voicedBars } from '@helloantek/ds-core';
+import { Fragment, useId, useLayoutEffect, useRef, useState, type ChangeEvent, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { RiArrowUpLine, RiCloseLine, RiCollapseDiagonalLine, RiExpandDiagonalLine, RiStopLine, RiVoiceprintLine } from '@remixicon/react';
 import { Button } from '../Button';
 import { Spinner } from '../Spinner';
@@ -145,6 +145,10 @@ export const AIChatComposer = withRef(function AIChatComposer({
     if (backdrop.current) backdrop.current.scrollTop = el.scrollTop;
   }, [value, column, expanded]);
 
+  useLayoutEffect(() => {
+    if (backdrop.current) noteWrappedTokens(backdrop.current);
+  });
+
   const setValue = (next: string) => {
     if (valueProp === undefined) setUncontrolled(next);
     onValueChange?.(next);
@@ -192,8 +196,15 @@ export const AIChatComposer = withRef(function AIChatComposer({
         <div ref={backdrop} className="ds-ai-composer__backdrop" aria-hidden>
           {composerPieces(value, tokens).map((piece) =>
             piece.tone ? (
-              <mark key={piece.start} className={tokenClass(piece.tone)}>
-                {piece.text}
+              <mark key={piece.start} className={tokenClass(piece.tone)} style={piece.words && ({ '--token-spaces': piece.words.length - 1 } as CSSProperties)}>
+                {piece.words
+                  ? piece.words.map((word, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && ' '}
+                        <span style={{ '--token-word': i } as CSSProperties}>{word}</span>
+                      </Fragment>
+                    ))
+                  : piece.text}
               </mark>
             ) : (
               piece.text
