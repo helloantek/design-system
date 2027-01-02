@@ -1,5 +1,35 @@
 # @helloantek/ds-react
 
+## 2.82.0
+
+### Minor Changes
+
+- 055f6c0: Artifact Panel (Patterns/Artifact Panel): a document or a file of code the AI wrote, open beside the chat. v1 v2 v3 step through its versions, the lines that changed from the version before are marked and counted, and Copy and Download take the version in view. While a version is written the panel follows its text, until you scroll up. React `ArtifactPanel` and `ArtifactCard` (the file inside an answer, with Open), Angular `<section dsArtifactPanel>` and `<div dsArtifactCard>`; `artifactLines` and `artifactChanges` in ds-core.
+- c1a8f21: Branch Switcher (Patterns/Branch Switcher), with Message Edit: every edit or retry of a message keeps its own answer. ‹ 2 / 3 › steps between the versions, the message and its answer change together, and a new version is shown as it arrives; the answer offers Copy, Retry and thumbs up and down, or a spinner while it is written. Edit turns the message into a field with Cancel (Esc) and Send (Enter), Send stays off until the text changes, and the answer dims meanwhile. React `BranchSwitcher`, Angular `<section dsBranchSwitcher>`; `editChanged` in ds-core.
+- 95a87ce: AI Chat Composer: `variant="docked"` (Figma Style=Docked) drops the box and keeps only a line above, for the bottom of a small card. `tokens` also takes ranges with a tone, `suggestions` links a list you show for the field, and `readOnly` keeps the text from being edited. A disabled composer is faded once, its buttons included. The waveform while dictating is redrawn: denser, taller bars that glide to the left and fade out there, and faint dots for silence.
+- c1a8f21: Conversation List (Patterns/Conversation List): the chat history beside a conversation. Pinned chats first, then chats by day; the open chat is raised. On hover or focus a row offers Pin, Rename (Enter saves, Esc cancels) and Delete, which offers Undo for 5 seconds before the chat goes; a new chat shows a spinner until it is named; the search filters as you type and marks the match. React `ConversationList`, Angular `<nav dsConversationList>`; `conversationGroups`, `conversationMatches`, `titlePieces` and `undoSecondsLeft` in ds-core. Angular's Remix icons add chat-new, pushpin and unpin.
+- 95a87ce: Mention Menu (Patterns/Mention Menu): @ lists people, agents and files, / lists commands, filtered as you type. Arrow keys move, Enter, Tab or a click picks, Escape closes, and Backspace right after a mention removes it whole. Sending passes the text and the mentions in it. React `MentionMenu`, Angular `<section dsMentionMenu>`; `mentionTrigger`, `mentionGroups`, `mentionChips`, `insertMentionItem` and `removeMentionBefore` in ds-core.
+- 055f6c0: Pinned Context (Patterns/Pinned Context): key facts kept above the conversation so that every reply takes them into account. A message offers its facts as chips; pressing one pins it, and it flies up. A pin shows how many replies used it and can be edited in place or unpinned, and the answer lists the pins it used. React `PinnedContext`, Angular `<section dsPinnedContext>`; `togglePin` and `editPin` in ds-core.
+- c1a8f21: Response Variants (Patterns/Response Variants): two answers to the same message side by side under "Which response is better?". Each shows a spinner while it thinks or writes, and "I prefer this" waits until both are done; picking one keeps it in the chat and folds the other away, Undo brings both back. Narrower than 480 px the answers stack. React `ResponseVariants`, Angular `<section dsResponseVariants>`; `variantsReady` in ds-core.
+- 055f6c0: Source Viewer (Patterns/Source Viewer): opens the document behind a citation on the cited passage, scrolls there and marks it. Numbered buttons and arrows jump between the citations, the header says which page is in view, pages without a citation fold into a gap, and a passage that has left the document says so and offers the file. React `SourceViewer`, Angular `<section dsSourceViewer>`; `sourceRows` in ds-core.
+- 95a87ce: Voice Input (Patterns/Voice Input): speak a message instead of typing it. The composer shows a live waveform, a timer and the words as they are heard, the newest muted; mute, Cancel (Escape), Stop and Send, then the answer read aloud, and a way out when the microphone is blocked. The recording and recognition are yours. React `VoiceInput`, Angular `<section dsVoiceInput>`.
+- 95a87ce: Welcome Screen (Patterns/Welcome Screen): the empty chat. A greeting by time of day and name, the composer, and starter cards; picking one types its prompt into the composer, typing yourself stops it, Enter completes it. `paused` says why nothing can be sent and turns everything off. React `WelcomeScreen`, Angular `<section dsWelcomeScreen>`; `dayPart` and `typeNext` in ds-core.
+
+### Patch Changes
+
+- c1a8f21: Browser Frame: the agent pointer is measured again once web fonts have loaded, so it no longer stays where the fallback font put its target.
+- Updated dependencies [055f6c0]
+- Updated dependencies [c1a8f21]
+- Updated dependencies [95a87ce]
+- Updated dependencies [c1a8f21]
+- Updated dependencies [95a87ce]
+- Updated dependencies [055f6c0]
+- Updated dependencies [c1a8f21]
+- Updated dependencies [055f6c0]
+- Updated dependencies [95a87ce]
+- Updated dependencies [95a87ce]
+  - @helloantek/ds-core@2.82.0
+
 ## 2.81.0
 
 ### Minor Changes
